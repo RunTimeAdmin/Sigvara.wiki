@@ -1,0 +1,344 @@
+# Development & Testing
+
+<cite>
+**Referenced Files in This Document**
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
+- [Sigvara_Build_Document.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara_Build_Document.md)
+- [test/E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
+- [test/StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [packages/sdk/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json)
+- [packages/sdk/vitest.config.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+10. [Appendices](#appendices)
+
+## Introduction
+This document provides comprehensive development and testing guidance for Sigvara’s codebase. It covers Foundry setup, project structure, compilation settings, and the full testing infrastructure across Solidity contracts, the oracle service, and the TypeScript SDK. It also explains unit tests, integration tests, fuzzing, invariant testing patterns, test organization with helpers and fixtures, debugging techniques, gas analysis, performance profiling, code style guidelines, pull request workflows, security considerations, and examples of effective testing for smart contracts and oracle services.
+
+## Project Structure
+The repository is organized into clear layers:
+- On-chain protocol contracts under `src/`
+- Foundry-based tests under `test/`, including unit, E2E, upgrade, fork, and invariant suites
+- Oracle service under `oracle/` with Node.js modules and tests
+- TypeScript SDK under `packages/sdk/` with Vitest tests
+- Deployment scripts under `script/`
+- Documentation under `docs/` and site assets under `site/`
+- Archive token-launch contracts under `archive/token-launch/`
+
+```mermaid
+graph TB
+A["Repository Root"] --> B["src/ (Solidity contracts)"]
+A --> C["test/ (Foundry tests)"]
+A --> D["oracle/ (Node.js oracle)"]
+A --> E["packages/sdk/ (TypeScript SDK)"]
+A --> F["script/ (Deployment scripts)"]
+A --> G["docs/ (Protocol documentation)"]
+A --> H["site/ (Public site assets)"]
+A --> I["archive/token-launch/ (Legacy token contracts)"]
+```
+
+**Diagram sources**
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L121)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L486-L507)
+
+**Section sources**
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L121)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L486-L507)
+
+## Core Components
+Sigvara’s core on-chain components are:
+- Identity registry managing agent identity, operator control, Ed25519 keys, and status transitions
+- Reputation registry storing computed scores and challenge windows
+- Staking core managing bonds, slashing, unbonding, and slash proceeds distribution
+- Oracle bond contract controlling who can propose reputation updates when enabled
+
+These contracts use UUPS proxies and role-based access control. The README documents their roles and interactions, while the build document provides historical context and interface summaries.
+
+**Section sources**
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L108-L121)
+- [Sigvara_Build_Document.md:69-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara_Build_Document.md#L69-L99)
+
+## Architecture Overview
+The system integrates ERC-8004 identity and feedback registries with Sigvara’s computed reputation and staked-slashing layer. The oracle computes normalized scores from payment-backed attestations and community signals, proposes them to the reputation registry, and the slashing committee enforces accountability through staking and slashing.
+
+```mermaid
+graph TB
+subgraph "Signal Sources"
+CA["CounterAudit<br/>work-outcome attestations"]
+WD["Watchdog scanners<br/>rug / abuse flags"]
+end
+subgraph "ERC-8004"
+EID["Identity Registry"]
+EREP["Reputation Registry"]
+end
+subgraph "Sigvara Protocol"
+OR["Reputation Oracle"]
+REP["SigvaraReputation"]
+ST["SigvaraStaking"]
+ID["SigvaraIdentity"]
+OB["SigvaraOracleBond"]
+end
+CONS["SDK Consumers"]
+CA --> OR
+WD --> OR
+EID --> OR
+EREP --> OR
+OR --> REP
+ST --> REP
+ST --> ID
+OB --> OR
+REP --> CONS
+```
+
+**Diagram sources**
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L121)
+
+## Detailed Component Analysis
+
+### Foundry Setup and Configuration
+Foundry configuration defines source/output directories, library remappings, optimizer settings, solc version, fuzz runs, CI fuzz intensity, filesystem permissions, and RPC endpoints for Arc testnet/mainnet.
+
+Key points:
+- Source directory: `src`
+- Output directory: `out`
+- Libraries: `lib`
+- Remappings include OpenZeppelin contracts and forge-std
+- Optimizer enabled with 200 runs
+- Solidity compiler version 0.8.24
+- Fuzz runs: 1000 default, 5000 in CI profile
+- Filesystem read-write permission for deployments directory
+- RPC endpoints for Arc testnet and mainnet
+
+```mermaid
+flowchart TD
+Start(["Foundry Config"]) --> Src["src = 'src'"]
+Start --> Out["out = 'out'"]
+Start --> Libs["libs = ['lib']"]
+Start --> Remap["Remappings for OpenZeppelin and forge-std"]
+Start --> Opt["optimizer = true, runs = 200"]
+Start --> Solc["solc_version = '0.8.24'"]
+Start --> FS["fs_permissions for './deployments'"]
+Start --> Fuzz["fuzz.runs = 1000"]
+Start --> CIFuzz["profile.ci fuzz.runs = 5000"]
+Start --> RPC["rpc_endpoints arc_testnet / arc_mainnet"]
+```
+
+**Diagram sources**
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L30)
+
+**Section sources**
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L30)
+
+### Testing Infrastructure Overview
+The repository includes three primary test surfaces:
+- Contract tests using Foundry (unit, fuzz, E2E, upgrade, invariants)
+- Oracle tests using Node.js built-in test runner
+- SDK tests using Vitest
+
+Commands:
+- Contracts: `forge test` and `FOUNDRY_PROFILE=ci forge test`
+- Oracle: `cd oracle && node --test`
+- SDK: `cd packages/sdk && npx vitest run`
+
+The README enumerates these commands and counts, while package manifests define scripts and dependencies.
+
+**Section sources**
+- [README.md:509-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L509-L518)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L20)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
+
+### Unit Tests
+Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Typical usage:
+- Run all contract tests: `forge test`
+- Increase fuzz density: `FOUNDRY_PROFILE=ci forge test`
+
+These tests cover identity operations, reputation proposals, staking flows, and edge cases.
+
+**Section sources**
+- [README.md:519-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L519-L527)
+
+### Integration Tests (E2E)
+The E2E suite covers the full agent lifecycle: registration, staking, reputation proposal/finalization, slashing, and zero-reputation enforcement. It deploys mock tokens and proxy implementations, wires roles, and asserts state transitions and distributions.
+
+Key scenarios:
+- Full happy path register → stake → propose/finalize → slash → zero
+- Slash dispute and reinstatement
+- Reputation challenge rejection
+- Unbonding period enforcement
+- Slash sweeping unbonding queue
+- Multiple epochs of score evolution
+- Multiple independent agents
+
+```mermaid
+sequenceDiagram
+participant Test as "E2EIntegrationTest"
+participant Identity as "SigvaraIdentity"
+participant Reputation as "SigvaraReputation"
+participant Staking as "SigvaraStaking"
+participant Token as "MockSVR"
+Test->>Token : mint(operator, amount)
+Test->>Identity : registerAgent(agentAddress, pubKey, signature)
+Test->>Staking : depositStake(didHash, MIN_STAKE)
+Test->>Reputation : proposeReputation(didHash, data, evidenceRoot)
+Test->>Reputation : finalizeReputation(didHash)
+Test->>Staking : initiateSlash(didHash, victim, evidence)
+Test->>Staking : executeSlash(didHash)
+Staking-->>Token : burn 50%
+Staking-->>Victim : credit 25%
+Staking-->>Committee : credit 25%
+```
+
+**Diagram sources**
+- [test/E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L216)
+
+**Section sources**
+- [test/E2E.t.sol:13-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L509)
+
+### Fuzz Testing
+Fuzz testing drives randomized inputs against contract functions to uncover edge cases. The Foundry configuration sets default fuzz runs and a higher CI profile. Use:
+- Default fuzz: `forge test`
+- CI fuzz intensity: `FOUNDRY_PROFILE=ci forge test`
+
+The README documents running fuzz at higher intensity.
+
+**Section sources**
+- [README.md:503-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L503-L507)
+- [foundry.toml:16-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L16-L20)
+
+### Invariant Testing
+Invariant tests assert properties that must hold after any reachable sequence of actions. The suite targets the staking contract with handlers that exercise deposits, withdrawals, slash initiation/dispute/execution, status changes, and time progression.
+
+Important invariants:
+- Custody matches recorded obligations (stake + queued withdrawals + unclaimed proceeds)
+- Token conservation (deposits equal held + claimed + burned + pulled)
+- Slashed agents fully zeroed (no stake, no queue)
+- Burned balance only grows
+- Disputed agents stay bonded
+- Active agents are collateralized (at least minimum stake)
+
+```mermaid
+flowchart TD
+Start(["Invariant Suite"]) --> Seed["Seed bonds for agents"]
+Seed --> Target["Target handler contract"]
+Target --> Actions["Randomized actions:<br/>deposit, withdraw, slash, dispute, resolve, expire, cancel, claim"]
+Actions --> Assert["Assert invariants:<br/>custodyMatchesRecordedObligations<br/>tokenConservation<br/>slashedAgentsFullyZeroed<br/>burnedOnlyGrows<br/>disputedAgentsStayBonded<br/>activeAgentsAreCollateralised"]
+```
+
+**Diagram sources**
+- [test/StakingInvariant.t.sol:198-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L198-L355)
+
+**Section sources**
+- [test/StakingInvariant.t.sol:18-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L18-L355)
+
+### Oracle Service Testing
+The oracle service is a Node.js application with its own test suite using the built-in test runner. Package scripts define `start` and `test`. Dependencies include dotenv and ethers.
+
+Usage:
+- Run oracle tests: `cd oracle && node --test`
+
+**Section sources**
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L20)
+
+### SDK Testing
+The TypeScript SDK uses Vitest for unit and integration tests. Configuration enables globals and Node environment. Scripts include build, test, and typecheck.
+
+Usage:
+- Run SDK tests: `cd packages/sdk && npx vitest run`
+
+**Section sources**
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
+- [packages/sdk/vitest.config.ts:1-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
+
+## Dependency Analysis
+The testing infrastructure depends on:
+- Foundry toolchain for Solidity compilation and testing
+- OpenZeppelin contracts for upgradeable proxies and ERC20 mocks
+- Forge-std for testing utilities
+- Node.js runtime for oracle tests
+- Vitest for SDK tests
+
+```mermaid
+graph TB
+Foundry["Foundry Toolchain"] --> Contracts["Solidity Contracts"]
+Foundry --> Tests["Contract Tests"]
+OpenZeppelin["OpenZeppelin Contracts"] --> Contracts
+ForgeStd["Forge-Std"] --> Tests
+NodeJS["Node.js Runtime"] --> OracleTests["Oracle Tests"]
+Vitest["Vitest"] --> SDKTests["SDK Tests"]
+```
+
+**Diagram sources**
+- [foundry.toml:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L12)
+- [test/E2E.t.sol:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L1-L11)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L20)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
+
+**Section sources**
+- [foundry.toml:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L12)
+- [test/E2E.t.sol:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L1-L11)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L20)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
+
+## Performance Considerations
+- Compiler optimization: Enabled with 200 runs; adjust based on deployment needs.
+- Fuzz intensity: Default 1000 runs; CI profile increases to 5000 runs for deeper coverage.
+- Gas analysis: Use Foundry’s built-in tools (`forge inspect`, `forge snapshot`) to analyze gas usage and regressions.
+- Profiling: Leverage `forge test -vvv` for verbose output and trace execution paths during failures.
+- Oracle performance: Ensure efficient chain reads and caching strategies; monitor metrics and logs in production.
+## Troubleshooting Guide
+Common issues and resolutions:
+- RPC endpoint misconfiguration: Verify Arc testnet/mainnet URLs in Foundry config.
+- Fee estimation errors: Retry `forge script` with `--legacy` if fee estimation behaves unexpectedly.
+- Chain metadata unknown: Avoid adding Etherscan entries for unsupported chain IDs until native support ships.
+- Test failures due to time-sensitive logic: Use `vm.warp` to advance block timestamps in tests.
+- Role misassignment: Ensure admin grants correct roles to staking core, oracle, and committee addresses.
+
+**Section sources**
+- [foundry.toml:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L22-L30)
+- [test/E2E.t.sol:163-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L163-L169)
+
+## Conclusion
+Sigvara’s development and testing infrastructure combines robust Foundry configurations, comprehensive contract tests, fuzzing, invariants, and parallel test suites for the oracle and SDK. Following the documented setup, testing patterns, and security practices ensures reliable development, audit readiness, and safe deployment.
+## Appendices
+
+### Code Style Guidelines
+- Solidity: Follow Foundry conventions, use consistent naming, and keep functions focused.
+- TypeScript: Use strict typing, linting, and Vitest best practices.
+- Node.js: Modularize oracle components, add tests per module, and handle errors gracefully.
+### Pull Request Processes and Contribution Workflows
+- Branching strategy: Feature branches off main, PRs reviewed before merge.
+- CI checks: Ensure all tests pass (contracts, oracle, SDK).
+- Documentation: Update relevant docs for protocol changes.
+- Security: Include audit notes and threat model updates where applicable.
+### Security Considerations
+- Access control: Restrict privileged roles to timelock or multisig on mainnet.
+- Upgradeability: Use UUPS proxies controlled by governance.
+- Reentrancy: Apply guards where necessary.
+- Oracle trust: Validate payment-backed attestations and evidence roots.
+- Slashing fairness: Ensure dispute windows and frozen bonds prevent escape.
+
+**Section sources**
+- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L559-L578)
+
+### Audit Preparation Checklist
+- Complete unit, integration, fuzz, and invariant tests.
+- Verify role assignments and upgrade paths.
+- Review oracle validation logic and evidence handling.
+- Confirm slashing distributions and unbonding enforcement.
+- Document known weaknesses and mitigation strategies.
+
+**Section sources**
+- [README.md:509-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L509-L518)
+- [test/StakingInvariant.t.sol:262-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L262-L355)

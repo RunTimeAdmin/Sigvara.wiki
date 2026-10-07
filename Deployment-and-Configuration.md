@@ -1,0 +1,632 @@
+# Deployment & Configuration
+
+<cite>
+**Referenced Files in This Document**
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
+- [oracle/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md)
+- [oracle/index.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js)
+- [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
+- [docker-compose.checker.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml)
+- [docker-compose.oracle.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml)
+- [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml)
+- [oracle/Caddyfile.oracle.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+10. [Appendices](#appendices)
+
+## Introduction
+This document describes how to deploy and operate the Sigvara oracle service, including environment configuration, Docker deployment for development and production, required infrastructure, checker mode operation, fee gating, external trust integration, health checks, monitoring, and security considerations. The oracle computes a normalized six-factor reputation score from payment-verified attestations, watchdog flags, tenure, counterparty standing, and optional ERC-8004 feedback, then proposes the result on-chain with a Merkle root over the evidence used.
+
+The repository also includes a second operator running in checker mode that independently recomputes scores, compares them against pending on-chain proposals, and exposes divergence information for the slashing committee. A separate watcher component monitors checker divergence endpoints and alerts when actionable disagreements occur.
+
+**Section sources**
+- [README.md:70-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L104)
+- [oracle/README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
+
+## Project Structure
+The oracle is a Node.js service under `oracle/`. It reads blockchain state through an RPC endpoint, persists attestation and flag state to a mounted volume, and exposes HTTP endpoints for health, metrics, scoring previews, evidence retrieval, attestation submission, flags, links, jobs, and checker diagnostics.
+
+```mermaid
+graph TB
+subgraph "Oracle Service"
+App["index.js"]
+Store["Persistent State<br/>Attestations, Flags,<br/>Payment Events, Divergences"]
+Chain["Chain Layer<br/>RPC Reads/Writes"]
+External["External Feed<br/>ERC-8004 (Optional)"]
+Jobs["Jobs Feed<br/>ERC-8183 (Optional)"]
+PaymentScan["Payment Scanner<br/>Pull Mode (Optional)"]
+end
+subgraph "Infrastructure"
+RPC["Blockchain RPC Endpoint"]
+DB["Mounted Volume<br/>/data/oracle-state.json"]
+Proxy["Reverse Proxy / TLS"]
+Metrics["Prometheus / Monitoring"]
+end
+App --> Chain
+App --> External
+App --> Jobs
+App --> PaymentScan
+App --> Store
+Chain --> RPC
+Store --> DB
+Proxy --> App
+Metrics --> App
+```
+
+**Diagram sources**
+- [oracle/index.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L21)
+- [oracle/index.js:124-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L124-L159)
+- [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [oracle/Caddyfile.oracle.example:37-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L130)
+
+**Section sources**
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L20)
+- [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [oracle/Caddyfile.oracle.example:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L1-L24)
+
+## Core Components
+- Oracle process: loads environment configuration, initializes chain and external feed accessors, runs periodic epochs, handles HTTP endpoints, and persists operational state.
+- Persistent store: stores attestations, flags, links, payment events, scan checkpoints, divergences, cooldowns, and last persistence metadata.
+- Chain layer: reads agent identity, status, pending scores, challenge windows, epoch fees, and writes finalized or proposed scores through the oracle wallet.
+- External trust feed: optional ERC-8004 identity/reputation lookup for the externalScore factor.
+- Jobs feed: optional read-only ERC-8183 job registry observation.
+- Payment scanner: optional pull-based scanning of ERC-20 Transfer logs to credited payments without success outcomes.
+- Checker mode: independent recomputation and comparison against pending on-chain proposals; proposes only into empty slots and finalizes only when it agrees.
+- Fee gating: optional gating where only agents with active epoch fee coverage are scored, and uncovered agents are skipped.
+
+**Section sources**
+- [oracle/index.js:36-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L36-L114)
+- [oracle/index.js:124-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L124-L159)
+- [oracle/index.js:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L237-L264)
+- [oracle/index.js:452-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L452-L509)
+- [oracle/index.js:511-568](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L511-L568)
+- [oracle/index.js:688-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L688-L768)
+
+## Architecture Overview
+The oracle integrates multiple signal sources and writes computed scores to the protocol’s reputation contract. Production deployments typically place a reverse proxy in front of the service to expose only the intended public surface while keeping write and administrative endpoints loopback-only.
+
+```mermaid
+sequenceDiagram
+participant Client as "Client"
+participant Proxy as "Reverse Proxy"
+participant Oracle as "Oracle Service"
+participant Chain as "Blockchain RPC"
+participant Reputation as "SigvaraReputation"
+Client->>Proxy : GET /health
+Proxy->>Oracle : GET /health
+Oracle-->>Proxy : 200/503 with operational signals
+Proxy-->>Client : Health response
+Client->>Proxy : POST /attest
+Proxy->>Oracle : POST /attest
+Oracle->>Chain : Verify payment / read agent address
+Chain-->>Oracle : Transaction receipt / agent info
+Oracle->>Store : Record payment / cooldown
+Oracle-->>Proxy : Accepted or error
+Proxy-->>Client : Attestation result
+```
+
+**Diagram sources**
+- [oracle/README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L71-L147)
+- [oracle/README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
+- [oracle/Caddyfile.oracle.example:37-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L130)
+
+## Detailed Component Analysis
+
+### Environment Variables and Operational Settings
+The oracle validates required variables at startup and exits if they are missing. Recommended production settings include admin tokens, persistent state paths, and attestation cooldowns. Optional settings control epoch cadence, network binding, block scanning, fee gating, external trust feeds, checker mode, divergence tolerance, and payment verification behavior.
+
+| Variable | Required / Default | Purpose |
+|---|---|---|
+| `RPC_URL` | Required | Ethereum JSON-RPC endpoint for the target chain |
+| `ORACLE_PRIVATE_KEY` | Required | Private key for the oracle wallet |
+| `IDENTITY_ADDRESS` | Required | SigvaraIdentity contract address |
+| `REPUTATION_ADDRESS` | Required | SigvaraReputation contract address |
+| `EPOCH_HOURS` | Default `24` | Hours between automatic epoch runs |
+| `DIVERGENCE_TOLERANCE` | Checker default | Numeric tolerance used when comparing checker vs pending scores |
+| `HOST` | Default `127.0.0.1` | HTTP bind address |
+| `PORT` | Default `3030` | HTTP port |
+| `FROM_BLOCK` | Default `0` | Block to start scanning AgentRegistered events from |
+| `LOG_CHUNK_SIZE` | Default `2000` | Max blocks per `eth_getLogs` call |
+| `FEE_REGISTRY_ADDRESS` | Empty | Enables fee-gated scoring when set and on-chain fee is non-zero |
+| `EXTERNAL_RPC` | Empty | RPC for ERC-8004 external score lookups |
+| `EXTERNAL_IDENTITY_ADDRESS` | Empty | ERC-8004 Identity contract |
+| `EXTERNAL_REPUTATION_ADDRESS` | Empty | ERC-8004 Reputation contract |
+| `ORACLE_MODE` | Not checker by default | Set to `checker` for the second bonded operator |
+| `ORACLE_ADMIN_TOKEN` | Empty | Bearer token for authenticated endpoints |
+| `ORACLE_STATE_PATH` | Default `/data/oracle-state.json` | Path to persistent state file |
+| `ATTEST_COOLDOWN_MS` | Default `3600000` | Minimum time before same attester can re-attest same agent |
+| `PAYMENT_VERIFICATION` | Default `off` | `off` or `required`; mainnet should use `required` |
+| `PAYMENT_ASSET` | Empty when verification off | ERC-20 asset used for verified payments |
+| `PAYMENT_MIN_AMOUNT` | Default `0` | Smallest payment that counts |
+| `PAYMENT_MIN_CONFIRMATIONS` | Default `1` | Confirmations before settlement is accepted |
+| `PAYMENT_FEE_UNIT` | Default `100000000` | Base units of volume per point of fee score |
+| `PAYMENT_HALF_LIFE_DAYS` | Default `90` | Decay half-life for payment evidence |
+| `PAYMENT_MAX_PER_PAYER` | Default `4` | Cap on points per payer |
+| `PAYMENT_TRUST_WEIGHT` | Default `1` | Counterparty standing weight |
+| `PAYMENT_SCAN_ENABLED` | Default `0` | Enable pull-based payment scanning |
+| `PAYMENT_SCAN_FROM_BLOCK` | Default `FROM_BLOCK` | First block for scan catch-up |
+| `PAYMENT_SCAN_CHUNK` | Default `LOG_CHUNK_SIZE` | Blocks per scan request |
+| `PAYMENT_SCAN_CONFIRMATIONS` | Default `6` | Safety margin behind head for scans |
+| `PAYMENT_SCAN_PACE_MS` | Default `500` | Backoff between scan requests |
+| `JOBS_REGISTRY_ADDRESS` | Unset | Enables read-only ERC-8183 job observation |
+| `JOBS_RPC` | Default `RPC_URL` | Separate RPC for jobs registry |
+| `JOBS_FROM_BLOCK` | Default `0` | Earliest block for jobs scan |
+| `JOBS_MAX_SPAN` | Default `50000` | Widest range one jobs request may scan |
+
+Checker-specific constraints:
+- Checker mode refuses to run with `FEE_REGISTRY_ADDRESS` set because fee charging is not idempotent across operators.
+- Checker epoch cadence should be below half the on-chain challenge window so proposals are observed before expiring.
+- `DIVERGENCE_TOLERANCE` is validated at startup; an unparseable value would make comparisons silently agree.
+
+**Section sources**
+- [oracle/index.js:40-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L40-L77)
+- [oracle/index.js:79-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L79-L107)
+- [oracle/README.md:648-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L648-L782)
+
+### Docker Deployment
+
+#### Development Deployment
+Use the development compose file to build the oracle image locally and mount a persistent state volume. The HTTP port is bound to localhost only, which requires a reverse proxy for public exposure.
+
+Key behaviors:
+- Builds from `./oracle/Dockerfile`.
+- Uses `env_file: ./oracle/.env`.
+- Publishes `127.0.0.1:3030:3030`.
+- Mounts `oracle_state:/data`.
+- Joins a shared external network named `sigvara-mesh`.
+
+```mermaid
+flowchart TD
+Start(["docker compose -f docker-compose.oracle.yml up"]) --> Build["Build oracle image"]
+Build --> Run["Run container sigvara-oracle"]
+Run --> Bind["Bind 127.0.0.1:3030"]
+Run --> Volume["Mount /data for persistent state"]
+Run --> Network["Join sigvara-mesh network"]
+Bind --> Proxy["Reverse proxy forwards public endpoints"]
+Volume --> Store["State survives restarts"]
+```
+
+**Diagram sources**
+- [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [oracle/README.md:32-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L32-L46)
+
+**Section sources**
+- [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [oracle/README.md:32-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L32-L46)
+
+#### Production Deployment on Bare VPS
+Production uses a compose file that clones the repository inside the container, copies only the oracle source files, installs dependencies with `npm ci`, and runs `node index.js`. This ensures the running artifact matches the reviewed branch rather than relying on a host-side checkout.
+
+Key behaviors:
+- Uses `node:20-alpine`.
+- Clones `main` from GitHub into `/src`.
+- Copies `oracle/*.js`, `package.json`, and `package-lock.json` into `/app`.
+- Removes test files.
+- Runs `npm ci --omit=dev --no-audit --no-fund`.
+- Exposes `127.0.0.1:3030:3030`.
+- Mounts `oracle_state:/data` and `oracle_app:/app`.
+- Shares an external network named `sigvara-web`.
+
+```mermaid
+flowchart TD
+Start(["docker compose up"]) --> Clone["Clone Sigvara main branch"]
+Clone --> Copy["Copy oracle source and lockfiles"]
+Copy --> Install["Install dependencies with npm ci"]
+Install --> Run["Exec node index.js"]
+Run --> Health["Expose /health and /metrics via proxy"]
+Run --> State["Persist state to oracle_state volume"]
+```
+
+**Diagram sources**
+- [docker-compose.oracle.vps.yml:1-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L71)
+- [oracle/Caddyfile.oracle.example:37-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L130)
+
+**Section sources**
+- [docker-compose.oracle.vps.yml:1-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L71)
+
+#### Checker Mode Deployment
+The checker is a second bonded operator that does not race the primary. It recomputes scores, records divergences, proposes only into empty slots, and finalizes only when it agrees with the pending proposal.
+
+Development compose:
+- Builds from local source.
+- Uses `./oracle/.env.checker`.
+- Publishes `127.0.0.1:3031:3030`.
+- Mounts `checker_state:/data`.
+
+Production compose:
+- Clones `main` inside the container.
+- Uses `npm ci`.
+- Exposes `127.0.0.1:3031:3030`.
+- Mounts `checker_state:/data` and `checker_app:/app`.
+
+Important constraints:
+- Do not share the primary’s state volume.
+- Do not set `FEE_REGISTRY_ADDRESS` in checker mode.
+- Use a different RPC provider and hardware from the primary.
+- Ensure the checker wallet is bonded and admitted, and has `ORACLE_ROLE`.
+
+```mermaid
+flowchart TD
+Start(["Deploy checker"]) --> Env["Set ORACLE_MODE=checker"]
+Env --> Bond["Bond wallet and admit operator"]
+Bond --> Role["Grant ORACLE_ROLE"]
+Role --> NoFee["Unset FEE_REGISTRY_ADDRESS"]
+NoFee --> Cadence["Set EPOCH_HOURS below half challenge window"]
+Cadence --> Compare["Compare scores with tolerance"]
+Compare --> Action{"Decision"}
+Action --> |Agree| Finalize["Finalize if window elapsed"]
+Action --> |Disagree| Record["Record divergence"]
+Action --> |Skip| Wait["Wait for next epoch"]
+```
+
+**Diagram sources**
+- [docker-compose.checker.yml:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
+- [docker-compose.checker.vps.yml:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml#L1-L72)
+- [oracle/README.md:519-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L519-L593)
+
+**Section sources**
+- [docker-compose.checker.yml:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
+- [docker-compose.checker.vps.yml:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml#L1-L72)
+- [oracle/README.md:519-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L519-L593)
+
+### Reverse Proxy and Public Surface
+The example Caddy configuration publishes only the intended public endpoints: `/health`, `/score/*`, `/evidence/*`, `/badge/*`, and `POST /attest`. All other paths return 404. Write endpoints such as `/flag`, `/flag/resolve`, `/link`, and `/epoch` remain loopback-only.
+
+Security-relevant proxy behaviors:
+- `/attest` is published but not opened: positive attestations carrying verified payments need no token; negative attestations require a bearer token.
+- Read endpoints are rate-limited by the oracle using socket address or `X-Forwarded-For`.
+- CORS is restricted to the site origin for browser access.
+- Cache headers protect freshness without caching writes.
+- Security headers include HSTS, content-type sniffing prevention, and referrer policy.
+
+```mermaid
+flowchart TD
+Public["Public Domain"] --> Caddy["Caddy Reverse Proxy"]
+Caddy --> Health["GET /health"]
+Caddy --> Score["GET /score/*"]
+Caddy --> Evidence["GET /evidence/*"]
+Caddy --> Badge["GET /badge/*"]
+Caddy --> Attest["POST /attest"]
+Caddy --> Deny["404 for everything else"]
+Admin["Loopback Only"] --> Flag["POST /flag"]
+Admin --> Resolve["POST /flag/resolve"]
+Admin --> Link["POST /link"]
+Admin --> Epoch["POST /epoch"]
+```
+
+**Diagram sources**
+- [oracle/Caddyfile.oracle.example:37-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L130)
+- [oracle/README.md:41-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L41-L46)
+
+**Section sources**
+- [oracle/Caddyfile.oracle.example:1-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L1-L144)
+- [oracle/README.md:41-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L41-L46)
+
+### Health Check Endpoints
+`GET /health` returns operational signals suitable for production alerting. It returns 200 when healthy and 503 when critical conditions exist, such as unwritable state path, failed state persistence, or stale scoring.
+
+Important fields:
+- `ok`: overall health.
+- `epochMs`: configured epoch interval.
+- `uptimeSeconds`: process uptime.
+- `lastSuccessfulEpochMs` and `timeSinceLastEpochMs`: scoring recency.
+- `storeWritable` and `statePersisted`: storage health.
+- `commit`: reported git revision of the cloned code.
+- `externalFeed`: status of ERC-8004 external feed.
+- `paymentScan`: status of pull-based payment scanning.
+- `jobsFeed`: status of ERC-8183 job feed.
+
+**Section sources**
+- [oracle/README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L71-L147)
+
+### Monitoring Setup
+`GET /metrics` exposes Prometheus-format metrics. Operators should scrape this endpoint and monitor:
+- Epoch lifecycle counters.
+- Propose and finalize attempts and successes.
+- Attestation results.
+- Flag operations.
+- Rate limits.
+- Checker comparisons and divergences.
+- Proposal rejection count.
+- Evidence cache hit rates.
+- Payment scan canary failures.
+
+Recommended alerts:
+- `/health` returning 503.
+- Epoch failure counter increasing.
+- Attestation cooldown abuse spikes.
+- Payment scan canary failures.
+- Checker divergence activity.
+
+**Section sources**
+- [oracle/README.md:148-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L148-L182)
+- [oracle/README.md:783-796](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L796)
+
+### Fee Gating Configuration
+When `FEE_REGISTRY_ADDRESS` is set and the on-chain epoch fee is non-zero, the oracle gates scoring on fee coverage. Agents without coverage are skipped during the epoch run. In checker mode, `FEE_REGISTRY_ADDRESS` must be unset to avoid double-charging agents because fee charging is not idempotent across operators.
+
+Operational implications:
+- Gating is checked once per epoch.
+- Covered agents proceed to scoring.
+- Uncovered agents are logged and skipped.
+- Checker mode enforces no fee registry to prevent duplicate charges.
+
+**Section sources**
+- [oracle/index.js:505-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L505-L509)
+- [oracle/index.js:562-567](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L562-L567)
+- [oracle/index.js:96-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L96-L107)
+
+### External Trust Integration
+External trust comes from ERC-8004 identity and reputation registries. When `EXTERNAL_RPC`, `EXTERNAL_IDENTITY_ADDRESS`, and `EXTERNAL_REPUTATION_ADDRESS` are all set, linked agents receive an externalScore derived from recognized feedback tags. If any of these are unset, externalScore remains zero.
+
+Health reporting distinguishes three cases:
+- `externalFeed: disabled` when not configured.
+- `externalFeed: configured` when reachable.
+- `externalFeed: unreachable` when configured but RPC cannot be reached.
+- `externalChainId` reports the actual chain ID reached by the provider.
+
+**Section sources**
+- [oracle/index.js:57-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L57-L62)
+- [oracle/README.md:123-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L123-L139)
+
+### Checker Mode Operation
+Checker mode provides independent recomputation and divergence detection. It:
+- Recomputes every agent’s score.
+- Compares its result against the pending on-chain proposal.
+- Records divergences when disagreement exceeds tolerance.
+- Proposes only when no pending score exists.
+- Finalizes only when it agrees and the challenge window has elapsed.
+- Never finalizes a disputed score.
+- Never overwrites a disputed proposal.
+
+Startup validation:
+- Rejects invalid `DIVERGENCE_TOLERANCE`.
+- Refuses checker mode with `FEE_REGISTRY_ADDRESS`.
+- Warns if checker epoch cadence is too slow relative to the challenge window.
+
+Divergence endpoints:
+- `GET /divergence`: list recent divergences.
+- `GET /divergence/:didHash`: divergence for a specific agent.
+- Returns 404 on a primary because absence means “this oracle does not check,” not “checked and found nothing.”
+
+**Section sources**
+- [oracle/index.js:63-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L63-L72)
+- [oracle/index.js:87-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L87-L107)
+- [oracle/index.js:688-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L688-L768)
+- [oracle/README.md:492-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L492-L593)
+
+### Step-by-Step Deployment Instructions
+
+#### Prerequisites
+- Node.js runtime compatible with the oracle package.
+- Access to a blockchain RPC endpoint.
+- An oracle wallet with `ORACLE_ROLE` on `SigvaraReputation`.
+- For production, a reverse proxy terminating TLS.
+- For checker mode, a separate wallet, hardware, RPC provider, and state volume.
+- For fee gating, a deployed `SigvaraEpochFees` contract and funded agents.
+- For external trust, ERC-8004 registry addresses and a reachable RPC.
+
+#### Development Steps
+1. Copy `.env.example` to `.env` in the `oracle` directory.
+2. Configure `RPC_URL`, `ORACLE_PRIVATE_KEY`, `IDENTITY_ADDRESS`, and `REPUTATION_ADDRESS`.
+3. Install dependencies with `npm install`.
+4. Run the oracle with `node index.js`.
+5. Run tests with `node --test`.
+6. Deploy with `docker compose -f docker-compose.oracle.yml up -d`.
+
+**Section sources**
+- [oracle/README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L15-L30)
+- [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+
+#### Production Steps
+1. Prepare a bare VPS with Docker.
+2. Place `docker-compose.oracle.vps.yml` and `.env` in `/docker/sigvara-oracle`.
+3. Configure all required and recommended environment variables.
+4. Mount a persistent volume for `ORACLE_STATE_PATH`.
+5. Set `ORACLE_ADMIN_TOKEN` before exposing the service.
+6. Fund the oracle wallet with native gas.
+7. Grant `ORACLE_ROLE` on `SigvaraReputation`.
+8. Set `PAYMENT_VERIFICATION=required` and `PAYMENT_ASSET` for mainnet-like trust.
+9. Bond the oracle wallet in `SigvaraOracleBond` if `operatorBond` is set.
+10. Configure a reverse proxy using the example Caddy configuration.
+11. Scrape `/metrics` with Prometheus and alert on `/health`.
+
+**Section sources**
+- [docker-compose.oracle.vps.yml:1-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L71)
+- [oracle/README.md:783-796](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L796)
+- [oracle/Caddyfile.oracle.example:1-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L1-L144)
+
+#### Checker Mode Steps
+1. Create a separate wallet and fund it with SVR bond.
+2. Deposit bond on `SigvaraOracleBond`.
+3. Admit the checker wallet as an operator.
+4. Grant `ORACLE_ROLE` on `SigvaraReputation`.
+5. Set `ORACLE_MODE=checker`.
+6. Set a separate `ORACLE_PRIVATE_KEY`.
+7. Leave `FEE_REGISTRY_ADDRESS` unset.
+8. Set `EPOCH_HOURS` below half the challenge window.
+9. Use a different RPC provider and host.
+10. Mount a separate state volume.
+11. Deploy with `docker compose -f docker-compose.checker.yml up -d` or the VPS compose file.
+12. Monitor `/divergence` and configure a watcher if needed.
+
+**Section sources**
+- [oracle/README.md:519-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L519-L593)
+- [docker-compose.checker.yml:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
+- [docker-compose.checker.vps.yml:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml#L1-L72)
+
+### Security Considerations
+
+#### Private Key Management
+- `ORACLE_PRIVATE_KEY` controls on-chain writes and must be kept secret.
+- The key is loaded from the environment and used by the chain layer for propose/finalize transactions.
+- Do not log private keys.
+- Rotate keys through the protocol’s identity rotation process when applicable.
+- Keep checker and primary wallets separate.
+
+**Section sources**
+- [oracle/index.js:41-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L41-L44)
+- [oracle/index.js:96-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L96-L107)
+
+#### Network Configuration
+- Bind the oracle to `127.0.0.1` unless explicitly exposed through a reverse proxy.
+- Use a reverse proxy to terminate TLS and restrict public endpoints.
+- Ensure `X-Forwarded-For` is handled correctly so rate limiting works behind proxies.
+- Keep write endpoints like `/flag`, `/flag/resolve`, `/link`, and `/epoch` loopback-only.
+- Exclude `/metrics` from public proxy exposure if it reveals operator-specific telemetry.
+
+**Section sources**
+- [oracle/index.js:46-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L46-L47)
+- [oracle/README.md:41-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L41-L46)
+- [oracle/Caddyfile.oracle.example:37-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L130)
+
+#### Token and Credential Management
+- Use distinct bearer tokens for different integrations when configuring admin credentials.
+- Revoking a token means removing its environment variable and restarting the service.
+- Positive attestations with verified payments do not require a token; negative attestations do.
+- Avoid sharing a single admin token across services when revocation granularity matters.
+
+**Section sources**
+- [oracle/README.md:47-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L47-L68)
+- [oracle/README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
+
+## Dependency Analysis
+The oracle depends on:
+- Node.js runtime version specified in the package manifest.
+- `dotenv` for environment loading.
+- `ethers` for blockchain interaction.
+- Blockchain RPC endpoints for reading and writing protocol state.
+- Mounted volumes for persistent state.
+- Optional external RPC for ERC-8004 feedback.
+- Optional ERC-8183 job registry RPC.
+- Reverse proxy for TLS and public endpoint routing.
+- Prometheus or compatible tools for metrics scraping.
+
+```mermaid
+graph TB
+Package["@sigvara/oracle"]
+Runtime["Node.js >= 18"]
+DotEnv["dotenv"]
+Ethers["ethers"]
+RPC["Blockchain RPC"]
+ExternalRPC["External RPC"]
+JobsRPC["Jobs RPC"]
+Volume["Persistent Volume"]
+Proxy["Reverse Proxy"]
+Metrics["Prometheus"]
+Package --> Runtime
+Package --> DotEnv
+Package --> Ethers
+Ethers --> RPC
+Package --> ExternalRPC
+Package --> JobsRPC
+Package --> Volume
+Proxy --> Package
+Metrics --> Package
+```
+
+**Diagram sources**
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L20)
+- [oracle/index.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L21)
+- [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+
+**Section sources**
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L20)
+- [oracle/index.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L21)
+
+## Performance Considerations
+- Epoch reads are chunked to avoid releasing thousands of concurrent RPC calls at once.
+- ethers batches nearby calls into fewer JSON-RPC requests.
+- Payer score resolution is cached per epoch to reduce repeated chain reads.
+- Payment scanning uses backoff and pacing to respect RPC rate limits.
+- Evidence responses are cached to reduce expensive Merkle tree rebuilds.
+- Checker mode recomputation avoids unnecessary writes and focuses on comparison.
+- Health checks distinguish writable probe from actual persisted writes because large state files can fail after small probes pass.
+## Troubleshooting Guide
+
+### Health Check Returns 503
+Check:
+- Whether the state path is writable.
+- Whether the last state write succeeded.
+- Whether the last successful epoch occurred within two times the epoch interval.
+- Whether the commit reported by `/health` matches the expected deployment.
+
+**Section sources**
+- [oracle/README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L71-L147)
+
+### Attestation Errors
+Common statuses:
+- 200: accepted.
+- 402: payment did not check out.
+- 409: settlement already credited.
+- 429: cooldown active.
+- 502: RPC failure; retry.
+
+Verify:
+- `PAYMENT_VERIFICATION` setting.
+- `PAYMENT_ASSET` when verification is required.
+- Transaction hash validity.
+- Payer is not the agent or operator.
+- Confirmation requirements.
+
+**Section sources**
+- [oracle/README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
+
+### Checker Disagreements
+Investigate:
+- `DIVERGENCE_TOLERANCE` parsing and value.
+- Whether the checker epoch cadence is shorter than the challenge window.
+- Whether both operators have identical payment evidence.
+- Whether the proposal is still within the challenge window.
+- Whether the checker is configured without `FEE_REGISTRY_ADDRESS`.
+
+Use:
+- `GET /divergence` and `GET /divergence/:didHash`.
+- Compare evidence roots and payment events.
+- Review `/health` fields for external feed and payment scan status.
+
+**Section sources**
+- [oracle/index.js:87-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L87-L107)
+- [oracle/index.js:688-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L688-L768)
+- [oracle/README.md:492-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L492-L593)
+
+### Payment Scan Issues
+Check:
+- `PAYMENT_SCAN_ENABLED`.
+- `PAYMENT_ASSET`.
+- `PAYMENT_SCAN_CONFIRMATIONS`.
+- `PAYMENT_SCAN_PACE_MS`.
+- Canary verdict: passed, failed, or unavailable.
+- Whether both operators enable or disable scanning consistently.
+
+**Section sources**
+- [oracle/README.md:700-772](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L700-L772)
+
+## Conclusion
+The Sigvara oracle is a production-grade reputation computation service that integrates blockchain data, optional external trust feeds, and optional job registry observations. Correct deployment requires careful environment configuration, persistent state management, secure network exposure, and robust monitoring. Checker mode adds independent verification and divergence visibility, while fee gating and payment verification strengthen economic security. Operators should treat private keys, RPC endpoints, and admin tokens as sensitive assets and validate their deployment against the health and metrics surfaces before trusting the service in production.
+## Appendices
+
+### Quick Reference: Required Infrastructure
+- Blockchain RPC endpoint for the target chain.
+- Oracle wallet with `ORACLE_ROLE`.
+- Persistent volume for oracle state.
+- Reverse proxy with TLS for public endpoints.
+- Prometheus or compatible metrics scraper.
+- Optional: ERC-8004 RPC and registry addresses.
+- Optional: ERC-8183 job registry address and RPC.
+- Optional: `SigvaraEpochFees` contract for fee gating.
+
+**Section sources**
+- [oracle/README.md:783-796](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L796)
+- [oracle/index.js:505-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L505-L509)

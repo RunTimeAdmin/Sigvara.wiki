@@ -1,0 +1,449 @@
+# MCP Gated Tools
+
+<cite>
+**Referenced Files in This Document**
+- [server.mjs](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs)
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md)
+- [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
+- [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
+- [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
+- [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
+- [SECURITY_AND_MAINNET_READINESS_REVIEW.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+10. [Appendices](#appendices)
+
+## Introduction
+This document explains how to implement Model Context Protocol (MCP) gated tools using Sigvara’s reputation system. It covers the MCP server pattern shown in the example, the authentication flow based on Ed25519 challenge-response, reputation threshold enforcement, and session management. It also provides guidance for building custom MCP servers that gate tool access by agent reputation, plus security considerations, client integration patterns, scalability advice, and monitoring strategies.
+
+The example MCP server demonstrates a two-step handshake:
+- The server issues a signed challenge bound to an audience.
+- The client signs the challenge with its registered Ed25519 key and submits it along with a request for a restricted tool.
+- The server verifies the signature against the on-chain identity, checks that the agent is active, reads the matured reputation score, and enforces a configurable threshold before executing the tool.
+
+## Project Structure
+The relevant implementation lives in two places:
+- An example MCP server under `examples/mcp-gated-tool`.
+- The Sigvara SDK under `packages/sdk`, which implements the gate, verifier, challenge protocol, and types used by the server.
+
+```mermaid
+graph TB
+subgraph "Example MCP Server"
+S["examples/mcp-gated-tool/server.mjs"]
+R["examples/mcp-gated-tool/README.md"]
+end
+subgraph "Sigvara SDK"
+G["packages/sdk/src/gate.ts"]
+V["packages/sdk/src/verifier.ts"]
+C["packages/sdk/src/challenge.ts"]
+A["packages/sdk/src/agent.ts"]
+T["packages/sdk/src/types.ts"]
+end
+subgraph "On-Chain Layer"
+I["SigvaraIdentity"]
+RP["SigvaraReputation"]
+ST["SigvaraStaking"]
+end
+S --> G
+G --> V
+G --> C
+A --> C
+V --> I
+V --> RP
+V --> ST
+R -. guides .-> S
+```
+
+**Diagram sources**
+- [server.mjs:1-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L181)
+- [gate.ts:1-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L243)
+- [verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L265)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L168)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L83)
+- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L1-L77)
+- [README.md:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L1-L126)
+
+**Section sources**
+- [server.mjs:1-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L181)
+- [README.md:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L1-L126)
+
+## Core Components
+- MCP server example: Implements JSON-RPC over stdio, exposes tools, performs challenge-response, and gates access by reputation.
+- SigvaraGate: Issues challenges, tracks nonces, verifies signatures, checks agent status, reads matured scores, and enforces thresholds.
+- SigvaraVerifier: Reads identity, reputation, and staking state from the blockchain; verifies Ed25519 signatures against the registered public key.
+- Challenge module: Generates and parses v1/v2 challenge payloads, handles TTL, nonce, and audience binding.
+- Agent helper: Provides client-side helpers for generating keys, DID derivation, and signing challenges.
+- Types: Shared interfaces for contract addresses, agent status, reputation data, and challenge structures.
+
+Key responsibilities:
+- Authentication: Prove control of the on-chain DID via Ed25519 signature over a server-issued challenge.
+- Authorization: Enforce that the agent is active and meets the configured reputation threshold.
+- Replay protection: Use single-use nonces and audience binding to prevent replay and relay attacks.
+- Score semantics: Compare against the matured total score, not raw factors.
+
+**Section sources**
+- [server.mjs:43-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L181)
+- [gate.ts:1-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L243)
+- [verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L265)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L168)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L83)
+- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L1-L77)
+
+## Architecture Overview
+The gated tool architecture connects an MCP host, the example server, the Sigvara SDK, and the on-chain contracts.
+
+```mermaid
+sequenceDiagram
+participant Host as "MCP Host"
+participant Client as "Agent Client"
+participant Server as "MCP Server<br/>server.mjs"
+participant Gate as "SigvaraGate<br/>gate.ts"
+participant Verifier as "SigvaraVerifier<br/>verifier.ts"
+participant Identity as "SigvaraIdentity"
+participant Reputation as "SigvaraReputation"
+participant Staking as "SigvaraStaking"
+Host->>Server : "initialize"
+Server-->>Host : "capabilities + serverInfo"
+Client->>Server : "tools/call sigvara_challenge{did}"
+Server->>Gate : "challenge(did)"
+Gate-->>Server : "payload, nonce, expiresAt"
+Server-->>Client : "challenge payload"
+Client->>Client : "signChallenge(payload)"
+Client->>Server : "tools/call restricted_search{did, challenge, signature, query}"
+Server->>Gate : "admit(did, challenge, signature)"
+Gate->>Verifier : "verifySignature(did, payload, signature, ttl, audience)"
+Verifier->>Identity : "getIdentity(did)"
+Identity-->>Verifier : "ed25519PubKey, status"
+Verifier-->>Gate : "signature valid?"
+Gate->>Verifier : "isActive(did)"
+Verifier->>Identity : "isActive(didHash)"
+Identity-->>Verifier : "active?"
+Verifier-->>Gate : "active?"
+Gate->>Verifier : "getTotalScore(did)"
+Verifier->>Reputation : "getTotalScore(didHash)"
+Reputation-->>Verifier : "matured score"
+Verifier-->>Gate : "score"
+Gate-->>Server : "ok or refusal reason"
+Server-->>Client : "tool result or refusal"
+```
+
+**Diagram sources**
+- [server.mjs:107-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L107-L161)
+- [gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L177-L241)
+- [verifier.ts:118-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L118-L183)
+- [verifier.ts:67-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L67-L101)
+
+## Detailed Component Analysis
+
+### MCP Server Pattern
+The example server:
+- Exposes `initialize` and `tools/list`.
+- Implements `sigvara_challenge`: returns a challenge payload bound to the caller’s DID and the server’s audience.
+- Implements `restricted_search`: validates that the submitted challenge matches one issued by this server, consumes the nonce, calls `gate.admit`, and only executes the tool if admitted.
+- Returns structured refusals with actionable reasons.
+
+Configuration:
+- Threshold from environment (`SIGVARA_THRESHOLD`).
+- Audience from environment (`SIGVARA_AUDIENCE`) to bind responses to this deployment.
+- Chain ID and RPC URL from environment.
+
+Session management:
+- In-memory map of outstanding challenges keyed by DID.
+- Single-use per challenge; removed after admission attempt.
+
+```mermaid
+flowchart TD
+Start(["Request received"]) --> Method{"Method?"}
+Method --> |initialize| Init["Return capabilities"]
+Method --> |tools/list| List["Return TOOLS"]
+Method --> |tools/call| Call["Dispatch by tool name"]
+Call --> Challenge{"Tool = sigvara_challenge?"}
+Challenge --> |Yes| Issue["Issue challenge via gate.challenge()<br/>Store outstanding"]
+Challenge --> |No| Restricted{"Tool = restricted_search?"}
+Restricted --> |Yes| Validate["Validate challenge matches issued<br/>Consume nonce"]
+Validate --> Admit["gate.admit(did, challenge, signature)"]
+Admit --> Decision{"Admitted?"}
+Decision --> |No| Refuse["Return structured refusal"]
+Decision --> |Yes| Execute["Execute tool logic"]
+Execute --> Result["Return result"]
+Refuse --> End(["Response sent"])
+Result --> End
+Challenge --> |No| Unknown["Unknown tool error"]
+Init --> End
+List --> End
+Unknown --> End
+```
+
+**Diagram sources**
+- [server.mjs:63-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L63-L161)
+
+**Section sources**
+- [server.mjs:43-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L181)
+- [README.md:39-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L39-L48)
+
+### SigvaraGate
+Responsibilities:
+- Generate challenges with TTL and audience.
+- Track nonces with optional distributed store support.
+- Verify signatures through SigvaraVerifier.
+- Check agent activity and read matured score.
+- Enforce threshold and return detailed refusal reasons.
+
+Important behaviors:
+- Nonce consumption prefers atomic `consume` when available; otherwise uses in-process lock to avoid double-spend within a process.
+- Signature verification order prevents unauthenticated callers from triggering chain reads.
+- Uses matured total score to match on-chain `meetsThreshold` semantics.
+
+```mermaid
+classDiagram
+class SigvaraGate {
+-verifier : SigvaraVerifier
+-nonces : NonceStore
+-ttl : number
+-inFlight : Set<string>
++threshold : number
++audience : string
++challenge(did) Challenge
++admit(did, challenge, signature) AdmitResult
+-consumeNonce(nonce, expiresAt, nowSeconds) boolean
+}
+class NonceStore {
+<<interface>>
++seen(nonce) boolean
++add(nonce, expiresAt) void
++prune(nowSeconds) void
++consume(nonce, expiresAt) boolean
+}
+class MemoryNonceStore {
+-spent : Map<string, number>
++seen(nonce) boolean
++add(nonce, expiresAt) void
++prune(nowSeconds) void
++consume(nonce, expiresAt) boolean
+}
+SigvaraGate --> NonceStore : "uses"
+MemoryNonceStore ..|> NonceStore
+```
+
+**Diagram sources**
+- [gate.ts:44-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L44-L124)
+- [gate.ts:126-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L126-L241)
+
+**Section sources**
+- [gate.ts:1-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L243)
+
+### SigvaraVerifier
+Responsibilities:
+- Resolve agent identity and Ed25519 public key.
+- Verify challenge signatures with strict bounds checking.
+- Query reputation and staking contracts.
+- Provide convenience methods like `isActive`, `getTotalScore`, and `meetsThreshold`.
+
+Security notes:
+- Validates signature length before decoding to avoid expensive operations on malformed input.
+- Rejects legacy v1 payloads when audience is required.
+- Treats malformed inputs as failures rather than exceptions.
+
+```mermaid
+flowchart TD
+Entry(["verifySignature(did, payload, sig, ttl, audience)"]) --> Parse["parseChallengePayload()"]
+Parse --> DidCheck{"parsed.did == did?"}
+DidCheck --> |No| Fail["return false"]
+DidCheck --> |Yes| AudCheck{"Audience required?"}
+AudCheck --> |Yes| VersionCheck{"version == 2 && aud == expected?"}
+VersionCheck --> |No| Fail
+VersionCheck --> |Yes| Expired["isChallengeExpired(payload, ttl)"]
+Expired --> |Yes| Fail
+Expired --> |No| LenCheck{"sig length in [64,88]?"}
+LenCheck --> |No| Fail
+LenCheck --> ReadID["getIdentity(did)"]
+ReadID --> ValidID{"registeredAt > 0 && pubKey != 0x0...?"}
+ValidID --> |No| Fail
+ValidID --> Verify["verifyChallenge(payload, sig, pubKey)"]
+Verify --> Exit(["boolean"])
+Fail --> Exit
+```
+
+**Diagram sources**
+- [verifier.ts:118-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L118-L183)
+- [challenge.ts:89-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L89-L149)
+
+**Section sources**
+- [verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L265)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L168)
+
+### Challenge Protocol
+- v2 payloads include prover DID, audience, nonce, and timestamp, separated by newlines to avoid ambiguity with colon-bearing fields.
+- TTL controls freshness; expiration is checked against the signed timestamp plus gate TTL.
+- Audience binding prevents relay attacks across verifiers.
+
+```mermaid
+flowchart TD
+Gen["generateChallenge(proverDid, audience, ttl)"] --> Fields["Build lines:<br/>V2 header<br/>did<br/>aud<br/>nonce<br/>ts"]
+Fields --> Join["Join with newlines"]
+Join --> Return["Return Challenge object"]
+Parse["parseChallengePayload(payload)"] --> Detect{"Starts with V2?"}
+Detect --> |Yes| Split["Split by newline"]
+Split --> Validate["Validate fields and types"]
+Validate --> Parsed["Return ParsedChallenge"]
+Detect --> |No| Fallback["Parse v1 format"]
+```
+
+**Diagram sources**
+- [challenge.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L43-L68)
+- [challenge.ts:89-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L89-L136)
+
+**Section sources**
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L168)
+
+### Client-Side Integration Patterns
+Use the SDK’s agent helper to:
+- Generate an Ed25519 keypair and derive DID values.
+- Issue challenges to peers or sign challenges received from servers.
+- Integrate with MCP clients by calling the server’s `sigvara_challenge` tool first, then submitting the signed response to the gated tool.
+
+```mermaid
+sequenceDiagram
+participant App as "Your Application"
+participant Agent as "SigvaraAgent"
+participant Server as "MCP Server"
+App->>Agent : "generate({agentAddress, chainId})"
+App->>Server : "tools/call sigvara_challenge{did}"
+Server-->>App : "challenge payload"
+App->>Agent : "signChallenge(payload)"
+App->>Server : "tools/call restricted_search{did, challenge, signature, query}"
+Server-->>App : "result or refusal"
+```
+
+**Diagram sources**
+- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L82)
+- [server.mjs:121-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L121-L155)
+
+**Section sources**
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L83)
+- [server.mjs:121-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L121-L155)
+
+## Dependency Analysis
+High-level dependencies:
+- The MCP server depends on `SigvaraGate`.
+- `SigvaraGate` depends on `SigvaraVerifier` and a `NonceStore`.
+- `SigvaraVerifier` depends on Ethereum provider and ABI-wrapped contracts for identity, reputation, and staking.
+- Challenge utilities are shared between server and client flows.
+
+```mermaid
+graph LR
+Server["server.mjs"] --> Gate["gate.ts"]
+Gate --> Verifier["verifier.ts"]
+Gate --> Challenge["challenge.ts"]
+Verifier --> Contracts["Identity / Reputation / Staking"]
+Client["agent.ts"] --> Challenge
+```
+
+**Diagram sources**
+- [server.mjs:26-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L26-L58)
+- [gate.ts:1-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L124)
+- [verifier.ts:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L41)
+- [challenge.ts:1-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L68)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L83)
+
+**Section sources**
+- [server.mjs:26-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L26-L58)
+- [gate.ts:1-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L124)
+- [verifier.ts:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L41)
+
+## Performance Considerations
+- Prefer minimal chain reads: use `getTotalScore` instead of full reputation breakdown when only thresholding.
+- Use a distributed nonce store (e.g., Redis) for multi-instance deployments to ensure single-use semantics across processes.
+- Prune expired nonces opportunistically; the memory store prunes from the oldest entries efficiently.
+- Cache provider and contract instances where appropriate; the verifier already lazily instantiates contracts.
+- For high-throughput MCP environments:
+  - Rate-limit challenge issuance and admission attempts.
+  - Batch tool executions after successful admission within a short-lived session token.
+  - Monitor RPC latency and back off on errors.
+  - Consider local caching of `isActive` and `getTotalScore` with bounded TTLs, but always re-check at admission boundaries.
+## Troubleshooting Guide
+Common refusal reasons and remediation:
+- `bad_proof`: Signature does not verify against the registered Ed25519 key, or was issued for a different agent, audience, or challenge. Ensure the client signs the exact payload returned by `sigvara_challenge` and that the server’s audience matches the configuration.
+- `replayed`: The same challenge has already been consumed. Request a fresh challenge.
+- `not_active`: The agent is not Active (unbonded, suspended, or slashed). Deposit minimum stake or address slashing status.
+- `below_threshold`: The agent is active and authenticated but its matured score is below the configured threshold. Increase reputation by earning payments and attestations.
+
+Operational tips:
+- Log structured refusal reasons and scores for diagnostics.
+- Validate environment variables: threshold, audience, RPC URL, chain ID.
+- Inspect on-chain state via the verifier’s methods to confirm identity status and score.
+
+**Section sources**
+- [server.mjs:93-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L93-L105)
+- [gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L42)
+- [README.md:95-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L95-L107)
+
+## Conclusion
+The MCP gated tool pattern combines strong authentication with economic accountability. By requiring agents to prove control of an on-chain identity and meet a maturity-aware reputation threshold, servers can refuse low-standing callers without maintaining allowlists. The SDK provides robust primitives for challenge-response, nonce management, and on-chain verification. Production deployments should harden replay protection with distributed nonces, enforce audience binding, validate all inputs, and monitor usage patterns to detect anomalies and maintain service quality.
+## Appendices
+
+### Step-by-Step: Creating a Custom MCP Server
+1. Initialize your MCP server with JSON-RPC over stdio.
+2. Import `SigvaraGate` from the SDK.
+3. Configure:
+   - `rpcUrl`, `chainId`, and contract addresses for identity, reputation, and staking.
+   - `threshold` from environment.
+   - `audience` as a stable identifier for your deployment.
+4. Implement `sigvara_challenge`:
+   - Accept `did`.
+   - Call `gate.challenge(did)` and store the challenge keyed by DID.
+   - Return the payload, expiry, and audience.
+5. Implement your gated tool (e.g., `restricted_search`):
+   - Require `did`, `challenge`, `signature`, and your tool parameters.
+   - Verify the submitted challenge matches the one you issued.
+   - Consume the nonce and call `gate.admit`.
+   - If admitted, execute the tool; otherwise return a structured refusal.
+6. Handle unknown tools and methods with proper JSON-RPC errors.
+7. Run and test via terminal or MCP host.
+
+**Section sources**
+- [server.mjs:43-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L181)
+- [README.md:39-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L39-L48)
+
+### Security Considerations
+- Always bind challenges to an audience to prevent relay attacks.
+- Never trust wrapper fields for nonce or expiry; parse and validate the signed payload.
+- Enforce signature length bounds before decoding.
+- Reject legacy v1 payloads when audience is required.
+- Use a distributed nonce store for fleet deployments.
+- Validate all inputs and treat malformed data as failures.
+- Gate on matured score to align with on-chain semantics.
+
+**Section sources**
+- [gate.ts:14-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L14-L42)
+- [verifier.ts:118-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L118-L183)
+- [challenge.ts:21-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L21-L41)
+
+### Reputation Threshold Guidance
+- Understand what numbers mean today: current deployment caps reachable scores due to external trust and propagation being zero.
+- Choose thresholds aligned with the intended risk profile; very high thresholds may refuse everyone.
+- Remember that new agents start with no score and must build standing through verified payments and attestations.
+
+**Section sources**
+- [README.md:74-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L74-L93)
+- [reputation-model.md:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L17)
+- [reputation-model.md:275-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L275-L303)
+
+### Monitoring Strategies
+- Track admission decisions and refusal reasons.
+- Measure latency of challenge issuance, signature verification, and chain reads.
+- Alert on spikes in `bad_proof` or `replayed` to detect misuse.
+- Monitor RPC health and backoff behavior.
+- Correlate gated tool usage with on-chain reputation changes over epochs.

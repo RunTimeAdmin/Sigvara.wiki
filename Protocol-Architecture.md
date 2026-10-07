@@ -1,0 +1,407 @@
+# Protocol Architecture
+
+<cite>
+**Referenced Files in This Document**
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
+- [architecture.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md)
+- [whitepaper.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md)
+- [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
+- [payment-backed-attestations.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md)
+- [0001-erc8004-as-identity-layer.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md)
+- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
+- [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [index.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js)
+- [index.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+
+## Introduction
+Sigvara is a computed-reputation and staked-slashing layer built on top of ERC-8004 identity and feedback registries. It turns on-chain payment history, verified outcomes, community flags, and external trust into a normalized reputation score, then enforces economic accountability through bonds and slashing. The oracle computes scores off-chain and publishes them to `SigvaraReputation`, where they are subject to a challenge window before finalization. Agents register with a deterministic DID, post stake, and become slashable only after bonding. Consumers gate access using the matured score, while CounterAudit and watchdog scanners feed positive and negative signals into the system.
+
+This document explains how identity management, reputation scoring, and staking/slashing interact; how payment attestations flow through the oracle to final scores; the trust model and security assumptions; ERC-8004 integration and DID methodology; component interactions between smart contracts, oracle services, and client applications; the optimistic scoring model with challenge windows; the bonded operator system; technology stack decisions; trade-offs; and scalability considerations.
+
+**Section sources**
+- [README.md:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L19)
+- [whitepaper.md:10-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L10-L29)
+
+## Project Structure
+The repository separates protocol logic, documentation, oracle implementation, SDK, deployment scripts, tests, and site assets:
+
+- Contracts under `src/` implement identity, reputation, staking, and oracle-bond accounting.
+- Documentation under `docs/` describes architecture, reputation model, payment-backed attestations, ERC-8004 adoption, tokenomics, and readiness reviews.
+- The oracle service under `oracle/` implements epoch computation, payment scanning, evidence Merkle roots, checker mode, and HTTP endpoints.
+- The TypeScript SDK under `packages/sdk/` exposes agent registration, challenge-response verification, staking helpers, gates, and DID utilities.
+- Scripts under `script/` deploy and upgrade UUPS proxies; tests cover unit, fuzz, invariant, E2E, and fork scenarios.
+
+```mermaid
+graph TB
+subgraph "Contracts"
+ID["SigvaraIdentity"]
+REP["SigvaraReputation"]
+STK["SigvaraStaking"]
+OB["SigvaraOracleBond"]
+end
+subgraph "Off-chain"
+ORA["Oracle Service<br/>epoch + scoring + scan"]
+CA["CounterAudit"]
+WD["Watchdog Scanners"]
+SDK["SDK / Client Apps"]
+end
+CA --> |"Attestations"| ORA
+WD --> |"Flags"| ORA
+ORA --> |"Propose/Finalize"| REP
+STK --> |"Slash/Zero Score"| REP
+ID --> |"Agent Status + DID"| ORA
+ID --> |"Status Checks"| STK
+OB --> |"Operator Bond Check"| REP
+SDK --> |"Read Scores + Verify Evidence"| REP
+```
+
+**Diagram sources**
+- [SigvaraIdentity.sol:20-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L20-L30)
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
+- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L30-L43)
+- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L11-L33)
+- [index.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L21)
+
+**Section sources**
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L121)
+- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
+
+## Core Components
+- **SigvaraIdentity**: Stores agent DIDs, operators, Ed25519 public keys, status transitions, transfer offers, and slash-suspension locks. It derives `didHash` deterministically from chain ID and agent address, and gates activation on minimum stake via a stake view.
+- **SigvaraReputation**: Stores six-factor reputation data, pending proposals, evidence roots, maturity state, and threshold checks. It enforces factor caps, requires scorable agents, supports optimistic proposal/finalize, committee rejection, and slash-triggered zeroing.
+- **SigvaraStaking**: Manages agent bonds, unbonding queues, slash initiation/dispute/resolution/execution, and proceeds distribution. It suspends agents during challenges and zeroes reputation on slash execution.
+- **SigvaraOracleBond**: Manages oracle operator performance bonds, admission, exit cooldowns, partial slashing, and active-operator checks used by reputation to gate proposers.
+- **Oracle Service**: Computes epochs, scans payments, aggregates factors, builds Merkle evidence roots, proposes or finalizes scores, and runs checker mode for divergence detection.
+- **SDK**: Provides agent registration, challenge-response flows, stake deposit helpers, reputation gating, DID parsing/formatting, and cryptographic key utilities.
+
+**Section sources**
+- [SigvaraIdentity.sol:20-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L20-L104)
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
+- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L30-L43)
+- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L11-L33)
+- [index.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L21)
+- [index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
+
+## Architecture Overview
+The high-level signal topology connects signal sources to ERC-8004 registries, Sigvara’s trust layer, and consumers:
+
+```mermaid
+graph TB
+subgraph "Signal Sources"
+CA["CounterAudit<br/>work-outcome attestations"]
+WD["Watchdog scanners<br/>rug / abuse flags"]
+end
+subgraph "ERC-8004 Identity + Feedback"
+EID["Identity Registry<br/>agent identity"]
+EREP["Reputation Registry<br/>raw feedback"]
+end
+subgraph "Sigvara Trust Layer"
+ORA["Reputation Oracle<br/>computes the score"]
+REP["SigvaraReputation<br/>computed-score anchor"]
+STK["SigvaraStaking<br/>bonds + slashing"]
+end
+CONS["SDK · Consumers · On-chain Readers"]
+CA --> |"success / fail"| ORA
+WD --> |"flags"| ORA
+EID --> |"identity + age"| ORA
+EREP --> |"feedback to externalScore"| ORA
+ORA --> |"propose / finalize"| REP
+STK --> |"slash · zero score"| REP
+CA --> |"giveFeedback"| EREP
+REP --> |"getTotalScore · meetsThreshold"| CONS
+```
+
+**Diagram sources**
+- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
+- [README.md:76-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L76-L104)
+
+The oracle recomputes every factor each epoch from observable data: payment-backed attestations, on-chain payment scans, watchdog flags, ERC-8004 feedback, counterparty standing, and tenure. Proposed scores carry a Merkle root over the evidence set; after a challenge window, anyone may finalize. Slashing zeroes reputation and marks the agent terminal.
+
+**Section sources**
+- [architecture.md:42-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L90)
+- [README.md:198-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L198-L219)
+
+## Detailed Component Analysis
+
+### Identity Management and DID Methodology
+SigvaraIdentity anchors agent identities on-chain with a deterministic DID derived from chain ID and agent address. Registration requires proof of control by the agent address, stores an Ed25519 public key for agent-to-agent authentication, and sets status to `PendingBond`. Activation occurs when stake reaches `minimumStake`; slashing is terminal. Operator transfers are two-step and blocked while a slash is pending. Slash-suspension locks prevent self-reinstatement mid-challenge.
+
+```mermaid
+stateDiagram-v2
+[*] --> PendingBond : "registerAgent()"
+PendingBond --> Active : "depositStake() ≥ minimumStake"
+Active --> Suspended : "operator.updateStatus() or initiateSlash()"
+Suspended --> Active : "operator.updateStatus() or resolveDispute(false)"
+Active --> Slashed : "executeSlash()"
+Suspended --> Slashed : "executeSlash()"
+Slashed --> [*] : "terminal"
+```
+
+**Diagram sources**
+- [README.md:170-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L170-L195)
+- [SigvaraIdentity.sol:45-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L45-L62)
+
+DID format: `did:sigvara:<chainId>:<agentAddress>`. The hash is derived trustlessly on-chain at registration, enabling off-chain reconstruction without querying contract state. A W3C-compliant DID Document can be resolved off-chain, including Ed25519 verification methods and controller bindings.
+
+**Section sources**
+- [README.md:125-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L125-L167)
+- [SigvaraIdentity.sol:229-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L229-L309)
+- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L60)
+
+### Reputation Scoring and Optimistic Model
+SigvaraReputation stores six capped factors summing to 100: fee activity, success rate, tenure, external trust, community, and propagation. The oracle proposes a score with an evidence Merkle root; a challenge window allows committee rejection. Finalization is permissionless and applies maturity so earned scores climb toward spendability over time. Falls apply immediately. Slash execution zeroes all factors and clears pending proposals.
+
+```mermaid
+sequenceDiagram
+participant UC as "User / Counterparty"
+participant ORA as "Oracle Network"
+participant REP as "SigvaraReputation"
+participant CM as "Slashing Committee"
+UC->>ORA : "Attestation + settlement tx"
+ORA->>ORA : "Verify transfer, take payer from log"
+ORA->>ORA : "Epoch aggregation + Merkle root"
+ORA->>REP : "proposeReputation(didHash, data, evidenceRoot)"
+REP-->>ORA : "ScoreProposed(proposedAt)"
+Note over REP : "Challenge window open"
+alt "Committee rejects during window"
+CM->>REP : "rejectReputation(didHash)"
+REP-->>CM : "ScoreRejected(didHash)"
+else "Window elapses unchallenged"
+UC->>REP : "finalizeReputation(didHash)"
+REP-->>UC : "ReputationUpdated(totalScore)"
+end
+```
+
+**Diagram sources**
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L325-L364)
+- [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L450)
+
+Maturity prevents farm-and-cash-out: a new score becomes spendable gradually, while drops are immediate. Transferring an agent restarts maturity. Threshold checks use the matured score.
+
+**Section sources**
+- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L222-L257)
+- [SigvaraReputation.sol:573-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L573-L627)
+
+### Payment-Backed Attestations and Evidence Roots
+Attestations must cite a settled payment transaction when verification is required. The oracle reads the payer from the transfer log, refuses self-payments, caps per-payer contributions, and records settlement timestamps from blocks. Each proposal commits to a Merkle root over the evidence leaves; the oracle serves leaves publicly so verifiers can rebuild the root and compare it against the contract.
+
+```mermaid
+flowchart TD
+Start(["Attestation Received"]) --> VerifyTx["Fetch receipt and verify Transfer to agent"]
+VerifyTx --> PayerCheck{"Payer is agent/operator?"}
+PayerCheck --> |Yes| RejectSelf["Reject self-payment"]
+PayerCheck --> |No| Dedupe["Check settlement already credited"]
+Dedupe --> |Used| RejectDup["Reject duplicate"]
+Dedupe --> |Unused| Credit["Credit payment event with block timestamp"]
+Credit --> Decay["Apply decay weights per half-life"]
+Decay --> Cap["Apply per-payer cap"]
+Cap --> Root["Compute Merkle root over evidence"]
+Root --> Propose["Propose score + evidenceRoot"]
+```
+
+**Diagram sources**
+- [payment-backed-attestations.md:24-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L71)
+- [payment-backed-attestations.md:183-240](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L183-L240)
+- [SigvaraReputation.sol:630-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L630-L644)
+
+**Section sources**
+- [payment-backed-attestations.md:24-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L71)
+- [payment-backed-attestations.md:118-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L118-L154)
+- [payment-backed-attestations.md:183-240](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L183-L240)
+
+### Staking, Slashing, and Economic Incentives
+SigvaraStaking holds agent collateral, enforces unbonding periods, and manages slash lifecycle: initiation, suspension, dispute freezing, resolution, and execution. Execution burns 50% of the bond, distributes 25% to the victim and 25% to the reporter, marks the agent `Slashed`, and zeros reputation. Disputes freeze the bond; unresolved disputes expire after a fixed period. Withdrawals remain slashable until claimed.
+
+```mermaid
+sequenceDiagram
+participant V as "Victim"
+participant CM as "Slashing Committee"
+participant ST as "SigvaraStaking"
+participant ID as "SigvaraIdentity"
+participant REP as "SigvaraReputation"
+V->>CM : "Report agent + evidence"
+CM->>ST : "initiateSlash(didHash, victim, evidenceHash)"
+ST->>ID : "updateStatus(Suspended)"
+Note over ST : "7-day challenge begins"
+alt "Operator disputes within window"
+Op->>ST : "disputeSlash(didHash)"
+Note over ST : "Proposal → Disputed. Bond frozen."
+CM->>ST : "resolveDispute(didHash, uphold)"
+else "Challenge elapses undisputed"
+Anyone->>ST : "executeSlash(didHash)"
+ST->>ID : "updateStatus(Slashed)"
+ST->>REP : "zeroReputation(didHash)"
+ST-->>Burn : "50% burned"
+ST-->>Victim : "25% to victim"
+ST-->>Reporter : "25% to reporter"
+end
+```
+
+**Diagram sources**
+- [README.md:229-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L229-L257)
+- [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L405-L591)
+
+**Section sources**
+- [whitepaper.md:107-133](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L107-L133)
+- [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L405-L591)
+
+### Bonded Oracle Operators and Checker Mode
+SigvaraOracleBond tracks operator performance bonds, admission, exit cooldowns, and partial slashing. When configured in SigvaraReputation, only admitted, bonded operators may propose scores. A second operator runs in checker mode: it recomputes scores independently, compares against the primary’s pending proposal, records divergences, proposes only into empty slots, and finalizes only when it agrees and the window has elapsed.
+
+```mermaid
+classDiagram
+class SigvaraOracleBond {
++depositBond(amount)
++admit(operator)
++initiateUnbond()
++withdrawBond()
++removeOperator(operator)
++slash(operator, amount)
++isActiveOperator(address) bool
+}
+class SigvaraReputation {
++proposeReputation(...)
++proposeIfEmpty(...)
++finalizeReputation(...)
++setOperatorBond(address)
++verifyEvidence(...)
+}
+SigvaraReputation --> SigvaraOracleBond : "checks isActiveOperator"
+```
+
+**Diagram sources**
+- [SigvaraOracleBond.sol:136-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L136-L261)
+- [SigvaraReputation.sol:333-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L333-L362)
+
+**Section sources**
+- [whitepaper.md:241-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L241-L293)
+- [index.js:63-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L63-L107)
+- [index.js:682-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L682-L767)
+
+### ERC-8004 Integration and External Trust
+Sigvara adopted ERC-8004 as the canonical identity layer. The `did:sigvara` method is deprecated in favor of ERC-8004 agent IDs, while Sigvara retains computed reputation and staking. The oracle reads ERC-8004 feedback for linked agents to compute `externalScore`, excluding CounterAudit tags to avoid double counting. Until counterparties hold ERC-8004 standing, propagation remains zero network-wide, capping reachable scores accordingly.
+
+**Section sources**
+- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L60)
+- [architecture.md:60-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L60-L74)
+- [reputation-model.md:131-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L131-L149)
+- [reputation-model.md:163-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L163-L220)
+
+### Agent-to-Agent Authentication Flow
+Agents authenticate using Ed25519 challenge-response. The verifier issues a challenge bound to the agent’s DID, nonce, and timestamp; the prover signs with its private key; the verifier resolves the public key from SigvaraIdentity, verifies the signature, and checks whether the agent meets a reputation threshold.
+
+```mermaid
+sequenceDiagram
+participant A as "Agent A"
+participant B as "Agent B"
+participant ID as "SigvaraIdentity"
+participant REP as "SigvaraReputation"
+A->>B : "Request action"
+B->>A : "Challenge payload"
+A->>A : "Sign with Ed25519"
+A->>B : "{ did, signature }"
+B->>ID : "getIdentity(didHash)"
+ID-->>B : "{ ed25519PubKey, status : Active }"
+B->>REP : "meetsThreshold(didHash, threshold)"
+REP-->>B : "true / false"
+alt "Valid signature + threshold met"
+B-->>A : "Action permitted"
+else
+B-->>A : "Rejected"
+end
+```
+
+**Diagram sources**
+- [README.md:300-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L300-L323)
+- [SigvaraIdentity.sol:547-554](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L547-L554)
+- [SigvaraReputation.sol:661-663](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L661-L663)
+
+**Section sources**
+- [README.md:300-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L300-L323)
+
+## Dependency Analysis
+Contract dependencies form a directed graph where identity and reputation are central, staking interacts with both, and oracle bonds gate proposers:
+
+```mermaid
+graph TB
+ID["SigvaraIdentity"]
+REP["SigvaraReputation"]
+STK["SigvaraStaking"]
+OB["SigvaraOracleBond"]
+ORA["Oracle Service"]
+SDK["SDK / Clients"]
+ORA --> REP
+STK --> ID
+STK --> REP
+REP --> ID
+REP --> OB
+SDK --> REP
+SDK --> ID
+```
+
+**Diagram sources**
+- [SigvaraIdentity.sol:10-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L10-L18)
+- [SigvaraReputation.sol:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L10-L20)
+- [SigvaraStaking.sol:11-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L11-L28)
+- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L11-L33)
+
+Coupling is intentional:
+- Reputation depends on identity to validate scorable agents and on oracle bonds to gate proposers.
+- Staking depends on identity for status transitions and on reputation to zero scores on slash.
+- Oracle bonds provide a separate accounting path for operator performance, independent of agent stakes.
+
+Potential circularities are avoided by using minimal interfaces (e.g., `IStakeView`, `IOperatorSet`, `IReputationZero`) rather than full imports where possible.
+
+**Section sources**
+- [SigvaraIdentity.sol:10-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L10-L18)
+- [SigvaraReputation.sol:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L10-L20)
+- [SigvaraStaking.sol:11-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L11-L28)
+
+## Performance Considerations
+- **Epoch batching**: The oracle batches phase-one reads and guard reads in chunks to avoid RPC bursts while preserving order and minimizing round trips.
+- **Concurrent payer score resolution**: Unique payers’ scores are fetched concurrently using ethers batch calls, reducing latency significantly.
+- **State persistence**: Attestations, flags, links, payment events, and scan checkpoints are persisted atomically to survive restarts and resume scans.
+- **Maturity extrapolation**: Maturity accrues on read, so outages do not indefinitely delay honest agents below their earned score.
+- **Gas and storage layout**: Contracts append storage fields carefully to preserve proxy compatibility; linear scans were replaced with constant-time swap-and-pop indexing for operator agent lists.
+- **Scalability limits**: Unbounded operator agent lists require paging; large agent sets benefit from chunked processing and provider-specific backoff.
+
+**Section sources**
+- [index.js:511-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L511-L547)
+- [index.js:201-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L201-L235)
+- [index.js:332-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L332-L450)
+- [SigvaraIdentity.sol:458-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L458-L504)
+- [SigvaraReputation.sol:573-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L573-L627)
+
+## Troubleshooting Guide
+Common operational issues and mitigations:
+
+- **RPC failures during attestations**: Treated as transient errors; not counted as rejected attestations. Retries are handled by backoff utilities.
+- **Payment scan canary failures**: If a known settlement is not found by the same filter, the range is marked unverified rather than quiet, prompting investigation.
+- **Checker divergence**: Divergences are recorded with factor-level details, evidence roots, and comparison URLs; the watcher escalates while the challenge window remains open.
+- **Finalization race conditions**: If another party finalizes first, the oracle detects the slot is gone and continues proposing fresh scores.
+- **Slash dispute freezes**: Disputes freeze bonds; if the committee does not resolve, anyone may expire the dispute after the fixed period to unfreeze.
+- **Operator bond demotion**: If slashing drops an active operator below `bondAmount`, it is demoted and must top up and be re-admitted.
+
+**Section sources**
+- [payment-backed-attestations.md:105-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L105-L117)
+- [index.js:292-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L292-L330)
+- [index.js:741-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L741-L767)
+- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L455-L506)
+- [SigvaraOracleBond.sol:235-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L235-L261)
+
+## Conclusion
+Sigvara’s architecture combines ERC-8004 identity, payment-verified attestations, and a six-factor reputation model with a challenge-window-based optimistic scoring process. Bonds and slashing provide economic accountability, while oracle bonds secure operator behavior. The system balances decentralization and practicality: computation is off-chain but checkable via Merkle commitments; finalization is permissionless; and multiple roles and timers constrain misuse. Trade-offs include current reliance on a single primary oracle writer, tolerance for minor arithmetic drift, and the need for broader ERC-8004 adoption to unlock external trust and propagation. With continued testing, audits, and multi-party operator participation, the design aims to make agent reputation legible, costly to falsify, and useful for real-world gating decisions.

@@ -1,0 +1,663 @@
+# Reputation System
+
+<cite>
+**Referenced Files in This Document**   
+- [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
+- [architecture.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md)
+- [payment-backed-attestations.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [merkle.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js)
+- [payments.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js)
+- [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
+- [index.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js)
+- [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+
+## Introduction
+This document explains Sigvara’s reputation system: how six factors are measured, normalized, and committed on-chain; how evidence is verified through a Merkle tree; how disputes are challenged; and how maturity, decay, and anti-sybil controls prevent farm-and-cash-out attacks. It is intended for both implementers and consumers who need to understand what a score means, how it is computed, and how to validate or gate on it.
+
+The system separates computation from storage: the oracle network computes scores off-chain and proposes them to `SigvaraReputation`, which stores finalized scores, pending proposals, evidence roots, and maturity state. Consumers read spendable scores via `getTotalScore` or threshold checks via `meetsThreshold`.
+
+**Section sources**
+- [reputation-model.md:1-4](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L4)
+- [architecture.md:3-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L3-L8)
+
+## Project Structure
+At a high level, the reputation system spans documentation, Solidity contracts, an Oracle service, and an SDK used by consumers:
+
+- Documentation defines the model, architecture, and payment-backed attestation rules.
+- The Solidity contract stores scores, pending proposals, evidence roots, and maturity.
+- The Oracle service reads chain data, normalizes external feedback, computes scores, builds Merkle proofs, and proposes results.
+- The SDK provides challenge-response utilities for authentication flows that may gate access based on reputation.
+
+```mermaid
+graph TB
+subgraph "Documentation"
+RM["Reputation Model"]
+ARCH["Architecture"]
+PAYDOC["Payment-Backed Attestations"]
+end
+subgraph "On-chain"
+REP["SigvaraReputation.sol"]
+end
+subgraph "Oracle Service"
+IDX["index.js"]
+SCOR["scoring.js"]
+PMT["payments.js"]
+EXT["external.js"]
+MRK["merkle.js"]
+end
+subgraph "SDK"
+CHAL["challenge.ts"]
+end
+RM --> REP
+ARCH --> REP
+PAYDOC --> PMT
+ARCH --> IDX
+IDX --> SCOR
+IDX --> PMT
+IDX --> EXT
+IDX --> MRK
+REP --> CHAL
+```
+
+**Diagram sources**
+- [reputation-model.md:1-4](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L4)
+- [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L40)
+- [payment-backed-attestations.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L1-L20)
+- [SigvaraReputation.sol:22-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L22-L78)
+- [index.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L22)
+- [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
+- [merkle.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L17)
+- [challenge.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L10)
+
+**Section sources**
+- [reputation-model.md:1-4](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L4)
+- [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L40)
+- [payment-backed-attestations.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L1-L20)
+- [SigvaraReputation.sol:22-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L22-L78)
+- [index.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L22)
+
+## Core Components
+Sigvara’s reputation is a deterministic 0–100 score composed of six factors:
+
+| Factor | Max Points | Purpose | Key Inputs | Anti-abuse Controls |
+|---|---:|---|---|---|
+| Fee Activity | 20 | Measures real economic activity settled to the agent | Decayed volume of accepted payments | Decay half-life, per-payer cap, self-payment refusal |
+| Success Rate | 15 | Outcome reported by payers | Age-weighted successful vs total attestations | Pseudo-observations (`+5`) prevent stale perfect ratios |
+| Tenure | 30 | Span of verified paid activity faded by recency | First and last verified payment timestamps | Starts at first activity, not registration; recency fades abandoned history |
+| External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recognized rating tags from ERC-8004 registry | Ownership verification; only recognized tags; CounterAudit excluded |
+| Community Standing | 5 | Deducted for unresolved flags | Flag count | Linear penalty capped at zero |
+| Propagation | 5 | Inherited trust from counterparties’ external standing | Distinct counterparties with non-zero external score | Uses matured external score; damps reflexivity |
+
+A newly registered agent starts with no score and cannot be scored until bonded. Only bonded agents are scorable; un-bonded agents remain `PendingBond` and are rejected by proposal logic.
+
+**Section sources**
+- [reputation-model.md:7-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L19)
+- [SigvaraReputation.sol:22-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L22-L78)
+
+## Architecture Overview
+Signals flow into the oracle from multiple sources and are normalized into a single score:
+
+```mermaid
+sequenceDiagram
+participant Client as "Client / Platform"
+participant Oracle as "Oracle index.js"
+participant Payments as "payments.js"
+participant External as "external.js"
+participant Scoring as "scoring.js"
+participant Merkle as "merkle.js"
+participant Contract as "SigvaraReputation.sol"
+Client->>Oracle : Submit attestation with payment txHash
+Oracle->>Payments : verifyPayment(txHash, agentAddress)
+Payments-->>Oracle : {payer, amount, settledAt}
+Oracle->>External : Read ERC-8004 feedback (if linked)
+External-->>Oracle : externalScore
+Oracle->>Scoring : computeScore(measured inputs)
+Scoring-->>Oracle : {feeScore, successScore, ageScore, externalScore, communityScore, propagationScore}
+Oracle->>Merkle : buildTree(payment events)
+Merkle-->>Oracle : {root, leaves}
+Oracle->>Contract : proposeReputation(didHash, data, evidenceRoot)
+Contract-->>Oracle : ScoreProposed event
+Note over Contract : Challenge window opens
+Contract-->>Client : meetsThreshold / getTotalScore
+```
+
+**Diagram sources**
+- [index.js:170-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L170-L199)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L142-L238)
+- [external.js:163-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L163-L168)
+- [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L128-L153)
+- [merkle.js:117-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L117-L131)
+- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L386)
+
+**Section sources**
+- [architecture.md:42-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L90)
+- [index.js:170-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L170-L199)
+
+## Detailed Component Analysis
+
+### Six-Factor Scoring Model
+
+#### Fee Activity
+Fee activity measures settled volume rather than request counts. When payment verification is required, the oracle verifies each settlement transaction against the chain, extracts the payer from transfer logs, and accumulates age-weighted volume. Volume decays using a half-life; default settings imply one point per unit of volume, capped at 20 points. A per-payer cap prevents a small ring of wallets from substituting for a diverse customer base. Self-payments are refused to raise the cost of fake activity.
+
+Key behaviors:
+- Decayed volume uses `0.5^(age/half-life)` weighting.
+- Per-payer cap limits contribution regardless of total amount sent.
+- Trust multiplier can raise caps for counterparties with external standing.
+- If verification is off, fee activity falls back to an attestation-count proxy, which is intentionally weaker.
+
+```mermaid
+flowchart TD
+Start(["Start fee activity"]) --> Verify["Verify payment txHash on chain"]
+Verify --> Valid{"Valid transfer<br/>to agent?"}
+Valid --> |No| Reject["Reject attestation"]
+Valid --> |Yes| Extract["Extract payer, amount, settledAt"]
+Extract --> SelfCheck{"Self-payment?"}
+SelfCheck --> |Yes| Reject
+SelfCheck --> |No| Group["Group by payer with decay weights"]
+Group --> Cap["Apply per-payer cap<br/>and trust multiplier"]
+Cap --> Sum["Sum capped volumes"]
+Sum --> Points["Convert volume to points<br/>capped at 20"]
+Points --> End(["Return feeScore"])
+```
+
+**Diagram sources**
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L142-L238)
+- [payments.js:336-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L336-L355)
+- [payments.js:419-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L447)
+- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L504-L508)
+
+**Section sources**
+- [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
+- [payment-backed-attestations.md:24-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L71)
+- [payment-backed-attestations.md:118-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L118-L154)
+- [payment-backed-attestations.md:156-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L156-L175)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L142-L238)
+- [payments.js:336-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L336-L355)
+- [payments.js:419-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L447)
+- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L504-L508)
+
+#### Success Rate
+Success rate is derived from outcomes reported by payers. It divides successful weight by total weight plus pseudo-observations to avoid a single lucky job outscoring a long record and to ensure stale records fade. Both numerator and denominator decay together so a ratio alone does not preserve old success forever.
+
+Key behaviors:
+- Pseudo-observations stabilize low-volume ratios.
+- Decayed weights pull the score toward zero as evidence ages.
+- Negative outcomes require admin-controlled reporting; positive outcomes carry payment cost.
+
+```mermaid
+flowchart TD
+S(["Start success rate"]) --> Collect["Collect outcome-bearing attestations"]
+Collect --> Weight["Apply decay weights"]
+Weight --> Ratio["Compute successful / (total + prior)"]
+Ratio --> Scale["Scale to 15-point max"]
+Scale --> Clamp["Floor result"]
+Clamp --> R(["Return successScore"])
+```
+
+**Diagram sources**
+- [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L19-L36)
+- [payment-backed-attestations.md:118-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L118-L143)
+
+**Section sources**
+- [reputation-model.md:50-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L80)
+- [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L19-L36)
+- [payment-backed-attestations.md:118-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L118-L143)
+
+#### Tenure
+Tenure measures the span between an agent’s first and most recent verified payment, multiplied by recency. It deliberately does not measure time since registration because waiting is free and trading is not. An agent with no verified payments scores zero tenure regardless of registration age. Abandoned activity fades quickly.
+
+Key behaviors:
+- Logarithmic curve over span days.
+- Recency factor scales down abandoned history.
+- Activity window excludes self-payments.
+
+```mermaid
+flowchart TD
+T(["Start tenure"]) --> Window["Compute activity window<br/>firstActivitySec, lastActivitySec, recency"]
+Window --> HasData{"Has first and last activity?"}
+HasData --> |No| Zero["Return 0"]
+HasData --> |Yes| Span["spanDays = (last - first) / 86400"]
+Span --> Curve["ageCurve(spanDays)"]
+Curve --> Apply["floor(curve × recency)"]
+Apply --> Cap["Cap at 30"]
+Cap --> TEnd(["Return ageScore"])
+```
+
+**Diagram sources**
+- [scoring.js:38-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L38-L96)
+- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L479-L491)
+
+**Section sources**
+- [reputation-model.md:81-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L81-L130)
+- [scoring.js:38-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L38-L96)
+- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L479-L491)
+
+#### External Trust
+External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags and averages them before scaling to 25 points. CounterAudit feedback is excluded to avoid double counting.
+
+Key behaviors:
+- Ownership verification ties external reputation to the operator.
+- Only recognized tags are normalized; bespoke scales are ignored.
+- Fail-safe returns zero if configuration is missing or ownership fails.
+
+```mermaid
+flowchart TD
+E(["Start external trust"]) --> Enabled{"External feed configured?"}
+Enabled --> |No| ZeroE["Return 0"]
+Enabled --> |Yes| VerifyOwner["Verify ERC-8004 NFT owner == operator"]
+VerifyOwner --> OwnerOK{"Owner matches?"}
+OwnerOK --> |No| ZeroE
+OwnerOK --> |Yes| ReadFeedback["Read clients and feedback rows"]
+ReadFeedback --> Normalize["Normalize recognized tags to 0..1"]
+Normalize --> Mean["Mean of recognized ratings"]
+Mean --> ScaleE["Scale to 25"]
+ScaleE --> EEnd(["Return externalScore"])
+```
+
+**Diagram sources**
+- [external.js:30-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L30-L57)
+- [external.js:150-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L150-L168)
+
+**Section sources**
+- [reputation-model.md:131-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L131-L149)
+- [external.js:30-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L30-L57)
+- [external.js:150-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L150-L168)
+
+#### Community Standing
+Community standing starts at the maximum and deducts points for unresolved flags. Flags are reputational, distinct from slashing. The formula floors the penalty so fractional flag weights do not prematurely forgive bad behavior.
+
+Key behaviors:
+- Linear deduction: `max(0, 5 − flags × 2)`.
+- Floor applied to handle fractional decayed flags.
+
+**Section sources**
+- [reputation-model.md:150-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L150-L161)
+- [scoring.js:98-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L98-L108)
+
+#### Propagation
+Propagation awards up to 5 points based on the breadth of counterparties that have external standing. Each counterparty counts once regardless of payment size. The factor uses matured external scores to damp reflexivity and prevent bootstrapping from fresh identities.
+
+Key behaviors:
+- One point per fully trusted counterparty, pro-rated by external score.
+- Uses matured external score to lag recent gains.
+- Unknown counterparties read as zero.
+
+```mermaid
+flowchart TD
+P(["Start propagation"]) --> Seen["Iterate distinct counterparties"]
+Seen --> AddTrust["Add externalScore / MAX_EXTERNAL_SCORE"]
+AddTrust --> CapP["Cap at 5"]
+CapP --> PEnd(["Return propagationScore"])
+```
+
+**Diagram sources**
+- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L374-L396)
+
+**Section sources**
+- [reputation-model.md:163-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L163-L221)
+- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L374-L396)
+
+### Evidence Processing and Normalization
+Evidence enters through two paths:
+
+1. **Pushed attestations**: Clients submit a settlement transaction hash; the oracle verifies the transfer and takes the payer from the chain log.
+2. **Pulled payments**: Operators scan chain Transfer logs for credited payments; these carry no outcome and are excluded from the success ratio.
+
+Normalization steps include:
+- Verifying minimum amount and confirmations.
+- Refusing self-payments.
+- Recording settlement timestamp from block data.
+- Applying decay weights.
+- Capping per-payer contributions.
+- Building Merkle roots over evidence leaves.
+
+```mermaid
+flowchart TD
+In(["Evidence intake"]) --> Path{"Path type"}
+Path --> |Attestation| Push["verifyPayment(txHash)"]
+Path --> |Scan| Pull["Scan Transfer logs"]
+Push --> Normalize["Normalize: payer, amount, settledAt"]
+Pull --> Normalize
+Normalize --> Decay["Apply decay weights"]
+Decay --> Cap["Per-payer caps"]
+Cap --> Merkle["Build Merkle root"]
+Merkle --> Commit["Commit root on-chain"]
+```
+
+**Diagram sources**
+- [payment-backed-attestations.md:24-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L71)
+- [payment-backed-attestations.md:118-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L118-L154)
+- [merkle.js:78-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L101)
+- [merkle.js:117-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L117-L131)
+
+**Section sources**
+- [payment-backed-attestations.md:24-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L71)
+- [payment-backed-attestations.md:118-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L118-L154)
+- [merkle.js:78-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L101)
+- [merkle.js:117-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L117-L131)
+
+### Merkle Tree Proof System
+Each proposal commits a Merkle root over the evidence set. Leaves encode:
+- Transaction hash
+- Payer address
+- Amount
+- Settlement time in seconds
+- Outcome code: failed, succeeded, or not reported
+
+The tree uses sorted-pair hashing compatible with OpenZeppelin’s `MerkleProof`. Odd nodes are promoted rather than duplicated to prevent malleability. Verifiers rebuild leaves from chain data and check membership against the on-chain root.
+
+```mermaid
+classDiagram
+class MerkleModule {
++leafFor(event) bytes32
++buildTree(events) Object
++rootFor(events) bytes32
++proofFor(tree, index) bytes32[]
++verifyProof(leaf, proof, root) bool
++hashPair(a, b) bytes32
++settledSeconds(event) number
++outcomeCode(success) uint8
+}
+class LeafEncoding {
++txHash : bytes32
++payer : address
++amount : uint256
++settledAt : uint256
++outcome : uint8
+}
+MerkleModule --> LeafEncoding : "encodes"
+```
+
+**Diagram sources**
+- [merkle.js:78-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L101)
+- [merkle.js:103-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L103-L131)
+- [merkle.js:138-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L138-L156)
+
+**Section sources**
+- [payment-backed-attestations.md:183-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L183-L234)
+- [merkle.js:78-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L101)
+- [merkle.js:103-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L103-L131)
+- [merkle.js:138-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L138-L156)
+
+### Challenge-Response Mechanism for Score Disputes
+The challenge mechanism has two layers:
+
+1. **On-chain proposal and rejection**: Oracles propose scores; a slashing committee can reject proposals during the challenge window. Finalization is permissionless after the window closes.
+2. **Operator divergence**: A checker recomputes scores independently and records disagreements without overwriting live proposals. A watcher escalates divergences before the challenge window expires.
+
+Additionally, the SDK provides challenge-response authentication for consumers gating access based on reputation. Challenges bind a DID, audience, nonce, and timestamp; responses are Ed25519 signatures over the payload.
+
+```mermaid
+sequenceDiagram
+participant Primary as "Primary Oracle"
+participant Checker as "Checker Operator"
+participant Watcher as "Watcher"
+participant Contract as "SigvaraReputation.sol"
+participant Consumer as "Consumer App"
+Primary->>Contract : proposeReputation(didHash, data, evidenceRoot)
+Contract-->>Primary : ScoreProposed event
+Note over Contract : Challenge window open
+Checker->>Contract : proposeIfEmpty(didHash, data, evidenceRoot)
+Contract-->>Checker : ScoreProposed event
+Watcher->>Contract : Check proposal still live
+Contract-->>Watcher : Pending score status
+Watcher->>Contract : rejectReputation(didHash)
+Contract-->>Watcher : ScoreRejected event
+Consumer->>Contract : meetsThreshold(didHash, threshold)
+Contract-->>Consumer : boolean
+```
+
+**Diagram sources**
+- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L386)
+- [SigvaraReputation.sol:392-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L392-L450)
+- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L92-L125)
+- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L43-L87)
+
+**Section sources**
+- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L386)
+- [SigvaraReputation.sol:392-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L392-L450)
+- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L92-L125)
+- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L43-L87)
+
+### Maturity Calculations and Decay
+Maturity prevents farm-and-cash-out by releasing earned scores gradually. The contract stores an anchor matured score and a timestamp; reads extrapolate growth at a configurable rate per day. Falls apply immediately; rises are bounded. Operator transfers restart maturity to prevent buying aged identities.
+
+Decay applies to:
+- Payment volume for fee activity.
+- Attestation weights for success rate.
+- Tenure recency.
+
+```mermaid
+flowchart TD
+M(["Start maturity calculation"]) --> Earned["Get earned score"]
+Earned --> Anchor["Get matured anchor and timestamp"]
+Anchor --> Compare{"Earned <= Anchor?"}
+Compare --> |Yes| ReturnEarned["Return earned"]
+Compare --> |No| TimeSince["Calculate time since anchor"]
+TimeSince --> Release["released = anchor + (time × ratePerDay / 1 day)"]
+Release --> CapM["Cap at earned"]
+CapM --> ReturnM["Return released"]
+```
+
+**Diagram sources**
+- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L583-L627)
+- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L222-L257)
+
+**Section sources**
+- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L222-L257)
+- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L583-L627)
+
+### Anti-Sybil Measures
+Anti-sybil controls target farm-and-cash-out and wash-trading:
+
+- **Bond requirement**: Only bonded agents are scorable; registration alone does not activate scoring.
+- **Per-payer caps**: Prevent a small ring from substituting for diverse counterparties.
+- **Self-payment refusal**: Raises the floor for fake activity.
+- **Decay**: Makes farmed volume perishable unless renewed.
+- **Maturity**: Limits how fast trust can be acquired and spent.
+- **Propagation damping**: Uses matured external score to prevent reflexivity and bootstrapping.
+- **Slash resets**: Slashing zeroes all factors and sets terminal status.
+
+```mermaid
+flowchart TD
+A(["Attack vector"]) --> Control{"Control"}
+A --> |Farm volume| Decay["Decay half-life"]
+A --> |Wash trade| PerPayer["Per-payer cap"]
+A --> |Self-pay| SelfRefuse["Self-payment refusal"]
+A --> |Quick cashout| Maturity["Maturity release rate"]
+A --> |Sybil ring| PropagationDamp["Propagation uses external score"]
+A --> |Buy aged ID| TransferRestart["Transfer restarts maturity"]
+Decay --> Safe["Reduced exploitability"]
+PerPayer --> Safe
+SelfRefuse --> Safe
+Maturity --> Safe
+PropagationDamp --> Safe
+TransferRestart --> Safe
+```
+
+**Diagram sources**
+- [payment-backed-attestations.md:156-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L156-L175)
+- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L222-L257)
+- [reputation-model.md:258-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L258-L315)
+- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L368-L372)
+
+**Section sources**
+- [payment-backed-attestations.md:156-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L156-L175)
+- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L222-L257)
+- [reputation-model.md:258-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L258-L315)
+- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L368-L372)
+
+### Concrete Examples of Score Computation and Threshold Validation
+
+#### Example 1: Fee Activity
+Assume:
+- Accepted asset: USDC
+- `PAYMENT_FEE_UNIT`: 100 USDC per point
+- Default half-life: 90 days
+- Per-payer cap: 4 points
+
+Scenario:
+- Four distinct payers each settle 500 USDC within the current epoch.
+- Decayed volume sums to 2,000 USDC.
+- Points = min(20, 2000 / 100) = 20.
+
+If one payer sends 2,000 USDC alone:
+- Capped contribution = 4 points.
+- Total feeScore = 4.
+
+**Section sources**
+- [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
+- [payment-backed-attestations.md:156-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L156-L175)
+- [payments.js:419-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L447)
+- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L504-L508)
+
+#### Example 2: Success Rate
+Assume:
+- Pseudo-observations: 5
+- Decayed successful weight: 8
+- Decayed total weight: 10
+
+Computation:
+- Ratio = 8 / (10 + 5) = 0.533...
+- Score = floor(0.533... × 15) = 8.
+
+As evidence ages, both numerator and denominator decay, pulling the score toward zero unless new evidence accumulates.
+
+**Section sources**
+- [reputation-model.md:50-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L80)
+- [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L19-L36)
+
+#### Example 3: Tenure
+Assume:
+- First verified payment: 730 days ago
+- Last verified payment: today
+- Recency: 1.0
+
+Computation:
+- Span days = 730
+- ageCurve(730) = floor(log₂(730 + 1) × 3) ≈ 28
+- ageScore = floor(28 × 1.0) = 28.
+
+If last payment was 365 days ago:
+- Recency < 1.0
+- Score drops proportionally.
+
+**Section sources**
+- [reputation-model.md:81-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L81-L130)
+- [scoring.js:38-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L38-L96)
+
+#### Example 4: External Trust
+Assume:
+- Recognized tags: quality=80/100, reliability=4/5, win-rate=0.8
+- Normalized values: 0.8, 0.8, 0.8
+- Mean = 0.8
+- externalScore = round(0.8 × 25) = 20.
+
+If no recognized tags exist, externalScore = 0.
+
+**Section sources**
+- [external.js:30-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L30-L57)
+- [reputation-model.md:131-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L131-L149)
+
+#### Example 5: Propagation
+Assume:
+- Five distinct counterparties with externalScore = 25 each.
+- MAX_EXTERNAL_SCORE = 25.
+
+Computation:
+- Each contributes 25 / 25 = 1.0.
+- Sum = 5.0.
+- propagationScore = min(5, floor(5.0)) = 5.
+
+If ten counterparties have externalScore = 12.5:
+- Each contributes 12.5 / 25 = 0.5.
+- Sum = 5.0.
+- propagationScore = 5.
+
+**Section sources**
+- [reputation-model.md:163-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L163-L221)
+- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L374-L396)
+
+#### Example 6: Threshold Validation
+On-chain consumer checks:
+- Call `meetsThreshold(didHash, 50)`.
+- Returns true if `getTotalScore(didHash) >= 50`.
+
+Consumers should use `getTotalScore` for spendable thresholds, not `getEarnedScore`, because maturity gates when a score becomes usable.
+
+**Section sources**
+- [reputation-model.md:319-340](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L319-L340)
+- [SigvaraReputation.sol:661-663](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L661-L663)
+
+## Dependency Analysis
+The reputation system depends on several modules and contracts:
+
+```mermaid
+graph TB
+REP["SigvaraReputation.sol"]
+ORACLE["oracle/index.js"]
+SCORING["oracle/scoring.js"]
+PAYMENTS["oracle/payments.js"]
+EXTERNAL["oracle/external.js"]
+MERKLE["oracle/merkle.js"]
+CHALLENGE["packages/sdk/src/challenge.ts"]
+ORACLE --> SCORING
+ORACLE --> PAYMENTS
+ORACLE --> EXTERNAL
+ORACLE --> MERKLE
+ORACLE --> REP
+CHALLENGE --> REP
+```
+
+**Diagram sources**
+- [index.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L22)
+- [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
+- [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
+- [external.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L17)
+- [merkle.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L17)
+- [SigvaraReputation.sol:22-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L22-L78)
+- [challenge.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L10)
+
+**Section sources**
+- [index.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L22)
+- [SigvaraReputation.sol:22-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L22-L78)
+
+## Performance Considerations
+- **Decay arithmetic**: Uses scaled integers to preserve precision for 18-decimal tokens.
+- **Grouping by payer**: Reduces repeated traversal of payment events across factors.
+- **Merkle tree construction**: O(E log E); cached per evidence set.
+- **External feedback reads**: Per-client iteration with timeouts; fail-safe returns zero.
+- **Maturity reads**: Extrapolated on read to allow accrual even if oracle stops proposing.
+## Troubleshooting Guide
+Common issues and resolutions:
+
+- **Attestation rejected due to RPC error**: Provider unavailable; retry later. Do not treat as negative outcome.
+- **Settlement hash not found or unconfirmed**: Ensure minimum confirmations met and transaction mined.
+- **Self-payment detected**: Payer equals operator or agent address; use a distinct counterparty.
+- **External trust zero despite ERC-8004 setup**: Verify environment configuration and NFT ownership.
+- **Merkle proof verification fails**: Check leaf encoding, settledAt units (seconds), and outcome codes.
+- **Challenge response replayed**: Nonce reuse is rejected; generate a fresh challenge.
+
+**Section sources**
+- [payment-backed-attestations.md:105-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L105-L117)
+- [payment-backed-attestations.md:183-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L183-L234)
+- [external.js:150-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L150-L168)
+- [challenge.ts:78-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L78-L87)
+
+## Conclusion
+Sigvara’s reputation system combines on-chain economic signals, external trust registries, and community feedback into a robust 0–100 score. Its design emphasizes verifiability through Merkle proofs, resistance to sybil and farm-and-cash-out attacks through decay, maturity, and bonding, and transparency through public evidence and challenge mechanisms. Consumers should gate on `getTotalScore` and `meetsThreshold`, while auditors can reconstruct evidence from chain data and compare against on-chain roots.

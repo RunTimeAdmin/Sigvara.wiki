@@ -1,0 +1,417 @@
+# Advanced Topics
+
+<cite>
+**Referenced Files in This Document**
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
+- [architecture.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md)
+- [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
+- [0001-erc8004-as-identity-layer.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md)
+- [0003-evidence-intake.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
+- [Upgrade.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+10. [Appendices](#appendices)
+
+## Introduction
+This document provides advanced, expert-level guidance for contributors and operators extending Sigvara’s scoring model, integrating cross-chain components, operating governance and upgrades safely, hardening the system against exploits, and optimizing performance and gas usage. It focuses on implementation details, architectural trade-offs, and operational procedures grounded in the repository’s contracts, oracle logic, and design records.
+
+## Project Structure
+The repository separates protocol concerns into:
+- On-chain registries and economic primitives under `src/`.
+- Oracle computation and evidence intake under `oracle/`.
+- Governance, deployment, and upgrade tooling under `script/` and `scripts/`.
+- Design decisions and architecture under `docs/`, including ADRs.
+- TypeScript SDK under `packages/sdk/`.
+- Test suites and invariant checks under `test/`.
+
+```mermaid
+graph TB
+subgraph "On-chain"
+REP["SigvaraReputation"]
+STK["SigvaraStaking"]
+IDN["SigvaraIdentity"]
+ORB["SigvaraOracleBond"]
+end
+subgraph "Off-chain"
+ORA["Oracle Network<br/>scoring + evidence"]
+CON["Consumers / SDK"]
+end
+ORA --> REP
+STK --> REP
+IDN --> REP
+REP --> CON
+```
+
+**Diagram sources**
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
+- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L30-L43)
+- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
+
+**Section sources**
+- [README.md:70-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L123)
+- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
+
+## Core Components
+- SigvaraReputation: Stores normalized 6-factor scores, enforces optimistic proposal windows, maturity, and evidence roots.
+- SigvaraStaking: Manages bonds, unbonding, slashing lifecycle, and dispute resolution; coordinates with Identity and Reputation.
+- SigvaraIdentity: Agent identity, Ed25519 keys, status transitions, and stake view integration.
+- SigvaraOracleBond: Optional bonded operator registry gating score proposals.
+- Oracle scoring: Deterministic factor functions and epoch aggregation producing Merkle-rooted evidence.
+
+Key responsibilities:
+- Scoring is off-chain; contracts store, gate, and serve scores.
+- Slashing zeroes reputation and terminates agent status.
+- Maturity controls spendability of earned scores.
+- Evidence roots enable public verification of included payments.
+
+**Section sources**
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
+- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L30-L43)
+- [reputation-model.md:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L19)
+- [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
+
+## Architecture Overview
+Sigvara sits above ERC-8004 identity and raw feedback, computing a normalized score and enforcing slashable bonds. Signals flow from CounterAudit outcomes, watchdog flags, ERC-8004 feedback, and on-chain payment scans into the oracle, which proposes scores to the reputation contract after challenge windows.
+
+```mermaid
+sequenceDiagram
+participant CA as "CounterAudit"
+participant WD as "Watchdog"
+participant EREP as "ERC-8004 Feedback"
+participant ORA as "Oracle"
+participant REP as "SigvaraReputation"
+participant STK as "SigvaraStaking"
+CA->>ORA : Outcome attestations
+WD->>ORA : Flags
+EREP->>ORA : External feedback
+ORA->>ORA : Compute factors + Merkle root
+ORA->>REP : proposeReputation(data, evidenceRoot)
+Note over REP : Challenge window opens
+alt Committee rejects
+REP-->>ORA : ScoreRejected
+else Window elapses
+ORA->>REP : finalizeReputation(didHash)
+REP-->>ORA : ReputationUpdated(totalScore)
+end
+STK->>REP : zeroReputation(didHash) on slash
+```
+
+**Diagram sources**
+- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
+- [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L450)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L545-L591)
+
+## Detailed Component Analysis
+
+### Custom Scoring Factor Development
+Extending the scoring model requires changes in both the oracle’s deterministic functions and the on-chain cap/validation layer.
+
+- Add or adjust factor functions in the oracle scoring module.
+- Update factor caps and validation constants in the reputation contract.
+- Ensure evidence accounting aligns with new inputs (e.g., per-payer caps, decay).
+- Maintain determinism across operators by anchoring time to chain timestamps and avoiding host-dependent drift.
+
+```mermaid
+flowchart TD
+Start(["New Factor Idea"]) --> Define["Define inputs, decay, and bounds"]
+Define --> Implement["Implement pure function in oracle scoring"]
+Implement --> Validate["Add cap and validation in reputation contract"]
+Validate --> Integrate["Wire into computeScore total"]
+Integrate --> Test["Unit test factor + end-to-end epoch"]
+Test --> Review{"Deterministic across operators?"}
+Review --> |No| FixDrift["Anchor time, fix float drift"]
+Review --> |Yes| Deploy["Deploy oracle update + contract cap change"]
+```
+
+**Diagram sources**
+- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L108-L155)
+- [SigvaraReputation.sol:98-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L98-L123)
+- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L367-L386)
+
+**Section sources**
+- [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
+- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L108-L155)
+- [SigvaraReputation.sol:98-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L98-L123)
+- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L367-L386)
+
+### Creating Custom Evidence Sources
+Evidence intake has evolved from push-only attestations to pull-based payment scanning, improving convergence between operators.
+
+- Pull path: Each operator independently indexes Transfer logs to registered agent addresses; `/attest` becomes a hint and outcome carrier.
+- Push path: Outcomes remain push because success/failure is not on-chain.
+- Deduplication and payer identity must be consistent across paths to avoid divergence.
+
+```mermaid
+flowchart TD
+A["Transfer log to agent address"] --> B["Operator scan"]
+C["POST /attest with settlement tx"] --> D["Outcome carrier + hint"]
+B --> E["Credit fee activity / tenure"]
+D --> F["Credit success rate if outcome present"]
+E --> G["Aggregate per payer, apply caps + decay"]
+F --> G
+G --> H["Compute factors + Merkle root"]
+```
+
+**Diagram sources**
+- [0003-evidence-intake.md:52-89](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L89)
+- [0003-evidence-intake.md:120-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L120-L180)
+
+**Section sources**
+- [0003-evidence-intake.md:52-89](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L89)
+- [0003-evidence-intake.md:120-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L120-L180)
+
+### Implementing Novel Algorithms
+When introducing novel algorithms:
+- Keep factor functions pure and deterministic.
+- Anchor all time-sensitive calculations to chain timestamps.
+- Clamp outputs to contract-defined caps to prevent revert risks.
+- Provide Merkle leaves that reflect the exact inputs used in scoring.
+- Run checker-mode recomputation to detect drift before mainnet.
+
+```mermaid
+classDiagram
+class ScoringModule {
++computeScore(inputs)
++feeScore(volume)
++successRate(success, total)
++tenure(spanDays, recency)
++community(flags)
++propagation(counterpartyStanding)
+}
+class ReputationContract {
++proposeReputation(data, evidenceRoot)
++finalizeReputation(didHash)
++getTotalScore(didHash)
++verifyEvidence(didHash, leaf, proof)
+}
+ScoringModule --> ReputationContract : "proposes capped data"
+```
+
+**Diagram sources**
+- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L108-L155)
+- [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L450)
+
+**Section sources**
+- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L108-L155)
+- [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L450)
+
+### Cross-Chain Considerations
+Cross-chain strategy centers on mirroring state via LayerZero while preserving trust assumptions:
+- Identity and feedback are canonical on ERC-8004; Sigvara computes and slashes on target chains.
+- Bridge strategies should mirror only what is necessary: agent identity linkage, external feedback references, and slash outcomes.
+- Multi-chain deployments require independent oracle operators per chain, with shared input standards and deterministic scoring.
+
+```mermaid
+graph TB
+SRC["Source Chain<br/>ERC-8004 + Sigvara"]
+LZ["LayerZero Messaging"]
+DST["Destination Chain<br/>Mirrored State"]
+ORASRC["Source Oracle"]
+ORADST["Destination Oracle"]
+SRC --> LZ
+LZ --> DST
+ORASRC --> SRC
+ORADST --> DST
+```
+**Section sources**
+- [README.md:631-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L631-L643)
+- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
+
+### Governance and Upgrade Mechanisms
+Governance and upgrades rely on UUPS proxies controlled by roles, with timelock targets for mainnet:
+- Roles include DEFAULT_ADMIN_ROLE, UPGRADER_ROLE, ORACLE_ROLE, SLASHING_COMMITTEE_ROLE, and STAKING_CORE_ROLE.
+- Upgrades use a dedicated script that validates dependencies, deploys new implementations, and verifies slot changes.
+- Timelock or Safe is the intended mainnet controller for admin and upgrade rights.
+
+```mermaid
+sequenceDiagram
+participant Gov as "Governance Timelock"
+participant Script as "Upgrade Script"
+participant Proxy as "UUPS Proxy"
+participant Impl as "New Implementation"
+Gov->>Script : Authorize upgrade
+Script->>Proxy : upgradeToAndCall(newImpl, initData)
+Proxy->>Impl : _authorizeUpgrade()
+Impl-->>Proxy : Storage layout verified
+Script-->>Gov : Record live implementation
+```
+
+**Diagram sources**
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
+- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L70-L95)
+- [SigvaraReputation.sol:669-670](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L669-L670)
+- [SigvaraStaking.sol:664-665](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L664-L665)
+
+**Section sources**
+- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L559-L578)
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
+- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L70-L95)
+- [Upgrade.s.sol:110-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L130)
+
+### Proposal Processes and Slash Disputes
+Slash lifecycle includes initiation, suspension, challenge period, dispute, resolution, and execution:
+- Initiation suspends the agent immediately.
+- Dispute freezes stake and moves proposal to committee resolution.
+- Execution burns 50%, distributes 25% to victim and 25% to reporter, zeros reputation, and marks agent slashed.
+
+```mermaid
+stateDiagram-v2
+[*] --> PendingSlash
+PendingSlash --> Suspended : initiateSlash()
+Suspended --> Disputed : disputeSlash()
+Disputed --> Executed : resolveDispute(uphold=true)
+Disputed --> Cancelled : resolveDispute(uphold=false)
+PendingSlash --> Executed : executeSlash()
+Executed --> [*]
+Cancelled --> ActiveOrSuspended : reinstate if bonded
+```
+
+**Diagram sources**
+- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L405-L443)
+- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L455-L506)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L545-L591)
+
+**Section sources**
+- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L405-L443)
+- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L455-L506)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L545-L591)
+
+### Upgrade Safety Protocols
+Upgrade safety emphasizes dependency ordering and storage layout stability:
+- The upgrade script checks that dependent interfaces exist before upgrading a contract.
+- Storage fields are appended to preserve proxy layouts; reinitializers configure new state atomically.
+- Post-upgrade, record the live implementation address to maintain an auditable history.
+
+```mermaid
+flowchart TD
+Prep["Prepare new implementation"] --> DepCheck["Check dependencies"]
+DepCheck --> |Pass| Upgrade["upgradeToAndCall(newImpl, initData)"]
+DepCheck --> |Fail| Abort["Abort upgrade"]
+Upgrade --> Verify["Verify implementation slot changed"]
+Verify --> Record["Record live implementation"]
+```
+
+**Diagram sources**
+- [Upgrade.s.sol:97-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L97-L130)
+- [Upgrade.s.sol:143-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L143-L152)
+- [SigvaraReputation.sol:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L270-L311)
+
+**Section sources**
+- [Upgrade.s.sol:97-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L97-L130)
+- [Upgrade.s.sol:143-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L143-L152)
+- [SigvaraReputation.sol:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L270-L311)
+
+### Advanced Security Topics
+Security posture includes:
+- Vulnerability assessment through unit, fuzz, invariant tests, and Slither in CI.
+- Exploit mitigation via bond requirements, slash finality, maturity delays, and evidence roots.
+- Formal verification approaches: invariants over staking and identity states, plus checker-mode recomputation to detect divergence.
+
+Key mitigations:
+- Only bonded agents are scored; slashing zeroes reputation and terminates status.
+- Maturity prevents farm-and-cash-out exploitation.
+- Evidence roots allow public verification of included payments.
+- Timelock or Safe for admin and upgrade roles on mainnet.
+
+**Section sources**
+- [README.md:509-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L509-L557)
+- [SECURITY.md:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md#L1-L24)
+- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L528)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L545-L591)
+
+### Architectural Decision Records
+Design rationale and trade-offs are captured in ADRs:
+- ADR 0001 adopts ERC-8004 as the canonical identity layer, retaining SigvaraReputation and SigvaraStaking as computed-score and slashing layers.
+- ADR 0003 shifts evidence intake to pull-based scanning, closing the gap where unreported work was invisible and improving operator convergence.
+
+```mermaid
+graph LR
+ADR1["ADR 0001<br/>ERC-8004 Identity Layer"] --> SIGVARA["SigvaraReputation + Staking"]
+ADR3["ADR 0003<br/>Pull-Based Evidence"] --> ORA["Oracle Convergence"]
+```
+
+**Diagram sources**
+- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L60)
+- [0003-evidence-intake.md:52-89](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L89)
+
+**Section sources**
+- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L60)
+- [0003-evidence-intake.md:52-89](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L89)
+
+## Dependency Analysis
+Component coupling and cohesion:
+- SigvaraReputation depends on SigvaraIdentity for agent existence, status, and stake view.
+- SigvaraStaking depends on SigvaraIdentity for status transitions and on SigvaraReputation for zeroing scores.
+- Oracle scoring is decoupled from contracts but must respect contract caps and validation rules.
+
+```mermaid
+graph TB
+IDN["SigvaraIdentity"] --> REP["SigvaraReputation"]
+STK["SigvaraStaking"] --> IDN
+STK --> REP
+ORA["Oracle Scoring"] --> REP
+```
+
+**Diagram sources**
+- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L528)
+- [SigvaraStaking.sol:220-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L220-L226)
+- [SigvaraStaking.sol:581-583](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L581-L583)
+
+**Section sources**
+- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L528)
+- [SigvaraStaking.sol:220-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L220-L226)
+- [SigvaraStaking.sol:581-583](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L581-L583)
+
+## Performance Considerations
+Optimization techniques:
+- Gas optimization: Use view functions for reads, minimize storage writes, and batch operations where possible.
+- Oracle efficiency: Chunked log scanning with backoff and checkpointing reduces RPC pressure.
+- Determinism: Anchor time to chain timestamps to avoid drift and reduce checker disagreements.
+- Scalability: Independent operator scanning improves resilience; shared input standards reduce divergence.
+
+Recommendations:
+- Prefer pull-based evidence intake to reduce reliance on push channels.
+- Clamp all factor outputs to contract caps to prevent revert costs.
+- Use Merkle proofs for evidence verification to keep on-chain verification cheap.
+
+**Section sources**
+- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L92-L125)
+- [reputation-model.md:343-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L343-L401)
+- [scoring.js:114-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L114-L127)
+
+## Troubleshooting Guide
+Common issues and resolutions:
+- Score not finalizing: Check challenge window and ensure no rejection occurred.
+- Operator not allowed to propose: Verify bonded operator registration and role assignment.
+- Evidence mismatch: Rebuild Merkle root from chain logs and compare with stored root.
+- Upgrade failure: Confirm dependency interfaces exist and storage layout is compatible.
+
+Operational steps:
+- Use `record-implementations.mjs` to verify live implementation addresses.
+- Run checker-mode recomputation to detect divergence between operators.
+- Monitor slash disputes and ensure committee resolution within deadlines.
+
+**Section sources**
+- [README.md:42-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L42-L50)
+- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L92-L125)
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
+
+## Conclusion
+Sigvara’s advanced topics center on deterministic scoring, robust evidence intake, secure governance and upgrades, and resilient multi-chain operations. Contributors should prioritize determinism, evidence verifiability, and careful dependency management when extending the system. Operators should enforce timelocked governance, run checker-mode recomputation, and maintain clear audit trails for upgrades and slash disputes.
+
+## Appendices
+- Token and distribution details are documented separately and are out of scope for this advanced technical guide.
+- For ecosystem integrations and quickstart flows, refer to the primary documentation and SDK guides.

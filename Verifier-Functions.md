@@ -1,0 +1,573 @@
+# Verifier Functions
+
+<cite>
+**Referenced Files in This Document**
+- [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts)
+- [did.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/did.ts)
+- [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts)
+- [keys.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts)
+- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts)
+- [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts)
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md)
+- [verifier.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/verifier.test.ts)
+- [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+
+## Introduction
+This document explains the verifier functions in the Sigvara SDK, focusing on how agents authenticate themselves and how callers validate agent credentials, reputation, and identity. The SDK provides:
+
+- Signature verification utilities that bind a challenge to an agent DID, enforce freshness, optionally bind the response to a specific verifier audience, and verify the Ed25519 signature against the public key stored on-chain.
+- DID parsing, formatting, and hash computation used to derive on-chain identifiers from an agent address and chain ID.
+- Reputation reading and threshold checking for matured scores, including score breakdowns and total score access.
+- Stake checks for minimum bonding requirements.
+- W3C-compatible DID document construction from on-chain state.
+- Agent-side helpers for generating keys, issuing challenges, and signing challenges.
+
+The verifier is designed so that unauthenticated input is rejected before any expensive or network-bound operation whenever possible, while still allowing callers to perform full reads when needed.
+
+## Project Structure
+The verifier-related functionality lives primarily in the TypeScript SDK package under `packages/sdk/src`. The most relevant files are:
+
+| File | Responsibility |
+|---|---|
+| `verifier.ts` | `SigvaraVerifier` class, registration helper, and high-level verification logic |
+| `did.ts` | DID parsing, formatting, and deterministic hash derivation |
+| `challenge.ts` | Challenge generation, parsing, signing, verification, and expiration checks |
+| `keys.ts` | Base58 encoding/decoding, hex conversion, Ed25519 keypair handling, and multibase encoding |
+| `agent.ts` | Agent-side key management, DID exposure, challenge issuance, and signing |
+| `types.ts` | Shared interfaces for configuration, identity, reputation, challenges, and DID documents |
+| `README.md` | SDK usage examples, security notes, and gate guidance |
+| `verifier.test.ts` | Pre-chain guard tests for malformed payloads, mismatched DIDs, expired challenges, and signature width validation |
+| `reputation-model.md` | On-chain reputation model, maturity, thresholds, and oracle behavior |
+
+```mermaid
+graph TB
+subgraph "SDK Package"
+V["verifier.ts"]
+D["did.ts"]
+C["challenge.ts"]
+K["keys.ts"]
+A["agent.ts"]
+T["types.ts"]
+end
+V --> D
+V --> C
+V --> K
+V --> T
+A --> D
+A --> C
+A --> K
+A --> T
+```
+
+**Diagram sources**
+- [verifier.ts:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L1-L13)
+- [did.ts:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/did.ts#L1-L29)
+- [challenge.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L10)
+- [keys.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L10)
+- [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L5)
+- [types.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L1-L10)
+
+**Section sources**
+- [verifier.ts:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L1-L29)
+- [did.ts:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/did.ts#L1-L29)
+- [challenge.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L10)
+- [keys.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L10)
+- [agent.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L10)
+- [types.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L1-L10)
+
+## Core Components
+The core verifier component is `SigvaraVerifier`. It encapsulates:
+
+- An Ethereum JSON-RPC provider.
+- Contract addresses for identity, reputation, and staking.
+- Lazily initialized contract instances.
+- Chain ID caching.
+- DID-to-hash conversion.
+- Identity, reputation, stake, and stake-minimum queries.
+- Full signature verification with pre-checks, audience binding, TTL enforcement, and cryptographic verification.
+- W3C DID document building.
+
+There is also a standalone registration helper that lets an operator register an agent on-chain using either an agent signer or a precomputed signature.
+
+Key responsibilities by method:
+
+| Method / Function | Purpose |
+|---|---|
+| `getIdentity(did)` | Reads operator, agent address, Ed25519 public key, status, and registration timestamp |
+| `isActive(did)` | Checks whether the agent is active on-chain |
+| `getReputation(did)` | Reads six-factor reputation plus last updated time and total matured score |
+| `getTotalScore(did)` | Reads only the matured total score without factor breakdown |
+| `meetsThreshold(did, threshold)` | Delegates threshold check to the reputation contract |
+| `getStake(did)` | Reads current stake amount |
+| `hasMinimumStake(did)` | Delegates minimum-stake check to the staking contract |
+| `verifySignature(...)` | Validates challenge payload, audience, freshness, signature width, on-chain identity, and Ed25519 signature |
+| `buildDidDocument(did)` | Builds a W3C DID document with controller, verification method, authentication, and assertion methods |
+| `registerAgent(...)` | Registers an agent on-chain and returns the resulting DID hash and transaction hash |
+
+**Section sources**
+- [verifier.ts:15-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L15-L209)
+- [verifier.ts:224-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L224-L264)
+
+## Architecture Overview
+At a high level, verification flows through these layers:
+
+1. **Caller input**: DID, challenge payload, base58-encoded signature, optional audience, and optional maximum age.
+2. **Payload validation**: Parse the challenge and ensure it names the expected prover DID.
+3. **Audience binding**: If an audience is required, reject legacy v1 payloads and require the signed audience to match.
+4. **Freshness check**: Reject challenges older than the configured maximum age.
+5. **Signature shape check**: Reject signatures outside the expected base58 length range before decoding or calling the chain.
+6. **Identity read**: Fetch the agent’s registered public key and registration timestamp from the identity contract.
+7. **Public key conversion**: Convert the bytes32 public key into raw Ed25519 bytes.
+8. **Cryptographic verification**: Verify the Ed25519 signature over the UTF-8 challenge payload.
+9. **Result**: Return true only if all checks pass; otherwise return false without leaking internal errors to the caller.
+
+```mermaid
+sequenceDiagram
+participant Caller as "Caller"
+participant Verifier as "SigvaraVerifier"
+participant Challenge as "Challenge Utilities"
+participant Identity as "Identity Contract"
+participant Crypto as "Ed25519 Verification"
+Caller->>Verifier : "verifySignature(did, payload, signature, maxAge, audience?)"
+Verifier->>Challenge : "parseChallengePayload(payload)"
+Challenge-->>Verifier : "parsed fields"
+Verifier->>Verifier : "check prover DID matches"
+Verifier->>Verifier : "check audience binding if required"
+Verifier->>Challenge : "isChallengeExpired(payload, maxAge)"
+Challenge-->>Verifier : "expired or not"
+Verifier->>Verifier : "validate signature base58 length"
+Verifier->>Identity : "getIdentity(did)"
+Identity-->>Verifier : "operator, agentAddress, ed25519PubKey, status, registeredAt"
+Verifier->>Verifier : "convert bytes32 public key to Ed25519 bytes"
+Verifier->>Crypto : "verifyChallenge(payload, signature, publicKey)"
+Crypto-->>Verifier : "true or false"
+Verifier-->>Caller : "boolean result"
+```
+
+**Diagram sources**
+- [verifier.ts:124-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L124-L183)
+- [challenge.ts:78-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L78-L87)
+- [challenge.ts:89-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L89-L149)
+- [keys.ts:108-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L108-L112)
+
+## Detailed Component Analysis
+
+### Signature Verification with `SigvaraVerifier.verifySignature`
+`verifySignature` is the central entry point for validating agent credentials. It performs layered checks to prevent replay attacks, relay attacks, malformed input abuse, and unnecessary chain calls.
+
+Verification steps:
+
+1. **Parse the challenge payload.** If parsing fails, the function returns false rather than throwing.
+2. **Bind the prover DID.** The payload must name the same DID passed to the function.
+3. **Bind the audience.** If an expected audience is provided:
+   - Legacy v1 payloads are rejected because they do not carry an audience.
+   - The signed audience must equal the expected audience.
+4. **Check freshness.** Expired challenges are rejected based on the payload timestamp and maximum age.
+5. **Validate signature width.** Base58-encoded Ed25519 signatures have a bounded length. Out-of-range values are rejected before decoding.
+6. **Read on-chain identity.** The function fetches the agent’s registered public key and registration timestamp.
+7. **Reject invalid identity state.** Unregistered identities or missing public keys cause rejection.
+8. **Verify the signature.** The final cryptographic check uses the parsed payload, base58-decoded signature, and converted public key.
+9. **Normalize errors.** Cryptographic or decoding failures are treated as false, not exceptions, to avoid turning client input errors into server errors.
+
+```mermaid
+flowchart TD
+Start(["verifySignature Entry"]) --> Parse["Parse challenge payload"]
+Parse --> ParseOk{"Parse successful?"}
+ParseOk --> |No| ReturnFalse["Return false"]
+ParseOk --> |Yes| CheckDID["Check payload DID equals requested DID"]
+CheckDID --> DIDMatch{"DID matches?"}
+DIDMatch --> |No| ReturnFalse
+DIDMatch --> |Yes| AudienceCheck["If audience required:<br/>reject v1 and compare audience"]
+AudienceCheck --> Freshness["Check challenge expiration"]
+Freshness --> Expired{"Expired?"}
+Expired --> |Yes| ReturnFalse
+Expired --> |No| WidthCheck["Check base58 signature length"]
+WidthCheck --> WidthOk{"Length in valid range?"}
+WidthOk --> |No| ReturnFalse
+WidthOk --> |Yes| ReadIdentity["Read identity from chain"]
+ReadIdentity --> ValidIdentity{"Registered and has public key?"}
+ValidIdentity --> |No| ReturnFalse
+ValidIdentity --> |Yes| VerifyCrypto["Verify Ed25519 signature"]
+VerifyCrypto --> Result(["Return boolean"])
+```
+
+**Diagram sources**
+- [verifier.ts:124-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L124-L183)
+- [challenge.ts:89-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L89-L149)
+- [keys.ts:108-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L108-L112)
+
+Practical example pattern:
+
+- Generate a challenge with the agent’s DID and your service origin as the audience.
+- Have the agent sign the challenge payload.
+- Call `verifySignature` with the same DID, payload, signature, TTL, and audience.
+- Combine the result with `isActive` and `meetsThreshold` to decide whether to admit the request.
+
+**Section sources**
+- [verifier.ts:118-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L118-L183)
+- [challenge.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L43-L68)
+- [challenge.ts:78-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L78-L87)
+- [challenge.ts:89-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L89-L149)
+- [verifier.test.ts:21-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/verifier.test.ts#L21-L36)
+- [verifier.test.ts:38-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/verifier.test.ts#L38-L63)
+
+### DID Validation and Resolution
+The SDK implements a compact DID scheme for Sigvara agents:
+
+- **Parsing**: `parseDid` validates the format `did:sigvara:<chainId>:<address>` and extracts the chain ID and agent address.
+- **Formatting**: `formatDid` reconstructs the canonical DID string from an address and chain ID.
+- **Hashing**: `computeDidHash` reproduces the on-chain keccak256 derivation used to identify agents deterministically.
+
+Resolution is indirect: instead of fetching a remote DID document, the verifier builds one from on-chain state. This keeps identity authoritative and avoids external resolver failures during verification.
+
+```mermaid
+classDiagram
+class DidHelpers {
++parseDid(did) ParsedDid
++formatDid(agentAddress, chainId) string
++computeDidHash(agentAddress, chainId) string
+}
+class SigvaraVerifier {
+-provider
+-addresses
+-_chainId
++getIdentity(did) AgentIdentity
++buildDidDocument(did) DidDocument
+-didHashFromDid(did) string
+}
+SigvaraVerifier --> DidHelpers : "uses"
+```
+
+**Diagram sources**
+- [did.ts:3-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/did.ts#L3-L28)
+- [verifier.ts:50-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L50-L53)
+- [verifier.ts:185-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L185-L208)
+
+Practical example pattern:
+
+- Use `SigvaraAgent.did` and `SigvaraAgent.didHash` to obtain the formatted DID and its on-chain hash.
+- Pass the DID to `SigvaraVerifier.getIdentity`, `getReputation`, `getTotalScore`, or `buildDidDocument`.
+- For off-chain hashing or cross-system matching, use `computeDidHash` directly.
+
+**Section sources**
+- [did.ts:3-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/did.ts#L3-L28)
+- [verifier.ts:50-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L50-L53)
+- [verifier.ts:185-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L185-L208)
+- [agent.ts:55-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L55-L61)
+
+### Reputation Checking
+Reputation is modeled as a six-factor score computed off-chain by the oracle and stored on-chain. The SDK exposes both detailed and aggregate views:
+
+| API | Behavior |
+|---|---|
+| `getReputation(did)` | Returns fee, success, age, external, community, propagation scores, last updated timestamp, and total matured score |
+| `getTotalScore(did)` | Returns only the matured total score, avoiding the extra tuple decode when only the threshold matters |
+| `meetsThreshold(did, threshold)` | Calls the reputation contract to check whether the matured score meets the threshold |
+
+Important concepts:
+
+- **Earned vs matured score**: The earned score is finalized by the oracle; the matured score climbs toward it over time. Threshold checks use the matured score.
+- **New agents start low**: A newly bonded agent begins with minimal score and must build activity, tenure, external trust, and counterparty standing.
+- **Slashing resets reputation**: Slashed agents have their reputation zeroed and cannot be reactivated under the same DID.
+
+```mermaid
+flowchart TD
+Input(["Call getReputation or getTotalScore"]) --> DidHash["Convert DID to didHash"]
+DidHash --> ReputationContract["Call reputation contract"]
+ReputationContract --> Detail{"Need factor breakdown?"}
+Detail --> |Yes| ReadTuple["Read six-factor tuple"]
+Detail --> |No| ReadTotal["Read total score only"]
+ReadTuple --> Assemble["Assemble ReputationData"]
+ReadTotal --> ReturnTotal["Return number"]
+Assemble --> ReturnData["Return ReputationData"]
+```
+
+**Diagram sources**
+- [verifier.ts:72-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L72-L106)
+- [reputation-model.md:222-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L222-L239)
+
+Practical example pattern:
+
+- For admission gates, prefer `meetsThreshold` or `getTotalScore` when you only need a single comparison.
+- For diagnostics, logging, or UI display, use `getReputation` to show the factor breakdown.
+- Always combine reputation with signature validity and active status.
+
+**Section sources**
+- [verifier.ts:72-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L72-L106)
+- [types.ts:27-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L27-L36)
+- [reputation-model.md:7-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L7-L19)
+- [reputation-model.md:222-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L222-L239)
+- [reputation-model.md:306-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L306-L315)
+
+### Evidence Verification and Merkle Proofs
+Evidence verification is primarily handled by the oracle and on-chain contracts. The SDK’s verifier does not implement Merkle proof verification itself; instead, it trusts the reputation contract’s exposed reputation data and threshold function.
+
+Key points:
+
+- The oracle recomputes factors, proposes scores, and commits evidence roots.
+- Finalization remains permissionless, and divergence between operators is recorded for governance or checker modes.
+- Consumers relying on strict evidence proofs should consult the oracle implementation and related documentation rather than assuming the SDK verifies Merkle proofs directly.
+
+For consumers who need to validate evidence independently:
+
+- Use the oracle’s Merkle utilities and scoring modules.
+- Validate settlement transactions, payment attestations, and decay calculations according to the oracle’s rules.
+- Treat the SDK’s reputation APIs as a convenient read layer over on-chain state.
+
+**Section sources**
+- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L343-L400)
+- [verifier.ts:72-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L72-L106)
+
+### Agent Credential Verification Workflow
+A typical agent credential verification flow involves three parties:
+
+1. **Agent**: Generates an Ed25519 keypair, registers the agent on-chain, bonds stake, and signs challenges.
+2. **Counterparty or service**: Issues a challenge with the agent’s DID and a stable audience.
+3. **Verifier**: Validates the signature, checks active status, and checks reputation threshold.
+
+```mermaid
+sequenceDiagram
+participant Service as "Service"
+participant Gate as "SigvaraGate or Caller"
+participant Agent as "SigvaraAgent"
+participant Verifier as "SigvaraVerifier"
+participant Chain as "On-chain Contracts"
+Service->>Gate : "Request requiring trusted agent"
+Gate->>Agent : "Issue challenge with prover DID and audience"
+Agent->>Agent : "signChallenge(payload)"
+Agent-->>Gate : "Return base58 signature"
+Gate->>Verifier : "verifySignature(did, payload, signature, ttl, audience)"
+Verifier->>Chain : "Read identity and verify signature"
+Chain-->>Verifier : "Public key and identity state"
+Verifier-->>Gate : "Signature valid or not"
+Gate->>Verifier : "isActive(did), meetsThreshold(did, threshold)"
+Verifier->>Chain : "Read status and reputation"
+Chain-->>Verifier : "Status and score"
+Verifier-->>Gate : "Active and threshold met"
+Gate-->>Service : "Admit or refuse with reason"
+```
+
+**Diagram sources**
+- [agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L68-L81)
+- [verifier.ts:124-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L124-L183)
+- [verifier.ts:67-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L67-L106)
+- [README.md:73-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L73-L87)
+
+**Section sources**
+- [agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L68-L81)
+- [verifier.ts:124-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L124-L183)
+- [README.md:73-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L73-L87)
+
+### Registration Helper
+The `registerAgent` helper allows an operator to register an agent on-chain. It supports two proof modes:
+
+- **Agent signer mode**: The operator passes a signer that can sign the registration digest.
+- **Precomputed signature mode**: The operator passes a signature string, useful when the agent is a contract or its key is managed externally.
+
+After registration, the helper parses transaction logs to extract the emitted `AgentRegistered` event and returns the DID hash and transaction hash.
+
+```mermaid
+flowchart TD
+Start(["registerAgent Entry"]) --> Contract["Create contract instance"]
+Contract --> ProofMode{"Proof mode"}
+ProofMode --> |Signer| Digest["Read registrationDigest from contract"]
+ProofMode --> |Signature| UseSig["Use provided signature"]
+Digest --> Sign["Sign digest with agent signer"]
+UseSig --> Tx["Call registerAgent on-chain"]
+Sign --> Tx
+Tx --> Wait["Wait for receipt"]
+Wait --> ParseLogs["Parse AgentRegistered event"]
+ParseLogs --> Result(["Return didHash and txHash"])
+```
+
+**Diagram sources**
+- [verifier.ts:224-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L224-L264)
+
+**Section sources**
+- [verifier.ts:211-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L211-L264)
+
+## Dependency Analysis
+The verifier depends on several lower-level modules:
+
+- **ethers**: Provider, contract interaction, and cryptographic utilities.
+- **did module**: DID parsing, formatting, and hash computation.
+- **challenge module**: Challenge generation, parsing, signing, verification, and expiration.
+- **keys module**: Base58 encoding/decoding, hex conversion, and Ed25519 key transformations.
+- **types module**: Shared interfaces for configuration, identity, reputation, challenges, and DID documents.
+
+```mermaid
+graph LR
+Ethers["ethers"] --> Verifier["verifier.ts"]
+Did["did.ts"] --> Verifier
+Challenge["challenge.ts"] --> Verifier
+Keys["keys.ts"] --> Verifier
+Types["types.ts"] --> Verifier
+```
+
+**Diagram sources**
+- [verifier.ts:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L1-L13)
+- [did.ts:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/did.ts#L1-L29)
+- [challenge.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L10)
+- [keys.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L10)
+- [types.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L1-L10)
+
+**Section sources**
+- [verifier.ts:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L1-L13)
+- [did.ts:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/did.ts#L1-L29)
+- [challenge.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L10)
+- [keys.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L10)
+- [types.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L1-L10)
+
+## Performance Considerations
+Several design choices in the verifier improve performance and reduce attack surface:
+
+- **Lazy contract initialization**: Contract instances are created once per verifier instance and reused.
+- **Chain ID caching**: The chain ID is fetched once and cached.
+- **Pre-chain guards**: Malformed payloads, mismatched DIDs, expired challenges, and out-of-range signatures are rejected before calling the chain.
+- **Targeted reputation reads**: `getTotalScore` avoids decoding the full reputation tuple when only the total is needed.
+- **Parallel reputation reads**: `getReputation` reads the reputation tuple and total score concurrently where supported.
+- **Error normalization**: Invalid input is returned as false rather than thrown, preventing client errors from becoming server errors.
+
+Batch verification recommendations:
+
+- Reuse a single `SigvaraVerifier` instance across multiple verification calls to reuse provider and contract instances.
+- Batch independent reputation reads using `Promise.all` at the application layer.
+- Prefer `getTotalScore` or `meetsThreshold` when you do not need the full factor breakdown.
+- Cache nonces and seen challenges at the application layer if you call `verifySignature` directly; the SDK does not maintain nonce state.
+- Use a shared nonce store backed by Redis or a database when running multiple processes behind `SigvaraGate`.
+## Troubleshooting Guide
+
+### Invalid or Malformed Signatures
+Symptoms:
+
+- `verifySignature` returns false.
+- Base58 decoding throws internally but is caught and normalized to false.
+
+Likely causes:
+
+- The signature is not a valid base58 string.
+- The signature length is outside the expected range.
+- The signature does not correspond to the Ed25519 public key stored on-chain.
+
+Actions:
+
+- Ensure the agent signs the exact challenge payload returned by `generateChallenge`.
+- Confirm the signature is base58-encoded.
+- Verify that the agent’s public key was registered correctly.
+
+**Section sources**
+- [verifier.ts:156-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L156-L182)
+- [keys.ts:24-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L24-L45)
+
+### Expired Challenges
+Symptoms:
+
+- `verifySignature` rejects the challenge even though the signature is valid.
+
+Likely causes:
+
+- The challenge timestamp is older than `maxAgeSeconds`.
+- The system clock is skewed.
+- A stale challenge is being replayed.
+
+Actions:
+
+- Issue fresh challenges with a reasonable TTL.
+- Compare the challenge timestamp with the verifier’s current time.
+- Implement nonce tracking to prevent replay within the freshness window.
+
+**Section sources**
+- [challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L138-L149)
+- [verifier.ts:154-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L154-L154)
+
+### Audience Mismatch or Relay Attack Prevention
+Symptoms:
+
+- `verifySignature` rejects the payload when an audience is required.
+- A valid response works for one verifier but not another.
+
+Likely causes:
+
+- The payload is version 1 and does not include an audience.
+- The signed audience does not match the expected audience.
+- A response intended for one service is presented to another.
+
+Actions:
+
+- Always generate challenges with a stable audience identifier.
+- Pass the same audience to `verifySignature`.
+- Avoid accepting v1 payloads when audience binding is required.
+
+**Section sources**
+- [challenge.ts:21-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L21-L41)
+- [challenge.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L43-L68)
+- [verifier.ts:141-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L141-L152)
+
+### Network Failures and RPC Errors
+Symptoms:
+
+- Verification throws after passing pre-chain checks.
+- Identity or reputation reads fail.
+
+Likely causes:
+
+- The RPC endpoint is unreachable.
+- The contract address is incorrect.
+- The chain ID does not match the provider network.
+
+Actions:
+
+- Validate `rpcUrl`, `addresses`, and `chainId` in configuration.
+- Retry failed RPC calls with backoff at the application layer.
+- Log the failing method and parameters for debugging.
+
+**Section sources**
+- [verifier.ts:25-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L25-L48)
+- [verifier.ts:55-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L55-L116)
+
+### Expired or Invalid Credentials
+Symptoms:
+
+- Agent is not active.
+- Reputation is below threshold.
+- Stake is insufficient.
+
+Likely causes:
+
+- The agent is suspended, slashed, or pending bond.
+- The agent has not yet built sufficient matured reputation.
+- The agent has not posted the minimum stake.
+
+Actions:
+
+- Check `isActive` separately from signature verification.
+- Use `getReputation` to diagnose which factors are low.
+- Confirm the agent has bonded at least the minimum stake.
+
+**Section sources**
+- [verifier.ts:67-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L67-L116)
+- [types.ts:7-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L7-L25)
+- [reputation-model.md:258-279](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L258-L279)
+
+## Conclusion
+The Sigvara SDK verifier provides a secure, layered approach to agent authentication and reputation validation. Its design emphasizes:
+
+- Strong binding of challenges to both prover and verifier.
+- Early rejection of malformed or malicious input.
+- Clear separation between cryptographic verification, identity resolution, and reputation checks.
+- Practical APIs for both simple threshold checks and detailed reputation inspection.
+- Support for W3C-compatible DID documents built from on-chain state.
+
+For production systems, combine `verifySignature` with active-status checks, reputation thresholds, stake validation, and robust nonce and audience handling. When scaling, reuse verifier instances, batch independent reads, and cache nonces in a shared store.

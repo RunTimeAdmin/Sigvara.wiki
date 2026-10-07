@@ -1,0 +1,429 @@
+# Development Environment Setup
+
+<cite>
+**Referenced Files in This Document**
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml)
+- [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json)
+- [packages/sdk/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sd k/package.json)
+- [docs/quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md)
+- [docs/arc.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md)
+- [oracle/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+10. [Appendices](#appendices)
+
+## Introduction
+This document explains how to set up a complete Sigvara development environment. It covers:
+- Installing and configuring the Foundry toolchain for Solidity contracts
+- Installing Node.js and project dependencies for the Oracle service and TypeScript SDK
+- Understanding key directories such as `src/`, `oracle/`, `packages/sdk/`, and `test/`
+- Explaining configuration files including `foundry.toml`, package scripts, and environment variables
+- Running initial builds and tests
+- Verifying that your local setup is correct
+- Troubleshooting common issues across Windows, macOS, and Linux
+
+Sigvara is an on-chain reputation and staking layer built on top of ERC-8004 identity. The repository contains:
+- Solidity contracts under `src/`
+- Foundry scripts under `script/`
+- Oracle service under `oracle/`
+- TypeScript SDK under `packages/sdk/`
+- Tests under `test/` and per-package test folders
+- Documentation under `docs/`
+
+The repository’s own README provides the high-level contract setup commands and describes the protocol architecture, while the Arc deployment guide and quickstart provide chain-specific details and environment variable examples.
+
+**Section sources**
+- [README.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L1-L20)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
+
+## Project Structure
+At a high level, the repository is organized by responsibility:
+
+| Directory | Purpose | What you will work with here |
+|---|---|---|
+| `src/` | Solidity contracts | Reputation, staking, identity, oracle bond, token, and epoch fees |
+| `script/` | Foundry deployment and upgrade scripts | Deploy, upgrade, split authority, and other on-chain operations |
+| `test/` | Foundry-based contract tests | Unit, fuzz, invariant, E2E, and upgrade tests |
+| `oracle/` | Node.js reputation oracle | Epoch scoring, attestations, evidence, metrics, and HTTP endpoints |
+| `packages/sdk/` | TypeScript SDK | Agent identity, reputation, challenge-response authentication, and verifier utilities |
+| `docs/` | Protocol and developer documentation | Architecture, quickstart, Arc deployment, token model, and security notes |
+| `site/` | Website assets and pages | Public site, docs, demo pages, and client-side code |
+| `deployments/` | Live deployment artifacts | Chain ID-specific JSON files with proxy addresses and implementation history |
+| `archive/token-launch/` | Historical token launch material | Out-of-build token contracts and related docs |
+
+```mermaid
+graph TB
+Root["Repository Root"] --> Src["src/ — Solidity contracts"]
+Root --> Script["script/ — Foundry deploy/upgrade scripts"]
+Root --> Test["test/ — Foundry contract tests"]
+Root --> Oracle["oracle/ — Node.js reputation oracle"]
+Root --> Sdk["packages/sdk/ — TypeScript SDK"]
+Root --> Docs["docs/ — Protocol and developer guides"]
+Root --> Site["site/ — Website assets"]
+Root --> Deployments["deployments/ — On-chain deployment artifacts"]
+```
+
+**Diagram sources**
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L108-L121)
+- [README.md:486-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#486-L517)
+
+**Section sources**
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L108-L121)
+- [README.md:486-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L517)
+
+## Core Components
+This section summarizes the main components you will interact with during setup.
+
+### Solidity Contracts (`src/`)
+The core protocol contracts include:
+- Computed reputation anchor
+- Staked accountability and slashing logic
+- Identity registry used today
+- Oracle bond registry
+- Token and epoch fee contracts
+
+These contracts are compiled and tested with Foundry. The repository’s README documents the basic Foundry workflow: install dependencies, build, and run tests.
+
+**Section sources**
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L108-L121)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
+
+### Oracle Service (`oracle/`)
+The Oracle is a Node.js service that:
+- Scans registered agents
+- Computes a six-factor score from payment-verified attestations and watchdog signals
+- Proposes scores on-chain along with a Merkle root over the evidence
+- Exposes health, metrics, attestation, flag, evidence, and badge endpoints
+
+Its `package.json` declares Node.js 18 or newer, `dotenv`, and `ethers`. The Oracle README provides a quick start, Docker deployment guidance, API behavior, environment variables, and production checklist items.
+
+**Section sources**
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L1-L20)
+- [oracle/README.md:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L1-L30)
+- [oracle/README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L648-L731)
+
+### TypeScript SDK (`packages/sdk/`)
+The SDK provides:
+- Agent identity management
+- Reputation queries
+- Challenge-response authentication
+- On-chain registration helpers
+
+Its `package.json` defines build, test, and typecheck scripts, and depends on `ethers` and `tweetnacl`. The README shows how to install and use the SDK for gating, agent-to-agent verification, registration, and DID resolution.
+
+**Section sources**
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L1-L47)
+- [README.md:381-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L381-L483)
+
+### Tests (`test/` and per-package tests)
+Foundry tests cover unit, fuzz, invariant, E2E, and upgrade scenarios. The Oracle has its own Node.js test suite, and the SDK uses Vitest. The README lists the default commands for running each suite.
+
+**Section sources**
+- [README.md:509-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L509-L557)
+
+## Architecture Overview
+For development setup purposes, think of Sigvara as three layers:
+
+1. **On-chain layer**: Solidity contracts manage identity, reputation, staking, bonds, and fees.
+2. **Off-chain oracle layer**: A Node.js service reads chain data, verifies payments, computes scores, and proposes updates.
+3. **Client layer**: Applications and agents use the TypeScript SDK to register agents, verify identities, and check reputation thresholds.
+
+```mermaid
+graph TB
+Client["Client / Agent App"] --> Sdk["@sigvara/protocol-sdk"]
+Sdk --> Contracts["Solidity Contracts<br/>Identity, Reputation, Staking, Oracle Bond"]
+Client --> Oracle["Oracle Service<br/>Node.js"]
+Oracle --> Contracts
+Oracle --> Rpc["Chain RPC Endpoint"]
+```
+
+**Diagram sources**
+- [README.md:70-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L70-L104)
+- [README.md:381-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L381-L483)
+- [oracle/README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L1-L13)
+
+## Detailed Component Analysis
+
+### Foundry Toolchain and Contract Build Configuration
+Foundry is required to compile, script, and test the Solidity contracts. The repository’s README gives the minimal workflow: clone, install dependencies, build, and run tests.
+
+Key configuration lives in `foundry.toml`:
+- Source directory is `src/`
+- Output directory is `out/`
+- Libraries are resolved from `lib/`
+- Remappings point to OpenZeppelin contracts and Forge std
+- Optimizer is enabled with a configured number of runs
+- Solidity compiler version is pinned
+- Fuzz profiles define default and CI iteration counts
+- RPC endpoints for Arc testnet and Arc mainnet are defined
+
+```mermaid
+flowchart TD
+Start(["Developer runs Foundry command"]) --> ReadConfig["Read foundry.toml"]
+ReadConfig --> ResolveLibs["Resolve lib/ and remappings"]
+ResolveLibs --> Compile["Compile src/ contracts"]
+Compile --> RunTests["Run forge test"]
+RunTests --> Result{"Tests pass?"}
+Result --> |Yes| Ready["Contracts ready for scripting or deployment"]
+Result --> |No| Debug["Inspect failing test and re-run"]
+```
+
+**Diagram sources**
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml#L1-L30)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
+
+**Section sources**
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml#L1-L30)
+
+### Node.js Requirements and Package Scripts
+The Oracle and SDK are Node.js projects with different responsibilities:
+
+| Package | Main purpose | Node.js requirement | Key scripts |
+|---|---|---:|---|
+| `oracle/` | Reputation oracle service | 18+ | `start`, `test` |
+| `packages/sdk/` | TypeScript SDK for clients | Not explicitly declared in package; SDK tests use Vitest | `build`, `test`, `typecheck` |
+
+The Oracle requires `dotenv` and `ethers`. The SDK depends on `ethers` and `tweetnacl`, and uses TypeScript and Vitest for building and testing.
+
+**Section sources**
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L1-L20)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L1-L47)
+
+### Environment Variables and Configuration
+There are two major configuration surfaces:
+
+#### Oracle Environment Variables
+The Oracle README documents required, recommended, optional, payment verification, and payment scan pull variables. At minimum, you need:
+- `RPC_URL`
+- `ORACLE_PRIVATE_KEY`
+- `IDENTITY_ADDRESS`
+- `REPUTATION_ADDRESS`
+
+Production also recommends:
+- `ORACLE_ADMIN_TOKEN`
+- `ORACLE_STATE_PATH`
+- `ATTEST_COOLDOWN_MS`
+
+Payment verification and scanning add many more variables, including `PAYMENT_VERIFICATION`, `PAYMENT_ASSET`, `PAYMENT_MIN_AMOUNT`, `PAYMENT_SCAN_ENABLED`, and others.
+
+#### Quickstart and SDK Environment Variables
+The quickstart shows example `.env` values for operator private key, RPC URL, and contract addresses. The Arc guide shows how to set SDK integration test environment variables such as `SIGVARA_RPC_URL`, `SIGVARA_CHAIN_ID`, and the contract addresses.
+
+```mermaid
+flowchart TD
+EnvStart["Set environment variables"] --> OracleEnv["Oracle .env"]
+EnvStart --> SdkEnv["SDK integration test env"]
+OracleEnv --> Required["Required: RPC_URL, ORACLE_PRIVATE_KEY,<br/>IDENTITY_ADDRESS, REPUTATION_ADDRESS"]
+OracleEnv --> Optional["Optional: PAYMENT_VERIFICATION,<br/>PAYMENT_SCAN_ENABLED, etc."]
+SdkEnv --> TestVars["SIGVARA_RPC_URL, SIGVARA_CHAIN_ID,<br/>contract addresses, operator key"]
+Required --> RunOracle["Run oracle service"]
+Optional --> RunOracle
+TestVars --> RunSdkTests["Run SDK integration tests"]
+```
+
+**Diagram sources**
+- [oracle/README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L648-L731)
+- [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L17-L32)
+- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L231-L263)
+
+**Section sources**
+- [oracle/README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L648-L731)
+- [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L17-L32)
+- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L231-L263)
+
+### Step-by-Step Local Development Setup
+Follow these steps to get a working local development environment.
+
+#### Step 1: Install Foundry
+Install Foundry so you can use `forge` and `cast`. The repository’s README states that Foundry is required for the contracts.
+
+#### Step 2: Clone and Initialize Dependencies
+Clone the repository and install Foundry dependencies.
+
+#### Step 3: Build the Contracts
+Run the Foundry build command. This compiles the Solidity contracts using the settings in `foundry.toml`.
+
+#### Step 4: Run Contract Tests
+Run the full Foundry test suite. For higher-intensity fuzzing, use the CI profile.
+
+#### Step 5: Set Up Node.js
+Use Node.js 18 or newer. The Oracle explicitly requires Node 18+.
+
+#### Step 6: Install Oracle Dependencies
+Navigate to `oracle/` and install dependencies.
+
+#### Step 7: Configure the Oracle
+Copy the Oracle environment template and configure it with your RPC URL, private key, and contract addresses. The Oracle README explains required and optional variables.
+
+#### Step 8: Run the Oracle Locally
+Start the Oracle service locally. You can also use Docker if you prefer containerized operation.
+
+#### Step 9: Install and Build the SDK
+Navigate to `packages/sdk/` and install dependencies. Use the SDK’s build script to compile TypeScript output.
+
+#### Step 10: Run SDK Tests
+Run the SDK test suite with Vitest.
+
+#### Step 11: Verify the Environment
+- Confirm `forge build` succeeds
+- Confirm `forge test` passes
+- Confirm the Oracle starts without missing required variables
+- Confirm the Oracle tests pass
+- Confirm the SDK builds and tests pass
+
+**Section sources**
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
+- [oracle/README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L15-L30)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L1-L20)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L1-L47)
+
+## Dependency Analysis
+This section maps the most important development-time dependencies.
+
+```mermaid
+graph LR
+Dev["Developer Machine"] --> Foundry["Foundry<br/>forge, cast"]
+Dev --> Node["Node.js >= 18"]
+Foundry --> Contracts["src/ Solidity contracts"]
+Foundry --> Scripts["script/ Foundry scripts"]
+Foundry --> Tests["test/ Foundry tests"]
+Node --> Oracle["oracle/ Node.js oracle"]
+Node --> Sdk["packages/sdk/ TypeScript SDK"]
+Oracle --> Ethers["ethers"]
+Oracle --> Dotenv["dotenv"]
+Sdk --> Ethers2["ethers"]
+Sdk --> Nacl["tweetnacl"]
+Sdk --> Tsc["typescript"]
+Sdk --> Vitest["vitest"]
+```
+
+**Diagram sources**
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml#L1-L30)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L1-L20)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L1-L47)
+
+**Section sources**
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml#L1-L30)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L1-L20)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L1-L47)
+
+## Performance Considerations
+For local development, performance considerations are mostly about toolchain speed and test scope:
+
+- Foundry caching makes repeated builds faster after the first compilation.
+- Default Foundry tests run quickly against an in-memory EVM.
+- The CI fuzz profile increases iterations, which is useful for deeper checks but slower locally.
+- The Oracle’s `/evidence` endpoint rebuilds Merkle trees and can be expensive; rate limiting protects it in production.
+- SDK tests run through Vitest and should be fast unless they hit live chains.
+
+When tuning your workflow:
+- Use normal `forge test` for quick feedback.
+- Use the CI profile when investigating fuzz failures.
+- Avoid running live integration tests unless you have the required wallet funds and RPC access.
+## Troubleshooting Guide
+
+### Foundry Installation or Version Issues
+- If `forge` is not recognized, ensure Foundry was installed and added to your system PATH.
+- If tests fail due to compiler or library issues, confirm that `forge install` ran successfully and that `lib/` contains the expected dependencies.
+- If deployment scripts fail at fee estimation on Arc, the Arc guide mentions retrying with legacy mode.
+
+**Section sources**
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
+- [docs/arc.md:33-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L33-L39)
+
+### Node.js Version Problems
+- The Oracle requires Node.js 18 or newer. If you see engine-related errors, switch to a compatible Node.js version.
+- If the Oracle fails to load environment variables, ensure `dotenv` is installed and the `.env` file exists with the required keys.
+
+**Section sources**
+- [oracle/package.json:14-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L14-L16)
+- [oracle/README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L15-L30)
+
+### Missing Environment Variables
+Common symptoms include runtime errors when connecting to the chain, inability to sign transactions, or the Oracle refusing to start.
+
+Checklist:
+- Oracle: `RPC_URL`, `ORACLE_PRIVATE_KEY`, `IDENTITY_ADDRESS`, `REPUTATION_ADDRESS`
+- Quickstart: `OPERATOR_PRIVATE_KEY`, `RPC_URL`, and contract addresses
+- SDK integration tests: `SIGVARA_RPC_URL`, `SIGVARA_CHAIN_ID`, and contract addresses
+
+**Section sources**
+- [oracle/README.md:648-658](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L648-L658)
+- [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L17-L32)
+- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L231-L263)
+
+### Oracle State Persistence
+If the Oracle appears to lose attestations or flags after restarts, check the state path configuration and volume mount. The Oracle README warns that only certain state can be recovered by rescanning, and attestation state may require re-submission.
+
+**Section sources**
+- [oracle/README.md:39-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L39-L46)
+- [oracle/README.md:659-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L659-L666)
+
+### Payment Verification Misconfiguration
+If attestations are rejected unexpectedly, verify:
+- `PAYMENT_VERIFICATION` mode
+- `PAYMENT_ASSET` address
+- Minimum amount and confirmation settings
+- Whether the settlement transaction actually transfers to the agent’s address
+
+**Section sources**
+- [oracle/README.md:681-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L681-L698)
+
+### SDK Build or Type Errors
+If the SDK build fails:
+- Ensure TypeScript and Vitest are installed via the package manager.
+- Run the typecheck script to catch type errors before building.
+- Confirm that the SDK’s source files compile into the expected `dist/` output.
+
+**Section sources**
+- [packages/sdk/package.json:11-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L11-L24)
+
+### Arc-Specific Issues
+Arc uses USDC as native gas, which differs from typical Ethereum setups. Keep these points in mind:
+- Fund the deployer/operator wallet with Arc testnet USDC.
+- Be aware that fee estimation may require legacy mode in some cases.
+- Do not add unsupported Etherscan-style entries until Foundry supports the chain metadata.
+
+**Section sources**
+- [docs/arc.md:17-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L17-L39)
+
+## Conclusion
+You now have a complete view of how to set up Sigvara locally:
+- Use Foundry for Solidity contracts, scripts, and tests
+- Use Node.js 18+ for the Oracle and SDK
+- Configure `foundry.toml`, Oracle environment variables, and SDK integration test variables
+- Build and test all layers: contracts, Oracle, and SDK
+- Use the troubleshooting sections to resolve common platform, dependency, and configuration issues
+
+Once the environment is verified, you can proceed to local development, testing, and, if needed, deployment to Arc testnet following the dedicated deployment and quickstart guides.
+## Appendices
+
+### Appendix A: Recommended Development Workflow
+1. Install Foundry and Node.js
+2. Clone the repository
+3. Install Foundry dependencies
+4. Build contracts
+5. Run contract tests
+6. Install Oracle dependencies and configure `.env`
+7. Run Oracle tests
+8. Start the Oracle locally
+9. Install SDK dependencies
+10. Build and test the SDK
+11. Optionally run SDK integration tests against Arc testnet with the documented environment variables
+
+**Section sources**
+- [README.md:486-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L517)
+- [oracle/README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L15-L30)
+- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L231-L263)

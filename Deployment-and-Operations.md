@@ -1,0 +1,525 @@
+# Deployment & Operations
+
+<cite>
+**Referenced Files in This Document**
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
+- [deploy-testnet.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
+- [oracle README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md)
+- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
+- [docker-compose.checker.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml)
+- [docker-compose.watcher.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml)
+- [Deploy.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
+- [Upgrade.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+10. [Appendices](#appendices)
+
+## Introduction
+This document is the production deployment and operations guide for Sigvara’s protocol and Oracle service. It covers:
+- Testnet versus mainnet deployment strategies, including proxy upgrade procedures and post-upgrade verification.
+- Production Oracle deployment using Docker Compose, environment configuration, reverse-proxy exposure, and scaling considerations.
+- Monitoring and alerting through health checks, Prometheus metrics, divergence detection, and incident response.
+- Maintenance tasks such as contract upgrades, parameter tuning, and emergency procedures.
+- Security hardening, backup strategy, disaster recovery, governance processes, and upgrade safety mechanisms.
+
+The repository currently documents a live Arc testnet deployment and an explicit mainnet readiness review; mainnet registries are not yet deployed. The Oracle service is designed for production with token-gated write endpoints, unauthenticated read paths, rate limiting, persistent state, and checker-mode redundancy.
+
+**Section sources**
+- [README.md:41-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L41-L67)
+- [README.md:121-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L121-L121)
+- [README.md:559-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L559-L577)
+- [README.md:631-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L631-L643)
+
+## Project Structure
+At a high level, production concerns are split between:
+- Protocol contracts and deployment/upgrade scripts under `script/`.
+- The off-chain Oracle service under `oracle/`, with Docker Compose files at the repository root.
+- Documentation and runbooks under `docs/` and `oracle/`.
+
+```mermaid
+graph TB
+subgraph "Protocol"
+DEPLOY["Deploy.s.sol"]
+UPGRADE["Upgrade.s.sol"]
+CONTRACTS["UUPS Proxies<br/>Identity / Reputation / Staking / Bond / Fees"]
+end
+subgraph "Oracle Service"
+ORACLE["oracle/index.js"]
+STORE["Persistent State<br/>oracle_state volume"]
+METRICS["/metrics"]
+HEALTH["/health"]
+EVIDENCE["/evidence/:didHash"]
+end
+subgraph "Compliance & Redundancy"
+CHECKER["Checker Operator"]
+WATCHER["Divergence Watcher"]
+end
+subgraph "External"
+RPC["Chain RPC"]
+PROXY["Reverse Proxy / TLS"]
+MONITOR["Prometheus / Alertmanager"]
+end
+DEPLOY --> CONTRACTS
+UPGRADE --> CONTRACTS
+ORACLE --> RPC
+ORACLE --> STORE
+ORACLE --> METRICS
+ORACLE --> HEALTH
+ORACLE --> EVIDENCE
+CHECKER --> RPC
+WATCHER --> CHECKER
+WATCHER --> RPC
+PROXY --> ORACLE
+MONITOR --> METRICS
+```
+
+**Diagram sources**
+- [Deploy.s.sol:12-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L12-L39)
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
+- [oracle README.md:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L32-L45)
+- [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.checker.yml:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
+- [docker-compose.watcher.yml:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
+
+**Section sources**
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L121)
+- [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.checker.yml:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
+- [docker-compose.watcher.yml:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
+
+## Core Components
+- **Sigvara Identity**: Agent registration, Ed25519 key management, bond-gated status transitions, and operator transfer.
+- **Sigvara Reputation**: Stores finalized scores, exposes threshold checks, and manages optimistic score proposals with challenge windows.
+- **Sigvara Staking**: Manages agent bonds, slashing lifecycle, suspension, unbonding, and slash distribution.
+- **Sigvara Oracle Bond**: Bonds oracle operators when enabled; only admitted bonded operators may propose scores.
+- **Sigvara Epoch Fees**: Optional fee registry for scoring fees (used by some operational flows).
+- **Oracle Service**: Computes six-factor reputation scores, verifies payment-backed attestations, serves evidence, exposes metrics and health, and supports checker mode.
+
+Key operational properties:
+- Contracts use UUPS proxies controlled by roles; on mainnet, admin and upgrade rights target a timelock or Safe.
+- The Oracle service persists attestation and flag state to a mounted volume.
+- Read endpoints are intentionally unauthenticated and rate-limited; write endpoints require per-integration bearer tokens.
+
+**Section sources**
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L108-L121)
+- [README.md:170-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L170-L195)
+- [README.md:198-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L198-L219)
+- [README.md:223-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L223-L267)
+- [README.md:559-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L559-L577)
+- [oracle README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
+- [oracle README.md:648-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L648-L783)
+
+## Architecture Overview
+The production system consists of on-chain registries and an off-chain Oracle that proposes scores backed by verifiable evidence. A second operator can run in checker mode, and a watcher alerts the slashing committee while proposals remain actionable.
+
+```mermaid
+sequenceDiagram
+participant Client as "Client / CounterAudit / HoodScan"
+participant Oracle as "Oracle Service"
+participant Store as "Persistent State"
+participant Chain as "Sigvara Contracts"
+participant Checker as "Checker Operator"
+participant Watcher as "Divergence Watcher"
+participant Committee as "Slashing Committee"
+Client->>Oracle : POST /attest (payment-backed or legacy)
+Oracle->>Store : Record settlement / outcome
+Oracle->>Chain : Query identity, feedback, staking
+Oracle->>Oracle : Compute 6-factor score + Merkle root
+Oracle->>Chain : proposeReputation(didHash, data, root)
+Note over Chain : Challenge window open
+alt Committee rejects during window
+Committee->>Chain : rejectReputation(didHash)
+else Window elapses unchallenged
+Client->>Chain : finalizeReputation(didHash)
+end
+Checker->>Chain : Read pending score
+Checker->>Checker : Recompute locally
+alt Disagreement detected
+Checker-->>Watcher : Divergence available
+Watcher->>Chain : Re-check proposal status
+Watcher-->>Committee : Actionable alert
+end
+```
+
+**Diagram sources**
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L325-L364)
+- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
+- [oracle README.md:488-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L488-L517)
+- [oracle README.md:519-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L519-L596)
+- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L597-L646)
+
+## Detailed Component Analysis
+
+### Contract Deployment Strategy: Testnet vs Mainnet
+- **Testnet**: Deployer, oracle, and committee addresses are configurable; role separation is warned but tolerated because testnet assets have no economic value. The script writes chain-specific artifacts to `deployments/{chainId}.json`.
+- **Mainnet**: Role separation is enforced; deployer must not be oracle or committee. Admin and upgrade roles should move to a timelock or Safe before mainnet launch. The SVR token address is supplied rather than deploying the testnet faucet token.
+
+Deployment steps include simulating the script, broadcasting, recording the deploy block, verifying parameters and role wiring, committing the artifact, and pointing the Oracle service at the new contracts.
+
+```mermaid
+flowchart TD
+Start(["Start Deploy"]) --> Env["Export keys and parameters"]
+Env --> Simulate["Simulate with forge script"]
+Simulate --> CheckRoles{"Role separation OK?"}
+CheckRoles --> |No| Warn["Review warnings / adjust roles"]
+Warn --> Simulate
+CheckRoles --> |Yes| Broadcast["Broadcast deploy"]
+Broadcast --> RecordBlock["Record deploy block number"]
+RecordBlock --> VerifyParams["Verify minimum stake, challenge periods, maturity rate"]
+VerifyParams --> VerifyRoles["Verify STAKING_CORE_ROLE, ORACLE_ROLE, SLASHING_COMMITTEE_ROLE"]
+VerifyRoles --> CommitArtifact["Commit deployments/{chainId}.json"]
+CommitArtifact --> PointOracle["Configure Oracle .env"]
+PointOracle --> End(["Ready for Oracle epochs"])
+```
+
+**Diagram sources**
+- [deploy-testnet.md:9-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L9-L45)
+- [deploy-testnet.md:47-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L47-L107)
+- [deploy-testnet.md:113-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L113-L145)
+- [Deploy.s.sol:12-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L12-L39)
+- [Deploy.s.sol:62-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L62-L149)
+- [Deploy.s.sol:151-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L151-L169)
+
+**Section sources**
+- [deploy-testnet.md:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L1-L10)
+- [deploy-testnet.md:27-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L27-L45)
+- [deploy-testnet.md:47-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L47-L107)
+- [deploy-testnet.md:113-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L113-L145)
+- [Deploy.s.sol:12-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L12-L39)
+- [Deploy.s.sol:62-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L62-L149)
+- [Deploy.s.sol:151-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L151-L169)
+
+### Proxy Upgrade Procedures and Migration Scripts
+All registries are UUPS proxies. Upgrades are performed via `script/Upgrade.s.sol`, which:
+- Reads the proxy address from the committed deployment artifact or an override.
+- Deploys a fresh implementation.
+- Calls `upgradeToAndCall` with optional initializer calldata.
+- Verifies the implementation slot changed.
+- Checks dependency ordering to avoid calling functions missing on older dependencies.
+
+After an upgrade, record the live implementation addresses so the deployment artifact matches the chain.
+
+```mermaid
+sequenceDiagram
+participant Dev as "Operator"
+participant Script as "Upgrade.s.sol"
+participant Chain as "UUPS Proxy"
+participant Impl as "New Implementation"
+participant Artifact as "deployments/{chainId}.json"
+Dev->>Script : Set TARGET, optional INIT_CALLDATA, PROXY
+Script->>Artifact : Read proxy address
+Script->>Chain : Read current implementation slot
+Script->>Impl : Deploy new implementation
+Script->>Chain : upgradeToAndCall(newImpl, initData)
+Script->>Chain : Read implementation slot again
+Script-->>Dev : Log old/new implementations
+Dev->>Dev : Run record-implementations.mjs --check
+```
+
+**Diagram sources**
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
+- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L70-L95)
+- [Upgrade.s.sol:97-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L97-L130)
+- [Upgrade.s.sol:163-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L163-L176)
+
+**Section sources**
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
+- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L70-L95)
+- [Upgrade.s.sol:97-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L97-L130)
+- [Upgrade.s.sol:143-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L143-L176)
+
+### Oracle Service Production Deployment
+The Oracle service computes and proposes reputation scores, verifies payment-backed attestations, and exposes public read endpoints plus token-gated write endpoints.
+
+Production deployment essentials:
+- Use `docker compose -f docker-compose.oracle.yml up -d`.
+- Mount a persistent volume at `/data` for attestation and flag state.
+- Bind to localhost by default; expose only selected endpoints through a reverse proxy.
+- Configure `.env` with RPC URL, private key, contract addresses, and `ORACLE_ADMIN_TOKEN`.
+- Enable `PAYMENT_VERIFICATION=required` and set `PAYMENT_ASSET` for mainnet-grade security.
+
+```mermaid
+flowchart TD
+Start(["Compose Up"]) --> Build["Build oracle image"]
+Build --> Env["Load .env variables"]
+Env --> Persist["Mount oracle_state volume"]
+Persist --> HTTP["Bind HTTP port (localhost)"]
+HTTP --> Health["Serve /health"]
+HTTP --> Metrics["Serve /metrics"]
+HTTP --> Evidence["Serve /evidence/:didHash"]
+HTTP --> Score["Serve /score/:didHash"]
+HTTP --> Attest["Accept POST /attest (token policy)"]
+Attest --> Verify["Verify payment on chain"]
+Verify --> Epoch["Run epoch computation"]
+Epoch --> Propose["proposeReputation on chain"]
+```
+
+**Diagram sources**
+- [oracle README.md:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L32-L45)
+- [oracle README.md:648-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L648-L783)
+- [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+
+**Section sources**
+- [oracle README.md:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L32-L45)
+- [oracle README.md:69-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L69-L147)
+- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
+- [oracle README.md:648-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L648-L783)
+- [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+
+### Environment Configuration and Scaling Considerations
+Required Oracle configuration includes RPC URL, private key, and contract addresses. Recommended production settings include admin tokens, persistent state path, attestation cooldown, and payment verification parameters.
+
+Scaling guidance:
+- Keep read endpoints rate-limited; they rebuild Merkle trees and perform multiple RPC calls.
+- Run a separate checker operator on different hardware and RPC provider.
+- Run the divergence watcher on a third host with its own RPC provider.
+- Avoid sharing state volumes between primary and checker.
+- Tune payment scan pacing and confirmations to balance catch-up speed and RPC limits.
+
+```mermaid
+graph TB
+Primary["Primary Oracle"]
+Checker["Checker Operator"]
+Watcher["Divergence Watcher"]
+RPC1["RPC Provider A"]
+RPC2["RPC Provider B"]
+RPC3["RPC Provider C"]
+Primary --> RPC1
+Checker --> RPC2
+Watcher --> RPC3
+Watcher --> Checker
+```
+
+**Diagram sources**
+- [docker-compose.checker.yml:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
+- [docker-compose.watcher.yml:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
+- [oracle README.md:519-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L519-L596)
+- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L597-L646)
+- [oracle README.md:700-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L700-L768)
+
+**Section sources**
+- [oracle README.md:648-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L648-L783)
+- [docker-compose.checker.yml:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
+- [docker-compose.watcher.yml:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
+
+### Monitoring and Alerting Setup
+Monitoring relies on:
+- `/health`: Operational signals including epoch freshness, store writability, persistence status, external feed reachability, and payment scan progress.
+- `/metrics`: Prometheus-format counters for epochs, proposals, attestations, flags, links, evidence cache hits, and checker comparisons.
+- Divergence endpoint: Exposes disagreements for checker-mode operators.
+- Watcher: Polls checker divergence, re-verifies against chain, and alerts while proposals remain actionable.
+
+Alerting recommendations:
+- Scrape `/metrics` with Prometheus.
+- Alert on `/health` returning 503.
+- Watch failed epochs and rejected attestations due to cooldown.
+- Alert on checker silence or inability to see proposals.
+- Alert on actionable divergences and final warnings near the challenge window close.
+
+```mermaid
+flowchart TD
+Scrape["Prometheus scrapes /metrics"] --> Epochs["Epoch success/failure"]
+Scrape --> Proposals["Propose/finalize attempts"]
+Scrape --> Attests["Attest accept/reject/cooldown"]
+Scrape --> Flags["Flags raised/resolved"]
+Scrape --> Cache["Evidence cache hit/miss"]
+Scrape --> Checker["Checker comparisons"]
+HealthCheck["Health check probe"] --> HealthStatus["503 if stale/unwritable/unpersisted"]
+Watcher["Divergence watcher"] --> Divergence["GET /divergence"]
+Divergence --> Classify["Classify actionable/expired/superseded/closed"]
+Classify --> Alert["Send webhook/alert"]
+```
+
+**Diagram sources**
+- [oracle README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L71-L147)
+- [oracle README.md:148-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L148-L182)
+- [oracle README.md:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L492-L517)
+- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L597-L646)
+
+**Section sources**
+- [oracle README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L71-L147)
+- [oracle README.md:148-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L148-L182)
+- [oracle README.md:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L492-L517)
+- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L597-L646)
+
+### Maintenance Tasks: Contract Upgrades, Parameter Tuning, Emergency Procedures
+- Contract upgrades: Use `script/Upgrade.s.sol` with `TARGET` and optional `INIT_CALLDATA`; verify dependency ordering and implementation slot change; commit live implementations afterward.
+- Parameter tuning: Adjust Oracle environment variables such as epoch interval, payment verification thresholds, half-life decay, max-per-payer caps, and scan pacing.
+- Emergency procedures:
+  - If a proposal is disputed, the slashing committee can reject it within the challenge window.
+  - If an agent key is compromised, suspend the agent, rotate the key, then reinstate.
+  - If the Oracle service cannot persist state, stop exposing write endpoints until storage is restored.
+
+```mermaid
+flowchart TD
+Start(["Maintenance Trigger"]) --> Decide{"Type of maintenance"}
+Decide --> |Contract Change| Upgrade["Run Upgrade.s.sol"]
+Decide --> |Policy Change| TuneEnv["Update Oracle .env"]
+Decide --> |Security Incident| Suspend["Suspend agent / rotate key"]
+Decide --> |Service Failure| Recover["Restore state / restart service"]
+Upgrade --> VerifyImpl["record-implementations.mjs --check"]
+TuneEnv --> Restart["Restart Oracle container"]
+Suspend --> Reinstate["Reinstate after recovery"]
+Recover --> HealthCheck["Validate /health and /metrics"]
+```
+
+**Diagram sources**
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
+- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L70-L95)
+- [README.md:368-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L368-L377)
+- [oracle README.md:648-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L648-L783)
+
+**Section sources**
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
+- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L70-L95)
+- [README.md:368-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L368-L377)
+- [oracle README.md:648-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L648-L783)
+
+### Security Hardening, Backup Strategy, Disaster Recovery
+Security hardening:
+- Do not bind the Oracle service to all interfaces without a reverse proxy.
+- Set `ORACLE_ADMIN_TOKEN` before exposing any write endpoints.
+- Require payment verification on mainnet and configure the correct payment asset.
+- Ensure oracle wallet is bonded and admitted when `operatorBond` is enabled.
+- Separate roles: deployer, oracle, and committee should be distinct; mainnet enforces this.
+
+Backup strategy:
+- Persist Oracle state to a dedicated volume (`oracle_state`).
+- Back up the state file regularly; attestations not persisted are lost on restart.
+- Keep deployment artifacts and recorded implementations synchronized with the chain.
+
+Disaster recovery:
+- Restore state from backups before restarting the Oracle service.
+- If the checker becomes unreachable, the watcher alerts; ensure the watcher runs on a separate host.
+- If a proposal is missed by the checker, rely on the slashing committee’s reject capability within the challenge window.
+
+**Section sources**
+- [oracle README.md:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L32-L45)
+- [oracle README.md:47-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L47-L67)
+- [oracle README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L71-L147)
+- [oracle README.md:648-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L648-L783)
+- [Deploy.s.sol:151-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L151-L169)
+- [README.md:559-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L559-L577)
+
+### Operational Runbooks
+Common operational tasks:
+- Deploy to testnet: simulate, broadcast, record block, verify parameters and roles, commit artifact, point Oracle at contracts.
+- Run Oracle locally: copy `.env.example`, configure RPC and keys, run `node index.js`, validate epochs.
+- Deploy Oracle via Docker Compose: bring up service, mount state volume, expose through reverse proxy.
+- Add a second operator: fund bond, admit operator, grant `ORACLE_ROLE`, set checker mode, separate state and RPC.
+- Monitor divergence: run watcher, configure webhook, watch actionable alerts.
+
+**Section sources**
+- [deploy-testnet.md:47-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L47-L145)
+- [oracle README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L15-L30)
+- [oracle README.md:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L32-L45)
+- [oracle README.md:519-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L519-L596)
+- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L597-L646)
+
+### Troubleshooting Guide for Production Issues
+- `/health` returns 503:
+  - State path not writable or last state write failed.
+  - No successful epoch in the last two times the epoch interval.
+- `/attest` returns 402 or 409:
+  - Payment did not check out or settlement already credited.
+- `/attest` returns 429:
+  - Cooldown active; wait for remaining seconds.
+- `/attest` returns 502:
+  - RPC failure; retry later.
+- Checker divergence:
+  - Review `/divergence`, classify whether actionable, expired, superseded, or closed.
+  - Ensure watcher is running on a third host and has a different RPC provider.
+- Evidence audit mismatch:
+  - Rebuild Merkle root from served evidence and compare with on-chain `evidenceRoots`.
+  - Use `verifyEvidence` to validate individual leaves.
+
+**Section sources**
+- [oracle README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L71-L147)
+- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
+- [oracle README.md:305-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L305-L366)
+- [oracle README.md:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L492-L517)
+- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L597-L646)
+
+## Dependency Analysis
+The deployment and upgrade scripts depend on OpenZeppelin proxies and the protocol contracts. The Oracle service depends on chain RPCs, contract addresses, and optionally external feeds. The checker and watcher depend on independent RPC providers and separate state.
+
+```mermaid
+graph TB
+Deploy["Deploy.s.sol"] --> Identity["SigvaraIdentity"]
+Deploy --> Reputation["SigvaraReputation"]
+Deploy --> Staking["SigvaraStaking"]
+Deploy --> Token["SVRToken"]
+Upgrade["Upgrade.s.sol"] --> Identity
+Upgrade --> Reputation
+Upgrade --> Staking
+Upgrade --> Bond["SigvaraOracleBond"]
+Upgrade --> Fees["SigvaraEpochFees"]
+Oracle["Oracle Service"] --> Reputation
+Oracle --> Identity
+Oracle --> RPC["Chain RPC"]
+Checker["Checker"] --> RPC
+Watcher["Watcher"] --> RPC
+```
+
+**Diagram sources**
+- [Deploy.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L4-L10)
+- [Deploy.s.sol:62-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L62-L149)
+- [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
+- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L70-L95)
+- [oracle README.md:648-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L648-L783)
+
+**Section sources**
+- [Deploy.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L4-L10)
+- [Deploy.s.sol:62-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L62-L149)
+- [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
+- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L70-L95)
+- [oracle README.md:648-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L648-L783)
+
+## Performance Considerations
+- Oracle epoch cadence should be shorter than half the reputation challenge window so the checker can observe proposals before they expire.
+- Payment scanning pace must respect RPC rate limits; default pacing avoids bucket exhaustion during long catch-ups.
+- Evidence cache reduces expensive Merkle tree rebuilds; monitor hit rates.
+- Badge endpoint caches results to reduce repeated RPC calls.
+- Rate-limit read endpoints to prevent enumeration and expensive recomputation.
+## Troubleshooting Guide
+See the detailed troubleshooting section above for common error codes, divergence classification, and evidence auditing steps.
+
+**Section sources**
+- [oracle README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L71-L147)
+- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
+- [oracle README.md:305-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L305-L366)
+- [oracle README.md:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L492-L517)
+- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L597-L646)
+
+## Conclusion
+Sigvara’s production model combines UUPS-upgradeable contracts with a robust Oracle service, checker-mode redundancy, and divergence alerting. Testnet deployment is straightforward, while mainnet requires strict role separation, governance controls, and payment-verified attestations. Operators should treat upgrades as high-risk operations, back up Oracle state, monitor health and metrics closely, and maintain independent RPC providers across primary, checker, and watcher components. Governance and upgrade safety are central: only authorized roles can upgrade, and the slashing committee retains the ability to reject bad proposals within the challenge window.
+## Appendices
+
+### Governance Processes and Upgrade Safety Mechanisms
+- Roles:
+  - `DEFAULT_ADMIN_ROLE` and `UPGRADER_ROLE` control upgrades; on mainnet these should belong to a timelock or Safe.
+  - `STAKING_CORE_ROLE` allows staking actions on identity and reputation.
+  - `ORACLE_ROLE` permits proposing scores; when `operatorBond` is set, the oracle must also be admitted and bonded.
+  - `SLASHING_COMMITTEE_ROLE` initiates slashes and rejects bad scores within the challenge window.
+- Upgrade safety:
+  - `Upgrade.s.sol` validates dependency ordering and implementation slot changes.
+  - Post-upgrade, record live implementations and verify with `scripts/record-implementations.mjs --check`.
+- Mainnet readiness:
+  - Move admin and upgrade rights to a timelock or Safe.
+  - Ensure one documented end-to-end testnet slash and tier-1 audit before mainnet registries.
+
+**Section sources**
+- [README.md:559-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L559-L577)
+- [README.md:631-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L631-L643)
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
+- [Upgrade.s.sol:97-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L97-L130)

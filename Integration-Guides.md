@@ -1,0 +1,424 @@
+# Integration Guides
+
+<cite>
+**Referenced Files in This Document**
+- [counteraudit-integration.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md)
+- [ai-frameworks.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md)
+- [mcp-gated-tool README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md)
+- [server.mjs](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs)
+- [sdk README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md)
+- [index.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts)
+- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
+- [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
+- [oracle README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+10. [Appendices](#appendices)
+
+## Introduction
+This document provides end-to-end integration guides for connecting external systems to Sigvara. It covers:
+- CounterAudit platform integration for audit packet enrichment and outcome reporting
+- AI framework integrations including LangChain, AutoGen, CrewAI, and TypeScript patterns
+- MCP (Model Context Protocol) gated tool implementation with a practical server example
+- Web application integration patterns using the TypeScript SDK
+- Enterprise integration scenarios, security considerations, and performance optimization strategies
+- Step-by-step tutorials and troubleshooting guidance
+
+The goal is to help you build secure, auditable agent workflows that are tied to on-chain identity and reputation while remaining compatible with common AI frameworks and MCP hosts.
+
+## Project Structure
+Sigvara exposes integration points through:
+- Documentation describing integration flows and configuration
+- A TypeScript SDK for identity, challenge-response authentication, reputation checks, and gating
+- An MCP gated tool example demonstrating JSON-RPC over stdio with standing-based access control
+- An off-chain oracle that computes and publishes reputation scores backed by payment-verified evidence
+
+```mermaid
+graph TB
+subgraph "Client Applications"
+App["Web App / Backend"]
+Framework["LangChain / AutoGen / CrewAI"]
+MCPHost["MCP Host"]
+end
+subgraph "Sigvara Runtime"
+SDK["@sigvara/protocol-sdk"]
+Gate["SigvaraGate"]
+Verifier["SigvaraVerifier"]
+Agent["SigvaraAgent"]
+end
+subgraph "External Services"
+CA["CounterAudit API"]
+Oracle["Sigvara Oracle HTTP API"]
+end
+subgraph "Blockchain"
+Chain["Arc Testnet Contracts"]
+end
+App --> SDK
+Framework --> CA
+MCPHost --> Gate
+Gate --> Verifier
+Verifier --> Chain
+App --> Oracle
+CA --> Chain
+```
+
+**Diagram sources**
+- [sdk README.md:31-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L31-L50)
+- [gate.ts:126-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L126-L149)
+- [verifier.ts:15-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L15-L41)
+- [agent.ts:7-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L23)
+- [counteraudit-integration.md:18-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L18-L38)
+- [oracle README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
+
+**Section sources**
+- [sdk README.md:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L50)
+- [counteraudit-integration.md:1-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L1-L38)
+- [oracle README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
+
+## Core Components
+- SigvaraAgent: generates Ed25519 keys, derives DID and didHash, signs challenges
+- SigvaraVerifier: reads identity, status, reputation, stake; verifies signatures against on-chain public keys
+- SigvaraGate: issues challenges, enforces nonce replay protection, admits or refuses based on standing and threshold
+- CounterAudit integration: enriches sealed audit packets with on-chain identity and frozen reputation score at seal time
+- Oracle: computes six-factor reputation from payment-backed attestations and publishes finalized scores on chain
+
+Key responsibilities:
+- Identity binding: deterministic DID derivation and on-chain registration
+- Authentication: challenge-response with audience binding and TTL
+- Reputation gating: enforce minimum maturity and score thresholds
+- Audit trail: tamper-evident sealing with reputation snapshot
+- Evidence and scoring: payment verification, Merkle roots, and public auditability
+
+**Section sources**
+- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L82)
+- [verifier.ts:15-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L15-L208)
+- [gate.ts:126-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L126-L241)
+- [counteraudit-integration.md:18-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L18-L38)
+- [oracle README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
+
+## Architecture Overview
+The integration architecture connects applications, AI frameworks, and MCP hosts to Sigvara’s on-chain identity and reputation via the SDK and external services.
+
+```mermaid
+sequenceDiagram
+participant Client as "Application"
+participant SDK as "@sigvara/protocol-sdk"
+participant Gate as "SigvaraGate"
+participant Verifier as "SigvaraVerifier"
+participant Chain as "Arc Contracts"
+participant CA as "CounterAudit"
+participant Oracle as "Oracle API"
+Client->>SDK : Initialize SigvaraAgent / SigvaraVerifier
+Client->>CA : POST /v1/audit/ingest with agent_did
+CA->>Chain : Query identity and reputation
+Chain-->>CA : Identity + frozen score
+CA-->>Client : Sealed packet_id
+Client->>Gate : challenge(did)
+Gate-->>Client : { payload, expiresAt }
+Client->>Gate : admit(did, payload, signature)
+Gate->>Verifier : verifySignature(...)
+Verifier->>Chain : Read pubkey, status, score
+Chain-->>Verifier : Data
+Verifier-->>Gate : Verified?
+Gate-->>Client : Admit or Refuse with reason
+```
+
+**Diagram sources**
+- [counteraudit-integration.md:30-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L30-L38)
+- [verifier.ts:124-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L124-L183)
+- [gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L177-L241)
+- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
+
+## Detailed Component Analysis
+
+### CounterAudit Platform Integration
+CounterAudit enriches sealed audit packets with an agent’s on-chain identity and reputation score at seal time. The enriched fields are included inside the AES-GCM seal, making the reputation snapshot tamper-evident and timestamped.
+
+Integration steps:
+- Add `agent_did` to ingest calls
+- Configure self-hosted or use managed service
+- Read enriched fields from verified packets
+- Build trust gates using verifier methods
+
+```mermaid
+flowchart TD
+Start(["Ingest Call"]) --> ParseDID["Parse DID<br/>did:sigvara:<chainId>:<address>"]
+ParseDID --> ComputeHash["Compute didHash"]
+ComputeHash --> QueryChain["Query Identity + Reputation"]
+QueryChain --> EnrichPacket["Enrich Packet Body"]
+EnrichPacket --> Seal["AES-GCM Seal + Timestamp"]
+Seal --> Return["Return packet_id, entry_hash, created_at"]
+```
+
+**Diagram sources**
+- [counteraudit-integration.md:30-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L30-L38)
+
+Best practices:
+- Always include `agent_did` for tamper-evident reputation snapshots
+- Treat enrichment errors as non-blocking; packets still seal
+- Use verifier methods like `meetsThreshold` before accepting agent actions
+- Validate enriched fields after verification to confirm identity and score at seal time
+
+Outcome reporting:
+- Submit outcomes with settlement transaction hashes
+- Oracle re-reads transfers to determine payer and amount
+- Success rate and fee activity feed into reputation
+
+Security notes:
+- Settlement hash is required because it is the credential
+- Forged hashes fail at the oracle
+- Enrichment is inside the seal; tampering invalidates integrity
+
+**Section sources**
+- [counteraudit-integration.md:1-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L1-L38)
+- [counteraudit-integration.md:148-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L148-L196)
+- [counteraudit-integration.md:200-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L200-L244)
+
+### AI Framework Integrations
+Patterns across frameworks:
+- Generate DID at startup
+- Sign challenges when asked to authenticate
+- Include `agent_did` in every audit call
+- Verify signatures and reputation before trusting peer agents
+
+LangChain (Python):
+- Wrap tools to include `agent_did` and audit results
+- Gate execution by reputation threshold
+
+AutoGen (Python):
+- Extend assistant to audit replies
+- Include connector ID and message metadata
+
+CrewAI (Python):
+- Callback tasks to audit task outputs
+- Use preview fields to avoid leaking sensitive data
+
+TypeScript (framework-agnostic):
+- Middleware pattern for fire-and-forget auditing
+- Challenge-response for agent-to-agent authentication
+
+Important note:
+- Python examples are pseudocode; no published Python SDK exists
+- Use the TypeScript SDK or call the Oracle HTTP API directly
+
+**Section sources**
+- [ai-frameworks.md:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L18)
+- [ai-frameworks.md:21-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L21-L90)
+- [ai-frameworks.md:94-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L94-L184)
+- [ai-frameworks.md:188-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L188-L277)
+
+### MCP Gated Tool Implementation
+The MCP gated tool demonstrates how to refuse tool calls from agents without standing. It uses JSON-RPC over stdio and implements a two-step handshake:
+- `sigvara_challenge`: returns a signed challenge payload
+- `restricted_search`: validates signature, checks standing, and executes work if admitted
+
+```mermaid
+sequenceDiagram
+participant Agent as "Agent"
+participant Server as "MCP Server"
+participant Gate as "SigvaraGate"
+participant Chain as "Arc Contracts"
+Agent->>Server : tools/list
+Server-->>Agent : Tools available
+Agent->>Server : sigvara_challenge { did }
+Server->>Gate : challenge(did)
+Gate-->>Server : { payload, expiresAt }
+Server-->>Agent : challenge response
+Agent->>Server : restricted_search { did, challenge, signature, query }
+Server->>Gate : admit(did, challenge, signature)
+Gate->>Chain : verifySignature + isActive + getTotalScore
+Chain-->>Gate : Status + Score
+Gate-->>Server : Admit or Refuse
+Server-->>Agent : Result or refusal reason
+```
+
+**Diagram sources**
+- [server.mjs:63-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L63-L91)
+- [server.mjs:121-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L121-L155)
+- [gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L177-L241)
+
+Practical guidance:
+- Set environment variables: `SIGVARA_THRESHOLD`, `SIGVARA_AUDIENCE`, `RPC_URL`, `CHAIN_ID`
+- Use stable audience per deployment to prevent relay attacks
+- Handle refusal reasons explicitly: bad proof, replayed, not active, below threshold
+- Store outstanding challenges per session in production
+
+**Section sources**
+- [mcp-gated-tool README.md:1-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L1-L48)
+- [mcp-gated-tool README.md:74-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L74-L125)
+- [server.mjs:1-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L58)
+- [server.mjs:93-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L93-L105)
+
+### Web Application Integration Patterns
+Frontend and backend integration patterns:
+- Initialize `SigvaraAgent` and `SigvaraVerifier` with RPC URL, addresses, and chain ID
+- Register agents and deposit stake to activate them
+- Issue challenges and verify signatures for agent-to-agent auth
+- Use `SigvaraGate` for admission decisions with clear refusal reasons
+- Integrate real-time reputation updates via oracle endpoints and badge generation
+
+User experience design:
+- Show agent status and score badges
+- Provide actionable feedback for refusals
+- Cache reputation reads where appropriate
+- Surface evidence links for transparency
+
+Real-time updates:
+- Poll `/score/:didHash` for preview scores
+- Use `/badge/:address.svg` for embeddable status
+- Monitor `/health` and `/metrics` for operational signals
+
+**Section sources**
+- [sdk README.md:52-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L52-L120)
+- [sdk README.md:134-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L134-L151)
+- [oracle README.md:305-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L305-L427)
+
+### Enterprise Integration Scenarios
+Common enterprise patterns:
+- Multi-service orchestration with consistent audience values
+- Distributed nonce stores for fleet-scale gating
+- Reverse proxy hardening for oracle endpoints
+- Token-per-service credentials for write endpoints
+- Monitoring and alerting for epoch failures and divergence
+
+Security considerations:
+- Audience binding prevents relay attacks
+- Nonce uniqueness prevents replay attacks
+- Payment verification ensures credible reputation signals
+- Public evidence enables third-party audits
+
+Performance optimization:
+- Fire-and-forget audit calls to avoid blocking critical paths
+- Cache verifier reads where safe
+- Rate-limit read endpoints behind proxies
+- Use batched RPC calls and efficient contract interactions
+
+**Section sources**
+- [gate.ts:126-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L126-L149)
+- [gate.ts:159-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L159-L175)
+- [oracle README.md:47-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L47-L67)
+- [oracle README.md:325-337](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L325-L337)
+
+## Dependency Analysis
+The SDK exports core classes and utilities used across integrations.
+
+```mermaid
+classDiagram
+class SigvaraAgent {
++generate(options)
++issueChallenge(peerDid, ttlSeconds)
++signChallenge(payload)
++did
++didHash
++publicKeyBytes32
+}
+class SigvaraVerifier {
++getIdentity(did)
++isActive(did)
++getReputation(did)
++getTotalScore(did)
++meetsThreshold(did, threshold)
++verifySignature(did, challengePayload, signatureBase58, maxAgeSeconds, expectedAudience)
++buildDidDocument(did)
+}
+class SigvaraGate {
++challenge(did)
++admit(did, challenge, signatureBase58)
++threshold
++audience
+}
+SigvaraGate --> SigvaraVerifier : "uses"
+SigvaraAgent --> SigvaraVerifier : "complementary"
+```
+
+**Diagram sources**
+- [index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
+- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L82)
+- [verifier.ts:15-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L15-L208)
+- [gate.ts:126-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L126-L241)
+
+**Section sources**
+- [index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
+- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L82)
+- [verifier.ts:15-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L15-L208)
+- [gate.ts:126-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L126-L241)
+
+## Performance Considerations
+- Audit calls should be fire-and-forget to avoid blocking user-facing operations
+- Use view calls (`meetsThreshold`, `isActive`) for fast, gas-free checks
+- Cache reputation reads where appropriate, but refresh after state changes
+- Rate-limit oracle read endpoints and monitor `/metrics`
+- Prefer total score reads over full factor breakdowns when only thresholds matter
+- Use distributed nonce stores for multi-instance deployments to avoid replay vulnerabilities
+## Troubleshooting Guide
+Common issues and resolutions:
+- Bad proof: ensure signature matches registered public key and challenge audience
+- Replay detected: request a fresh challenge and store nonces atomically
+- Not active: check bonding status; slashed agents cannot recover
+- Below threshold: earn score via independent payments and attested outcomes
+- Enrichment errors: inspect `agent_enrichment_error`; packets still seal
+- Oracle health: monitor `/health` for 503 conditions and epoch failures
+- Divergence alerts: run checker mode and watcher to detect operator disagreements
+
+Operational tips:
+- Validate environment variables for RPC URLs, contract addresses, and tokens
+- Confirm token names loaded at startup for write endpoints
+- Inspect `/evidence` to rebuild Merkle roots and verify payments
+- Use `/divergence` endpoints to identify scoring discrepancies
+
+**Section sources**
+- [counteraudit-integration.md:186-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L186-L196)
+- [mcp-gated-tool README.md:95-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L95-L107)
+- [oracle README.md:71-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L71-L121)
+- [oracle README.md:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L492-L517)
+
+## Conclusion
+Sigvara provides a robust foundation for integrating external systems with on-chain identity, reputation, and auditability. By combining CounterAudit enrichment, AI framework adapters, MCP gating, and the TypeScript SDK, you can build secure, transparent agent workflows. Follow best practices for audience binding, nonce management, payment verification, and monitoring to ensure reliable enterprise-grade integrations.
+## Appendices
+
+### Step-by-Step Tutorials
+
+#### CounterAudit Ingest with Enrichment
+1. Obtain your agent DID
+2. Call `/v1/audit/ingest` with `agent_did`
+3. Receive `packet_id`
+4. Verify with `/v1/audit/verify/$PACKET_ID`
+5. Read enriched fields and validate seal integrity
+
+**Section sources**
+- [counteraudit-integration.md:81-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L81-L121)
+- [counteraudit-integration.md:148-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L148-L196)
+
+#### MCP Gated Tool Setup
+1. Install dependencies
+2. Run server with environment variables
+3. List tools via JSON-RPC
+4. Request challenge and sign with agent key
+5. Call gated tool with signature
+6. Handle refusal reasons
+
+**Section sources**
+- [mcp-gated-tool README.md:25-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L25-L48)
+- [server.mjs:121-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L121-L155)
+
+#### TypeScript SDK Quickstart
+1. Initialize `SigvaraAgent` and `SigvaraVerifier`
+2. Register agent and deposit stake
+3. Issue challenge and verify signature
+4. Check threshold and status
+5. Use `SigvaraGate` for admission decisions
+
+**Section sources**
+- [sdk README.md:52-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L52-L87)
+- [sdk README.md:92-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L92-L120)

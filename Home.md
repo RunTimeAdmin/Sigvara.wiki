@@ -1,1 +1,76 @@
-Welcome to the Sigvara wiki!
+# Sigvara
+
+A computed-reputation and staked-slashing layer for autonomous agents, built on
+[ERC-8004](https://eips.ethereum.org/EIPS/eip-8004). The standard gives agents a canonical
+on-chain identity and a raw feedback ledger. Sigvara adds the two parts it deliberately
+leaves out: turning that feedback into one normalized score, and putting slashable capital
+behind it.
+
+Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators.
+
+## Start here
+
+| If you want to | Read |
+|---|---|
+| Understand the design | [System Overview](System-Overview) |
+| Register an agent and get a score | [Getting Started](Getting-Started) |
+| Gate your own API on a score | [TypeScript SDK](TypeScript-SDK) |
+| Know how the score is computed | [Reputation System Design](Reputation-System-Design) |
+| Run an operator | [Oracle Production Deployment](Oracle-Production-Deployment) |
+| See why a number came out the way it did | [Scoring Engine](Scoring-Engine) |
+
+## The score, in one table
+
+Six factors, capped at 100. Each is bounded so no single input can carry a score, and the
+practical ceiling today is 70 because `propagationScore` derives from counterparties that
+must themselves be scored.
+
+| Factor | Max | What it measures |
+|---|---|---|
+| `feeScore` | 20 | Value actually settled to the agent, age-weighted, capped per counterparty |
+| `successScore` | 15 | Reported outcomes, against a prior so one good job is not a perfect record |
+| `ageScore` | 30 | Tenure as *span of paid activity*, faded by how recently it traded |
+| `externalScore` | 25 | Standing in ERC-8004's registry, which this protocol does not control |
+| `communityScore` | 5 | Absence of unresolved flags |
+| `propagationScore` | 5 | Inherited trust from counterparties that are themselves scored |
+
+## What is actually proven
+
+The protocol has taken a bond on a live deployment. On 3 October 2026 a scheduled drill
+slashed an agent's 1,000 SVR stake and zeroed a score of 15: 500 burned, 250 to the victim,
+250 to the reporter, summing to the stake to the wei, executed permissionlessly after the
+challenge window closed. The [drill log](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md)
+records what it proves and what it does not, including that every one of those 15 points was
+calendar tenure and an unflagged baseline, neither of which costs an attacker anything.
+
+Payment evidence arrives by **pull** as well as push: each operator indexes `Transfer` logs
+itself, so a payment counts because it happened rather than because somebody posted it to
+one operator's HTTP endpoint. That closed a 29-point divergence between two honest operators
+where nobody had misbehaved and the evidence simply never arrived.
+
+## What is not
+
+- **No external security audit.** A precondition for mainnet.
+- **Admin and upgrade rights sit on a deployer EOA.** The migration script to a Safe and
+  timelock exists and has not been run.
+- **Both operators are run by the same party.** The checker provides a real second
+  computation on separate hardware and a separate RPC provider, but not independent
+  corroboration.
+
+This is early protocol work with real engineering and a documented testnet lineage, not a
+mainnet product claim. The repository says the same thing in more detail.
+
+## About this wiki
+
+These pages are **generated from the source tree** and then edited for publication: citation
+links were repointed at the repository so you can check any claim against the code it came
+from, and generator placeholders were removed. Generated at commit
+[`f852051`](https://github.com/RunTimeAdmin/Sigvara/commit/f852051).
+
+Treat the code and the repository docs as authoritative where they disagree with a page
+here. In particular, `docs/` carries the material that is maintained by hand rather than
+derived: the [whitepaper](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md),
+the [ADRs](https://github.com/RunTimeAdmin/Sigvara/tree/main/docs/adr), the
+[divergence log](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/divergence-log.md)
+and the [second-operator runbook](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md),
+which records what was measured rather than assumed.

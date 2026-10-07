@@ -1,0 +1,541 @@
+# Cross-Chain Considerations
+
+<cite>
+**Referenced Files in This Document**
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md)
+- [architecture.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md)
+- [arc.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md)
+- [deploy-testnet.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/deploy-testnet.md)
+- [quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md)
+- [Deploy.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol)
+- [Upgrade.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Upgrade.s.sol)
+- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraReputation.sol)
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol)
+- [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/external.js)
+- [chain.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/chain.test.js)
+- [abis.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/abis.ts)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+10. [Appendices](#appendices)
+
+## Introduction
+This document explains how to deploy Sigvara across multiple blockchain networks and how cross-chain operations should be designed around the current codebase. The repository currently implements a single-chain trust layer on top of ERC-8004 identity, with an off-chain oracle that computes reputation scores and writes them to `SigvaraReputation`. Cross-chain state mirroring is planned for Solana and Base via LayerZero, but no bridge contracts or cross-chain message-passing logic are present in this repository today.
+
+The key design constraint for any future cross-chain deployment is that agent identities are chain-scoped: the DID method embeds the source chain ID into the identifier and its hash. That makes direct identity reuse across chains unsafe without explicit bridging rules. Reputation scores are also anchored per chain because they depend on on-chain payments, feedback, slashing history, maturity time, and operator handovers.
+
+For multi-chain deployments, the safest approach is to treat each network as an independent Sigvara instance with its own registry, staking asset, oracle operators, and governance, while using shared operational practices, monitoring, and upgrade procedures. Any future cross-chain bridge must preserve slashability, ownership, maturity, and evidence integrity rather than merely copying score numbers.
+
+## Project Structure
+At a high level, the repository contains:
+- Solidity contracts for identity, reputation, staking, oracle bonding, fees, and token utilities.
+- Foundry scripts for deployment and upgrades.
+- A Node-based oracle service that indexes events, verifies payment-backed attestations, and proposes/finalizes scores.
+- A TypeScript SDK for consumers and integration tests.
+- Documentation covering architecture, Arc deployment, quickstart, and security posture.
+
+```mermaid
+graph TB
+subgraph "Contracts"
+ID["SigvaraIdentity"]
+REP["SigvaraReputation"]
+STK["SigvaraStaking"]
+ORB["SigvaraOracleBond"]
+FEES["SigvaraEpochFees"]
+SVR["SVRToken"]
+end
+subgraph "Scripts"
+DEP["Deploy.s.sol"]
+UPG["Upgrade.s.sol"]
+end
+subgraph "Oracle Service"
+ORA["Oracle Indexer<br/>Event Scanner + Score Computation"]
+EXT["External Feed Reader"]
+end
+subgraph "SDK"
+TS_SDK["TypeScript SDK"]
+end
+DEP --> ID
+DEP --> REP
+DEP --> STK
+DEP --> SVR
+UPG --> ID
+UPG --> REP
+UPG --> STK
+UPG --> ORB
+UPG --> FEES
+ORA --> ID
+ORA --> REP
+ORA --> STK
+EXT --> ID
+EXT --> REP
+TS_SDK --> ID
+TS_SDK --> REP
+TS_SDK --> STK
+```
+
+**Diagram sources**
+- [Deploy.s.sol:87-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L87-L149)
+- [Upgrade.s.sol:143-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Upgrade.s.sol#L143-L166)
+- [external.js:78-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/external.js#L78-L112)
+- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/abis.ts#L1-L17)
+
+**Section sources**
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L70-L121)
+- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md#L1-L40)
+
+## Core Components
+For multi-chain deployment, the following components must be understood and replicated per chain:
+
+| Component | Responsibility | Multi-Chain Implication |
+|---|---|---|
+| `SigvaraIdentity` | Registers agents, stores operator, Ed25519 public key, status, transfer history, and derives chain-scoped DIDs. | Each chain gets its own identity registry; the same agent address has different DIDs across chains. |
+| `SigvaraReputation` | Anchors computed reputation scores, challenge windows, maturity, and slash effects. | Scores cannot be blindly copied across chains; they must be recomputed from local evidence. |
+| `SigvaraStaking` | Manages bonds, slashing, unbonding, and minimum stake enforcement. | Bond assets and gas tokens differ by chain; Arc uses USDC as native gas and testnet uses a faucet SVR token. |
+| `SigvaraOracleBond` | Records bonded oracle operators and enables slashing of operator performance bonds. | Operator sets should be independent per chain unless a coordinated cross-chain governance model is implemented. |
+| `SigvaraEpochFees` | Collects epoch fees when enabled. | Fee policy and collection may vary by chain. |
+| Oracle service | Scans identity/reputation events, verifies payment-backed attestations, computes scores, and proposes/finalizes them. | Each chain needs its own indexer configuration, RPC provider, start block, and external feed settings. |
+| TypeScript SDK | Provides registration, verification, challenge-response, and threshold checks. | Consumers configure one chain at a time through addresses and chain ID. |
+
+**Section sources**
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L108-L121)
+- [quickstart.md:25-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L25-L32)
+- [arc.md:17-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L17-L34)
+
+## Architecture Overview
+Sigvara is not itself a cross-chain protocol. It is a computed-reputation and staked-slashing layer built on top of ERC-8004 identity and raw feedback. The roadmap explicitly lists cross-chain work as a future phase involving Solana and Base state mirroring via LayerZero.
+
+```mermaid
+graph TB
+subgraph "Current Single-Chain Design"
+EID["ERC-8004 Identity Registry"]
+EREP["ERC-8004 Reputation Registry"]
+SIG_ID["SigvaraIdentity"]
+SIG_REP["SigvaraReputation"]
+SIG_STK["SigvaraStaking"]
+ORA["Oracle Service"]
+end
+subgraph "Planned Cross-Chain Phase"
+ARC["Arc / Ethereum-like Chain"]
+BASE["Base"]
+SOL["Solana"]
+LZ["LayerZero Bridge (planned)"]
+end
+EID --> ORA
+EREP --> ORA
+ORA --> SIG_REP
+SIG_STK --> SIG_REP
+SIG_ID --> SIG_REP
+ARC --- LZ
+BASE --- LZ
+SOL --- LZ
+Note:::note[Cross-chain state mirroring is planned for Q2 2027.<br/>No bridge implementation exists in this repository.]
+```
+
+**Diagram sources**
+- [README.md:631-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L631-L643)
+- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md#L1-L40)
+
+**Section sources**
+- [README.md:631-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L631-L643)
+
+## Detailed Component Analysis
+
+### DID Method and Cross-Chain Identity Boundaries
+The DID method is `did:sigvara:<chainId>:<agentAddress>`, and the on-chain index key is derived from the chain ID and agent address. This means:
+- An agent registered on Arc testnet (`5042002`) has a different DID from the same address on Arc mainnet (`5042`).
+- A bridge cannot simply move a DID across chains without defining which chain’s identity is authoritative.
+- If a bridge mirrors identity, it must decide whether the mirrored identity is read-only, transferable, or bound to a new operator on the destination chain.
+
+```mermaid
+flowchart TD
+Start["Agent registers on Source Chain"] --> DeriveDID["Derive didHash from chainId + agentAddress"]
+DeriveDID --> StoreOnSource["Store identity on source chain"]
+StoreOnSource --> CheckBridge{"Cross-chain bridge required?"}
+CheckBridge --> |No| LocalUse["Use locally on source chain"]
+CheckBridge --> |Yes| DefineRules["Define cross-chain identity rules"]
+DefineRules --> DestinationChain["Mirror or re-register on destination chain"]
+DestinationChain --> NewDID["Destination DID includes destination chainId"]
+NewDID --> LocalUse
+```
+
+**Diagram sources**
+- [README.md:125-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L125-L145)
+- [whitepaper.md:69-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/whitepaper.md#L69-L85)
+
+**Section sources**
+- [README.md:125-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L125-L145)
+- [whitepaper.md:69-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/whitepaper.md#L69-L85)
+
+### Reputation Anchoring and State Synchronization
+Reputation is not just a number. It is composed of fee activity, success rate, tenure, external trust, community flags, and propagation. The oracle proposes a score, the contract stores a proposed score during a challenge window, and after finalization the score matures over time. Slashing zeroes the score and clears the maturity anchor.
+
+For cross-chain synchronization:
+- Do not copy finalized scores directly between chains.
+- Use the destination chain’s oracle to recompute scores from destination-chain evidence.
+- If a bridge carries ERC-8004 feedback or payment settlement proofs, those become inputs to the destination oracle, not the output.
+- Maturity must restart or be recalculated on the destination chain because it depends on local timestamps, handovers, and slash history.
+
+```mermaid
+sequenceDiagram
+participant SRC as "Source Chain"
+participant ORA_SRC as "Source Oracle"
+participant REP_SRC as "SigvaraReputation (Source)"
+participant BRIDGE as "Planned Bridge"
+participant ORA_DST as "Destination Oracle"
+participant REP_DST as "SigvaraReputation (Destination)"
+SRC->>ORA_SRC : Provide attestations and payment data
+ORA_SRC->>REP_SRC : proposeReputation(didHash, data, evidenceRoot)
+REP_SRC-->>ORA_SRC : Challenge window open
+ORA_SRC->>REP_SRC : finalizeReputation(didHash)
+REP_SRC-->>SRC : Matured score available
+Note over SRC,REP_SRC : Score is anchored locally and cannot be safely copied.
+BRIDGE->>ORA_DST : Carry verified evidence or feedback roots
+ORA_DST->>REP_DST : Recompute score from destination-chain data
+REP_DST-->>SRC : Destination score is independent
+```
+
+**Diagram sources**
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L325-L364)
+- [architecture.md:76-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md#L76-L90)
+
+**Section sources**
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L325-L364)
+- [architecture.md:76-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md#L76-L90)
+
+### Multi-Chain Deployment Patterns
+The repository already supports deploying to multiple EVM networks through Foundry scripts and environment-driven configuration. The Arc deployment guide shows how chain-specific facts such as gas tokens, RPC endpoints, explorer behavior, and bond token decimals affect deployment.
+
+Recommended multi-chain patterns:
+- Per-chain deployment artifacts: keep `deployments/{chainId}.json` for each target network.
+- Per-chain operator sets: do not assume the same oracle wallet can operate all chains identically.
+- Per-chain bond assets: Arc uses USDC as native gas and testnet uses a faucet SVR token; mainnet will use SVR according to token policy.
+- Per-chain upgrade procedures: simulate against forks, verify proxy storage slots, and rehearse critical upgrades before broadcasting.
+
+```mermaid
+flowchart TD
+Plan["Select target chains"] --> Config["Configure RPC, chainId, gas token, bond token"]
+Config --> Deploy["Run Deploy.s.sol per chain"]
+Deploy --> Artifacts["Commit deployments/{chainId}.json"]
+Artifacts --> OracleConfig["Point oracle at chain"]
+OracleConfig --> Verify["Run SDK integration tests"]
+Verify --> Monitor["Monitor health, divergence, and metrics"]
+```
+
+**Diagram sources**
+- [arc.md:1-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L1-L15)
+- [arc.md:62-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L62-L81)
+- [Deploy.s.sol:123-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L123-L149)
+
+**Section sources**
+- [arc.md:1-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L1-L15)
+- [arc.md:62-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L62-L81)
+- [Deploy.s.sol:123-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L123-L149)
+
+### Contract Instantiation Strategies
+The deployment script deploys implementations, deploys UUPS proxies, initializes contracts, wires roles, and writes addresses to `deployments/{chainId}.json`. Upgrades deploy fresh implementations and update proxy pointers.
+
+Key instantiation rules for multi-chain deployments:
+- Always deploy fresh implementations per chain.
+- Initialize reputation with the identity registry address before enabling scoring.
+- Initialize staking with identity, reputation, and bond token addresses.
+- Set maturity rate and other chain-specific parameters during initialization.
+- Record proxy and implementation addresses for rollback and incident review.
+
+```mermaid
+classDiagram
+class SigvaraIdentity {
++registerAgent(agentAddress, ed25519PubKey, signature)
++updateStatus(didHash, newStatus)
++rotatePublicKey(didHash, newEd25519PubKey)
++computeDidHash(agentAddress)
+}
+class SigvaraReputation {
++proposeReputation(didHash, data, evidenceRoot)
++finalizeReputation(didHash)
++getTotalScore(didHash)
++meetsThreshold(didHash, threshold)
++zeroReputation(didHash)
+}
+class SigvaraStaking {
++depositStake(didHash, amount)
++initiateSlash(didHash, victim, evidenceHash)
++executeSlash(didHash)
++hasMinimumStake(didHash) bool
+}
+class SigvaraOracleBond {
++admit(operator)
++isActiveOperator(address) bool
++bondOf(address) uint256
+}
+SigvaraReputation --> SigvaraIdentity : "validates identity"
+SigvaraStaking --> SigvaraIdentity : "checks status and stake view"
+SigvaraReputation --> SigvaraStaking : "slash zeroes score"
+SigvaraReputation --> SigvaraOracleBond : "requires bonded operator"
+```
+
+**Diagram sources**
+- [Deploy.s.sol:87-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L87-L149)
+- [Upgrade.s.sol:143-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Upgrade.s.sol#L143-L166)
+- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/abis.ts#L1-L17)
+
+**Section sources**
+- [Deploy.s.sol:87-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L87-L149)
+- [Upgrade.s.sol:143-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Upgrade.s.sol#L143-L166)
+
+### Network-Specific Configuration
+Arc demonstrates how network differences matter:
+- Gas token: USDC is native gas on Arc, not ETH.
+- Bond token configuration: the contracts take the bond token by address at initialization, and decimals must match the intended economic model.
+- RPC providers: production oracle indexing should use Alchemy, QuickNode, dRPC, or Blockdaemon rather than public endpoints.
+- External feeds: the oracle can read an external ERC-8004 feed on another chain (Base Sepolia historically), but that is a read-only signal, not a bridge.
+
+```mermaid
+flowchart TD
+Env[".env or environment variables"] --> Oracle["Oracle service"]
+Env --> SDK["TypeScript SDK"]
+Oracle --> ChainRPC["Chain RPC"]
+Oracle --> ExternalRPC["External RPC for ERC-8004 feed"]
+SDK --> ChainRPC
+ChainRPC --> Contracts["Identity, Reputation, Staking"]
+ExternalRPC --> ExternalContracts["External Identity/Reputation"]
+```
+
+**Diagram sources**
+- [arc.md:17-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L17-L34)
+- [arc.md:83-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L83-L110)
+- [external.js:78-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/external.js#L78-L112)
+
+**Section sources**
+- [arc.md:17-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L17-L34)
+- [arc.md:83-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L83-L110)
+- [external.js:78-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/external.js#L78-L112)
+
+### Security Considerations for Cross-Chain Operations
+Because cross-chain bridges are not yet implemented, the most important security guidance is to avoid assumptions about trustless identity or reputation movement.
+
+Critical risks:
+- **Bridge vulnerabilities:** A bridge that copies state without verifying ownership, slashing history, or maturity can create false trust.
+- **Reentrancy attacks:** While not specific to cross-chain, any bridge contract interacting with Sigvara contracts must respect reentrancy guards and the order of state changes.
+- **State consistency guarantees:** A destination chain must never accept a score higher than what its local oracle would compute from verified evidence.
+- **Identity hijacking:** Bridging a DID without proving control of the agent address or operator can allow attackers to impersonate agents.
+- **Slashing evasion:** If a bridge moves an agent to a new chain without transferring bond exposure, the agent becomes unslashable on the destination.
+- **Maturity manipulation:** Copying a matured score bypasses the intended delay that prevents newly acquired reputation from being instantly spent.
+
+Operational safeguards:
+- Treat each chain as independently governed until a formal cross-chain governance model is audited.
+- Require destination-chain oracle recomputation instead of trusting source-chain scores.
+- Keep slash authority and operator admission separate from bridge administration.
+- Monitor bridge liveness, message delivery, and disagreement rates.
+
+**Section sources**
+- [README.md:170-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L170-L195)
+- [README.md:223-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L223-L267)
+- [README.md:559-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L559-L577)
+
+### Practical Examples: Oracle Nodes Across Networks
+The oracle service is the operational heart of multi-chain deployment. For each network:
+- Configure RPC URL, identity contract address, reputation contract address, and start block.
+- Fund the oracle wallet with the chain’s gas token.
+- Enable payment scanning if desired, understanding that it changes scores and requires consistent configuration across operators.
+- Point external feeds only if reading another chain’s ERC-8004 feedback is supported and configured.
+
+```mermaid
+flowchart TD
+Start["Start oracle node"] --> LoadEnv["Load .env configuration"]
+LoadEnv --> InitChain["Initialize chain reader"]
+InitChain --> ScanEvents["Scan AgentRegistered and related events"]
+ScanEvents --> ComputeScores["Compute 6-factor reputation"]
+ComputeScores --> Propose["Propose reputation on chain"]
+Propose --> Finalize["Finalize after challenge window"]
+Finalize --> Health["Publish health and metrics"]
+```
+
+**Diagram sources**
+- [arc.md:83-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L83-L110)
+- [arc.md:160-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L160-L188)
+- [chain.test.js:65-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/chain.test.js#L65-L184)
+
+**Section sources**
+- [arc.md:83-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L83-L110)
+- [arc.md:160-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L160-L188)
+- [chain.test.js:65-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/chain.test.js#L65-L184)
+
+### Handling Network Latency
+Network latency affects both event indexing and transaction submission:
+- Use reliable RPC providers for oracle indexing rather than public endpoints.
+- Avoid relying on a single host for primary oracle, checker, and watcher processes.
+- Handle timeouts when refreshing chain IDs or reading external feeds.
+- Ensure only one oracle instance runs per signing key to avoid nonce collisions.
+
+```mermaid
+flowchart TD
+RPC["RPC Provider"] --> Timeout{"Request timed out?"}
+Timeout --> |Yes| Retry["Retry with backoff or alternate RPC"]
+Timeout --> |No| Read["Read chainId or logs"]
+Retry --> Read
+Read --> Cache["Cache chainId and errors"]
+Cache --> Health["Report health status"]
+```
+
+**Diagram sources**
+- [external.js:78-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/external.js#L78-L112)
+- [arc.md:112-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L112-L157)
+
+**Section sources**
+- [external.js:78-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/external.js#L78-L112)
+- [arc.md:112-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L112-L157)
+
+### Managing Gas Optimization Across Networks
+Gas optimization differs by chain:
+- On Arc, gas is paid in USDC as the native token, so fee estimation and script execution may require legacy mode if standard EIP-1559 estimation fails.
+- Bond token decimals matter: if pointing bonds at USDC, ensure amounts and contract initialization match the token’s decimal model.
+- Batch operations where possible, but do not batch unrelated cross-chain state changes.
+- Separate simulation and broadcast steps to reduce risk.
+
+```mermaid
+flowchart TD
+Estimate["Estimate gas"] --> ArcCheck{"Is gas token USDC-native?"}
+ArcCheck --> |Yes| LegacyFallback["Retry with legacy mode if needed"]
+ArcCheck --> |No| StandardFlow["Standard EVM gas flow"]
+LegacyFallback --> Broadcast["Broadcast deployment or upgrade"]
+StandardFlow --> Broadcast
+Broadcast --> Verify["Verify deployed addresses and roles"]
+```
+
+**Diagram sources**
+- [arc.md:33-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L33-L39)
+- [arc.md:667-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L667-L675)
+- [Deploy.s.sol:123-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L123-L149)
+
+**Section sources**
+- [arc.md:33-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L33-L39)
+- [arc.md:667-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L667-L675)
+- [Deploy.s.sol:123-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L123-L149)
+
+### Monitoring and Alerting Strategies for Multi-Chain Deployments
+Monitoring should cover:
+- Oracle health and divergence endpoints.
+- Payment scan progress and start blocks.
+- External feed connectivity and chain ID.
+- Operator bonding status and ability to propose.
+- Proxy implementation versions and upgrade history.
+- SDK integration test results against live chains.
+
+```mermaid
+graph TB
+subgraph "Monitoring Surface"
+Health["/health"]
+Divergence["/divergence"]
+Evidence["/evidence/:didHash"]
+Metrics["/metrics"]
+end
+subgraph "Alerts"
+OracleDown["Oracle down"]
+DivergenceHigh["Disagreement rate high"]
+ExternalFeedBroken["External feed broken"]
+OperatorNotBonded["Operator not bonded or admitted"]
+UpgradeMismatch["Proxy implementation mismatch"]
+end
+Health --> OracleDown
+Divergence --> DivergenceHigh
+Metrics --> ExternalFeedBroken
+Metrics --> OperatorNotBonded
+Metrics --> UpgradeMismatch
+```
+
+**Diagram sources**
+- [arc.md:112-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L112-L157)
+- [README.md:559-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L559-L577)
+
+**Section sources**
+- [arc.md:112-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L112-L157)
+- [README.md:559-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L559-L577)
+
+## Dependency Analysis
+The core dependency relationships relevant to multi-chain deployment are:
+- `SigvaraReputation` depends on `SigvaraIdentity` to validate that a DID was registered and that the agent is not slashed.
+- `SigvaraStaking` depends on `SigvaraIdentity` for status and stake-view wiring.
+- The oracle depends on both identity and reputation contracts, plus optional external feeds.
+- The SDK depends on ABIs and addresses for identity, reputation, and staking.
+
+```mermaid
+graph LR
+SDK["SDK"] --> ID["SigvaraIdentity"]
+SDK --> REP["SigvaraReputation"]
+SDK --> STK["SigvaraStaking"]
+ORA["Oracle"] --> ID
+ORA --> REP
+ORA --> STK
+REP --> ID
+STK --> ID
+```
+
+**Diagram sources**
+- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/abis.ts#L1-L17)
+- [external.js:78-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/external.js#L78-L112)
+- [Deploy.s.sol:87-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L87-L149)
+
+**Section sources**
+- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/abis.ts#L1-L17)
+- [external.js:78-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/external.js#L78-L112)
+- [Deploy.s.sol:87-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L87-L149)
+
+## Performance Considerations
+Multi-chain performance depends on oracle scalability, RPC reliability, and chain throughput:
+- Run primary, checker, and watcher on separate hosts with separate RPC providers.
+- Rate-limit public read endpoints like `/score` and `/evidence` because they perform chain reads and Merkle tree reconstruction.
+- Avoid running multiple oracle instances with the same signing key due to nonce collisions.
+- Prefer deterministic, forward-only scanning for payment events and persist checkpoints carefully.
+- Keep external feed failures fail-safe so missing ERC-8004 feedback reduces a factor rather than breaking an epoch.
+
+**Section sources**
+- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md#L92-L125)
+- [arc.md:112-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L112-L157)
+- [arc.md:160-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L160-L188)
+
+## Troubleshooting Guide
+Common multi-chain and cross-chain readiness issues:
+
+| Symptom | Likely Cause | Resolution |
+|---|---|---|
+| Oracle cannot propose scores | Operator not bonded or not admitted | Check `SigvaraOracleBond.isActiveOperator` and admin admission steps. |
+| Reputation proposals revert | Identity registry not wired or stake view not set | Upgrade reputation and identity in the documented order and initialize required storage. |
+| External score remains zero | No ERC-8004 link or external feed unreachable | Configure external RPC and verify agent linkage; external feed failure should not break epochs. |
+| Payment factors collapse after restart | In-memory payment state lost | Reseed settlement hashes through `/attest` and rescan from checkpoint. |
+| Same-key oracle transactions collide | Multiple instances running with same private key | Run only one instance per signing key. |
+| Cross-chain score mismatch | Attempting to copy source score to destination | Recompute destination score from destination-chain evidence. |
+
+**Section sources**
+- [arc.md:293-334](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L293-L334)
+- [arc.md:380-487](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L380-L487)
+- [arc.md:148-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L148-L188)
+
+## Conclusion
+Sigvara’s current codebase is a single-chain computed-reputation and staked-slashing layer. Cross-chain support is planned for Solana and Base via LayerZero, but no bridge contracts or cross-chain protocols exist in this repository. For multi-chain deployments today, the correct pattern is to deploy independent Sigvara instances per chain, configure per-chain oracle nodes, and enforce strict separation of identity, reputation, staking, and governance.
+
+Any future cross-chain bridge must treat identity as chain-bound, reputation as recomputable only from verified evidence, and slashing as non-transferable unless explicitly modeled. The safest cross-chain strategy is to mirror verifiable inputs—such as payment settlement proofs or ERC-8004 feedback roots—and let each destination chain compute its own matured, slashable reputation.
+
+## Appendices
+
+### Current Roadmap Context
+The repository’s roadmap identifies cross-chain as a future phase. Until then, treat every chain as an isolated trust domain.
+
+**Section sources**
+- [README.md:631-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L631-L643)
+
+### Testnet Deployment Reference
+The Arc testnet runbook provides a concrete example of role assignment, deployment commands, and pre-deployment security considerations.
+
+**Section sources**
+- [deploy-testnet.md:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/deploy-testnet.md#L1-L34)
