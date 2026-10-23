@@ -59,17 +59,17 @@ IN --> REP
 ```
 
 **Diagram sources**
-- [scoring.js:1-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [external.js:1-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
-- [jobs.js:1-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
-- [store.js:1-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
-- [epoch-policy.js:1-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [index.js:668-680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L844-L847)
-- [SigvaraReputation.sol:1-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
+- [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
+- [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
+- [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
+- [index.js:844-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L844-L847)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
-- [reputation-model.md:1-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
-- [architecture.md:1-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md)
+- [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
+- [architecture.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md)
 
 ## Core Components
 The current scoring system has six factors:
@@ -85,8 +85,8 @@ These factors are computed off-chain and summed to a maximum of 100. The contrac
 The oracle keeps the six caps in one frozen table, `oracle/score-caps.js`, which `scoring.js`, `payments.js` and `external.js` all read. `score-caps.test.js` compares each cap with the matching `MAX_*_SCORE` constant in `SigvaraReputation.sol`, so a reweight is one edit there, plus a failing test if the contract was not changed with it.
 
 **Section sources**
-- [scoring.js:9-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [SigvaraReputation.sol:30-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L22-L136)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [SigvaraReputation.sol:22-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L22-L136)
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
 
 ## Architecture Overview
@@ -118,10 +118,10 @@ Contract-->>Oracle : ReputationUpdated(totalScore)
 ```
 
 **Diagram sources**
-- [index.js:668-680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L844-L847)
-- [store.js:1-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
-- [scoring.js:128-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
+- [index.js:844-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L844-L847)
+- [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
 
 ## Detailed Component Analysis
 
@@ -152,11 +152,11 @@ Sum --> Return(["Return {factors, total}"])
 ```
 
 **Diagram sources**
-- [scoring.js:128-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 
 **Section sources**
-- [scoring.js:9-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [scoring.test.js:1-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [scoring.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js)
 
 ### Evidence Source Integration Patterns
 
@@ -184,11 +184,11 @@ Mean --> Result["externalScoreFor returns score"]
 ```
 
 **Diagram sources**
-- [external.js:79-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L83-L180)
+- [external.js:83-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L83-L180)
 
 **Section sources**
-- [external.js:1-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
-- [architecture.md:62-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L63-L72)
+- [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
+- [architecture.md:63-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L63-L72)
 
 #### ERC-8183 Job Verdicts
 Job verdicts provide on-chain success/failure signals without self-reporting. The module decodes events, assembles job lifecycles, filters invalid cases, and converts jobs into evidence compatible with the existing merkle leaf format.
@@ -215,7 +215,7 @@ ToEvidence --> Output["evidence array"]
 - [jobs.js:155-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L155-L316)
 
 **Section sources**
-- [jobs.js:1-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
+- [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
 
 #### Attestations, Flags, and Payment Events
 The store persists attestation outcomes, flags with timestamps, links, cooldowns, and payment events. It provides decayed flag counts, deduplication of settlement transactions, and pruning of old events.
@@ -237,11 +237,11 @@ Decay --> ScoreInput["Provide decayed inputs to scoring"]
 ```
 
 **Diagram sources**
-- [store.js:98-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L100-L164)
-- [store.js:372-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L589-L641)
+- [store.js:100-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L100-L164)
+- [store.js:589-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L589-L641)
 
 **Section sources**
-- [store.js:1-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
+- [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 
 ### Mathematical Foundations
 
@@ -254,8 +254,8 @@ Formula characteristics:
 - Decayed weights reduce both numerator and denominator, causing silence to cost points.
 
 **Section sources**
-- [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
-- [reputation-model.md:50-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L75)
+- [scoring.js:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
+- [reputation-model.md:50-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L75)
 
 #### Tenure Curve and Recency
 Tenure measures the span between first and last verified payment, not calendar age since registration. It applies a logarithmic curve and multiplies by recency to fade abandoned agents.
@@ -267,8 +267,8 @@ Curve characteristics:
 - With payment verification off there is no activity data, and it falls back to calendar age for legacy deployments. With verification on, an agent with no payments gets an empty window and scores 0.
 
 **Section sources**
-- [scoring.js:38-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L98)
-- [reputation-model.md:81-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L82-L131)
+- [scoring.js:40-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L98)
+- [reputation-model.md:82-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L82-L131)
 
 #### Weight Distribution Strategy
 Weights are distributed to resist wash trading and Sybil attacks:
@@ -279,8 +279,8 @@ Weights are distributed to resist wash trading and Sybil attacks:
 Caps ensure the total does not exceed 100 and each factor is validated on-chain.
 
 **Section sources**
-- [SigvaraReputation.sol:98-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L136)
-- [reputation-model.md:107-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L108-L117)
+- [SigvaraReputation.sol:110-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L136)
+- [reputation-model.md:108-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L108-L117)
 
 #### Decay Mechanisms
 Decay is applied uniformly across signals:
@@ -291,7 +291,7 @@ Decay is applied uniformly across signals:
 Shared decay functions ensure consistency across components.
 
 **Section sources**
-- [store.js:130-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L132-L150)
+- [store.js:132-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L132-L150)
 - [reputation-model.md:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L38-L45)
 
 ### Implementing Custom Scoring Factors
@@ -331,11 +331,11 @@ ScoringModule --> CustomFactor : "calls"
 ```
 
 **Diagram sources**
-- [scoring.js:128-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [external.js:48-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L49-L61)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [external.js:49-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L49-L61)
 
 **Section sources**
-- [scoring.js:128-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 
 #### Practical Examples
 
@@ -367,7 +367,7 @@ Implementation notes:
 - Clamp scores to avoid dominating other factors.
 
 **Section sources**
-- [external.js:30-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
+- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
 - [jobs.js:276-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L276-L316)
 
 ### Testing Strategies
@@ -383,20 +383,20 @@ Each factor should have unit tests covering:
 Existing tests demonstrate these patterns for fee, success, age, community, and aggregation.
 
 **Section sources**
-- [scoring.test.js:1-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js)
+- [scoring.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js)
 
 #### Integration Tests for Evidence Sources
 Test external feedback normalization, ownership verification, and error handling. Test job decoding, assembly, filtering, and conversion to evidence.
 
 **Section sources**
-- [external.js:79-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L83-L180)
+- [external.js:83-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L83-L180)
 - [jobs.js:155-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L155-L316)
 
 #### On-Chain Validation Tests
 Verify that proposals with out-of-range factors revert, challenge windows work, finalization updates matured scores, and slashing zeroes everything.
 
 **Section sources**
-- [SigvaraReputation.sol:317-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L557)
+- [SigvaraReputation.sol:369-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L557)
 
 ### Performance Considerations
 
@@ -413,7 +413,7 @@ Verify that proposals with out-of-range factors revert, challenge windows work, 
 
 **Section sources**
 - [epoch-policy.js:53-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L53-L93)
-- [scoring.js:114-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L116-L129)
+- [scoring.js:116-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L116-L129)
 
 ## Dependency Analysis
 
@@ -432,16 +432,16 @@ Index --> Contract["SigvaraReputation.sol"]
 ```
 
 **Diagram sources**
-- [index.js:668-680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L844-L847)
-- [scoring.js:128-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [store.js:1-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
-- [external.js:1-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
-- [jobs.js:1-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
-- [epoch-policy.js:1-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [SigvaraReputation.sol:1-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [index.js:844-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L844-L847)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
+- [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
+- [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
+- [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
-- [architecture.md:42-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L93)
+- [architecture.md:42-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L93)
 
 ## Performance Considerations
 - Keep factor functions pure and side-effect-free.
@@ -460,9 +460,9 @@ Common issues and resolutions:
 - State persistence failures: monitor health endpoint and file system permissions.
 
 **Section sources**
-- [external.js:98-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L102-L127)
-- [store.js:232-299](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L397-L516)
-- [store.js:450-499](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L705-L754)
+- [external.js:102-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L102-L127)
+- [store.js:397-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L397-L516)
+- [store.js:705-754](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L705-L754)
 
 ## Conclusion
 Extending Sigvara’s reputation scoring system requires careful integration of evidence sources, pure factor functions, and robust testing. The current architecture supports adding custom factors while maintaining determinism, decay, and on-chain validation. By following the extension patterns and considering performance and security implications, you can implement domain-specific trust signals, social graph analysis, or transaction pattern recognition without compromising the integrity of the scoring pipeline.
@@ -481,4 +481,4 @@ Extending Sigvara’s reputation scoring system requires careful integration of 
 
 **Section sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [SigvaraReputation.sol:30-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L22-L30)
+- [SigvaraReputation.sol:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L22-L30)

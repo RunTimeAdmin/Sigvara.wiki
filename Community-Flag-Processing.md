@@ -62,11 +62,11 @@ ST --> |"zero reputation"| REP
 
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
-- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
-- [SigvaraReputation.sol:22-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
+- [SigvaraStaking.sol:31-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
+- [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 
 **Section sources**
-- [architecture.md:1-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md)
+- [architecture.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md)
 
 ## Core Components
 - **SigvaraStaking**: Manages agent bonds, slash proposals, challenge/dispute windows, and economic settlement (burn, victim reward, reporter reward).
@@ -82,9 +82,9 @@ Key responsibilities:
 - Finalized slash execution burns stake and zeroes reputation.
 
 **Section sources**
-- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
-- [SigvaraIdentity.sol:20-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L31)
-- [SigvaraReputation.sol:22-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
+- [SigvaraStaking.sol:31-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
+- [SigvaraIdentity.sol:22-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L31)
+- [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 - [watcher.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L29)
 - [0003-evidence-intake.md:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L1-L29)
 
@@ -126,10 +126,10 @@ ST->>REP : "Zero reputation"
 ```
 
 **Diagram sources**
-- [architecture.md:42-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L81)
-- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
-- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
-- [watcher.js:121-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L124-L208)
+- [architecture.md:42-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L81)
+- [SigvaraStaking.sol:441-488](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
+- [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
+- [watcher.js:124-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L124-L208)
 
 ## Detailed Component Analysis
 
@@ -159,11 +159,11 @@ Decision --> |No| Finalize
 ```
 
 **Diagram sources**
-- [architecture.md:42-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L81)
+- [architecture.md:42-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L81)
 - [0003-evidence-intake.md:52-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L90)
 
 **Section sources**
-- [architecture.md:42-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L81)
+- [architecture.md:42-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L81)
 - [0003-evidence-intake.md:52-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L90)
 
 ### Evidence Validation Requirements
@@ -181,8 +181,8 @@ Validation rules include:
 **Section sources**
 - [0003-evidence-intake.md:52-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L90)
 - [0003-evidence-intake.md:120-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L120-L180)
-- [SigvaraReputation.sol:178-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 ### Dispute State and Committee Evaluation
 When a slash is initiated:
@@ -207,14 +207,14 @@ Cancelled --> [*]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
-- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L566)
-- [slash-drill.md:202-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L251)
+- [SigvaraStaking.sol:441-488](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
+- [SigvaraStaking.sol:500-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L566)
+- [slash-drill.md:203-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L251)
 
 **Section sources**
-- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
-- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L566)
-- [slash-drill.md:202-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L251)
+- [SigvaraStaking.sol:441-488](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
+- [SigvaraStaking.sol:500-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L566)
+- [slash-drill.md:203-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L251)
 
 ### Slashing Proposal Generation and Economic Penalties
 - **Initiation**: Only the slashing committee role can initiate a slash. The call includes the agent DID hash, victim address, and an evidence hash referencing off-chain evidence. On main it is refused for one challenge period after a proposal against the agent was dropped.
@@ -240,14 +240,14 @@ Split --> Terminal["Identity slashed, reputation zeroed"]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
-- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
-- [slash-drill.md:252-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L265-L290)
+- [SigvaraStaking.sol:441-488](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
+- [SigvaraStaking.sol:652-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
+- [slash-drill.md:265-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L265-L290)
 
 **Section sources**
-- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
-- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
-- [slash-drill.md:252-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L265-L290)
+- [SigvaraStaking.sol:441-488](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
+- [SigvaraStaking.sol:652-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
+- [slash-drill.md:265-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L265-L290)
 
 ### Appeal Process for False Positives
 Appeal mechanisms exist at two levels:
@@ -261,9 +261,9 @@ Important constraints:
 - `expireDispute` prevents an unruled dispute from locking the stake indefinitely; on main `expireSlash` does the same for a slash nobody executed.
 
 **Section sources**
-- [SigvaraReputation.sol:433-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L506-L523)
-- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L566)
-- [slash-drill.md:223-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L224-L251)
+- [SigvaraReputation.sol:506-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L506-L523)
+- [SigvaraStaking.sol:500-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L566)
+- [slash-drill.md:224-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L224-L251)
 
 ### Integration with Watchdog Scanners and Automated Monitoring
 - **Watchdog scanners**: Report flags to the primary oracle, influencing the community factor and potentially lowering the total score.
@@ -289,14 +289,14 @@ WAT-->>CMT : "Alert to reject before window closes"
 ```
 
 **Diagram sources**
-- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
+- [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
 - [watcher.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L29)
 - [watcher-policy.js:23-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L23-L44)
 
 **Section sources**
-- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
-- [watcher.js:121-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L124-L208)
-- [watcher-policy.js:23-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L23-L143)
+- [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
+- [watcher.js:124-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L124-L208)
+- [watcher-policy.js:23-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L23-L143)
 
 ### Rate Limiting and Abuse Prevention
 - **Outcome gating**: Outcomes require credentials, and a negative attestation is refused without one, to prevent free denial-of-service attacks.
@@ -307,7 +307,7 @@ WAT-->>CMT : "Alert to reject before window closes"
 **Section sources**
 - [0003-evidence-intake.md:52-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L90)
 - [0003-evidence-intake.md:120-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L120-L180)
-- [watcher-policy.js:57-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L73-L117)
+- [watcher-policy.js:73-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L73-L117)
 
 ## Dependency Analysis
 The flag-processing pipeline depends on coordinated interactions between contracts and off-chain services:
@@ -325,11 +325,11 @@ ST --> REP
 
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
-- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
-- [SigvaraReputation.sol:22-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
+- [SigvaraStaking.sol:31-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
+- [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 
 **Section sources**
-- [architecture.md:1-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md)
+- [architecture.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md)
 
 ## Performance Considerations
 - **Chain log scanning**: Pulling payment evidence requires per-operator log queries. Backoff and pacing are used to respect RPC rate limits.
@@ -343,8 +343,8 @@ Recommendations:
 
 **Section sources**
 - [0003-evidence-intake.md:80-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L80-L86)
-- [watcher.js:34-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L40-L54)
-- [store.js:481-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L736-L771)
+- [watcher.js:40-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L40-L54)
+- [store.js:736-771](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L736-L771)
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -362,10 +362,10 @@ Operational checks:
 - Validate identity status and slash suspension lock from `SigvaraIdentity`.
 
 **Section sources**
-- [SigvaraReputation.sol:392-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L523)
-- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L566)
-- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [watcher.js:79-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L88-L117)
+- [SigvaraReputation.sol:454-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L523)
+- [SigvaraStaking.sol:500-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L566)
+- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
+- [watcher.js:88-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L88-L117)
 
 ## Conclusion
 Community flag processing in Sigvara integrates watchdog-scanner inputs, oracle scoring, Merkle-backed evidence, and a robust governance path. Flags influence community standing and can lead to divergence detection, committee review, and, ultimately, slashing when warranted. The design emphasizes verifiability, time-bound windows, and economic accountability: bonds are frozen, stakeholders are rewarded, and misbehaving agents face terminal consequences. Automated monitoring ensures human decision-makers receive timely alerts, while evidence integrity and rate-limiting measures protect the system from abuse.

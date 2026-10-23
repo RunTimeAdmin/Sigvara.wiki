@@ -51,15 +51,15 @@ OracleIndex --> Contract
 
 **Diagram sources**
 - [reputation-model.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L20)
-- [index.js:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L130)
-- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
-- [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
+- [index.js:1-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L130)
+- [payments.js:42-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
+- [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [external.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L17)
-- [SigvaraReputation.sol:22-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
+- [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 
 **Section sources**
 - [reputation-model.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L20)
-- [index.js:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L130)
+- [index.js:1-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L130)
 
 ## Core Components
 The scoring engine consists of:
@@ -81,11 +81,11 @@ Key responsibilities:
 - `src/SigvaraReputation.sol`: Score storage, proposal/finalization, maturity, and threshold queries.
 
 **Section sources**
-- [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
+- [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
+- [payments.js:42-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
 - [external.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L17)
-- [index.js:40-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L130)
-- [SigvaraReputation.sol:98-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L135)
+- [index.js:86-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L130)
+- [SigvaraReputation.sol:110-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L135)
 
 ## Architecture Overview
 The end-to-end flow is:
@@ -122,16 +122,16 @@ Contract-->>Consumers : "getTotalScore / meetsThreshold"
 ```
 
 **Diagram sources**
-- [index.js:170-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L255-L284)
-- [index.js:650-680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L826-L847)
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
-- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
-- [external.js:150-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L161-L180)
-- [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
-- [SigvaraReputation.sol:392-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
-- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
+- [index.js:255-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L255-L284)
+- [index.js:826-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L826-L847)
+- [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
+- [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
+- [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [external.js:161-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L161-L180)
+- [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
+- [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
+- [SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
+- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 
 ## Detailed Component Analysis
 
@@ -168,25 +168,25 @@ Sum --> Total["Total score ≤ 100"]
 
 **Diagram sources**
 - [reputation-model.md:7-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L16)
-- [scoring.js:9-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L19)
-- [scoring.js:33-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L35-L38)
-- [scoring.js:55-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L57-L60)
-- [scoring.js:88-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
-- [scoring.js:98-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
-- [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
-- [payments.js:385-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L430)
+- [scoring.js:11-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L19)
+- [scoring.js:35-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L35-L38)
+- [scoring.js:57-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L57-L60)
+- [scoring.js:90-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
+- [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
+- [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
+- [payments.js:545-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
+- [payments.js:419-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L430)
 
 **Section sources**
 - [reputation-model.md:7-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L16)
-- [scoring.js:9-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L19)
-- [scoring.js:33-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L35-L38)
-- [scoring.js:55-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L57-L60)
-- [scoring.js:88-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
-- [scoring.js:98-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
-- [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
-- [payments.js:385-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L430)
+- [scoring.js:11-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L19)
+- [scoring.js:35-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L35-L38)
+- [scoring.js:57-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L57-L60)
+- [scoring.js:90-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
+- [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
+- [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
+- [payments.js:545-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
+- [payments.js:419-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L430)
 
 ### Fee Activity
 Fee activity measures real economic activity rather than request counts. When payment verification is enabled, the oracle uses measured settlement volume; otherwise it falls back to an attestation-count proxy.
@@ -210,19 +210,19 @@ FeePoints --> FeeScore["Clamp to MAX_FEE_SCORE"]
 ```
 
 **Diagram sources**
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
-- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
-- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
-- [scoring.js:9-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L19)
+- [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
+- [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
+- [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [payments.js:545-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
+- [scoring.js:11-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L19)
 
 **Section sources**
-- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
-- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
-- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
-- [scoring.js:9-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L19)
+- [payments.js:42-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
+- [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
+- [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
+- [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [payments.js:545-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
+- [scoring.js:11-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L19)
 
 ### Success Rate
 Success rate measures outcome quality while penalizing small samples and stale records.
@@ -245,12 +245,12 @@ Scale --> Floor["Floor to Integer"]
 ```
 
 **Diagram sources**
-- [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
+- [scoring.js:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
+- [payments.js:331-346](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 
 **Section sources**
-- [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
+- [scoring.js:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
+- [payments.js:331-346](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 
 ### Tenure
 Tenure measures sustained paid activity rather than calendar age since registration.
@@ -271,14 +271,14 @@ Curve --> Tenure["Tenure = Curve × Recency"]
 ```
 
 **Diagram sources**
-- [scoring.js:38-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L60)
-- [scoring.js:88-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
-- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
+- [scoring.js:40-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L60)
+- [scoring.js:90-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
+- [payments.js:520-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 **Section sources**
-- [scoring.js:38-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L60)
-- [scoring.js:88-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
-- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
+- [scoring.js:40-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L60)
+- [scoring.js:90-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
+- [payments.js:520-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 ### External Trust
 External trust imports cross-protocol reputation from ERC-8004.
@@ -301,13 +301,13 @@ Mean --> Scale["Scale to MAX_EXTERNAL_SCORE = 25"]
 
 **Diagram sources**
 - [external.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L17)
-- [external.js:30-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
-- [external.js:150-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L161-L180)
+- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
+- [external.js:161-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L161-L180)
 
 **Section sources**
 - [external.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L17)
-- [external.js:30-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
-- [external.js:150-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L161-L180)
+- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
+- [external.js:161-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L161-L180)
 
 ### Community Signals
 Community signals penalize unresolved flags.
@@ -327,10 +327,10 @@ Clamp --> Community["Community Score = max(0, floor(5 - penalty))"]
 ```
 
 **Diagram sources**
-- [scoring.js:98-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
+- [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 
 **Section sources**
-- [scoring.js:98-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
+- [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 
 ### Propagation Metrics
 Propagation metrics measure the breadth of trusted counterparties.
@@ -351,12 +351,12 @@ Sum --> Cap["Cap at MAX_PROPAGATION_SCORE = 5"]
 ```
 
 **Diagram sources**
-- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
-- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
+- [payments.js:408-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
+- [payments.js:432-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
 **Section sources**
-- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
-- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
+- [payments.js:408-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
+- [payments.js:432-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
 ### Decay Mechanisms
 Decay prevents farm-and-cash-out behavior by aging historical data.
@@ -377,14 +377,14 @@ Scale --> Apply["Apply to Volume, Attestations, Flags, Recency"]
 ```
 
 **Diagram sources**
-- [payments.js:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
-- [payments.js:263-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L297-L303)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
+- [payments.js:274-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
+- [payments.js:297-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L297-L303)
+- [payments.js:331-346](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 
 **Section sources**
-- [payments.js:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
-- [payments.js:263-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L297-L303)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
+- [payments.js:274-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
+- [payments.js:297-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L297-L303)
+- [payments.js:331-346](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 
 ### Maturity System
 Maturity gradually makes earned scores spendable.
@@ -408,12 +408,12 @@ Restart --> Earned : "Anchor resets"
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:482-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L566-L577)
-- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
+- [SigvaraReputation.sol:566-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L566-L577)
+- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 
 **Section sources**
-- [SigvaraReputation.sol:482-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L566-L577)
-- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
+- [SigvaraReputation.sol:566-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L566-L577)
+- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 
 ### Anti-Sybil Measures
 Anti-sybil protections include diversity caps, self-payment detection, and counterparty standing evaluation.
@@ -438,18 +438,18 @@ BondCheck --> |Yes| Score["Include in Score Factors"]
 ```
 
 **Diagram sources**
-- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
-- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
-- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
-- [SigvaraReputation.sol:457-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
+- [payments.js:348-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
+- [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
+- [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
+- [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
 **Section sources**
-- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
-- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
-- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
-- [SigvaraReputation.sol:457-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
+- [payments.js:348-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
+- [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
+- [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
+- [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
 ### Concrete Score Calculation Examples
 Below are representative scenarios. These illustrate how the model behaves; they are not test fixtures.
@@ -466,7 +466,7 @@ Below are representative scenarios. These illustrate how the model behaves; they
 This scenario reflects the new-agent ramp-up described in the model documentation.
 
 **Section sources**
-- [reputation-model.md:275-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L283-L311)
+- [reputation-model.md:283-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L283-L311)
 
 #### Scenario B: Established Agent With Diverse Payers
 - Fee Activity: Approaches 20 as decayed volume reaches multiple `PAYMENT_FEE_UNIT` thresholds across distinct payers.
@@ -479,10 +479,10 @@ This scenario reflects the new-agent ramp-up described in the model documentatio
 
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [reputation-model.md:50-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L80)
-- [reputation-model.md:81-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L82-L130)
-- [reputation-model.md:131-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L132-L149)
-- [reputation-model.md:163-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L164-L222)
+- [reputation-model.md:50-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L80)
+- [reputation-model.md:82-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L82-L130)
+- [reputation-model.md:132-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L132-L149)
+- [reputation-model.md:164-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L164-L222)
 
 #### Scenario C: Wash-Tried Ring Attempt
 - Diversity caps limit each ring member’s contribution.
@@ -495,12 +495,12 @@ This scenario reflects the new-agent ramp-up described in the model documentatio
 This scenario illustrates why wash trading alone cannot reliably reach high scores.
 
 **Section sources**
-- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
-- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
-- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
-- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
-- [SigvaraReputation.sol:457-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
+- [payments.js:348-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
+- [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
+- [payments.js:432-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
+- [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
+- [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
 ## Dependency Analysis
 The scoring engine depends on several modules and contracts:
@@ -522,18 +522,18 @@ External --> Scoring
 ```
 
 **Diagram sources**
-- [index.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L37)
-- [index.js:170-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L255-L284)
-- [payments.js:510-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
-- [scoring.js:155-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [external.js:171-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L182-L186)
+- [index.js:1-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L37)
+- [index.js:255-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L255-L284)
+- [payments.js:551-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [external.js:182-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L182-L186)
 
 **Section sources**
-- [index.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L37)
-- [index.js:170-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L255-L284)
-- [payments.js:510-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
-- [scoring.js:155-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [external.js:171-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L182-L186)
+- [index.js:1-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L37)
+- [index.js:255-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L255-L284)
+- [payments.js:551-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
+- [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
+- [external.js:182-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L182-L186)
 
 ## Performance Considerations
 The oracle is designed for bounded concurrency and RPC efficiency:
@@ -551,10 +551,10 @@ Trade-offs:
 - Float drift tolerance allows minor differences between operators while preserving auditability.
 
 **Section sources**
-- [index.js:511-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
-- [index.js:570-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L737-L788)
-- [index.js:682-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L849-L942)
-- [payments.js:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
+- [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
+- [index.js:737-788](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L737-L788)
+- [index.js:849-942](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L849-L942)
+- [payments.js:274-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
 
 ## Troubleshooting Guide
 Common issues and diagnostics:
@@ -575,11 +575,11 @@ Recommended steps:
 5. Use on-chain view functions to inspect earned and matured scores.
 
 **Section sources**
-- [index.js:74-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L132-L167)
-- [index.js:251-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L396-L409)
-- [index.js:682-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L849-L942)
-- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
-- [SigvaraReputation.sol:457-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
+- [index.js:132-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L132-L167)
+- [index.js:396-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L396-L409)
+- [index.js:849-942](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L849-L942)
+- [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
+- [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
 ## Conclusion
 Sigvara’s scoring engine combines six complementary factors to produce a robust, decayed, and matured reputation score. Its security model emphasizes real economic activity, external trust, diversity caps, self-payment rejection, and gradual maturity. The oracle’s epoching and the contract’s proposal lifecycle provide auditable, slashable reputation with clear configuration trade-offs.
@@ -607,7 +607,7 @@ The following parameters influence scoring behavior and security trade-offs:
 | `challengeWindow` | Configurable seconds, from 1 hour to 7 days on main | Time before proposal finalization | Longer window improves dispute opportunity but delays score updates |
 
 **Section sources**
-- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
-- [index.js:40-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L130)
-- [SigvaraReputation.sol:482-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L566-L577)
-- [SigvaraReputation.sol:556-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L667-L672)
+- [payments.js:42-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
+- [index.js:86-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L130)
+- [SigvaraReputation.sol:566-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L566-L577)
+- [SigvaraReputation.sol:667-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L667-L672)

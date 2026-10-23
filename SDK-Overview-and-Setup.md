@@ -56,10 +56,10 @@ Verifier --> Keys["keys.ts (key encoding)"]
 
 **Diagram sources**
 - [index.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L39)
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
-- [verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
-- [gate.ts:1-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
-- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
+- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
+- [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
+- [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
 **Section sources**
 - [index.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L39)
@@ -78,10 +78,10 @@ Key responsibilities:
 - Gating: end-to-end admission logic with replay protection
 
 **Section sources**
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
-- [verifier.ts:15-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L222)
-- [gate.ts:126-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L264)
-- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
+- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L222)
+- [gate.ts:129-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L264)
+- [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
 ## Architecture Overview
 The SDK sits between your application and the Sigvara protocol contracts. It does not compute reputation itself; it reads on-chain state and performs local cryptographic operations.
@@ -103,8 +103,8 @@ SDK --> Staking
 ```
 
 **Diagram sources**
-- [verifier.ts:15-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L61)
-- [README.md:70-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L155)
+- [verifier.ts:22-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L61)
+- [README.md:104-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L155)
 
 ## Detailed Component Analysis
 
@@ -147,8 +147,8 @@ These values are passed into `SigvaraVerifier` and `SigvaraGate` configuration o
 
 **Section sources**
 - [quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
-- [verifier.ts:25-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L32-L42)
-- [gate.ts:110-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L111-L127)
+- [verifier.ts:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L32-L42)
+- [gate.ts:111-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L111-L127)
 
 ### Module Import Patterns
 The SDK exposes:
@@ -184,13 +184,13 @@ Stake --> Active["Agent becomes Active"]
 ```
 
 **Diagram sources**
-- [agent.ts:41-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L68)
-- [verifier.ts:224-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
-- [README.md:271-291](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L322-L342)
+- [agent.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L68)
+- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
+- [README.md:322-342](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L322-L342)
 
 **Section sources**
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
-- [verifier.ts:224-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
+- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
 
 ### Cryptographic Operations
 The SDK handles:
@@ -222,13 +222,13 @@ R-->>V : Boolean
 ```
 
 **Diagram sources**
-- [agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
-- [verifier.ts:118-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
-- [README.md:300-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L351-L374)
+- [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
+- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
+- [README.md:351-374](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L351-L374)
 
 **Section sources**
-- [agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
-- [verifier.ts:118-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
+- [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
+- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
 
 ### Reputation System Interaction
 The SDK reads:
@@ -244,8 +244,8 @@ Important distinction:
 Use `getTotalScore` when you only need the number compared against a threshold. Use `getReputation` when you need factor breakdowns.
 
 **Section sources**
-- [verifier.ts:72-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L129)
-- [SDK README.md:48-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L56-L58)
+- [verifier.ts:85-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L129)
+- [SDK README.md:56-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L56-L58)
 
 ### Gate: Admission Decision
 `SigvaraGate` combines identity proof, replay protection, status checks, and reputation into one decision. It returns:
@@ -279,12 +279,12 @@ Threshold --> |Yes| Admit["Return ok=true"]
 ```
 
 **Diagram sources**
-- [gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
 
 **Section sources**
 - [gate.ts:5-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L5-L42)
-- [gate.ts:110-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L111-L166)
-- [gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
+- [gate.ts:111-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L111-L166)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
 
 ### Step-by-Step Setup Instructions
 
@@ -315,7 +315,7 @@ Note: The package metadata does not declare a CDN entry point; treat it as a nor
 
 **Section sources**
 - [package.json:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L10)
-- [SDK README.md:31-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L39-L54)
+- [SDK README.md:39-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L39-L54)
 
 #### React Applications
 1. Install the SDK and ethers in your React project.
@@ -327,7 +327,7 @@ Note: The package metadata does not declare a CDN entry point; treat it as a nor
 
 **Section sources**
 - [gate.ts:55-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L55-L72)
-- [SDK README.md:92-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L103-L171)
+- [SDK README.md:103-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L103-L171)
 
 ### Gas Optimization Settings
 The SDK does not expose gas-specific configuration options. Gas behavior is controlled by:
@@ -341,7 +341,7 @@ Optimization tips:
 - Avoid unnecessary reads by using `getTotalScore` instead of full reputation tuples when only the threshold matters
 
 **Section sources**
-- [verifier.ts:90-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L103-L114)
+- [verifier.ts:103-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L103-L114)
 
 ### Common Setup Issues and Environment Requirements
 
@@ -365,8 +365,8 @@ Optimization tips:
 **Section sources**
 - [SDK README.md:11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L11)
 - [quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
-- [gate.ts:135-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L138-L166)
-- [verifier.ts:156-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L169-L196)
+- [gate.ts:138-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L138-L166)
+- [verifier.ts:169-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L169-L196)
 
 ## Dependency Analysis
 The SDK depends on:
@@ -402,7 +402,7 @@ Gate --> Challenge
 - [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L5)
 - [verifier.ts:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L13)
 - [gate.ts:1-3](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L3)
-- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
+- [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
 **Section sources**
 - [package.json:16-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L16-L19)
@@ -432,9 +432,9 @@ Gate --> Challenge
   - Increase verified activity and reputation over time; the matured score climbs toward the earned score.
 
 **Section sources**
-- [verifier.ts:224-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
+- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
 - [gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L42)
-- [gate.ts:188-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L208-L263)
+- [gate.ts:208-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L208-L263)
 
 ## Conclusion
 The Sigvara TypeScript SDK is a focused client library for agent identity, cryptographic authentication, and reputation-aware admission decisions. Install it as a normal npm package, configure an RPC endpoint and contract addresses for your chosen network, and use the provided classes to manage agents, verify signatures, read reputation, and gate access. For production deployments, pay special attention to nonce replay protection, audience binding, and correct network configuration.

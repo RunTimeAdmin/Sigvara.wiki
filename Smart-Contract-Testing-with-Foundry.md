@@ -53,18 +53,18 @@ Test --> EdgeCases["Edge Cases<br/>FeeOnTransfer.t.sol<br/>DisputeFreeze.t.sol<b
 ```
 
 **Diagram sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [RegistrationHelper.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
-- [E2E.t.sol:1-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
-- [StakingInvariant.t.sol:1-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [RegistrationHelper.sol:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
+- [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
+- [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
 - [SigvaraStaking.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L1-L200)
 - [SigvaraIdentity.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L1-L200)
-- [FeeOnTransfer.t.sol:1-307](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
-- [DisputeFreeze.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L1-L202)
+- [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
+- [DisputeFreeze.t.sol:1-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L1-L202)
 - [SecurityFixes.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L1-L200)
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 ## Core Components
 - RegistrationHelper: Shared helper for signing and registering agents across tests.
@@ -81,11 +81,11 @@ Key responsibilities:
 - DisputeFreeze.t.sol and SecurityFixes.t.sol pin regression paths for critical fixes.
 
 **Section sources**
-- [RegistrationHelper.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
-- [E2E.t.sol:1-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
-- [StakingInvariant.t.sol:1-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
-- [FeeOnTransfer.t.sol:1-307](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
-- [DisputeFreeze.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L1-L202)
+- [RegistrationHelper.sol:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
+- [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
+- [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
+- [DisputeFreeze.t.sol:1-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L1-L202)
 - [SecurityFixes.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L1-L200)
 
 ## Architecture Overview
@@ -109,9 +109,9 @@ Staking --> MockToken
 
 **Diagram sources**
 - [E2E.t.sol:1-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L1-L110)
-- [StakingInvariant.t.sol:198-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L269)
+- [StakingInvariant.t.sol:207-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L269)
 - [SigvaraStaking.t.sol:46-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L46-L98)
-- [RegistrationHelper.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
+- [RegistrationHelper.sol:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
 
 ## Detailed Component Analysis
 
@@ -140,7 +140,7 @@ Call --> Return["Return didHash"]
 - [RegistrationHelper.sol:27-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L27-L41)
 
 **Section sources**
-- [RegistrationHelper.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
+- [RegistrationHelper.sol:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
 
 ### End-to-End Workflow Tests
 E2E.t.sol demonstrates the complete agent lifecycle and several advanced flows:
@@ -182,7 +182,7 @@ T->>I : verify status Slashed and reputation zeroed
 - [E2E.t.sol:454-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L454-L508)
 
 **Section sources**
-- [E2E.t.sol:1-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
+- [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
 
 ### Invariant Testing Strategy
 StakingInvariant.t.sol defines a handler that randomly drives staking operations and tracks totals for deposits, claims, slashed-out amounts, and proceeds claimed. It then asserts invariants:
@@ -225,11 +225,11 @@ StakingInvariantTest --> StakingHandler : "drives random actions"
 ```
 
 **Diagram sources**
-- [StakingInvariant.t.sol:24-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L24-L197)
-- [StakingInvariant.t.sol:198-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [StakingInvariant.t.sol:24-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L24-L197)
+- [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
 
 **Section sources**
-- [StakingInvariant.t.sol:1-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
 
 ### Unit Tests for Individual Functions
 SigvaraStaking.t.sol and SigvaraIdentity.t.sol provide granular coverage:
@@ -257,7 +257,7 @@ FeeOnTransfer.t.sol introduces a token that charges a transfer fee and verifies:
 It also includes sibling tests for OracleBond and EpochFees to ensure consistent accounting across contracts.
 
 **Section sources**
-- [FeeOnTransfer.t.sol:1-307](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
+- [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
 
 ### Dispute Freeze and Security Fixes
 DisputeFreeze.t.sol and SecurityFixes.t.sol pin regression paths:
@@ -269,7 +269,7 @@ DisputeFreeze.t.sol and SecurityFixes.t.sol pin regression paths:
 - Security fixes include slash guard validations, period floors, deposit validation for unregistered DIDs, zero-bond clearing, and faucet cooldown behavior.
 
 **Section sources**
-- [DisputeFreeze.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L1-L202)
+- [DisputeFreeze.t.sol:1-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L1-L202)
 - [SecurityFixes.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L1-L200)
 
 ## Dependency Analysis
@@ -299,7 +299,7 @@ Helpers["test/helpers/RegistrationHelper.sol"] --> Tests
 - [SecurityFixes.t.sol:4-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L4-L14)
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 ## Performance Considerations
 - Optimizer enabled with 200 runs in default profile.
@@ -313,9 +313,9 @@ Recommendations:
 - Prefer delta-based accounting and bounded inputs in fuzz handlers.
 
 **Section sources**
-- [foundry.toml:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L10-L23)
+- [foundry.toml:10-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L10-L23)
 - [FeeOnTransfer.t.sol:114-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L114-L195)
-- [StakingInvariant.t.sol:262-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
 
 ## Troubleshooting Guide
 Common issues and debugging techniques:
@@ -336,7 +336,7 @@ Foundry-specific tips:
 - [RegistrationHelper.sol:27-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L27-L41)
 - [E2E.t.sol:53-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L53-L109)
 - [SigvaraIdentity.t.sol:169-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L169-L200)
-- [foundry.toml:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 ## Conclusion
 Sigvara’s Foundry test suite provides comprehensive coverage across unit, integration, end-to-end, fuzzing, and invariant testing. The RegistrationHelper utility simplifies agent registration and signature handling, while consistent proxy setup and role wiring mirror production behavior. The suite rigorously validates state transitions, event emissions, error conditions, fee-on-transfer accounting, dispute freezes, and security fixes. Invariant testing ensures protocol stability by asserting global properties under randomized action sequences. Together, these practices form a robust foundation for maintaining correctness and security in Sigvara’s smart contracts.
@@ -353,4 +353,4 @@ Sigvara’s Foundry test suite provides comprehensive coverage across unit, inte
 - Fork suites: `forge test --match-contract SlashDrillFork -vv` forks the testnet, and `forge test --match-path test/SplitAuthorityFork.t.sol --fork-url https://rpc.testnet.arc.io -vv` runs the seven tests that are skipped without a fork URL
 
 **Section sources**
-- [README.md:509-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L563-L659)
+- [README.md:563-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L563-L659)

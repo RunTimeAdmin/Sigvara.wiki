@@ -76,16 +76,16 @@ CA --> Chain
 ```
 
 **Diagram sources**
-- [sdk README.md:31-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L39-L58)
-- [gate.ts:126-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L166)
-- [verifier.ts:15-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L54)
-- [agent.ts:7-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L25)
-- [counteraudit-integration.md:18-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L20-L40)
+- [sdk README.md:39-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L39-L58)
+- [gate.ts:129-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L166)
+- [verifier.ts:22-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L54)
+- [agent.ts:7-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L25)
+- [counteraudit-integration.md:20-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L20-L40)
 - [oracle README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
 
 **Section sources**
-- [sdk README.md:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L58)
-- [counteraudit-integration.md:1-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L1-L40)
+- [sdk README.md:1-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L58)
+- [counteraudit-integration.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L1-L40)
 - [oracle README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
 
 ## Core Components
@@ -104,10 +104,10 @@ Key responsibilities:
 - Evidence and scoring: payment verification, Merkle roots, and public auditability
 
 **Section sources**
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
-- [verifier.ts:15-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L221)
-- [gate.ts:126-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
-- [counteraudit-integration.md:18-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L20-L40)
+- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [verifier.ts:22-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L221)
+- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
+- [counteraudit-integration.md:20-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L20-L40)
 - [oracle README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
 
 ## Architecture Overview
@@ -138,10 +138,10 @@ Gate-->>Client : Admit or Refuse with reason
 ```
 
 **Diagram sources**
-- [counteraudit-integration.md:30-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L32-L40)
-- [verifier.ts:124-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
-- [gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
-- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L217-L290)
+- [counteraudit-integration.md:32-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L32-L40)
+- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
+- [oracle README.md:217-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L217-L290)
 
 ## Detailed Component Analysis
 
@@ -165,7 +165,7 @@ Seal --> Return["Return packet_id, entry_hash, created_at"]
 ```
 
 **Diagram sources**
-- [counteraudit-integration.md:30-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L32-L40)
+- [counteraudit-integration.md:32-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L32-L40)
 
 Best practices:
 - Always include `agent_did` for tamper-evident reputation snapshots
@@ -185,9 +185,9 @@ Security notes:
 - Enrichment is inside the seal; tampering invalidates integrity
 
 **Section sources**
-- [counteraudit-integration.md:1-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L1-L40)
-- [counteraudit-integration.md:148-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L158-L206)
-- [counteraudit-integration.md:200-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L210-L254)
+- [counteraudit-integration.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L1-L40)
+- [counteraudit-integration.md:158-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L158-L206)
+- [counteraudit-integration.md:210-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L210-L254)
 
 ### AI Framework Integrations
 Patterns across frameworks:
@@ -217,10 +217,10 @@ Important note:
 - Use the TypeScript SDK or call the Oracle HTTP API directly
 
 **Section sources**
-- [ai-frameworks.md:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L20)
-- [ai-frameworks.md:21-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L23-L92)
-- [ai-frameworks.md:94-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L96-L186)
-- [ai-frameworks.md:188-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L190-L284)
+- [ai-frameworks.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L20)
+- [ai-frameworks.md:23-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L23-L92)
+- [ai-frameworks.md:96-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L96-L186)
+- [ai-frameworks.md:190-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L190-L284)
 
 ### MCP Gated Tool Implementation
 The MCP gated tool demonstrates how to refuse tool calls from agents without standing. It uses JSON-RPC over stdio and implements a two-step handshake:
@@ -250,7 +250,7 @@ Server-->>Agent : Result or refusal reason
 **Diagram sources**
 - [server.mjs:63-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L63-L91)
 - [server.mjs:121-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L121-L155)
-- [gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
 
 Practical guidance:
 - Set environment variables: `SIGVARA_THRESHOLD`, `SIGVARA_AUDIENCE`, `RPC_URL`, `CHAIN_ID`
@@ -260,7 +260,7 @@ Practical guidance:
 
 **Section sources**
 - [mcp-gated-tool README.md:1-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L1-L48)
-- [mcp-gated-tool README.md:74-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L76-L127)
+- [mcp-gated-tool README.md:76-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L76-L127)
 - [server.mjs:1-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L58)
 - [server.mjs:93-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L93-L105)
 
@@ -284,9 +284,9 @@ Real-time updates:
 - Monitor `/health` and `/metrics` for operational signals
 
 **Section sources**
-- [sdk README.md:52-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L131)
-- [sdk README.md:134-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L154-L171)
-- [oracle README.md:305-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L349-L522)
+- [sdk README.md:60-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L131)
+- [sdk README.md:154-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L154-L171)
+- [oracle README.md:349-522](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L349-L522)
 
 ### Enterprise Integration Scenarios
 Common enterprise patterns:
@@ -309,10 +309,10 @@ Performance optimization:
 - Use batched RPC calls and efficient contract interactions
 
 **Section sources**
-- [gate.ts:126-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L166)
-- [gate.ts:159-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L176-L192)
-- [oracle README.md:47-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L47-L82)
-- [oracle README.md:325-337](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L398-L421)
+- [gate.ts:129-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L166)
+- [gate.ts:176-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L176-L192)
+- [oracle README.md:47-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L47-L82)
+- [oracle README.md:398-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L398-L421)
 
 ## Dependency Analysis
 The SDK exports core classes and utilities used across integrations.
@@ -348,16 +348,16 @@ SigvaraAgent --> SigvaraVerifier : "complementary"
 ```
 
 **Diagram sources**
-- [index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
-- [verifier.ts:15-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L221)
-- [gate.ts:126-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
+- [index.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
+- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [verifier.ts:22-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L221)
+- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
 
 **Section sources**
-- [index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
-- [verifier.ts:15-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L221)
-- [gate.ts:126-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
+- [index.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
+- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [verifier.ts:22-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L221)
+- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
 
 ## Performance Considerations
 - Audit calls should be fire-and-forget to avoid blocking user-facing operations
@@ -383,10 +383,10 @@ Operational tips:
 - Use `/divergence` endpoints to identify scoring discrepancies
 
 **Section sources**
-- [counteraudit-integration.md:186-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L196-L206)
-- [mcp-gated-tool README.md:95-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L97-L109)
-- [oracle README.md:71-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L86-L150)
-- [oracle README.md:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L587-L630)
+- [counteraudit-integration.md:196-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L196-L206)
+- [mcp-gated-tool README.md:97-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L97-L109)
+- [oracle README.md:86-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L86-L150)
+- [oracle README.md:587-630](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L587-L630)
 
 ## Conclusion
 Sigvara provides a robust foundation for integrating external systems with on-chain identity, reputation, and auditability. By combining CounterAudit enrichment, AI framework adapters, MCP gating, and the TypeScript SDK, you can build secure, transparent agent workflows. Follow best practices for audience binding, nonce management, payment verification, and monitoring to ensure reliable enterprise-grade integrations.
@@ -402,8 +402,8 @@ Sigvara provides a robust foundation for integrating external systems with on-ch
 5. Read enriched fields and validate seal integrity
 
 **Section sources**
-- [counteraudit-integration.md:81-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L91-L131)
-- [counteraudit-integration.md:148-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L158-L206)
+- [counteraudit-integration.md:91-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L91-L131)
+- [counteraudit-integration.md:158-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L158-L206)
 
 #### MCP Gated Tool Setup
 1. Install dependencies
@@ -425,5 +425,5 @@ Sigvara provides a robust foundation for integrating external systems with on-ch
 5. Use `SigvaraGate` for admission decisions
 
 **Section sources**
-- [sdk README.md:52-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L98)
-- [sdk README.md:92-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L103-L131)
+- [sdk README.md:60-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L98)
+- [sdk README.md:103-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L103-L131)

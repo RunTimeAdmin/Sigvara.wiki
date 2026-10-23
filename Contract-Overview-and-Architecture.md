@@ -74,14 +74,14 @@ UpgradeTest --> Staking
 ```
 
 **Diagram sources**
-- [Deploy.s.sol:1-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
-- [Upgrade.s.sol:1-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol)
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [Upgrade.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L1-L202)
+- [Deploy.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
+- [Upgrade.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [Upgrade.t.sol:1-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L1-L202)
 
 **Section sources**
-- [Deploy.s.sol:1-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [Deploy.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 ## Core Components
 - **SigvaraIdentity**: Foundational registry that anchors agent identities (DIDs), tracks operators, status transitions, public key rotation, and operator transfers. It also gates activation against stake via a view into the staking contract.
@@ -94,10 +94,10 @@ All four contracts inherit from OpenZeppelin’s `Initializable`, `AccessControl
 On main they also inherit two small shared bases, `TimelockedGrants` and `InflowGuard`. Each registry’s `initialize` names `UPGRADER_ROLE` as the admin of the roles that move bonded funds or change an agent’s standing, so once the timelock holds `UPGRADER_ROLE`, as planned for mainnet, granting one waits out its delay, and `TimelockedGrants` lets the admin revoke any of them at once, except `UPGRADER_ROLE` itself. `InflowGuard` lets a guardian pause new registrations, stake deposits, score proposals and bond deposits for three days at a time, and nothing else. `SigvaraReader` is separate: a stateless, non-upgradeable contract that answers `isTrusted`, `isTrustedFresh` and `trust` for on-chain consumers, and that the protocol itself never calls. The Arc testnet proxies still run the 21 September 2026 implementations, which have neither base, and the reader is not yet deployed anywhere.
 
 **Section sources**
-- [SigvaraIdentity.sol:1-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
-- [SigvaraStaking.sol:1-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
-- [SigvaraReputation.sol:1-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
-- [SigvaraOracleBond.sol:1-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
 
 ## Architecture Overview
 The system follows a layered model:
@@ -169,10 +169,10 @@ SigvaraReputation --> SigvaraOracleBond : "optional operator bond check"
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:1-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
-- [SigvaraStaking.sol:1-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
-- [SigvaraReputation.sol:1-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
-- [SigvaraOracleBond.sol:1-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
 
 ## Detailed Component Analysis
 
@@ -218,10 +218,10 @@ EmitEvent --> End(["Done"])
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:229-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
+- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
 
 **Section sources**
-- [SigvaraIdentity.sol:1-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
 
 ### SigvaraStaking
 SigvaraStaking manages agent stake and slashing:
@@ -268,12 +268,12 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L698)
-- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [SigvaraReputation.sol:457-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
+- [SigvaraStaking.sol:441-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L698)
+- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
+- [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
 **Section sources**
-- [SigvaraStaking.sol:1-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
 
 ### SigvaraReputation
 SigvaraReputation stores six-factor reputation scores:
@@ -310,10 +310,10 @@ UpdateReputation --> Maturity["Set anchor and maturedAt"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:326-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
+- [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
 
 **Section sources**
-- [SigvaraReputation.sol:1-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 ### SigvaraOracleBond
 SigvaraOracleBond manages oracle operator performance bonds:
@@ -342,10 +342,10 @@ Active --> Bonded : "slash() drops below bondAmount"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:141-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L378)
+- [SigvaraOracleBond.sol:210-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L378)
 
 **Section sources**
-- [SigvaraOracleBond.sol:1-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
 
 ## Dependency Analysis
 The dependency graph reflects a clear hierarchy:
@@ -364,16 +364,16 @@ Reputation --> OracleBond["SigvaraOracleBond"]
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:1-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
-- [SigvaraStaking.sol:1-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
-- [SigvaraReputation.sol:1-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
-- [SigvaraOracleBond.sol:1-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
 
 **Section sources**
-- [SigvaraIdentity.sol:1-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
-- [SigvaraStaking.sol:1-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
-- [SigvaraReputation.sol:1-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
-- [SigvaraOracleBond.sol:1-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
 
 ## Performance Considerations
 - Storage layout discipline: all contracts append new state variables after existing ones to keep base slots stable across upgrades. This avoids costly reindexing and corruption risks.
@@ -397,9 +397,9 @@ Operational steps:
 - Run slot-pinning and upgrade tests (`test/Upgrade.t.sol`) before broadcasting.
 
 **Section sources**
-- [Upgrade.s.sol:97-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L143)
-- [Deploy.s.sol:151-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L213-L231)
-- [Upgrade.t.sol:98-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L100-L202)
+- [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L143)
+- [Deploy.s.sol:213-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L213-L231)
+- [Upgrade.t.sol:100-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L100-L202)
 
 ## Conclusion
 Sigvara’s contract architecture separates concerns cleanly:
@@ -423,7 +423,7 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 - Addresses are written to `deployments/<chainId>.json`.
 
 **Section sources**
-- [Deploy.s.sol:62-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L110-L211)
+- [Deploy.s.sol:110-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L110-L211)
 
 ### Initialization Procedures
 - Each contract uses `initializer` and `reinitializer` versioning to support multi-step setup:
@@ -433,10 +433,10 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
   - OracleBond: `initialize` sets admin, slasher, token, bond amount, unbonding period, and slash beneficiary.
 
 **Section sources**
-- [SigvaraIdentity.sol:175-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L216)
-- [SigvaraReputation.sol:251-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L279-L363)
-- [SigvaraStaking.sol:203-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L215-L280)
-- [SigvaraOracleBond.sol:108-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L155-L199)
+- [SigvaraIdentity.sol:177-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L216)
+- [SigvaraReputation.sol:279-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L279-L363)
+- [SigvaraStaking.sol:215-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L215-L280)
+- [SigvaraOracleBond.sol:155-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L155-L199)
 
 ### Migration Considerations for Upgrades
 - Always run slot-pinning tests to ensure storage layout compatibility.
@@ -446,6 +446,6 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 - After upgrade, record live implementations using provided tooling to keep artifacts consistent.
 
 **Section sources**
-- [Upgrade.s.sol:1-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L1-L70)
-- [Upgrade.s.sol:110-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L143)
-- [Upgrade.t.sol:98-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L100-L202)
+- [Upgrade.s.sol:1-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L1-L70)
+- [Upgrade.s.sol:123-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L143)
+- [Upgrade.t.sol:100-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L100-L202)

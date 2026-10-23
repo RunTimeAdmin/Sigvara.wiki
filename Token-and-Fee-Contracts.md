@@ -74,21 +74,21 @@ Econ --> SVRMain
 ```
 
 **Diagram sources**
-- [SVRToken.sol:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L44)
-- [SigvaraEpochFees.sol:1-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
-- [SVR.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
-- [SigvaraPublicSale.sol:1-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SigvaraPublicSale.sol#L1-L194)
-- [TeamVesting.sol:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TeamVesting.sol#L1-L32)
-- [TreasuryVesting.sol:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TreasuryVesting.sol#L1-L28)
-- [token.md:1-252](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md)
-- [tokenomics.md:1-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L1-L167)
+- [SVRToken.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L44)
+- [SigvaraEpochFees.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
+- [SVR.sol:1-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
+- [SigvaraPublicSale.sol:1-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SigvaraPublicSale.sol#L1-L194)
+- [TeamVesting.sol:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TeamVesting.sol#L1-L32)
+- [TreasuryVesting.sol:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TreasuryVesting.sol#L1-L28)
+- [token.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md)
+- [tokenomics.md:1-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L1-L167)
 
 **Section sources**
-- [SVRToken.sol:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L44)
-- [SigvaraEpochFees.sol:1-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
-- [SVR.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
-- [token.md:1-252](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md)
-- [tokenomics.md:1-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L1-L167)
+- [SVRToken.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L44)
+- [SigvaraEpochFees.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
+- [SVR.sol:1-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
+- [token.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md)
+- [tokenomics.md:1-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L1-L167)
 
 ## Core Components
 - SVRToken (testnet):
@@ -107,12 +107,12 @@ Econ --> SVRMain
   - Vesting: team (4-year linear, 1-year cliff) and treasury (5-year linear) release schedules.
 
 **Section sources**
-- [SVRToken.sol:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L44)
-- [SigvaraEpochFees.sol:1-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
-- [SVR.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
-- [SigvaraPublicSale.sol:1-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SigvaraPublicSale.sol#L1-L194)
-- [TeamVesting.sol:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TeamVesting.sol#L1-L32)
-- [TreasuryVesting.sol:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TreasuryVesting.sol#L1-L28)
+- [SVRToken.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L44)
+- [SigvaraEpochFees.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
+- [SVR.sol:1-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
+- [SigvaraPublicSale.sol:1-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SigvaraPublicSale.sol#L1-L194)
+- [TeamVesting.sol:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TeamVesting.sol#L1-L32)
+- [TreasuryVesting.sol:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TreasuryVesting.sol#L1-L28)
 
 ## Architecture Overview
 The fee flow connects operators, agents, the oracle, and the fee registry. Operators or applications prepay SVR for an agent’s epoch coverage. The oracle charges per inclusion; collected fees are swept into either the reward pool or burned based on the active stage.
@@ -148,10 +148,10 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraEpochFees.sol:143-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L214-L334)
+- [SigvaraEpochFees.sol:214-334](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L214-L334)
 
 **Section sources**
-- [SigvaraEpochFees.sol:1-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
+- [SigvaraEpochFees.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
 
 ## Detailed Component Analysis
 
@@ -180,7 +180,7 @@ Mint --> End(["Done"])
 - [SVRToken.sol:22-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L22-L42)
 
 **Section sources**
-- [SVRToken.sol:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L44)
+- [SVRToken.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L44)
 
 ### SigvaraEpochFees (Fee Registry and Distribution)
 Responsibilities:
@@ -223,10 +223,10 @@ SigvaraEpochFees --> Stage : "uses"
 ```
 
 **Diagram sources**
-- [SigvaraEpochFees.sol:35-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
+- [SigvaraEpochFees.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
 
 **Section sources**
-- [SigvaraEpochFees.sol:1-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
+- [SigvaraEpochFees.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
 
 ### SVR.sol (Archived Launch Contract, Never Deployed)
 Shelved and never deployed. SVR launches as Tolly's `TollyToken` with no team or treasury allocation, vesting or sale; see `docs/token.md`. What follows describes the archived design.
@@ -251,7 +251,7 @@ AssertSupply --> Live["Live: no mint/admin/upgrade"]
 - [SVR.sol:30-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L30-L74)
 
 **Section sources**
-- [SVR.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
+- [SVR.sol:1-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
 
 ### Archived Launch Contracts (Never Deployed)
 - SigvaraPublicSale:
@@ -287,9 +287,9 @@ end
 - [SigvaraPublicSale.sol:121-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SigvaraPublicSale.sol#L121-L192)
 
 **Section sources**
-- [SigvaraPublicSale.sol:1-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SigvaraPublicSale.sol#L1-L194)
-- [TeamVesting.sol:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TeamVesting.sol#L1-L32)
-- [TreasuryVesting.sol:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TreasuryVesting.sol#L1-L28)
+- [SigvaraPublicSale.sol:1-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SigvaraPublicSale.sol#L1-L194)
+- [TeamVesting.sol:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TeamVesting.sol#L1-L32)
+- [TreasuryVesting.sol:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TreasuryVesting.sol#L1-L28)
 
 ## Dependency Analysis
 - SigvaraEpochFees depends on:
@@ -312,14 +312,14 @@ SVRMain["SVR (mainnet)"] --> ERC20
 ```
 
 **Diagram sources**
-- [SigvaraEpochFees.sol:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L1-L54)
+- [SigvaraEpochFees.sol:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L1-L54)
 - [SVRToken.sol:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L12)
 - [SVR.sol:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L30)
 
 **Section sources**
-- [SigvaraEpochFees.sol:1-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
-- [SVRToken.sol:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L44)
-- [SVR.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
+- [SigvaraEpochFees.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
+- [SVRToken.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L1-L44)
+- [SVR.sol:1-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
 
 ## Performance Considerations
 - Fee-on-transfer compatibility:
@@ -330,9 +330,9 @@ SVRMain["SVR (mainnet)"] --> ERC20
   - SigvaraEpochFees uses UUPS and pinned storage layout to maintain mapping slot stability across upgrades.
 
 **Section sources**
-- [FeeOnTransfer.t.sol:1-307](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
-- [token.md:195-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L200-L227)
-- [SigvaraEpochFees.sol:58-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L72-L84)
+- [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
+- [token.md:200-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L200-L227)
+- [SigvaraEpochFees.sol:72-84](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L72-L84)
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -356,8 +356,8 @@ Operational tips:
 
 **Section sources**
 - [SVRToken.sol:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L28-L42)
-- [SigvaraEpochFees.sol:148-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L219-L334)
-- [SigvaraEpochFees.t.sol:81-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraEpochFees.t.sol#L94-L284)
+- [SigvaraEpochFees.sol:219-334](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L219-L334)
+- [SigvaraEpochFees.t.sol:94-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraEpochFees.t.sol#L94-L284)
 
 ## Conclusion
 SVR serves as the core bond and fee asset enabling agent activation, oracle participation, and epoch coverage. The fee registry provides a robust mechanism to collect, route, and distribute fees across evolving protocol stages while remaining compatible with fee-on-transfer tokens and upgrade-safe. The archived launch contracts describe an earlier fixed-supply, vesting and sale design that was never deployed; the current token plan is in `docs/token.md`.
@@ -373,8 +373,8 @@ SVR serves as the core bond and fee asset enabling agent activation, oracle part
   - Parameters like minimum stake and epoch fee are tunable by governance; burn activation follows staged thresholds.
 
 **Section sources**
-- [token.md:3-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L3-L11)
-- [token.md:135-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L137-L169)
+- [token.md:3-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L3-L11)
+- [token.md:137-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L137-L169)
 - [tokenomics.md:49-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L49-L67)
 
 ### Examples of Interactions
@@ -386,7 +386,7 @@ SVR serves as the core bond and fee asset enabling agent activation, oracle part
   - Bootstrap: 100% to reward pool; Transition: 80% pool/20% burn; Mature: 50% pool/50% burn.
 
 **Section sources**
-- [SigvaraEpochFees.t.sol:140-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraEpochFees.t.sol#L153-L249)
+- [SigvaraEpochFees.t.sol:153-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraEpochFees.t.sol#L153-L249)
 - [SVRToken.sol:22-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SVRToken.sol#L22-L42)
 
 ### Economic Modeling Notes
@@ -401,4 +401,4 @@ SVR serves as the core bond and fee asset enabling agent activation, oracle part
 **Section sources**
 - [SVR.sol:30-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L30-L74)
 - [tokenomics.md:16-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L16-L28)
-- [token.md:158-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L163-L198)
+- [token.md:163-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L163-L198)

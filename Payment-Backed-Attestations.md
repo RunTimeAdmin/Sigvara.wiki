@@ -44,12 +44,12 @@ Scanner --> Evidence
 ```
 
 **Diagram sources**
-- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
-- [payment-scan.js:174-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
-- [payment-backed-attestations.md:73-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L80-L110)
+- [payments.js:167-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
+- [payment-scan.js:190-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
+- [payment-backed-attestations.md:80-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L80-L110)
 
 **Section sources**
-- [payment-backed-attestations.md:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L1-L79)
+- [payment-backed-attestations.md:1-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L1-L79)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [payment-scan.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L1-L40)
 
@@ -64,12 +64,12 @@ Scanner --> Evidence
 - **Pull-based scanning**: operators independently scan confirmed blocks for eligible transfers, applying the same anti-fraud and diversity logic so two honest operators converge.
 
 **Section sources**
-- [payments.js:44-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
-- [payments.js:111-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L271)
-- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
-- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
-- [payment-scan.js:174-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
-- [payment-backed-attestations.md:118-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L125-L181)
+- [payments.js:46-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
+- [payments.js:136-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L271)
+- [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
+- [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
+- [payment-scan.js:190-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
+- [payment-backed-attestations.md:125-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L125-L181)
 
 ## Architecture Overview
 The settlement verification flow proceeds entirely off the oracle’s local opinion and onto the blockchain:
@@ -107,8 +107,8 @@ end
 ```
 
 **Diagram sources**
-- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
-- [payments.test.js:113-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L120-L191)
+- [payments.js:167-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
+- [payments.test.js:120-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L120-L191)
 
 ## Detailed Component Analysis
 
@@ -147,12 +147,12 @@ TimestampValid --> ReturnVerified["Return verified payer, amount, legs, settledA
 ```
 
 **Diagram sources**
-- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
-- [payments.test.js:143-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L150-L191)
+- [payments.js:167-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
+- [payments.test.js:150-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L150-L191)
 
 **Section sources**
-- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
-- [payments.test.js:113-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L120-L191)
+- [payments.js:167-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
+- [payments.test.js:120-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L120-L191)
 
 ### ERC-20 Transfer Log Parsing
 The parser filters logs by:
@@ -180,13 +180,13 @@ ExtractValue --> PushLeg["Push {from, value}"]
 ```
 
 **Diagram sources**
-- [payments.js:111-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L153)
-- [payment-scan.js:141-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L152-L168)
+- [payments.js:136-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L153)
+- [payment-scan.js:152-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L152-L168)
 
 **Section sources**
-- [payments.js:111-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L153)
-- [payment-scan.js:141-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L152-L168)
-- [payments.test.js:89-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L96-L116)
+- [payments.js:136-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L153)
+- [payment-scan.js:152-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L152-L168)
+- [payments.test.js:96-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L96-L116)
 
 ### Anti-Fraud Mechanisms
 
@@ -210,14 +210,14 @@ CompareAgent --> |No| Accept["Allow arm's-length payment"]
 ```
 
 **Diagram sources**
-- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
-- [payment-scan.js:215-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L237-L241)
+- [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
+- [payment-scan.js:237-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L237-L241)
 
 **Section sources**
-- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
-- [payment-scan.js:215-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L237-L241)
-- [payments.test.js:299-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L331-L354)
-- [payment-backed-attestations.md:156-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L181)
+- [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
+- [payment-scan.js:237-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L237-L241)
+- [payments.test.js:331-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L331-L354)
+- [payment-backed-attestations.md:163-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L181)
 
 #### Diversity Requirements and Per-Payer Caps
 Without a cap, one wallet making many payments would look identical to many wallets making one payment. The system limits each counterparty’s contribution to `maxPerPayer` points of `feeScore` and the equivalent attestation weight. The default configuration (4 points per payer against a 20-point factor) requires five distinct payers with no standing of their own to saturate the factor (three if each has full standing), reducing the effectiveness of small rings.
@@ -235,13 +235,13 @@ ApplyAttestations --> SuccessRatio["diversified success ratio"]
 ```
 
 **Diagram sources**
-- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
-- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
+- [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
+- [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
 
 **Section sources**
-- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
-- [payments.test.js:324-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L356-L428)
-- [payment-backed-attestations.md:156-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L181)
+- [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
+- [payments.test.js:356-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L356-L428)
+- [payment-backed-attestations.md:163-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L181)
 
 ### Valid Attestation Formats and Transaction Hash Validation
 A valid positive attestation includes:
@@ -279,12 +279,12 @@ Payment --> VerifiedPayment : "verified on chain"
 
 **Diagram sources**
 - [payment-backed-attestations.md:24-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L44)
-- [payments.js:142-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L173)
+- [payments.js:167-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L173)
 
 **Section sources**
-- [payment-backed-attestations.md:24-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L78)
-- [payments.js:142-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L173)
-- [payments.test.js:161-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L168-L173)
+- [payment-backed-attestations.md:24-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L78)
+- [payments.js:167-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L173)
+- [payments.test.js:168-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L168-L173)
 
 ### Block Confirmation Requirements
 The oracle computes confirmations as `head - receipt.blockNumber + 1` and compares them against `PAYMENT_MIN_CONFIRMATIONS`. The pull scanner uses a higher floor for unattended scanning to avoid crediting potentially reorganized blocks.
@@ -293,9 +293,9 @@ The oracle computes confirmations as `head - receipt.blockNumber + 1` and compar
 - Scanned path: at least six confirmations unless explicitly raised.
 
 **Section sources**
-- [payments.js:161-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L186-L198)
-- [payment-scan.js:100-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L100-L116)
-- [payments.test.js:149-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L156-L160)
+- [payments.js:186-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L186-L198)
+- [payment-scan.js:100-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L100-L116)
+- [payments.test.js:156-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L156-L160)
 
 ### Pull-Based Scan, Pacing, and Canary
 `payment-scan.js` finds payments without waiting for anyone to submit them, so two operators with the same chain view converge. It is off by default (`PAYMENT_SCAN_ENABLED=1` turns it on) because enabling it changes scores, and it must be on for every operator or for none.
@@ -329,14 +329,14 @@ Legs --> LargestPayer["Largest leg = attester identity"]
 ```
 
 **Diagram sources**
-- [payments.js:175-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L200-L239)
-- [payment-scan.js:174-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L220)
+- [payments.js:200-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L200-L239)
+- [payment-scan.js:190-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L220)
 
 **Section sources**
-- [payments.js:175-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L200-L239)
-- [payment-scan.js:174-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L220)
-- [payments.test.js:186-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L193-L199)
-- [payments.test.js:627-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L659-L699)
+- [payments.js:200-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L200-L239)
+- [payment-scan.js:190-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L220)
+- [payments.test.js:193-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L193-L199)
+- [payments.test.js:659-699](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L659-L699)
 
 #### Cross-Chain Considerations
 The implementation assumes a single Ethereum-compatible provider and ERC-20 `Transfer` event. There is no cross-chain bridge logic in these modules. For cross-chain use:
@@ -361,15 +361,15 @@ Scan["payment-scan.planCredits()"] --> VerifyRules["Same anti-fraud rules"]
 ```
 
 **Diagram sources**
-- [payments.js:44-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
-- [payments.js:111-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L271)
-- [payments.js:322-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L504)
-- [payment-scan.js:174-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
+- [payments.js:46-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
+- [payments.js:136-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L271)
+- [payments.js:356-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L504)
+- [payment-scan.js:190-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
 
 **Section sources**
-- [payments.js:44-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
-- [payments.js:111-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L504)
-- [payment-scan.js:174-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
+- [payments.js:46-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
+- [payments.js:136-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L504)
+- [payment-scan.js:190-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
 
 ## Performance Considerations
 - **BigInt arithmetic**: Amounts and scaled weights use BigInt to preserve precision for high-decimal tokens and large volumes.
@@ -379,9 +379,9 @@ Scan["payment-scan.planCredits()"] --> VerifyRules["Same anti-fraud rules"]
 - **Scan pacing**: Pull scans pace `getLogs` calls (500 ms apart by default) to avoid rate-limiting during catch-up runs.
 
 **Section sources**
-- [payments.js:240-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L302)
-- [payments.js:219-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L253-L260)
-- [payment-backed-attestations.md:150-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L157-L161)
+- [payments.js:274-302](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L302)
+- [payments.js:253-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L253-L260)
+- [payment-backed-attestations.md:157-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L157-L161)
 - [payment-scan.js:61-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L61-L79)
 
 ## Troubleshooting Guide
@@ -404,10 +404,10 @@ Common verification errors and their meanings:
 | `zero_value` | The scan skipped a log whose value is zero | Anyone can emit a zero-value `Transfer` naming any sender | None; it never counts as a payment. |
 
 **Section sources**
-- [payments.js:142-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L204)
-- [payment-scan.js:206-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L222-L251)
-- [payments.test.js:155-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L162-L191)
-- [payments.test.js:299-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L331-L354)
+- [payments.js:167-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L204)
+- [payment-scan.js:222-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L222-L251)
+- [payments.test.js:162-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L162-L191)
+- [payments.test.js:331-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L331-L354)
 
 ## Conclusion
 Payment-backed attestations replace anonymous HTTP claims with verifiable on-chain settlement. The oracle reads the payer from ERC-20 transfer logs, refuses self-payments, caps per-payer influence, timestamps payments by block time, and decays old evidence. Pull-based scanning ensures operators converge even when no one submits a settlement hash. While payments prove money moved and establish who paid, they do not prove the quality of work; outcomes come only from credentialed callers, and diversity controls exist to make manipulation more expensive and less effective.

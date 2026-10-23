@@ -58,19 +58,19 @@ Fixture --> Test
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:178-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
-- [index.js:995-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
-- [merkle.js:1-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L228)
-- [payment-backed-attestations.md:183-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
-- [check-evidence-fixture.mjs:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
-- [SigvaraReputation.t.sol:857-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1221-L1244)
+- [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [index.js:1226-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
+- [merkle.js:1-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L228)
+- [payment-backed-attestations.md:190-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
+- [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
+- [SigvaraReputation.t.sol:1221-1244](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1221-L1244)
 
 **Section sources**
-- [SigvaraReputation.sol:178-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
-- [index.js:995-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
-- [merkle.js:1-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L228)
-- [payment-backed-attestations.md:183-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
+- [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
+- [index.js:1226-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
+- [merkle.js:1-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L228)
+- [payment-backed-attestations.md:190-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
 
 ## Core Components
 - **Merkle utilities**: Build leaves, trees, sibling proofs, and local verification.
@@ -86,13 +86,13 @@ Key responsibilities:
 - `check-evidence-fixture.mjs` and `SigvaraReputation.t.sol`: Cross-validate that the off-chain tree matches on-chain expectations.
 
 **Section sources**
-- [merkle.js:20-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L20-L228)
-- [index.js:995-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
-- [SigvaraReputation.sol:178-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
-- [payment-backed-attestations.md:183-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
-- [check-evidence-fixture.mjs:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
-- [SigvaraReputation.t.sol:857-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1221-L1244)
+- [merkle.js:20-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L20-L228)
+- [index.js:1226-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
+- [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [payment-backed-attestations.md:190-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
+- [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
+- [SigvaraReputation.t.sol:1221-1244](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1221-L1244)
 
 ## Architecture Overview
 The system ties on-chain payment attestations to off-chain scoring through a Merkle commitment.
@@ -113,10 +113,10 @@ Contract-->>Verifier : bool (root exists and proof verifies)
 ```
 
 **Diagram sources**
-- [payment-backed-attestations.md:199-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L206-L212)
-- [index.js:995-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
-- [merkle.js:78-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L224)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [payment-backed-attestations.md:206-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L206-L212)
+- [index.js:1226-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
+- [merkle.js:78-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L224)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 ## Detailed Component Analysis
 
@@ -137,11 +137,11 @@ LoopLevels --> |No| ReturnTree["Return root, leaves, layers"]
 ```
 
 **Diagram sources**
-- [merkle.js:110-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L171-L193)
-- [merkle.js:103-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L164-L169)
+- [merkle.js:171-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L171-L193)
+- [merkle.js:164-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L164-L169)
 
 **Section sources**
-- [merkle.js:1-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L228)
+- [merkle.js:1-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L228)
 
 ### Leaf Encoding and Settlement Time Semantics
 A leaf commits to exactly five fields:
@@ -167,12 +167,12 @@ DoubleHash --> Leaf(["Leaf hash"])
 
 **Diagram sources**
 - [merkle.js:34-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L34-L40)
-- [merkle.js:72-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L72-L106)
-- [payment-backed-attestations.md:204-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L214-L234)
+- [merkle.js:72-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L72-L106)
+- [payment-backed-attestations.md:214-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L214-L234)
 
 **Section sources**
-- [merkle.js:34-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L34-L106)
-- [payment-backed-attestations.md:204-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L214-L234)
+- [merkle.js:34-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L34-L106)
+- [payment-backed-attestations.md:214-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L214-L234)
 
 ### Oracle Evidence Payload
 The oracle builds a single JSON payload per agent and payment set. It includes:
@@ -207,10 +207,10 @@ EvidenceBody "1" o-- "*" EvidenceItem
 ```
 
 **Diagram sources**
-- [index.js:995-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
+- [index.js:1226-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
 
 **Section sources**
-- [index.js:995-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
+- [index.js:1226-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
 
 ### On-chain Storage and Verification
 Each finalized score stores its associated Merkle root in `evidenceRoots`. The contract exposes `verifyEvidence(didHash, leaf, proof)` which returns false if no root exists for the agent and otherwise delegates to OpenZeppelin’s `MerkleProof.verify`. The root held is the one from the proposal that was last finalized, so a check applies to the payments as they stood then; a payment credited, given an outcome or pruned afterwards changes what `/evidence` serves, not what was committed.
@@ -232,12 +232,12 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:178-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 **Section sources**
-- [SigvaraReputation.sol:178-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 ### Proof Generation and Verification Workflow Examples
 
@@ -258,8 +258,8 @@ E --> F["Include leaf and proof in /evidence"]
 ```
 
 **Diagram sources**
-- [merkle.js:78-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L217)
-- [index.js:1002-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1233-L1265)
+- [merkle.js:78-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L217)
+- [index.js:1233-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1233-L1265)
 
 #### Example: Verifying a Payment Against the Stored Root
 1. Read the payment receipt and block timestamp from the chain.
@@ -279,14 +279,14 @@ Result --> |No| Reject["Reject or investigate mismatch"]
 ```
 
 **Diagram sources**
-- [payment-backed-attestations.md:199-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L206-L212)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [payment-backed-attestations.md:206-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L206-L212)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 **Section sources**
-- [merkle.js:78-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L217)
-- [index.js:1002-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1233-L1265)
-- [payment-backed-attestations.md:199-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L206-L212)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [merkle.js:78-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L217)
+- [index.js:1233-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1233-L1265)
+- [payment-backed-attestations.md:206-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L206-L212)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 ### Security Properties and External Trust Integration
 Security benefits:
@@ -301,8 +301,8 @@ External trust integration:
 - ERC-8004 external feedback contributes to other score factors but is separate from the payment-backed evidence root.
 
 **Section sources**
-- [payment-backed-attestations.md:199-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L206-L244)
-- [index.js:1008-1031](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1239-L1262)
+- [payment-backed-attestations.md:206-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L206-L244)
+- [index.js:1239-1262](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1239-L1262)
 
 ## Dependency Analysis
 The components depend on each other as follows:
@@ -319,20 +319,20 @@ Test["test/SigvaraReputation.t.sol"] --> Contract
 ```
 
 **Diagram sources**
-- [merkle.js:1-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L228)
-- [index.js:995-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
-- [payment-backed-attestations.md:183-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
-- [SigvaraReputation.sol:178-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
-- [check-evidence-fixture.mjs:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
-- [SigvaraReputation.t.sol:857-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1221-L1244)
+- [merkle.js:1-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L228)
+- [index.js:1226-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
+- [payment-backed-attestations.md:190-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
+- [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
+- [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
+- [SigvaraReputation.t.sol:1221-1244](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1221-L1244)
 
 **Section sources**
-- [merkle.js:1-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L228)
-- [index.js:995-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
-- [payment-backed-attestations.md:183-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
-- [SigvaraReputation.sol:178-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
-- [check-evidence-fixture.mjs:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
-- [SigvaraReputation.t.sol:857-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1221-L1244)
+- [merkle.js:1-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L228)
+- [index.js:1226-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
+- [payment-backed-attestations.md:190-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
+- [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
+- [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
+- [SigvaraReputation.t.sol:1221-1244](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1221-L1244)
 
 ## Performance Considerations
 - Building the tree and generating all proofs is performed once per agent and payment set. The documentation notes this is efficient enough to cache cleanly because it is a pure function of the events.
@@ -349,10 +349,10 @@ Common issues and resolutions:
 
 **Section sources**
 - [merkle.js:34-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L34-L40)
-- [merkle.js:72-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L72-L106)
-- [merkle.js:110-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L171-L193)
-- [payment-backed-attestations.md:204-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L214-L244)
-- [check-evidence-fixture.mjs:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
+- [merkle.js:72-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L72-L106)
+- [merkle.js:171-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L171-L193)
+- [payment-backed-attestations.md:214-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L214-L244)
+- [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
 
 ## Conclusion
 The evidence verification system anchors agent scores to on-chain payment attestations through a reproducible Merkle commitment. By committing to the payment fields a verifier can read from the chain, plus the outcome the oracle reports, and exposing `verifyEvidence`, the protocol allows third parties to audit oracle computations without trusting the oracle’s internal state. The combination of careful leaf encoding, sorted-pair hashing, odd-node promotion, and cross-implementation fixtures ensures that the root remains a reliable, tamper-evident summary of the payments counted toward each agent’s score.

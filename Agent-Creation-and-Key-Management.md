@@ -52,16 +52,16 @@ E["README.md<br/>SDK overview"] --> A
 ```
 
 **Diagram sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
-- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
-- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
+- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [keys.ts:1-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
+- [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [keys.test.ts:1-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L1-L109)
 - [README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
 
 **Section sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
-- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
-- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
+- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [keys.ts:1-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
+- [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [keys.test.ts:1-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L1-L109)
 - [README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
 
@@ -77,7 +77,7 @@ E["README.md<br/>SDK overview"] --> A
   - Hex and base58 utilities for safe encoding and decoding.
 
 **Section sources**
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
 - [keys.ts:89-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L112)
 
 ## Architecture Overview
@@ -107,8 +107,8 @@ Agent-->>App : bytes32 public key
 ```
 
 **Diagram sources**
-- [agent.ts:41-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
-- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
+- [agent.ts:43-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
+- [agent.ts:65-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
 - [keys.ts:89-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L106)
 
 ## Detailed Component Analysis
@@ -146,10 +146,10 @@ class SigvaraAgent {
 ```
 
 **Diagram sources**
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
 
 **Section sources**
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
 
 ### Ed25519 Seed Derivation and Key Pair Generation
 The SDK uses tweetnacl’s Ed25519 implementation:
@@ -217,13 +217,13 @@ Addr["Agent address<br/>provided at construction"] --> DID["DID and DID hash"]
 ```
 
 **Diagram sources**
-- [agent.ts:13-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L25)
-- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
+- [agent.ts:15-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L25)
+- [agent.ts:65-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
 - [keys.ts:89-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L106)
 
 **Section sources**
-- [agent.ts:13-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L25)
-- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
+- [agent.ts:15-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L25)
+- [agent.ts:65-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
 - [keys.ts:89-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L106)
 
 ### Practical Examples
@@ -236,8 +236,8 @@ Addr["Agent address<br/>provided at construction"] --> DID["DID and DID hash"]
 Reference example usage is documented in the SDK README.
 
 **Section sources**
-- [agent.ts:41-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
-- [README.md:52-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L76)
+- [agent.ts:43-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
+- [README.md:60-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L76)
 
 #### Securely Store the Private Key
 - Treat the returned `privateKey` as the master secret.
@@ -248,7 +248,7 @@ Reference example usage is documented in the SDK README.
 - For DID documents, use multibase encoding helpers when required by external resolvers.
 
 **Section sources**
-- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
+- [agent.ts:65-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
 - [keys.ts:114-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L114-L125)
 
 ### Security Best Practices for Key Handling
@@ -268,7 +268,7 @@ Reference example usage is documented in the SDK README.
   - Implement nonce tracking to prevent replay attacks across instances.
 
 **Section sources**
-- [README.md:13-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L21-L38)
+- [README.md:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L21-L38)
 - [keys.ts:47-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L47-L80)
 
 ## Dependency Analysis
@@ -285,13 +285,13 @@ Tests["keys.test.ts"] --> Keys
 
 **Diagram sources**
 - [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L5)
-- [keys.ts:1-1](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L1)
+- [keys.ts:1](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L1)
 - [types.ts:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L38-L45)
 - [keys.test.ts:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L1-L12)
 
 **Section sources**
 - [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L5)
-- [keys.ts:1-1](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L1)
+- [keys.ts:1](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L1)
 - [types.ts:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L38-L45)
 - [keys.test.ts:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L1-L12)
 
@@ -318,7 +318,7 @@ Common issues and resolutions:
 - [keys.ts:89-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L112)
 - [keys.test.ts:34-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L34-L50)
 - [keys.test.ts:81-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L81-L100)
-- [README.md:13-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L21-L38)
+- [README.md:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L21-L38)
 
 ## Conclusion
 The Sigvara SDK provides a clear, secure path to create agents and manage their cryptographic keys:

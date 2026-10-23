@@ -63,18 +63,18 @@ ADV --> PKG
 ```
 
 **Diagram sources**
-- [E2E.t.sol:1-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
-- [StakingInvariant.t.sol:1-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
-- [RegistrationHelper.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
-- [vitest.config.ts:1-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
-- [integration.test.ts:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L129)
-- [package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
+- [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [RegistrationHelper.sol:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
+- [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
+- [integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L129)
+- [package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [adversarial.test.js:1-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L255)
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [vitest.config.ts:1-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
-- [package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
+- [package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 
 ## Core Components
 - Foundry configuration defines source/output directories, remappings, optimizer settings, the EVM version (`cancun`, set explicitly), and fuzz profiles. It also configures RPC endpoints for Arc chains used by scripts and tests.
@@ -84,10 +84,10 @@ ADV --> PKG
 - Oracle adversarial tests validate scoring robustness against wash rings, sybil behavior, time decay, failure hiding, and flagging impacts.
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [E2E.t.sol:1-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
-- [StakingInvariant.t.sol:1-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
-- [integration.test.ts:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L129)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
+- [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L129)
 - [adversarial.test.js:1-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L255)
 
 ## Architecture Overview
@@ -116,8 +116,8 @@ Node-->>Node : Validate caps, decay, community impact
 
 **Diagram sources**
 - [E2E.t.sol:53-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L53-L109)
-- [StakingInvariant.t.sol:216-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L225-L268)
-- [integration.test.ts:48-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L71)
+- [StakingInvariant.t.sol:225-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L225-L268)
+- [integration.test.ts:49-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L71)
 - [adversarial.test.js:59-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L59-L79)
 
 ## Detailed Component Analysis
@@ -163,9 +163,9 @@ Reinstated --> End
 - [E2E.t.sol:333-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L333-L361)
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [E2E.t.sol:1-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
-- [StakingInvariant.t.sol:1-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
+- [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
 
 #### Helper Utilities and Fixtures
 - RegistrationHelper abstracts signing and registration so tests can create agents without repeating signature ceremony code.
@@ -188,7 +188,7 @@ Helper-->>Test : didHash
 - [RegistrationHelper.sol:13-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L13-L42)
 
 **Section sources**
-- [RegistrationHelper.sol:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
+- [RegistrationHelper.sol:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
 
 ### TypeScript SDK Testing Strategy with Vitest
 - Vitest configuration enables globals and node environment for tests.
@@ -214,13 +214,13 @@ SDK-->>VT : boolean
 ```
 
 **Diagram sources**
-- [vitest.config.ts:1-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
-- [integration.test.ts:48-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L71)
-- [integration.test.ts:86-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L92-L105)
+- [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
+- [integration.test.ts:49-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L71)
+- [integration.test.ts:92-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L92-L105)
 
 **Section sources**
-- [vitest.config.ts:1-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
-- [integration.test.ts:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L129)
+- [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
+- [integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L129)
 
 ### Oracle Service Testing Approach
 - Node test runner is configured via package.json scripts (`npm test` runs `node --test`).
@@ -241,13 +241,13 @@ Checks --> |No| Fail["Fail regression"]
 **Diagram sources**
 - [package.json:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L6-L9)
 - [adversarial.test.js:59-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L59-L79)
-- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
-- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L157-L194)
-- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L200-L219)
-- [adversarial.test.js:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L225-L255)
+- [adversarial.test.js:96-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
+- [adversarial.test.js:157-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L157-L194)
+- [adversarial.test.js:200-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L200-L219)
+- [adversarial.test.js:225-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L225-L255)
 
 **Section sources**
-- [package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [adversarial.test.js:1-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L255)
 
 ## Dependency Analysis
@@ -275,9 +275,9 @@ Node["Node test runner"] --> ADV["adversarial.test.js"]
 - [adversarial.test.js:31-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L31-L34)
 
 **Section sources**
-- [E2E.t.sol:1-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
-- [StakingInvariant.t.sol:1-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
-- [integration.test.ts:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L129)
+- [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
+- [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L129)
 - [adversarial.test.js:1-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L255)
 
 ## Performance Considerations
@@ -308,7 +308,7 @@ Common issues and resolutions:
   - Ensure half-life and feeUnit configuration matches expected units.
 
 **Section sources**
-- [foundry.toml:14-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L17-L23)
+- [foundry.toml:17-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L17-L23)
 - [E2E.t.sol:97-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L97-L109)
 - [E2E.t.sol:163-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L163-L169)
 - [integration.test.ts:31-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L31-L41)
@@ -339,10 +339,10 @@ Sigvara’s testing framework combines rigorous Foundry-based Solidity tests (un
 **Section sources**
 - [E2E.t.sol:53-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L53-L109)
 - [E2E.t.sol:116-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L508)
-- [StakingInvariant.t.sol:216-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L225-L268)
-- [StakingInvariant.t.sol:262-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L363)
-- [integration.test.ts:48-122](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L128)
-- [adversarial.test.js:96-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L255)
+- [StakingInvariant.t.sol:225-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L225-L268)
+- [StakingInvariant.t.sol:271-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L363)
+- [integration.test.ts:49-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L128)
+- [adversarial.test.js:96-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L255)
 
 ### Test Organization and Naming Conventions
 - Solidity:
@@ -356,9 +356,9 @@ Sigvara’s testing framework combines rigorous Foundry-based Solidity tests (un
   - Keep adversarial scenarios in oracle/adversarial.test.js with clear comments describing economic assumptions.
 
 **Section sources**
-- [E2E.t.sol:1-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
-- [StakingInvariant.t.sol:1-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
-- [integration.test.ts:70-122](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L73-L128)
+- [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
+- [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
+- [integration.test.ts:73-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L73-L128)
 - [adversarial.test.js:1-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L255)
 
 ### Best Practices for Maintainable Test Suites
