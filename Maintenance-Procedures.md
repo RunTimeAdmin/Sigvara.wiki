@@ -246,7 +246,7 @@ Maintenance gates:
 - Upgrade tests must confirm storage layout and state preservation.
 
 **Section sources**
-- [README.md:486-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L640)
+- [README.md:486-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L658)
 - [Upgrade.t.sol:21-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Governance Approval Workflows
@@ -261,7 +261,7 @@ Operational guidance:
 - After execution, record changes and notify stakeholders.
 
 **Section sources**
-- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L642-L669)
+- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L660-L687)
 - [SigvaraIdentity.sol:175-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L195)
 - [SigvaraReputation.sol:251-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L279-L314)
 - [SigvaraStaking.sol:203-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L215-L255)
@@ -290,8 +290,8 @@ Health and monitoring:
 - [oracle README.md:32-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L32-L46)
 - [oracle README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L86-L176)
 - [oracle README.md:148-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L177-L216)
-- [oracle README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L780-L897)
-- [oracle README.md:783-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L975-L993)
+- [oracle README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L781-L898)
+- [oracle README.md:783-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L976-L994)
 
 ### Security Maintenance
 - Key rotation:
@@ -312,8 +312,8 @@ Operational safeguards:
 **Section sources**
 - [README.md:368-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L419-L428)
 - [oracle README.md:47-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L47-L82)
-- [oracle README.md:305-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L348-L421)
-- [oracle README.md:405-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L499-L521)
+- [oracle README.md:305-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L349-L422)
+- [oracle README.md:405-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L500-L522)
 
 ### Emergency Maintenance Procedures
 Critical incident response:
@@ -380,7 +380,7 @@ Operational practices:
 **Section sources**
 - [SigvaraReputation.sol:178-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
 - [SigvaraStaking.sol:84-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L86-L98)
-- [README.md:585-614](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L676-L705)
+- [README.md:585-614](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L694-L723)
 
 ### Maintenance Schedules, Automation Tools, Operational Runbooks
 - Daily:
@@ -408,9 +408,9 @@ Runbooks:
 - Payment scan tuning and canary interpretation.
 
 **Section sources**
-- [oracle README.md:783-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L975-L993)
-- [oracle README.md:519-594](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L631-L716)
-- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
+- [oracle README.md:783-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L976-L994)
+- [oracle README.md:519-594](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L632-L717)
+- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L720-L779)
 
 ## Dependency Analysis
 Contract dependencies and interactions:
@@ -462,7 +462,7 @@ Common issues and resolutions:
 **Section sources**
 - [oracle README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L86-L176)
 - [oracle README.md:148-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L177-L216)
-- [oracle README.md:519-594](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L631-L716)
+- [oracle README.md:519-594](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L632-L717)
 - [Upgrade.s.sol:110-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
 
 ## Conclusion

@@ -327,7 +327,7 @@ Load testing guidance:
 - Stress RPC providers with controlled bursts to validate chunking and backoff behavior.
 
 **Section sources**
-- [README.md:486-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L640)
+- [README.md:486-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L658)
 
 ### Scalability Considerations
 

@@ -336,7 +336,7 @@ Sigvara’s development and testing infrastructure combines robust Foundry confi
 - Slashing fairness: Ensure dispute windows and frozen bonds prevent escape.
 
 **Section sources**
-- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L642-L669)
+- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L660-L687)
 
 ### Audit Preparation Checklist
 - Complete unit, integration, fuzz, and invariant tests.

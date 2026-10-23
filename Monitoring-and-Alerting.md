@@ -146,7 +146,7 @@ end
 - [oracle/index.js:452-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L598-L679)
 - [oracle/index.js:682-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L849-L942)
 - [oracle/metrics.js:181-189](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L204-L212)
-- [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
+- [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L720-L779)
 - [oracle/watcher.js:59-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L65-L86)
 
 ## Detailed Component Analysis
@@ -420,7 +420,7 @@ Communication protocols:
 - Keep a timeline of actions, including who acted and when.
 
 **Section sources**
-- [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
+- [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L720-L779)
 - [oracle/watcher.js:59-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L65-L86)
 - [oracle/watcher-policy.js:114-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L143-L172)
 - [README.md:229-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L268-L318)
@@ -450,7 +450,7 @@ Alert fatigue prevention:
 - Review alert effectiveness quarterly and remove low-signal alerts.
 
 **Section sources**
-- [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
+- [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L720-L779)
 - [oracle/metrics.test.js:169-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L169-L184)
 - [oracle/metrics.test.js:276-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L276-L301)
 
@@ -500,7 +500,7 @@ Prometheus --> Grafana["Grafana"]
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
 - [oracle/chain.js:79-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L199-L224)
 - [oracle/watcher.js:59-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L65-L86)
-- [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
+- [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L720-L779)
 
 Potential coupling risks:
 - If the RPC provider changes behavior, payment scans and score reads may fail silently unless monitored.
@@ -509,7 +509,7 @@ Potential coupling risks:
 - If `/metrics` is scraped too aggressively, it adds load but does not expose sensitive data.
 
 **Section sources**
-- [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
+- [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L720-L779)
 - [oracle/chain.js:79-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L199-L224)
 
 ## Performance Considerations

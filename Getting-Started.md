@@ -496,7 +496,7 @@ Key diagnostics:
 - Verify live contract addresses in `deployments/5042002.json`.
 
 **Section sources**
-- [README.md:509-556](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L563-L619)
+- [README.md:509-556](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L563-L637)
 - [arc.md:41-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L44-L106)
 - [arc.md:231-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L241-L276)
 
