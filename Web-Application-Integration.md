@@ -2,15 +2,15 @@
 
 <cite>
 **Referenced Files in This Document**   
-- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md)
-- [packages/sdk/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md)
-- [docs/quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md)
-- [docs/reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md)
-- [packages/sdk/src/index.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/index.ts)
-- [packages/sdk/src/agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts)
-- [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts)
-- [packages/sdk/src/gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts)
-- [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts)
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
+- [packages/sdk/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md)
+- [docs/quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md)
+- [docs/reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
+- [packages/sdk/src/index.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts)
+- [packages/sdk/src/agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
+- [packages/sdk/src/gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
+- [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 </cite>
 
 ## Table of Contents
@@ -31,8 +31,8 @@ This document explains how to integrate Sigvara into web applications using the 
 The Sigvara protocol provides computed reputation and staked accountability on top of ERC-8004 identity. The TypeScript SDK exposes agent identity, challenge-response authentication, on-chain reads, stake helpers, and a gate that turns reputation checks into actionable decisions.
 
 **Section sources**
-- [README.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L1-L20)
-- [packages/sdk/README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L1-L11)
+- [README.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L20)
+- [packages/sdk/README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
 
 ## Project Structure
 At a high level, the repository contains:
@@ -72,14 +72,14 @@ VR --> ST
 ```
 
 **Diagram sources**
-- [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/index.ts#L1-L40)
-- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L1-L265)
-- [packages/sdk/src/gate.ts:1-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L1-L243)
-- [packages/sdk/src/types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L1-L77)
+- [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
+- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
+- [packages/sdk/src/gate.ts:1-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
+- [packages/sdk/src/types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
 **Section sources**
-- [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/index.ts#L1-L40)
+- [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
 
 ## Core Components
 - SigvaraAgent: Generates Ed25519 keys, derives DIDs, signs challenges, and issues challenges for peer verification.
@@ -90,11 +90,11 @@ VR --> ST
 These components are exported from the SDK index and designed to be used by both backend services and frontends (with appropriate key management).
 
 **Section sources**
-- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L1-L265)
-- [packages/sdk/src/gate.ts:1-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L1-L243)
-- [packages/sdk/src/types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L1-L77)
-- [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/index.ts#L1-L40)
+- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
+- [packages/sdk/src/gate.ts:1-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
+- [packages/sdk/src/types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
+- [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
 
 ## Architecture Overview
 The typical flow for a web application is:
@@ -127,8 +127,8 @@ BE-->>FE : Allow or deny with reason
 ```
 
 **Diagram sources**
-- [packages/sdk/src/gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L177-L241)
-- [packages/sdk/src/verifier.ts:118-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L118-L183)
+- [packages/sdk/src/gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
+- [packages/sdk/src/verifier.ts:118-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
 
 ## Detailed Component Analysis
 
@@ -144,10 +144,10 @@ Recommended steps:
 - Use environment variables or secret managers for RPC URLs and contract addresses.
 
 **Section sources**
-- [packages/sdk/README.md:7-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L7-L11)
-- [docs/quickstart.md:11-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L11-L32)
-- [packages/sdk/src/verifier.ts:25-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L25-L29)
-- [packages/sdk/src/agent.ts:13-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L13-L23)
+- [packages/sdk/README.md:7-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L7-L11)
+- [docs/quickstart.md:11-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L11-L32)
+- [packages/sdk/src/verifier.ts:25-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L32-L42)
+- [packages/sdk/src/agent.ts:13-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L25)
 
 ### Real-Time Reputation Updates
 Reputation updates are proposed by the oracle network and finalized after a challenge window. Consumers read the matured total score from the reputation contract.
@@ -163,9 +163,9 @@ Implementation notes:
 - Debounce frequent UI updates to avoid layout thrashing.
 
 **Section sources**
-- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L325-L364)
-- [docs/reputation-model.md:343-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L343-L364)
-- [packages/sdk/src/verifier.ts:72-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L72-L106)
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L375-L414)
+- [docs/reputation-model.md:343-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L379)
+- [packages/sdk/src/verifier.ts:72-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L119)
 
 ### User Experience Design Patterns
 Displaying reputation:
@@ -184,8 +184,8 @@ Error conditions:
 - below_threshold: Show the current score and required threshold; optionally link to guidance on improving reputation.
 
 **Section sources**
-- [packages/sdk/src/gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L28-L42)
-- [packages/sdk/src/gate.ts:188-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L188-L241)
+- [packages/sdk/src/gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L42)
+- [packages/sdk/src/gate.ts:188-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L208-L263)
 
 ### Building Reputation-Gated Interfaces
 Use SigvaraGate to make consistent admission decisions:
@@ -219,11 +219,11 @@ Threshold --> |Yes| Allow["Allow Access"]
 ```
 
 **Diagram sources**
-- [packages/sdk/src/gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L177-L241)
+- [packages/sdk/src/gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
 
 **Section sources**
-- [packages/sdk/src/gate.ts:110-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L110-L149)
-- [packages/sdk/src/gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L177-L241)
+- [packages/sdk/src/gate.ts:110-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L111-L166)
+- [packages/sdk/src/gate.ts:177-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
 
 ### Mobile Applications and Responsive Design
 - Use responsive layouts to adapt badges and meters across screen sizes.
@@ -243,9 +243,9 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Limit exposure of contract addresses and RPC endpoints to necessary scopes.
 
 **Section sources**
-- [packages/sdk/README.md:13-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L13-L30)
-- [packages/sdk/src/gate.ts:13-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L13-L42)
-- [packages/sdk/src/verifier.ts:118-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L118-L183)
+- [packages/sdk/README.md:13-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L21-L38)
+- [packages/sdk/src/gate.ts:13-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L13-L42)
+- [packages/sdk/src/verifier.ts:118-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
 
 ### Performance Optimization and Caching
 - Cache reputation data per DID with short TTLs; invalidate on events or periodic refresh.
@@ -255,8 +255,8 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Monitor RPC rate limits and implement retries with jitter.
 
 **Section sources**
-- [packages/sdk/src/verifier.ts:90-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L90-L106)
-- [packages/sdk/src/gate.ts:74-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L74-L108)
+- [packages/sdk/src/verifier.ts:90-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L103-L119)
+- [packages/sdk/src/gate.ts:74-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L74-L109)
 
 ## Dependency Analysis
 The SDK exports a cohesive set of modules:
@@ -306,13 +306,13 @@ SigvaraVerifier --> Types : "exports types"
 ```
 
 **Diagram sources**
-- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L1-L265)
-- [packages/sdk/src/gate.ts:1-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L1-L243)
-- [packages/sdk/src/types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L1-L77)
+- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
+- [packages/sdk/src/gate.ts:1-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
+- [packages/sdk/src/types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
 **Section sources**
-- [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/index.ts#L1-L40)
+- [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
 
 ## Performance Considerations
 - Prefer matured score checks for consistency with on-chain behavior.
@@ -333,9 +333,9 @@ Operational tips:
 - Validate signature length and alphabet before decoding to prevent crashes.
 
 **Section sources**
-- [packages/sdk/src/gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L28-L42)
-- [packages/sdk/src/gate.ts:159-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/gate.ts#L159-L175)
-- [packages/sdk/src/verifier.ts:156-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/verifier.ts#L156-L183)
+- [packages/sdk/src/gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L42)
+- [packages/sdk/src/gate.ts:159-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L176-L192)
+- [packages/sdk/src/verifier.ts:156-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L169-L196)
 
 ## Conclusion
 Integrating Sigvara into web applications involves setting up the SDK, initializing verifier and agent instances, issuing and verifying challenges, and gating UI elements based on matured reputation scores. By following the recommended UX patterns, security practices, and performance optimizations, you can build robust, reputation-aware interfaces that scale across devices and browsers while maintaining strong security guarantees.
@@ -348,7 +348,7 @@ Integrating Sigvara into web applications involves setting up the SDK, initializ
 - Use SigvaraVerifier to read identity and reputation.
 
 **Section sources**
-- [docs/quickstart.md:11-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L11-L132)
+- [docs/quickstart.md:11-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L11-L132)
 
 ### Reputation Model Summary
 - Six factors contribute to the total score, including fee activity, success rate, tenure, external trust, community flags, and propagation.
@@ -356,6 +356,6 @@ Integrating Sigvara into web applications involves setting up the SDK, initializ
 - Slashing resets reputation and terminates the agent’s lifecycle.
 
 **Section sources**
-- [docs/reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L7-L17)
-- [docs/reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L222-L257)
-- [docs/reputation-model.md:306-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L306-L315)
+- [docs/reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
+- [docs/reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L224-L265)
+- [docs/reputation-model.md:306-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L314-L323)

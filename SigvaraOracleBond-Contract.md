@@ -32,8 +32,8 @@ The contract defines a four-state lifecycle for operators: None, Bonded, Active,
 The broader system uses this registry as an optional gate on score proposals: when configured, only admitted, bonded operators with ORACLE_ROLE may propose reputation updates. Oracle scoring itself is off-chain; the on-chain layer stores proposed and finalized scores, evidence roots, maturity, and committee challenges.
 
 **Section sources**
-- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L11-L33)
-- [SigvaraReputation.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L70)
+- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
+- [SigvaraReputation.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L62)
 - [tokenomics.md:119-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L119-L130)
 
 ## Project Structure
@@ -74,15 +74,15 @@ STK --> REP
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L11-L33)
-- [SigvaraReputation.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L70)
-- [SigvaraReputation.sol:511-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L511-L528)
+- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
+- [SigvaraReputation.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L62)
+- [SigvaraReputation.sol:511-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
 
 **Section sources**
-- [SigvaraOracleBond.sol:1-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L1-L327)
-- [SigvaraReputation.sol:1-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L671)
-- [DeployOracleBond.s.sol:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L1-L128)
-- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L343-L400)
+- [SigvaraOracleBond.sol:1-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [SigvaraReputation.sol:1-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
+- [DeployOracleBond.s.sol:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol)
+- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L417)
 
 ## Core Components
 SigvaraOracleBond implements:
@@ -124,10 +124,10 @@ Events emitted:
 Errors cover invalid addresses, zero amounts, wrong operator status, insufficient bond, slash exceeding bond, unbonding still active, and no bond.
 
 **Section sources**
-- [SigvaraOracleBond.sol:42-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L42-L98)
-- [SigvaraOracleBond.sol:136-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L136-L200)
-- [SigvaraOracleBond.sol:206-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L206-L261)
-- [SigvaraOracleBond.sol:267-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L267-L319)
+- [SigvaraOracleBond.sol:42-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L56-L145)
+- [SigvaraOracleBond.sol:136-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L205-L271)
+- [SigvaraOracleBond.sol:206-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L322-L378)
+- [SigvaraOracleBond.sol:267-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L384-L447)
 
 ## Architecture Overview
 The bonding contract is designed to work alongside SigvaraReputation and the identity/staking layers:
@@ -160,11 +160,11 @@ OB-->>SLP : "OperatorSlashed(demoted?)"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:141-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L141-L164)
-- [SigvaraOracleBond.sol:207-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L207-L215)
-- [SigvaraOracleBond.sol:235-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L235-L261)
-- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L386)
-- [SigvaraReputation.sol:511-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L511-L515)
+- [SigvaraOracleBond.sol:141-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L234)
+- [SigvaraOracleBond.sol:207-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L323-L331)
+- [SigvaraOracleBond.sol:235-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L351-L378)
+- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
+- [SigvaraReputation.sol:511-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L604)
 
 ## Detailed Component Analysis
 
@@ -192,15 +192,15 @@ EmitAdmit --> End(["Operator can propose scores"])
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:141-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L141-L164)
-- [SigvaraOracleBond.sol:207-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L207-L215)
-- [SigvaraOracleBond.sol:312-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L312-L315)
+- [SigvaraOracleBond.sol:141-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L234)
+- [SigvaraOracleBond.sol:207-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L323-L331)
+- [SigvaraOracleBond.sol:312-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L435-L443)
 
 **Section sources**
-- [SigvaraOracleBond.sol:136-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L136-L164)
-- [SigvaraOracleBond.sol:206-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L206-L215)
-- [SigvaraOracleBond.sol:302-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L302-L315)
-- [arc.md:293-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L293-L310)
+- [SigvaraOracleBond.sol:136-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L205-L234)
+- [SigvaraOracleBond.sol:206-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L322-L331)
+- [SigvaraOracleBond.sol:302-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L425-L443)
+- [arc.md:293-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L306-L323)
 
 ### Performance Monitoring and Scoring Context
 SigvaraOracleBond does not compute oracle performance metrics directly. Instead, it provides the economic enforcement layer for operators who participate in the performance monitoring pipeline implemented off-chain by the oracle network and consumed by SigvaraReputation.
@@ -221,17 +221,17 @@ Finalize --> Mature["Matured score grows toward earned score"]
 ```
 
 **Diagram sources**
-- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L343-L400)
-- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L386)
-- [SigvaraReputation.sol:511-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L511-L528)
-- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L583-L627)
+- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L417)
+- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
+- [SigvaraReputation.sol:511-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
+- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 
 **Section sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L222-L257)
-- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L343-L400)
-- [SigvaraReputation.sol:24-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L24-L78)
-- [SigvaraReputation.sol:326-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L431)
+- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L224-L265)
+- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L417)
+- [SigvaraReputation.sol:24-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L16-L75)
+- [SigvaraReputation.sol:326-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
 
 ### Penalty Mechanisms and Slashing
 Slashing is the primary penalty mechanism enforced by SigvaraOracleBond. A slasher can reduce an operator’s bond for provably incorrect reputation data or extended downtime. Slashed SVR is transferred to the slash beneficiary.
@@ -260,10 +260,10 @@ Emit --> SlashEnd(["Penalty applied"])
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:235-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L235-L261)
+- [SigvaraOracleBond.sol:235-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L351-L378)
 
 **Section sources**
-- [SigvaraOracleBond.sol:230-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L230-L261)
+- [SigvaraOracleBond.sol:230-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L346-L378)
 - [tokenomics.md:127-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L127-L130)
 
 ### Governance Controls for Trusted Oracle Networks
@@ -280,9 +280,9 @@ The contract also supports UUPS upgrades via UPGRADER_ROLE.
 In the broader system, SigvaraReputation can be pointed at the operator-bond registry via `setOperatorBond`. Once enabled, proposing a score requires the caller to hold ORACLE_ROLE and pass `isActiveOperator`. This is the integration point where trusted oracle networks are enforced economically.
 
 **Section sources**
-- [SigvaraOracleBond.sol:206-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L206-L296)
-- [SigvaraReputation.sol:534-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L534-L548)
-- [arc.md:293-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L293-L310)
+- [SigvaraOracleBond.sol:206-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L322-L419)
+- [SigvaraReputation.sol:534-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L637-L656)
+- [arc.md:293-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L306-L323)
 
 ### Examples
 
@@ -298,18 +298,18 @@ A typical onboarding flow is:
 Operational guidance emphasizes ordering: raise the bond floor only after ensuring existing operators remain above the new threshold, because `isActiveOperator` evaluates live.
 
 **Section sources**
-- [SigvaraOracleBond.sol:141-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L141-L164)
-- [SigvaraOracleBond.sol:207-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L207-L215)
+- [SigvaraOracleBond.sol:141-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L234)
+- [SigvaraOracleBond.sol:207-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L323-L331)
 - [RUNBOOK-second-operator.md:164-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L164-L208)
-- [arc.md:293-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L293-L310)
+- [arc.md:293-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L306-L323)
 
 #### Performance Evaluation
 Performance evaluation is primarily off-chain. The oracle network computes six-factor scores, proposes them on-chain, and commits evidence roots. Consumers read matured scores via `getTotalScore`. Disagreements between operators are intended to surface during the challenge window, enabling committee intervention.
 
 **Section sources**
-- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L343-L400)
-- [SigvaraReputation.sol:326-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L431)
-- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L583-L627)
+- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L417)
+- [SigvaraReputation.sol:326-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
+- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 
 #### Penalty Enforcement
 When misbehavior is established:
@@ -321,8 +321,8 @@ When misbehavior is established:
 5. Events allow off-chain monitoring of penalties and demotions.
 
 **Section sources**
-- [SigvaraOracleBond.sol:235-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L235-L261)
-- [SigvaraOracleBond.t.sol:117-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L117-L161)
+- [SigvaraOracleBond.sol:235-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L351-L378)
+- [SigvaraOracleBond.t.sol:117-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L119-L163)
 
 ### Economic Model and Skin in the Game
 The economic model ties oracle credibility to a bond of SVR:
@@ -337,8 +337,8 @@ The tokenomics documentation states that each oracle operator must stake a defin
 
 **Section sources**
 - [tokenomics.md:119-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L119-L130)
-- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L11-L33)
-- [SigvaraOracleBond.sol:166-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L166-L200)
+- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
+- [SigvaraOracleBond.sol:166-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L271)
 
 ### Event Emissions for Status and Metrics
 SigvaraOracleBond emits clear events for all state and economic transitions:
@@ -356,11 +356,11 @@ SigvaraOracleBond emits clear events for all state and economic transitions:
 These events enable off-chain monitoring dashboards, alerting systems, and audit trails for operator status changes and penalty enforcement.
 
 **Section sources**
-- [SigvaraOracleBond.sol:73-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L73-L85)
-- [SigvaraOracleBond.sol:141-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L141-L164)
-- [SigvaraOracleBond.sol:170-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L170-L200)
-- [SigvaraOracleBond.sol:207-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L207-L261)
-- [SigvaraOracleBond.sol:281-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L281-L296)
+- [SigvaraOracleBond.sol:73-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L106-L118)
+- [SigvaraOracleBond.sol:141-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L234)
+- [SigvaraOracleBond.sol:170-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L240-L271)
+- [SigvaraOracleBond.sol:207-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L323-L378)
+- [SigvaraOracleBond.sol:281-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L398-L419)
 
 ### Decentralization Considerations
 The design balances quality assurance with openness:
@@ -378,8 +378,8 @@ The architecture encourages multiple bonded operators, with one proposer per epo
 
 **Section sources**
 - [tokenomics.md:127-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L127-L130)
-- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L343-L400)
-- [SigvaraReputation.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L70)
+- [reputation-model.md:343-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L417)
+- [SigvaraReputation.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L62)
 
 ### Security Analysis of the Bonding Mechanism
 
@@ -401,9 +401,9 @@ Mitigations:
 However, collusion is not fully eliminated. The documentation acknowledges that weights bound cheap attacks, while only an executing slashing path bounds expensive ones. Multi-operator disagreement and committee oversight are part of the defense-in-depth strategy.
 
 **Section sources**
-- [SigvaraReputation.sol:98-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L98-L116)
-- [reputation-model.md:131-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L131-L220)
-- [reputation-model.md:366-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L366-L399)
+- [SigvaraReputation.sol:98-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L128)
+- [reputation-model.md:131-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L132-L222)
+- [reputation-model.md:366-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L381-L416)
 
 #### Attack Vectors and Safeguards
 - Fee-on-transfer tokens: `depositBond` reads balance delta instead of trusting the requested amount, preventing over-crediting.
@@ -414,10 +414,10 @@ However, collusion is not fully eliminated. The documentation acknowledges that 
 - Role separation: deployment script warns or rejects on mainnet if deployer holds slasher and beneficiary roles simultaneously.
 
 **Section sources**
-- [SigvaraOracleBond.sol:146-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L146-L164)
-- [SigvaraOracleBond.sol:250-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L250-L261)
-- [SigvaraOracleBond.sol:267-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L267-L296)
-- [DeployOracleBond.s.sol:80-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L80-L99)
+- [SigvaraOracleBond.sol:146-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L216-L234)
+- [SigvaraOracleBond.sol:250-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L366-L378)
+- [SigvaraOracleBond.sol:267-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L384-L419)
+- [DeployOracleBond.s.sol:80-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L148-L172)
 
 ## Dependency Analysis
 SigvaraOracleBond depends on:
@@ -470,17 +470,17 @@ SigvaraReputation --> SigvaraOracleBond : "checks IOperatorSet.isActiveOperator"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:34-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L34-L39)
-- [SigvaraOracleBond.sol:66-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L66-L71)
-- [SigvaraOracleBond.sol:141-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L141-L319)
-- [SigvaraReputation.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L18-L20)
-- [SigvaraReputation.sol:511-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L511-L515)
+- [SigvaraOracleBond.sol:34-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L46-L53)
+- [SigvaraOracleBond.sol:66-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L89-L94)
+- [SigvaraOracleBond.sol:141-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L447)
+- [SigvaraReputation.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
+- [SigvaraReputation.sol:511-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L604)
 
 **Section sources**
-- [SigvaraOracleBond.sol:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L1-L39)
-- [SigvaraOracleBond.sol:66-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L66-L71)
-- [SigvaraReputation.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L18-L20)
-- [SigvaraReputation.sol:511-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L511-L515)
+- [SigvaraOracleBond.sol:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L1-L53)
+- [SigvaraOracleBond.sol:66-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L89-L94)
+- [SigvaraReputation.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
+- [SigvaraReputation.sol:511-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L604)
 
 ## Performance Considerations
 - Constant-time operator index lookup: operator mapping access is O(1).
@@ -496,8 +496,8 @@ Recommendations:
 - Avoid lowering LOG_CHUNK_SIZE unnecessarily; provider throttling is better addressed by pacing.
 
 **Section sources**
-- [SigvaraOracleBond.sol:312-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L312-L315)
-- [SigvaraOracleBond.t.sol:315-339](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L315-L339)
+- [SigvaraOracleBond.sol:312-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L435-L443)
+- [SigvaraOracleBond.t.sol:315-339](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L1061-L1085)
 - [RUNBOOK-second-operator.md:45-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L45-L141)
 
 ## Troubleshooting Guide
@@ -519,9 +519,9 @@ Common issues and resolutions:
 
 **Section sources**
 - [RUNBOOK-second-operator.md:164-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L164-L208)
-- [SigvaraOracleBond.sol:170-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L170-L200)
-- [SigvaraOracleBond.sol:235-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L235-L261)
-- [DeployOracleBond.s.sol:80-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L80-L99)
+- [SigvaraOracleBond.sol:170-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L240-L271)
+- [SigvaraOracleBond.sol:235-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L351-L378)
+- [DeployOracleBond.s.sol:80-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L148-L172)
 
 ## Conclusion
 SigvaraOracleBond provides the economic backbone for oracle operator accountability. It separates operator bonding from agent staking, enforces admission through governance, and enables slashing for misbehavior. Combined with SigvaraReputation’s optimistic scoring, evidence roots, challenge windows, and maturity mechanics, the system balances decentralization with quality assurance.
@@ -547,7 +547,7 @@ Operators must post meaningful collateral, maintain active status, and face econ
 | `bondOf(operator)` | View | Read bond | Returns operator bond |
 
 **Section sources**
-- [SigvaraOracleBond.sol:141-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L141-L319)
+- [SigvaraOracleBond.sol:141-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L447)
 
 ### Test Coverage Highlights
 - Initialization and role assignment.
@@ -559,10 +559,10 @@ Operators must post meaningful collateral, maintain active status, and face econ
 - Storage layout pinning for upgrade safety.
 
 **Section sources**
-- [SigvaraOracleBond.t.sol:54-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L54-L60)
-- [SigvaraOracleBond.t.sol:66-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L66-L111)
-- [SigvaraOracleBond.t.sol:117-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L117-L161)
-- [SigvaraOracleBond.t.sol:167-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L167-L217)
-- [SigvaraOracleBond.t.sol:223-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L223-L255)
-- [SigvaraOracleBond.t.sol:265-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L265-L300)
-- [SigvaraOracleBond.t.sol:315-339](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L315-L339)
+- [SigvaraOracleBond.t.sol:54-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L56-L62)
+- [SigvaraOracleBond.t.sol:66-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L68-L113)
+- [SigvaraOracleBond.t.sol:117-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L119-L163)
+- [SigvaraOracleBond.t.sol:167-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L169-L219)
+- [SigvaraOracleBond.t.sol:223-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L225-L257)
+- [SigvaraOracleBond.t.sol:265-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L267-L302)
+- [SigvaraOracleBond.t.sol:315-339](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L1061-L1085)

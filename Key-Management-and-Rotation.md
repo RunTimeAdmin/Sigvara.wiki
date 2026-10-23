@@ -2,11 +2,11 @@
 
 <cite>
 **Referenced Files in This Document**
-- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol)
-- [keys.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts)
-- [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts)
-- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts)
-- [SigvaraIdentity.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SigvaraIdentity.t.sol)
+- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [keys.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts)
+- [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [SigvaraIdentity.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol)
 </cite>
 
 ## Table of Contents
@@ -56,18 +56,18 @@ Challenge --> Keys
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:1-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L1-L618)
-- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L126)
-- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L168)
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [SigvaraIdentity.t.sol:1-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SigvaraIdentity.t.sol#L1-L848)
+- [SigvaraIdentity.sol:1-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [SigvaraIdentity.t.sol:1-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol)
 
 **Section sources**
-- [SigvaraIdentity.sol:1-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L1-L618)
-- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L126)
-- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L168)
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [SigvaraIdentity.t.sol:1-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SigvaraIdentity.t.sol#L1-L848)
+- [SigvaraIdentity.sol:1-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [SigvaraIdentity.t.sol:1-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol)
 
 ## Core Components
 - **AgentIdentity**: Stores operator address, agent address, Ed25519 public key, status, and registration timestamp.
@@ -81,11 +81,11 @@ Key responsibilities:
 - Operator transfer is two-phase: offer then accept, with collateral checks and slash-pending guards.
 
 **Section sources**
-- [SigvaraIdentity.sol:56-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L56-L62)
-- [SigvaraIdentity.sol:229-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L229-L242)
-- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L284-L309)
-- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L316-L324)
-- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L398-L456)
+- [SigvaraIdentity.sol:56-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L58-L64)
+- [SigvaraIdentity.sol:229-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L253)
+- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
+- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
+- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
 
 ## Architecture Overview
 The architecture separates on-chain identity anchoring from off-chain cryptographic operations:
@@ -114,11 +114,11 @@ Verifier->>Challenge : verifyChallenge(payload, signature, publicKey)
 ```
 
 **Diagram sources**
-- [agent.ts:13-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L13-L81)
-- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L43-L87)
-- [keys.ts:89-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L89-L125)
-- [SigvaraIdentity.sol:247-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L247-L260)
-- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L284-L309)
+- [agent.ts:13-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L118)
+- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
+- [keys.ts:89-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L125)
+- [SigvaraIdentity.sol:247-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L258-L271)
+- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
 
 ## Detailed Component Analysis
 
@@ -137,10 +137,10 @@ Security implications:
 - Raw 32-byte storage avoids ambiguity; clients must ensure correct encoding when interacting with DIDs.
 
 **Section sources**
-- [SigvaraIdentity.sol:56-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L56-L62)
-- [SigvaraIdentity.sol:229-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L229-L242)
-- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L284-L309)
-- [keys.ts:102-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L102-L125)
+- [SigvaraIdentity.sol:56-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L58-L64)
+- [SigvaraIdentity.sol:229-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L253)
+- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
+- [keys.ts:102-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L102-L125)
 
 ### rotatePublicKey Function
 Purpose:
@@ -170,11 +170,11 @@ RevertSlashed --> End
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L316-L324)
+- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
 
 **Section sources**
-- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L316-L324)
-- [SigvaraIdentity.t.sol:565-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SigvaraIdentity.t.sol#L565-L607)
+- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
+- [SigvaraIdentity.t.sol:565-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L709)
 
 ### updateOperator Functions (Offer, Cancel, Accept)
 These functions implement a two-phase operator transfer mechanism:
@@ -211,11 +211,11 @@ Registry-->>NewOp : emit OperatorTransferred
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L398-L456)
+- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
 
 **Section sources**
-- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L398-L456)
-- [SigvaraIdentity.t.sol:145-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SigvaraIdentity.t.sol#L145-L376)
+- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.t.sol:145-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L145-L466)
 
 ### Challenge-Response Authentication Workflow
 The SDK implements a secure challenge-response protocol:
@@ -253,14 +253,14 @@ NaClVerify --> ReturnResult["Return verification result"]
 ```
 
 **Diagram sources**
-- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L43-L87)
-- [challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L138-L149)
-- [keys.ts:7-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L7-L45)
+- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
+- [challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
+- [keys.ts:7-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L7-L45)
 
 **Section sources**
-- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L43-L87)
-- [challenge.ts:89-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L89-L149)
-- [agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L68-L81)
+- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
+- [challenge.ts:89-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L95-L165)
+- [agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
 
 ### Security Model Around Key Management
 - Registration signature binds chain ID, registry address, agent address, operator, and Ed25519 public key, preventing replay and key substitution.
@@ -278,10 +278,10 @@ Best practices:
 - Monitor slash events and suspend agents proactively if needed.
 
 **Section sources**
-- [SigvaraIdentity.sol:229-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L229-L242)
-- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L316-L324)
-- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L398-L456)
-- [challenge.ts:21-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L21-L41)
+- [SigvaraIdentity.sol:229-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L253)
+- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
+- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [challenge.ts:21-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L27-L47)
 
 ## Dependency Analysis
 The components interact as follows:
@@ -296,18 +296,18 @@ Tests["SigvaraIdentity.t.sol"] --> Registry
 ```
 
 **Diagram sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L168)
-- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L126)
-- [SigvaraIdentity.sol:10-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L10-L18)
-- [SigvaraIdentity.t.sol:1-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SigvaraIdentity.t.sol#L1-L848)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
+- [SigvaraIdentity.sol:10-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L12-L20)
+- [SigvaraIdentity.t.sol:1-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol)
 
 **Section sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L168)
-- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L126)
-- [SigvaraIdentity.sol:10-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L10-L18)
-- [SigvaraIdentity.t.sol:1-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SigvaraIdentity.t.sol#L1-L848)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
+- [SigvaraIdentity.sol:10-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L12-L20)
+- [SigvaraIdentity.t.sol:1-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol)
 
 ## Performance Considerations
 - Operator index removal uses swap-and-pop with recorded positions for constant-time removal where possible, falling back to linear scan for legacy entries.
@@ -336,10 +336,10 @@ Common issues and resolutions:
   - Validate timestamp is within TTL.
 
 **Section sources**
-- [SigvaraIdentity.sol:247-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L247-L260)
-- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L316-L324)
-- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L398-L456)
-- [challenge.ts:78-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L78-L87)
+- [SigvaraIdentity.sol:247-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L258-L271)
+- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
+- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [challenge.ts:78-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L84-L93)
 
 ## Conclusion
 SigvaraIdentity provides a robust framework for managing AI agent identities with strong cryptographic guarantees. Ed25519 public keys are securely stored and validated through operator-controlled rotation and challenge-response authentication. The two-phase operator transfer mechanism ensures safe handover of control with collateral and slash-state checks. Following the documented best practices and troubleshooting steps will help maintain secure and reliable key management operations.

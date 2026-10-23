@@ -66,15 +66,15 @@ Docker --> Oracle
 ```
 
 **Diagram sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L30)
-- [README.md:486-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L486-L558)
-- [index.js:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L115)
-- [metrics.js:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L82)
-- [Dockerfile:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L25)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [README.md:486-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L640)
+- [index.js:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L196)
+- [metrics.js:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L97)
+- [Dockerfile:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L35)
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L30)
-- [README.md:486-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L486-L558)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [README.md:486-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L640)
 
 ## Core Components
 This section maps the key debugging and profiling entry points:
@@ -86,12 +86,12 @@ This section maps the key debugging and profiling entry points:
 - Dockerfile documents build reproducibility and source inclusion practices that affect debugging in production containers.
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L30)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [E2E.t.sol:13-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L17)
 - [SigvaraStaking.t.sol:23-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L23-L98)
-- [index.js:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L237-L264)
-- [metrics.js:8-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L82)
-- [Dockerfile:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L25)
+- [index.js:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
+- [metrics.js:8-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L97)
+- [Dockerfile:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L35)
 
 ## Architecture Overview
 The debugging and profiling architecture spans three layers:
@@ -122,10 +122,10 @@ Metrics-->>Dev : Prometheus text exposition
 ```
 
 **Diagram sources**
-- [README.md:486-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L486-L558)
-- [Deploy.s.sol:195-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L195-L212)
-- [index.js:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L237-L264)
-- [metrics.js:110-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L110-L147)
+- [README.md:486-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L640)
+- [Deploy.s.sol:195-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L360-L379)
+- [index.js:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
+- [metrics.js:110-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L125-L162)
 
 ## Detailed Component Analysis
 
@@ -152,10 +152,10 @@ Recommended commands and references:
 - E2E suite with verbose traces: `forge test --match-contract E2EIntegrationTest -vvv`
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L30)
-- [README.md:486-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L486-L558)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [README.md:486-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L640)
 - [E2E.t.sol:13-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L17)
-- [Deploy.s.sol:195-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L195-L212)
+- [Deploy.s.sol:195-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L360-L379)
 
 ### Transaction Tracing and State Inspection
 Foundry’s EVM environment enables deep inspection:
@@ -172,10 +172,10 @@ Use these patterns to:
 - Confirm reentrancy protection does not alter storage layout.
 
 **Section sources**
-- [E2E.t.sol:163-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2局E.t.sol#L163-L169)
+- [E2E.t.sol:163-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L163-L169)
 - [E2E.t.sol:325-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L325-L331)
-- [SigvaraStaking.t.sol:662-730](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L662-L730)
-- [SigvaraStaking.t.sol:744-750](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L744-L750)
+- [SigvaraStaking.t.sol:662-730](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L689-L757)
+- [SigvaraStaking.t.sol:744-750](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L783-L789)
 
 ### Gas Analysis and Optimization
 Gas optimization opportunities visible in the codebase:
@@ -193,8 +193,8 @@ Guidance:
 - Tune optimizer runs based on trade-offs between compile time and deployed gas costs.
 
 **Section sources**
-- [index.js:511-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L511-L547)
-- [index.js:570-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L570-L596)
+- [index.js:511-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
+- [index.js:570-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L737-L763)
 - [foundry.toml:10-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L10-L12)
 
 ### Execution Time Measurement
@@ -211,10 +211,10 @@ Operational tips:
 - Monitor uptime and last successful epoch timestamp to detect stalls.
 
 **Section sources**
-- [index.js:452-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L452-L457)
-- [index.js:499-503](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L499-L503)
-- [metrics.js:97-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L97-L99)
-- [metrics.js:287-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L287-L294)
+- [index.js:452-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L598-L603)
+- [index.js:499-503](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L669-L673)
+- [metrics.js:97-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L112-L114)
+- [metrics.js:287-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L321-L328)
 
 ### Memory Usage and Cache Behavior
 The Oracle service tracks evidence response cache statistics:
@@ -229,7 +229,7 @@ Profiling approach:
 - Correlate cache misses with RPC errors and badge request volume.
 
 **Section sources**
-- [metrics.js:296-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L296-L311)
+- [metrics.js:296-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L330-L345)
 
 ### Oracle Service Debugging
 The Oracle service is the primary off-chain component to debug:
@@ -248,10 +248,10 @@ Debugging workflow:
 - Use metrics to track propose/finalize success rates, payment scan results, and checker agreement/divergence.
 
 **Section sources**
-- [index.js:36-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L36-L107)
-- [index.js:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L237-L264)
-- [index.js:332-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L332-L450)
-- [index.js:688-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L688-L767)
+- [index.js:36-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L71-L167)
+- [index.js:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
+- [index.js:332-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L477-L596)
+- [index.js:688-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L855-L942)
 
 ### Metric Monitoring and Observability
 The metrics module provides Prometheus-style exposition:
@@ -267,9 +267,9 @@ Monitoring strategy:
 - Ensure all metric names are declared to avoid silent zero counters.
 
 **Section sources**
-- [metrics.js:8-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L82)
-- [metrics.js:110-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L110-L147)
-- [metrics.js:296-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L296-L311)
+- [metrics.js:8-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L97)
+- [metrics.js:110-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L125-L162)
+- [metrics.js:296-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L330-L345)
 - [metrics.test.js:258-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L258-L301)
 
 ### Practical Examples
@@ -280,9 +280,9 @@ Monitoring strategy:
 - Score computation cost: note payer score caching and concurrency comments describing measured improvements.
 
 **Section sources**
-- [index.js:511-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L511-L547)
-- [index.js:201-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L201-L235)
-- [metrics.js:42-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L42-L50)
+- [index.js:511-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
+- [index.js:201-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L286-L324)
+- [metrics.js:42-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L52-L60)
 
 #### Optimizing Gas Consumption
 - Reduce reverted proposals by validating pending status and bonding before proposing.
@@ -290,8 +290,8 @@ Monitoring strategy:
 - Leverage Foundry optimizer settings for compiled contract efficiency.
 
 **Section sources**
-- [index.js:570-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L570-L596)
-- [index.js:660-680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L660-L680)
+- [index.js:570-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L737-L763)
+- [index.js:660-680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L836-L847)
 - [foundry.toml:10-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L10-L12)
 
 #### Resolving Common Development Issues
@@ -300,9 +300,9 @@ Monitoring strategy:
 - Epoch interval misconfiguration: startup validation refuses invalid values to prevent runaway scheduling.
 
 **Section sources**
-- [Deploy.s.sol:195-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L195-L212)
+- [Deploy.s.sol:195-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L360-L379)
 - [metrics.test.js:258-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L258-L301)
-- [index.js:79-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L79-L85)
+- [index.js:79-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L137-L143)
 
 ## Dependency Analysis
 The following diagram shows core dependencies among debugging and profiling components:
@@ -320,16 +320,16 @@ Docker["oracle/Dockerfile"] --> Index
 ```
 
 **Diagram sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L30)
-- [index.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L22)
-- [metrics.js:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L82)
-- [Dockerfile:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L25)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [index.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L39)
+- [metrics.js:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L97)
+- [Dockerfile:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L35)
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L30)
-- [index.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L22)
-- [metrics.js:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L82)
-- [Dockerfile:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L25)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [index.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L39)
+- [metrics.js:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L97)
+- [Dockerfile:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L35)
 
 ## Performance Considerations
 General guidance derived from the codebase:
@@ -356,9 +356,9 @@ Actionable steps:
 - Ensure all metric names are declared and exported.
 
 **Section sources**
-- [index.js:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L237-L264)
-- [index.js:332-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L332-L450)
-- [index.js:688-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L688-L767)
+- [index.js:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
+- [index.js:332-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L477-L596)
+- [index.js:688-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L855-L942)
 - [metrics.test.js:258-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L258-L301)
 
 ## Conclusion
@@ -373,4 +373,4 @@ Sigvara’s debugging and profiling stack combines Foundry-based on-chain verifi
 - Oracle tests: `cd oracle && node --test`
 
 **Section sources**
-- [README.md:486-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L486-L558)
+- [README.md:486-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L640)

@@ -2,15 +2,15 @@
 
 <cite>
 **Referenced Files in This Document**   
-- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md)
-- [quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md)
-- [architecture.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md)
-- [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md)
-- [arc.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md)
-- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml)
-- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol)
-- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol)
-- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraReputation.sol)
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
+- [quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md)
+- [architecture.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md)
+- [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
+- [arc.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
+- [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 </cite>
 
 ## Table of Contents
@@ -38,8 +38,8 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
 **Section sources**
-- [README.md:3-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L3-L19)
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L70-L121)
+- [README.md:3-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L19)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
 
 ## Project Structure
 At a high level, this repository contains:
@@ -81,12 +81,12 @@ ST --> ID
 ```
 
 **Diagram sources**
-- [README.md:76-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L76-L104)
-- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md#L12-L40)
+- [README.md:76-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L109-L137)
+- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
 
 **Section sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L70-L121)
-- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md#L1-L40)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
+- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ## Core Components
 The protocol centers on four main concepts:
@@ -113,11 +113,11 @@ Slashed --> [*] : terminal
 ```
 
 **Diagram sources**
-- [README.md:170-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L170-L195)
+- [README.md:170-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L208-L233)
 
 **Section sources**
-- [README.md:170-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L170-L195)
-- [reputation-model.md:258-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L258-L315)
+- [README.md:170-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L208-L233)
+- [reputation-model.md:258-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L266-L323)
 
 ## Architecture Overview
 Sigvara sits above ERC-8004. ERC-8004 owns canonical agent identity and raw feedback; Sigvara computes a normalized score and enforces bonds and slashing.
@@ -149,8 +149,8 @@ REP --> |"getTotalScore · meetsThreshold"| CONS
 ```
 
 **Diagram sources**
-- [README.md:76-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L76-L104)
-- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md#L12-L40)
+- [README.md:76-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L109-L137)
+- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
 
 The key design principle is separation of concerns:
 
@@ -161,8 +161,8 @@ The key design principle is separation of concerns:
 - Slashing zeroes reputation and marks the agent terminal.
 
 **Section sources**
-- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/architecture.md#L1-L40)
-- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L325-L364)
+- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L375-L414)
 
 ## Detailed Component Analysis
 
@@ -191,9 +191,9 @@ Arc-specific notes:
 - Do not add `[etherscan]` entries for chain IDs `5042002` or `5042` until Foundry ships native chain metadata for Arc.
 
 **Section sources**
-- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml#L1-L30)
-- [arc.md:17-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L17-L39)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L560)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [arc.md:17-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L42)
 
 ### Quickstart: Register Your First Agent in About 10 Minutes
 This guide targets Arc testnet (chain ID `5042002`). You should be able to go from zero to a registered, reputation-tracked agent in roughly ten minutes.
@@ -254,8 +254,8 @@ Agents authenticate each other using Ed25519 signatures bound to their DID. A ve
 If you audit agent actions with CounterAudit, pass the agent DID into ingest calls. CounterAudit enriches sealed packets with the agent’s on-chain identity and reputation score frozen at the moment of the action.
 
 **Section sources**
-- [quickstart.md:1-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L1-L206)
-- [README.md:271-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L271-L323)
+- [quickstart.md:1-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md)
+- [README.md:271-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L321-L373)
 
 ### Testnet Deployment Walkthrough
 The full deployment flow is documented under Arc deployment. The practical steps are:
@@ -285,9 +285,9 @@ Important operational details:
 - Payment scanning can be enabled so operators find payments themselves by reading `Transfer` logs rather than waiting for attestations.
 
 **Section sources**
-- [arc.md:41-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L41-L99)
-- [arc.md:112-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L112-L188)
-- [arc.md:231-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L231-L266)
+- [arc.md:41-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L44-L106)
+- [arc.md:112-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L198)
+- [arc.md:231-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L241-L276)
 
 ### Contract-Level Flow: Agent Registration and Activation
 ```mermaid
@@ -310,12 +310,12 @@ ST-->>Op : bond recorded, agent Active
 ```
 
 **Diagram sources**
-- [README.md:271-291](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L271-L291)
+- [README.md:271-291](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L321-L341)
 
 **Section sources**
-- [README.md:271-299](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L271-L299)
-- [SigvaraIdentity.sol:211-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L211-L309)
-- [SigvaraStaking.sol:250-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L250-L305)
+- [README.md:271-299](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L321-L349)
+- [SigvaraIdentity.sol:211-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L222-L321)
+- [SigvaraStaking.sol:250-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L286-L341)
 
 ### Contract-Level Flow: Slashing Lifecycle
 ```mermaid
@@ -345,11 +345,11 @@ end
 ```
 
 **Diagram sources**
-- [README.md:229-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L229-L257)
+- [README.md:229-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L267-L297)
 
 **Section sources**
-- [README.md:223-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L223-L267)
-- [SigvaraStaking.sol:399-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L399-L591)
+- [README.md:223-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L261-L317)
+- [SigvaraStaking.sol:399-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L698)
 
 ### Contract-Level Flow: Optimistic Reputation Updates
 ```mermaid
@@ -378,11 +378,11 @@ end
 ```
 
 **Diagram sources**
-- [README.md:325-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L325-L354)
+- [README.md:325-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L375-L404)
 
 **Section sources**
-- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L325-L364)
-- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraReputation.sol#L317-L431)
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L375-L414)
+- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
 
 ## Dependency Analysis
 The contracts have a small but important dependency graph:
@@ -436,15 +436,15 @@ SigvaraReputation --> SigvaraIdentity : "validates agent"
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:20-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L20-L158)
-- [SigvaraStaking.sol:30-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L30-L184)
-- [SigvaraReputation.sol:12-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraReputation.sol#L12-L95)
+- [SigvaraIdentity.sol:20-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L160)
+- [SigvaraStaking.sol:30-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L196)
+- [SigvaraReputation.sol:12-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L92)
 
 **Section sources**
-- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L108-L121)
-- [SigvaraIdentity.sol:10-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraIdentity.sol#L10-L18)
-- [SigvaraStaking.sol:11-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L11-L28)
-- [SigvaraReputation.sol:12-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraReputation.sol#L12-L20)
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L141-L155)
+- [SigvaraIdentity.sol:10-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L12-L20)
+- [SigvaraStaking.sol:11-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L12-L29)
+- [SigvaraReputation.sol:12-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
 
 ## Performance Considerations
 From a developer perspective, performance and reliability matter in three places:
@@ -460,8 +460,8 @@ Practical implications:
 - Operators should monitor oracle health, payment scanning progress, and divergence endpoints.
 
 **Section sources**
-- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L222-L257)
-- [arc.md:112-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L112-L188)
+- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L224-L265)
+- [arc.md:112-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L198)
 
 ## Troubleshooting Guide
 Common issues and how to diagnose them:
@@ -484,9 +484,9 @@ Key diagnostics:
 - Verify live contract addresses in `deployments/5042002.json`.
 
 **Section sources**
-- [README.md:509-556](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L509-L556)
-- [arc.md:41-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L41-L99)
-- [arc.md:231-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L231-L266)
+- [README.md:509-556](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L618)
+- [arc.md:41-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L44-L106)
+- [arc.md:231-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L241-L276)
 
 ## Conclusion
 Sigvara gives decentralized AI systems a practical trust primitive: an agent identity backed by stake, with a reputation score that consumers can check and a slashing mechanism that makes misbehavior costly. For newcomers, the essential workflow is register, bond, earn verified activity, and watch the reputation grow. For developers, the essential stack is Foundry for contracts, the Arc testnet for deployment, the oracle for scoring, and the SDK for interaction.
@@ -507,5 +507,5 @@ The protocol is intentionally early and transparent: it documents its testnet li
 | Decayed Evidence | Payment evidence weighted less as it ages |
 
 **Section sources**
-- [README.md:198-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L198-L219)
-- [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/reputation-model.md#L7-L17)
+- [README.md:198-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L236-L257)
+- [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)

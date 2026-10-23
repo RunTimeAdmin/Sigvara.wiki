@@ -2,11 +2,11 @@
 
 <cite>
 **Referenced Files in This Document**
-- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts)
-- [keys.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts)
-- [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts)
-- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md)
-- [keys.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/keys.test.ts)
+- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [keys.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts)
+- [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md)
+- [keys.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts)
 </cite>
 
 ## Table of Contents
@@ -33,7 +33,7 @@ This document explains how to create a Sigvara agent and manage its cryptographi
 The SDK is a TypeScript library that provides agent identity, challenge-response authentication, and integration with on-chain state. Its runtime depends on `ethers` v6 and `tweetnacl`.
 
 **Section sources**
-- [README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L1-L11)
+- [README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
 
 ## Project Structure
 The relevant code for agent creation and key management lives under the SDK package:
@@ -51,18 +51,18 @@ E["README.md<br/>SDK overview"] --> A
 ```
 
 **Diagram sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L126)
-- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L1-L77)
-- [keys.test.ts:1-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/keys.test.ts#L1-L109)
-- [README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L1-L11)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
+- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
+- [keys.test.ts:1-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L1-L109)
+- [README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
 
 **Section sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L126)
-- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L1-L77)
-- [keys.test.ts:1-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/keys.test.ts#L1-L109)
-- [README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L1-L11)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [keys.ts:1-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
+- [types.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
+- [keys.test.ts:1-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L1-L109)
+- [README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
 
 ## Core Components
 - `SigvaraAgent`: Encapsulates an Ed25519 key pair, agent address, chain ID, and challenge TTL. It exposes:
@@ -75,8 +75,8 @@ E["README.md<br/>SDK overview"] --> A
   - Hex and base58 utilities for safe encoding and decoding.
 
 **Section sources**
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L7-L82)
-- [keys.ts:89-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L89-L112)
+- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [keys.ts:89-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L112)
 
 ## Architecture Overview
 At a high level, agent creation and key management follow this flow:
@@ -105,9 +105,9 @@ Agent-->>App : bytes32 public key
 ```
 
 **Diagram sources**
-- [agent.ts:41-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L41-L49)
-- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L63-L66)
-- [keys.ts:89-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L89-L106)
+- [agent.ts:41-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
+- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
+- [keys.ts:89-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L106)
 
 ## Detailed Component Analysis
 
@@ -143,10 +143,10 @@ class SigvaraAgent {
 ```
 
 **Diagram sources**
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L7-L82)
+- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
 
 **Section sources**
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L7-L82)
+- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
 
 ### Ed25519 Seed Derivation and Key Pair Generation
 The SDK uses tweetnacl’s Ed25519 implementation:
@@ -170,11 +170,11 @@ Derive --> Return(["{ publicKey, secretKey }"])
 ```
 
 **Diagram sources**
-- [keys.ts:89-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L89-L100)
+- [keys.ts:89-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L100)
 
 **Section sources**
-- [keys.ts:89-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L89-L100)
-- [keys.test.ts:81-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/keys.test.ts#L81-L100)
+- [keys.ts:89-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L100)
+- [keys.test.ts:81-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L81-L100)
 
 ### bytes32 Public Key Format for On-Chain Registration
 Public keys are represented as `bytes32` hex strings prefixed with `0x`:
@@ -192,12 +192,12 @@ Prefix --> Bytes32["bytes32 hex string"]
 ```
 
 **Diagram sources**
-- [keys.ts:102-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L102-L112)
-- [keys.test.ts:103-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/keys.test.ts#L103-L109)
+- [keys.ts:102-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L102-L112)
+- [keys.test.ts:103-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L103-L109)
 
 **Section sources**
-- [keys.ts:102-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L102-L112)
-- [keys.test.ts:103-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/keys.test.ts#L103-L109)
+- [keys.ts:102-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L102-L112)
+- [keys.test.ts:103-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L103-L109)
 
 ### Relationship Between Private Keys, Public Keys, and Agent Addresses
 - Private key (seed): A 32-byte secret used to derive the Ed25519 key pair. It must be kept secret and stored securely.
@@ -214,14 +214,14 @@ Addr["Agent address<br/>provided at construction"] --> DID["DID and DID hash"]
 ```
 
 **Diagram sources**
-- [agent.ts:13-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L13-L23)
-- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L63-L66)
-- [keys.ts:89-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L89-L106)
+- [agent.ts:13-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L25)
+- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
+- [keys.ts:89-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L106)
 
 **Section sources**
-- [agent.ts:13-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L13-L23)
-- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L63-L66)
-- [keys.ts:89-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L89-L106)
+- [agent.ts:13-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L25)
+- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
+- [keys.ts:89-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L106)
 
 ### Practical Examples
 
@@ -233,8 +233,8 @@ Addr["Agent address<br/>provided at construction"] --> DID["DID and DID hash"]
 Reference example usage is documented in the SDK README.
 
 **Section sources**
-- [agent.ts:41-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L41-L49)
-- [README.md:52-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L52-L68)
+- [agent.ts:41-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
+- [README.md:52-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L76)
 
 #### Securely Store the Private Key
 - Treat the returned `privateKey` as the master secret.
@@ -245,8 +245,8 @@ Reference example usage is documented in the SDK README.
 - For DID documents, use multibase encoding helpers when required by external resolvers.
 
 **Section sources**
-- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L63-L66)
-- [keys.ts:114-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L114-L125)
+- [agent.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L65-L68)
+- [keys.ts:114-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L114-L125)
 
 ### Security Best Practices for Key Handling
 - Memory management:
@@ -264,8 +264,8 @@ Reference example usage is documented in the SDK README.
   - Implement nonce tracking to prevent replay attacks across instances.
 
 **Section sources**
-- [README.md:13-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L13-L30)
-- [keys.ts:47-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L47-L80)
+- [README.md:13-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L21-L38)
+- [keys.ts:47-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L47-L80)
 
 ## Dependency Analysis
 The following diagram shows the primary dependencies among SDK modules involved in agent creation and key management.
@@ -280,16 +280,16 @@ Tests["keys.test.ts"] --> Keys
 ```
 
 **Diagram sources**
-- [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L5)
-- [keys.ts:1-1](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L1)
-- [types.ts:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L38-L45)
-- [keys.test.ts:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/keys.test.ts#L1-L12)
+- [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L5)
+- [keys.ts:1-1](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L1)
+- [types.ts:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L38-L45)
+- [keys.test.ts:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L1-L12)
 
 **Section sources**
-- [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L5)
-- [keys.ts:1-1](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L1-L1)
-- [types.ts:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/types.ts#L38-L45)
-- [keys.test.ts:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/keys.test.ts#L1-L12)
+- [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L5)
+- [keys.ts:1-1](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L1)
+- [types.ts:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L38-L45)
+- [keys.test.ts:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L1-L12)
 
 ## Performance Considerations
 - Key derivation is lightweight and deterministic; performance impact is negligible compared to network calls.
@@ -309,11 +309,11 @@ Common issues and resolutions:
   - Track nonces to prevent replay attacks, especially in multi-instance deployments.
 
 **Section sources**
-- [keys.ts:47-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L47-L80)
-- [keys.ts:89-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/keys.ts#L89-L112)
-- [keys.test.ts:34-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/keys.test.ts#L34-L50)
-- [keys.test.ts:81-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/keys.test.ts#L81-L100)
-- [README.md:13-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/README.md#L13-L30)
+- [keys.ts:47-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L47-L80)
+- [keys.ts:89-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L112)
+- [keys.test.ts:34-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L34-L50)
+- [keys.test.ts:81-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L81-L100)
+- [README.md:13-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L21-L38)
 
 ## Conclusion
 The Sigvara SDK provides a clear, secure path to create agents and manage their cryptographic keys:

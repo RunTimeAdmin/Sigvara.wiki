@@ -39,14 +39,14 @@ Registry --> StakingCore["SigvaraStaking<br/>(STAKING_CORE_ROLE)"]
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L16-L18)
-- [SigvaraIdentity.sol:35-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L35-L39)
-- [SigvaraIdentity.sol:175-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L175-L184)
-- [SigvaraStaking.sol:250-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L250-L267)
+- [SigvaraIdentity.sol:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
+- [SigvaraIdentity.sol:35-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L37-L41)
+- [SigvaraIdentity.sol:175-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L195)
+- [SigvaraStaking.sol:250-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L286-L303)
 
 **Section sources**
-- [SigvaraIdentity.sol:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L1-L30)
-- [SigvaraStaking.sol:250-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L250-L267)
+- [SigvaraIdentity.sol:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L1-L32)
+- [SigvaraStaking.sol:250-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L286-L303)
 
 ## Core Components
 This section documents the data model, roles, events, and primary write functions that define the agent registry.
@@ -82,12 +82,12 @@ SigvaraIdentity --> AgentIdentity : "stores"
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:54-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L54-L62)
-- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L284-L309)
-- [SigvaraIdentity.sol:547-554](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L547-L554)
+- [SigvaraIdentity.sol:54-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L56-L64)
+- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
+- [SigvaraIdentity.sol:547-554](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L564-L571)
 
 **Section sources**
-- [SigvaraIdentity.sol:54-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L54-L62)
+- [SigvaraIdentity.sol:54-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L56-L64)
 
 ### Roles and Upgradeability
 SigvaraIdentity uses OpenZeppelin upgradeable access control:
@@ -96,9 +96,9 @@ SigvaraIdentity uses OpenZeppelin upgradeable access control:
 - The contract is UUPS-upgradeable, with `_authorizeUpgrade` restricted to the upgrader role.
 
 **Section sources**
-- [SigvaraIdentity.sol:35-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L35-L39)
-- [SigvaraIdentity.sol:175-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L175-L184)
-- [SigvaraIdentity.sol:616-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L616-L617)
+- [SigvaraIdentity.sol:35-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L37-L41)
+- [SigvaraIdentity.sol:175-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L195)
+- [SigvaraIdentity.sol:616-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L646-L647)
 
 ### Events
 Important emitted events include:
@@ -111,7 +111,7 @@ Important emitted events include:
 These events are the primary signal layer for indexers and off-chain monitors tracking agent lifecycle and operator changes.
 
 **Section sources**
-- [SigvaraIdentity.sol:127-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L127-L138)
+- [SigvaraIdentity.sol:127-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L129-L140)
 
 ## Architecture Overview
 SigvaraIdentity is the identity layer. It does not hold tokens itself but depends on a staking view contract to enforce minimum collateral before allowing an agent to become Active. The staking core also holds special authority to mark agents as Slashed and to apply slash-related suspensions.
@@ -135,14 +135,14 @@ StakingCore->>Registry : updateStatus(didHash, Slashed)
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L284-L309)
-- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L332-L385)
-- [SigvaraIdentity.sol:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L16-L18)
+- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
+- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
+- [SigvaraIdentity.sol:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 
 **Section sources**
-- [SigvaraIdentity.sol:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L16-L18)
-- [SigvaraIdentity.sol:175-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L175-L205)
-- [SigvaraIdentity.sol:284-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L284-L385)
+- [SigvaraIdentity.sol:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
+- [SigvaraIdentity.sol:175-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L216)
+- [SigvaraIdentity.sol:284-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L397)
 
 ## Detailed Component Analysis
 
@@ -166,9 +166,9 @@ Slashed --> [*] : "terminal"
 ```
 
 **Diagram sources**
-- [README.md:170-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L170-L197)
-- [SigvaraIdentity.sol:54-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L54-L62)
-- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L332-L385)
+- [README.md:170-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L208-L235)
+- [SigvaraIdentity.sol:54-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L56-L64)
+- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 
 Key invariants:
 - Registration mints `PendingBond`, never `Active`.
@@ -179,9 +179,9 @@ Key invariants:
 - Suspended agents may rotate their Ed25519 key for compromise recovery.
 
 **Section sources**
-- [README.md:170-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L170-L197)
-- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L332-L385)
-- [SigvaraIdentity.t.sol:747-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L747-L773)
+- [README.md:170-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L208-L235)
+- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
+- [SigvaraIdentity.t.sol:747-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L865-L891)
 
 ### Registration Workflow: registerAgent
 Registration proves that the agent address controls the claimed identity and agrees to be associated with the caller as operator.
@@ -214,16 +214,16 @@ EmitEvent --> End(["Return didHash"])
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:229-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L229-L260)
-- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L284-L309)
+- [SigvaraIdentity.sol:229-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L271)
+- [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
 
 Security properties:
 - The digest binds chain ID, registry address, agent address, operator, and Ed25519 key, preventing replay across chains, deployments, operators, and key swaps.
 - Signature verification supports ERC-1271, so agent contracts like Safe wallets can register themselves.
 
 **Section sources**
-- [SigvaraIdentity.sol:229-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L229-L309)
-- [SigvaraIdentity.t.sol:436-514](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L436-L514)
+- [SigvaraIdentity.sol:229-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
+- [SigvaraIdentity.t.sol:436-514](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L526-L604)
 
 ### Key Rotation: rotatePublicKey
 Only the operator may rotate the Ed25519 public key. Slashed agents cannot rotate. Suspended agents can rotate, enabling recovery after key compromise.
@@ -249,11 +249,11 @@ EmitRotate --> End(["Exit"])
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L316-L324)
+- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
 
 **Section sources**
-- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L316-L324)
-- [SigvaraIdentity.t.sol:565-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L565-L607)
+- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
+- [SigvaraIdentity.t.sol:565-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L709)
 
 ### Status Management: updateStatus
 `updateStatus` is the central gatekeeper for lifecycle transitions.
@@ -293,12 +293,12 @@ EmitStatus --> End(["Exit"])
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L332-L385)
+- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 
 **Section sources**
-- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L332-L385)
+- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 - [SigvaraIdentity.t.sol:55-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L55-L132)
-- [SigvaraIdentity.t.sol:613-732](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L613-L732)
+- [SigvaraIdentity.t.sol:613-732](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L715-L850)
 
 ### Operator Transfer: offerOperatorTransfer, cancelOperatorTransfer, acceptOperatorTransfer
 Operator transfer is a two-step process to prevent accidental loss of control:
@@ -325,11 +325,11 @@ Registry-->>NewOp : emit OperatorTransferred
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L398-L456)
+- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
 
 **Section sources**
-- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L398-L456)
-- [SigvaraIdentity.t.sol:145-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L145-L376)
+- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.t.sol:145-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L145-L466)
 
 ### Relationship with ERC-8004 Identity Standards and DID Methodology
 SigvaraIdentity implements a deterministic DID method:
@@ -348,13 +348,13 @@ Registry --> PublicKey["Ed25519 Public Key"]
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:20-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L20-L29)
-- [SigvaraIdentity.sol:543-545](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L543-L545)
+- [SigvaraIdentity.sol:20-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L31)
+- [SigvaraIdentity.sol:543-545](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L560-L562)
 - [0001-erc8004-as-identity-layer.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md)
 
 **Section sources**
-- [SigvaraIdentity.sol:20-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L20-L29)
-- [SigvaraIdentity.sol:543-545](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L543-L545)
+- [SigvaraIdentity.sol:20-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L31)
+- [SigvaraIdentity.sol:543-545](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L560-L562)
 - [0001-erc8004-as-identity-layer.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md)
 
 ## Dependency Analysis
@@ -374,14 +374,14 @@ SigvaraStaking["SigvaraStaking"] --> Registry
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:4-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L4-L8)
-- [SigvaraIdentity.sol:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L16-L18)
-- [SigvaraIdentity.sol:35-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L35-L39)
+- [SigvaraIdentity.sol:4-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L4-L7)
+- [SigvaraIdentity.sol:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
+- [SigvaraIdentity.sol:35-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L37-L41)
 
 **Section sources**
-- [SigvaraIdentity.sol:4-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L4-L8)
-- [SigvaraIdentity.sol:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L16-L18)
-- [SigvaraIdentity.sol:35-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L35-L39)
+- [SigvaraIdentity.sol:4-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L4-L7)
+- [SigvaraIdentity.sol:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
+- [SigvaraIdentity.sol:35-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L37-L41)
 
 ## Performance Considerations
 - Operator agent indexing was optimized from linear scan to constant-time swap-and-pop removal using a position map. This prevents long operator lists from blocking transfers.
@@ -422,11 +422,11 @@ Common issues and their causes:
   - Returning to `Active` always requires collateral.
 
 **Section sources**
-- [SigvaraIdentity.sol:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L144-L158)
-- [SigvaraIdentity.sol:284-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L284-L385)
-- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L398-L456)
-- [SigvaraIdentity.t.sol:436-544](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L436-L544)
-- [SigvaraIdentity.t.sol:565-732](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L565-L732)
+- [SigvaraIdentity.sol:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L146-L160)
+- [SigvaraIdentity.sol:284-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L397)
+- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.t.sol:436-544](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L526-L634)
+- [SigvaraIdentity.t.sol:565-732](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L850)
 
 ## Conclusion
 SigvaraIdentity provides a secure, deterministic, and economically grounded agent registry. Its design ensures that identity, operator control, cryptographic keys, and stake-backed accountability are tightly coupled. The lifecycle prevents free minting of unslashable identities, protects against key hijacking and operator abuse, and exposes clear events and views for off-chain systems to monitor and interact with agent identities.
@@ -444,9 +444,9 @@ SigvaraIdentity provides a secure, deterministic, and economically grounded agen
 7. Registry verifies collateral and emits `AgentStatusUpdated`.
 
 **Section sources**
-- [SigvaraIdentity.sol:229-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L229-L309)
-- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L332-L385)
-- [verifier.ts:224-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L224-L264)
+- [SigvaraIdentity.sol:229-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
+- [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
+- [verifier.ts:224-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
 
 #### Key Rotation Procedure
 1. Operator detects key compromise or wants to rotate.
@@ -455,8 +455,8 @@ SigvaraIdentity provides a secure, deterministic, and economically grounded agen
 4. Registry emits `PublicKeyRotated`.
 
 **Section sources**
-- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L316-L324)
-- [SigvaraIdentity.t.sol:565-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L565-L607)
+- [SigvaraIdentity.sol:316-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
+- [SigvaraIdentity.t.sol:565-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L709)
 
 #### Operator Transfer Example
 1. Current operator calls `offerOperatorTransfer(didHash, newOperator)`.
@@ -465,5 +465,5 @@ SigvaraIdentity provides a secure, deterministic, and economically grounded agen
 4. Registry updates operator index and emits `OperatorTransferred`.
 
 **Section sources**
-- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L398-L456)
-- [SigvaraIdentity.t.sol:145-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L145-L376)
+- [SigvaraIdentity.sol:398-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.t.sol:145-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L145-L466)

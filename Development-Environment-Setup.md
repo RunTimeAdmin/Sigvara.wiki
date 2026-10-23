@@ -2,13 +2,13 @@
 
 <cite>
 **Referenced Files in This Document**
-- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md)
-- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml)
-- [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json)
-- [packages/sdk/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sd k/package.json)
-- [docs/quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md)
-- [docs/arc.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md)
-- [oracle/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md)
+- [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
+- [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [packages/sdk/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json)
+- [docs/quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md)
+- [docs/arc.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md)
+- [oracle/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md)
 </cite>
 
 ## Table of Contents
@@ -44,8 +44,8 @@ Sigvara is an on-chain reputation and staking layer built on top of ERC-8004 ide
 The repository’s own README provides the high-level contract setup commands and describes the protocol architecture, while the Arc deployment guide and quickstart provide chain-specific details and environment variable examples.
 
 **Section sources**
-- [README.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L1-L20)
-- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
+- [README.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L20)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L560)
 
 ## Project Structure
 At a high level, the repository is organized by responsibility:
@@ -75,12 +75,12 @@ Root --> Deployments["deployments/ — On-chain deployment artifacts"]
 ```
 
 **Diagram sources**
-- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L108-L121)
-- [README.md:486-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#486-L517)
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L141-L155)
+- [README.md:486-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
 
 **Section sources**
-- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L108-L121)
-- [README.md:486-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L517)
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L141-L155)
+- [README.md:486-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L572)
 
 ## Core Components
 This section summarizes the main components you will interact with during setup.
@@ -96,8 +96,8 @@ The core protocol contracts include:
 These contracts are compiled and tested with Foundry. The repository’s README documents the basic Foundry workflow: install dependencies, build, and run tests.
 
 **Section sources**
-- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L108-L121)
-- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L141-L155)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L560)
 
 ### Oracle Service (`oracle/`)
 The Oracle is a Node.js service that:
@@ -109,9 +109,9 @@ The Oracle is a Node.js service that:
 Its `package.json` declares Node.js 18 or newer, `dotenv`, and `ethers`. The Oracle README provides a quick start, Docker deployment guidance, API behavior, environment variables, and production checklist items.
 
 **Section sources**
-- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L1-L20)
-- [oracle/README.md:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L1-L30)
-- [oracle/README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L648-L731)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [oracle/README.md:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L30)
+- [oracle/README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L780-L897)
 
 ### TypeScript SDK (`packages/sdk/`)
 The SDK provides:
@@ -123,14 +123,14 @@ The SDK provides:
 Its `package.json` defines build, test, and typecheck scripts, and depends on `ethers` and `tweetnacl`. The README shows how to install and use the SDK for gating, agent-to-agent verification, registration, and DID resolution.
 
 **Section sources**
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L1-L47)
-- [README.md:381-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L381-L483)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
+- [README.md:381-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L431-L536)
 
 ### Tests (`test/` and per-package tests)
 Foundry tests cover unit, fuzz, invariant, E2E, and upgrade scenarios. The Oracle has its own Node.js test suite, and the SDK uses Vitest. The README lists the default commands for running each suite.
 
 **Section sources**
-- [README.md:509-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L509-L557)
+- [README.md:509-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L639)
 
 ## Architecture Overview
 For development setup purposes, think of Sigvara as three layers:
@@ -149,9 +149,9 @@ Oracle --> Rpc["Chain RPC Endpoint"]
 ```
 
 **Diagram sources**
-- [README.md:70-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L70-L104)
-- [README.md:381-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L381-L483)
-- [oracle/README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L1-L13)
+- [README.md:70-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L137)
+- [README.md:381-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L431-L536)
+- [oracle/README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
 
 ## Detailed Component Analysis
 
@@ -180,12 +180,12 @@ Result --> |No| Debug["Inspect failing test and re-run"]
 ```
 
 **Diagram sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml#L1-L30)
-- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L560)
 
 **Section sources**
-- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml#L1-L30)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L560)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 ### Node.js Requirements and Package Scripts
 The Oracle and SDK are Node.js projects with different responsibilities:
@@ -198,8 +198,8 @@ The Oracle and SDK are Node.js projects with different responsibilities:
 The Oracle requires `dotenv` and `ethers`. The SDK depends on `ethers` and `tweetnacl`, and uses TypeScript and Vitest for building and testing.
 
 **Section sources**
-- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L1-L20)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L1-L47)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
 
 ### Environment Variables and Configuration
 There are two major configuration surfaces:
@@ -234,14 +234,14 @@ TestVars --> RunSdkTests["Run SDK integration tests"]
 ```
 
 **Diagram sources**
-- [oracle/README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L648-L731)
-- [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L17-L32)
-- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L231-L263)
+- [oracle/README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L780-L897)
+- [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
+- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L241-L273)
 
 **Section sources**
-- [oracle/README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L648-L731)
-- [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L17-L32)
-- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L231-L263)
+- [oracle/README.md:648-731](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L780-L897)
+- [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
+- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L241-L273)
 
 ### Step-by-Step Local Development Setup
 Follow these steps to get a working local development environment.
@@ -284,10 +284,10 @@ Run the SDK test suite with Vitest.
 - Confirm the SDK builds and tests pass
 
 **Section sources**
-- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
-- [oracle/README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L15-L30)
-- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L1-L20)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L1-L47)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L560)
+- [oracle/README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L15-L30)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
 
 ## Dependency Analysis
 This section maps the most important development-time dependencies.
@@ -310,14 +310,14 @@ Sdk --> Vitest["vitest"]
 ```
 
 **Diagram sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml#L1-L30)
-- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L1-L20)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L1-L47)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/foundry.toml#L1-L30)
-- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L1-L20)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L1-L47)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
 
 ## Performance Considerations
 For local development, performance considerations are mostly about toolchain speed and test scope:
@@ -340,16 +340,16 @@ When tuning your workflow:
 - If deployment scripts fail at fee estimation on Arc, the Arc guide mentions retrying with legacy mode.
 
 **Section sources**
-- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L507)
-- [docs/arc.md:33-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L33-L39)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L560)
+- [docs/arc.md:33-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L42)
 
 ### Node.js Version Problems
 - The Oracle requires Node.js 18 or newer. If you see engine-related errors, switch to a compatible Node.js version.
 - If the Oracle fails to load environment variables, ensure `dotenv` is installed and the `.env` file exists with the required keys.
 
 **Section sources**
-- [oracle/package.json:14-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/package.json#L14-L16)
-- [oracle/README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L15-L30)
+- [oracle/package.json:14-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L14-L16)
+- [oracle/README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L15-L30)
 
 ### Missing Environment Variables
 Common symptoms include runtime errors when connecting to the chain, inability to sign transactions, or the Oracle refusing to start.
@@ -360,16 +360,16 @@ Checklist:
 - SDK integration tests: `SIGVARA_RPC_URL`, `SIGVARA_CHAIN_ID`, and contract addresses
 
 **Section sources**
-- [oracle/README.md:648-658](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L648-L658)
-- [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L17-L32)
-- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L231-L263)
+- [oracle/README.md:648-658](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L780-L791)
+- [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
+- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L241-L273)
 
 ### Oracle State Persistence
 If the Oracle appears to lose attestations or flags after restarts, check the state path configuration and volume mount. The Oracle README warns that only certain state can be recovered by rescanning, and attestation state may require re-submission.
 
 **Section sources**
-- [oracle/README.md:39-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L39-L46)
-- [oracle/README.md:659-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L659-L666)
+- [oracle/README.md:39-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L39-L46)
+- [oracle/README.md:659-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L792-L800)
 
 ### Payment Verification Misconfiguration
 If attestations are rejected unexpectedly, verify:
@@ -379,7 +379,7 @@ If attestations are rejected unexpectedly, verify:
 - Whether the settlement transaction actually transfers to the agent’s address
 
 **Section sources**
-- [oracle/README.md:681-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L681-L698)
+- [oracle/README.md:681-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L839-L856)
 
 ### SDK Build or Type Errors
 If the SDK build fails:
@@ -388,7 +388,7 @@ If the SDK build fails:
 - Confirm that the SDK’s source files compile into the expected `dist/` output.
 
 **Section sources**
-- [packages/sdk/package.json:11-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/package.json#L11-L24)
+- [packages/sdk/package.json:11-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L11-L24)
 
 ### Arc-Specific Issues
 Arc uses USDC as native gas, which differs from typical Ethereum setups. Keep these points in mind:
@@ -397,7 +397,7 @@ Arc uses USDC as native gas, which differs from typical Ethereum setups. Keep th
 - Do not add unsupported Etherscan-style entries until Foundry supports the chain metadata.
 
 **Section sources**
-- [docs/arc.md:17-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L17-L39)
+- [docs/arc.md:17-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L42)
 
 ## Conclusion
 You now have a complete view of how to set up Sigvara locally:
@@ -424,6 +424,6 @@ Once the environment is verified, you can proceed to local development, testing,
 11. Optionally run SDK integration tests against Arc testnet with the documented environment variables
 
 **Section sources**
-- [README.md:486-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/README.md#L486-L517)
-- [oracle/README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/oracle/README.md#L15-L30)
-- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/arc.md#L231-L263)
+- [README.md:486-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L572)
+- [oracle/README.md:15-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L15-L30)
+- [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L241-L273)

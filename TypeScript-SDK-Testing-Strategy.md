@@ -60,11 +60,11 @@ T5 --> D
 
 **Diagram sources**
 - [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
-- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L83)
-- [packages/sdk/src/challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L168)
-- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L265)
-- [packages/sdk/test/agent.test.ts:1-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts#L1-L156)
-- [packages/sdk/test/challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L1-L175)
+- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [packages/sdk/src/challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
+- [packages/sdk/test/agent.test.ts:1-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts)
+- [packages/sdk/test/challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
 - [packages/sdk/test/verifier.test.ts:1-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L64)
 - [packages/sdk/test/integration.test.ts:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L123)
 - [packages/sdk/test/did.test.ts:1-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/did.test.ts#L1-L61)
@@ -85,9 +85,9 @@ Key responsibilities and relationships:
 - Index re-exports core APIs for consumers and tests.
 
 **Section sources**
-- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L83)
-- [packages/sdk/src/challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L168)
-- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L265)
+- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [packages/sdk/src/challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
 
 ## Architecture Overview
@@ -117,9 +117,9 @@ Verifier-->>Test : boolean
 ```
 
 **Diagram sources**
-- [packages/sdk/src/agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L68-L81)
-- [packages/sdk/src/challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L43-L87)
-- [packages/sdk/src/verifier.ts:124-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L124-L183)
+- [packages/sdk/src/agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
+- [packages/sdk/src/challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
+- [packages/sdk/src/verifier.ts:124-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
 
 ## Detailed Component Analysis
 
@@ -145,13 +145,13 @@ CheckFreshness --> |Yes| Fail["Fail"]
 ```
 
 **Diagram sources**
-- [packages/sdk/test/agent.test.ts:1-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts#L1-L156)
-- [packages/sdk/src/agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L68-L81)
-- [packages/sdk/src/challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L138-L149)
+- [packages/sdk/test/agent.test.ts:1-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts)
+- [packages/sdk/src/agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
+- [packages/sdk/src/challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
 
 **Section sources**
-- [packages/sdk/test/agent.test.ts:1-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts#L1-L156)
-- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L83)
+- [packages/sdk/test/agent.test.ts:1-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts)
+- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 
 ### Cryptographic Functions and Challenge Protocol
 - Payload structure: v2 uses newline-delimited fields including prover DID, audience, nonce, and timestamp; v1 remains supported for backward compatibility.
@@ -175,12 +175,12 @@ Parse --> Expire["isChallengeExpired(payload, maxAgeSeconds)"]
 ```
 
 **Diagram sources**
-- [packages/sdk/src/challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L43-L87)
-- [packages/sdk/src/challenge.ts:89-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L89-L149)
+- [packages/sdk/src/challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
+- [packages/sdk/src/challenge.ts:89-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L95-L165)
 
 **Section sources**
-- [packages/sdk/test/challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L1-L175)
-- [packages/sdk/src/challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L168)
+- [packages/sdk/test/challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
+- [packages/sdk/src/challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 
 ### Verifier Utilities and Pre-Chain Guards
 - Pre-chain validation: Rejects malformed payloads, mismatched prover DID, expired challenges, and out-of-range signature lengths before any RPC call.
@@ -214,11 +214,11 @@ V-->>Test : boolean
 
 **Diagram sources**
 - [packages/sdk/test/verifier.test.ts:1-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L64)
-- [packages/sdk/src/verifier.ts:124-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L124-L183)
+- [packages/sdk/src/verifier.ts:124-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
 
 **Section sources**
 - [packages/sdk/test/verifier.test.ts:1-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L64)
-- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L265)
+- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 
 ### DID Utilities
 - Formatting and parsing: Ensures canonical DID strings and robust parsing with meaningful errors.
@@ -256,7 +256,7 @@ Register --> Run["Run identity, challenge-response, DID doc, reputation tests"]
 
 **Diagram sources**
 - [packages/sdk/test/integration.test.ts:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L123)
-- [packages/sdk/src/verifier.ts:224-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L224-L264)
+- [packages/sdk/src/verifier.ts:224-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
 
 **Section sources**
 - [packages/sdk/test/integration.test.ts:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L123)
@@ -281,17 +281,17 @@ T_Integration["test/integration.test.ts"] --> Index
 
 **Diagram sources**
 - [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
-- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L83)
-- [packages/sdk/src/challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L168)
-- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L265)
-- [packages/sdk/test/agent.test.ts:1-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts#L1-L156)
-- [packages/sdk/test/challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L1-L175)
+- [packages/sdk/src/agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [packages/sdk/src/challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
+- [packages/sdk/test/agent.test.ts:1-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts)
+- [packages/sdk/test/challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
 - [packages/sdk/test/verifier.test.ts:1-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L64)
 - [packages/sdk/test/integration.test.ts:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L123)
 
 **Section sources**
 - [packages/sdk/src/index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
-- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L265)
+- [packages/sdk/src/verifier.ts:1-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 
 ## Performance Considerations
 - Avoid unnecessary RPC calls: Verifier.pre-chain guards reject invalid inputs early, preventing expensive contract reads. Tests confirm this short-circuit behavior by targeting an unreachable RPC.
@@ -307,7 +307,7 @@ Common issues and resolutions:
 - Network connectivity: Integration tests require valid environment variables; otherwise, they are skipped. Ensure RPC URL, addresses, and operator private key are set correctly.
 
 **Section sources**
-- [packages/sdk/test/challenge.test.ts:38-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L38-L98)
+- [packages/sdk/test/challenge.test.ts:38-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L39-L107)
 - [packages/sdk/test/verifier.test.ts:21-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L21-L63)
 - [packages/sdk/test/integration.test.ts:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L123)
 

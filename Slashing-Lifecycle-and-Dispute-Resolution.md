@@ -2,12 +2,12 @@
 
 <cite>
 **Referenced Files in This Document**
-- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol)
-- [DisputeFreeze.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/DisputeFreeze.t.sol)
-- [SlashDrillFork.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SlashDrillFork.t.sol)
-- [slash-drill.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/slash-drill.md)
-- [demo-page.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/site/assets/demo-page.js)
-- [Deploy.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol)
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
+- [DisputeFreeze.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol)
+- [SlashDrillFork.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol)
+- [slash-drill.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md)
+- [demo-page.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js)
+- [Deploy.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
 </cite>
 
 ## Table of Contents
@@ -38,12 +38,12 @@ Token["SVR Token (ERC20)"] < --> Staking
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L30-L43)
-- [SigvaraStaking.sol:123-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L123-L125)
+- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
+- [SigvaraStaking.sol:123-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L119-L121)
 
 **Section sources**
-- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L30-L43)
-- [Deploy.s.sol:35-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L35-L52)
+- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
+- [Deploy.s.sol:35-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L50-L72)
 
 ## Core Components
 - Slash proposal state machine: `SlashState` enum with None, Pending, Executed, Cancelled, Disputed.
@@ -56,10 +56,10 @@ Token["SVR Token (ERC20)"] < --> Staking
 - Settlement: 50% burn to address zero, 25% credited to victim, 25% credited to reporter. Proceeds are claimable rather than pushed.
 
 **Section sources**
-- [SigvaraStaking.sol:71-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L71-L96)
-- [SigvaraStaking.sol:127-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L127-L145)
-- [SigvaraStaking.sol:613-625](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L613-L625)
-- [SigvaraStaking.sol:557-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L557-L591)
+- [SigvaraStaking.sol:71-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L73-L98)
+- [SigvaraStaking.sol:127-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L123-L141)
+- [SigvaraStaking.sol:613-625](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L721-L737)
+- [SigvaraStaking.sol:557-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L664-L698)
 
 ## Architecture Overview
 The slashing flow is permissioned at initiation but designed to avoid liveness dependence on the committee after filing.
@@ -94,10 +94,10 @@ Note over S : Anyone may call executeSlash after challenge window closes
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L405-L443)
-- [SigvaraStaking.sol:455-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L455-L471)
-- [SigvaraStaking.sol:477-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L477-L506)
-- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L545-L591)
+- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
+- [SigvaraStaking.sol:455-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L516)
+- [SigvaraStaking.sol:477-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L534-L566)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
 
 ## Detailed Component Analysis
 
@@ -126,8 +126,8 @@ Security notes:
 - Checking total slashable stake blocks escape attempts using queued withdrawals.
 
 **Section sources**
-- [SigvaraStaking.sol:399-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L399-L443)
-- [slash-drill.md:108-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/slash-drill.md#L108-L110)
+- [SigvaraStaking.sol:399-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L488)
+- [slash-drill.md:108-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L109-L111)
 
 ### Challenge Period Mechanism
 Purpose:
@@ -144,9 +144,9 @@ Minimum constraints:
 - Default deployment uses 7 days.
 
 **Section sources**
-- [SigvaraStaking.sol:613-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L613-L631)
-- [Deploy.s.sol:50-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/script/Deploy.s.sol#L50-L52)
-- [slash-drill.md:10-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/slash-drill.md#L10-L12)
+- [SigvaraStaking.sol:613-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L721-L751)
+- [Deploy.s.sol:50-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L70-L72)
+- [slash-drill.md:10-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L9-L12)
 
 ### disputeSlash
 Purpose:
@@ -164,9 +164,9 @@ Security rationale:
 - Previously, disputing released the bond, enabling an operator to queue the entire stake, cancel every proposal, and withdraw after unbonding. The current design prevents that exploit.
 
 **Section sources**
-- [SigvaraStaking.sol:445-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L445-L471)
-- [DisputeFreeze.t.sol:30-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/DisputeFreeze.t.sol#L30-L42)
-- [DisputeFreeze.t.sol:97-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/DisputeFreeze.t.sol#L97-L118)
+- [SigvaraStaking.sol:445-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L490-L516)
+- [DisputeFreeze.t.sol:30-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L30-L42)
+- [DisputeFreeze.t.sol:97-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L97-L118)
 
 ### resolveDispute
 Purpose:
@@ -183,9 +183,9 @@ Settlement vs drop:
 - Reject triggers `_dropProposal`, which clears the proposal and restores the agent’s status depending on stake level.
 
 **Section sources**
-- [SigvaraStaking.sol:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L473-L490)
-- [SigvaraStaking.sol:520-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L520-L537)
-- [SigvaraStaking.sol:557-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L557-L591)
+- [SigvaraStaking.sol:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L518-L549)
+- [SigvaraStaking.sol:520-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L626-L644)
+- [SigvaraStaking.sol:557-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L664-L698)
 
 ### expireDispute
 Purpose:
@@ -200,9 +200,9 @@ Constraints:
 - Dispute resolution period is 14 days.
 
 **Section sources**
-- [SigvaraStaking.sol:492-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L492-L506)
-- [SigvaraStaking.sol:621-625](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L621-L625)
-- [slash-drill.md:232-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/slash-drill.md#L232-L235)
+- [SigvaraStaking.sol:492-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L551-L566)
+- [SigvaraStaking.sol:621-625](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L728-L737)
+- [slash-drill.md:232-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L238-L248)
 
 ### executeSlash
 Purpose:
@@ -220,9 +220,9 @@ Distribution:
 - Agent marked Slashed; reputation zeroed.
 
 **Section sources**
-- [SigvaraStaking.sol:539-555](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L539-L555)
-- [SigvaraStaking.sol:557-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L557-L591)
-- [slash-drill.md:252-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/slash-drill.md#L252-L277)
+- [SigvaraStaking.sol:539-555](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L646-L662)
+- [SigvaraStaking.sol:557-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L664-L698)
+- [slash-drill.md:252-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L265-L290)
 
 ### Settlement Process and Token Distribution
 Settlement details:
@@ -237,8 +237,8 @@ Claiming proceeds:
 - Victims and reporters call `claimSlashProceeds` to receive their credited amounts.
 
 **Section sources**
-- [SigvaraStaking.sol:557-602](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L557-L602)
-- [DisputeFreeze.t.sol:203-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/DisputeFreeze.t.sol#L203-L248)
+- [SigvaraStaking.sol:557-602](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L664-L709)
+- [DisputeFreeze.t.sol:203-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L205-L250)
 
 ### SlashState Enum Transitions and State Machine Logic
 States:
@@ -271,12 +271,12 @@ Cancelled --> [*]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:71-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L71-L96)
-- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L405-L443)
-- [SigvaraStaking.sol:455-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L455-L471)
-- [SigvaraStaking.sol:477-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L477-L506)
-- [SigvaraStaking.sol:514-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L514-L537)
-- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L545-L591)
+- [SigvaraStaking.sol:71-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L73-L98)
+- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
+- [SigvaraStaking.sol:455-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L516)
+- [SigvaraStaking.sol:477-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L534-L566)
+- [SigvaraStaking.sol:514-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L596-L644)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
 
 ### Complete Slash Workflow Examples
 
@@ -292,8 +292,8 @@ Verification points:
 - Claimable balances reflect victim and reporter shares.
 
 **Section sources**
-- [SlashDrillFork.t.sol:82-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SlashDrillFork.t.sol#L82-L153)
-- [slash-drill.md:202-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/slash-drill.md#L202-L277)
+- [SlashDrillFork.t.sol:82-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L82-L153)
+- [slash-drill.md:202-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L290)
 
 #### Example 2: Dispute Upheld by Committee
 - Committee files slash; operator disputes within challenge window; proposal becomes Disputed; stake remains frozen.
@@ -306,8 +306,8 @@ Verification points:
 - Agent becomes Slashed.
 
 **Section sources**
-- [SlashDrillFork.t.sol:175-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SlashDrillFork.t.sol#L175-L187)
-- [DisputeFreeze.t.sol:133-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/DisputeFreeze.t.sol#L133-L151)
+- [SlashDrillFork.t.sol:175-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L175-L187)
+- [DisputeFreeze.t.sol:133-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L133-L153)
 
 #### Example 3: Dispute Rejected by Committee
 - Committee files slash; operator disputes; committee rejects.
@@ -319,8 +319,8 @@ Verification points:
 - Withdrawals permitted.
 
 **Section sources**
-- [DisputeFreeze.t.sol:153-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/DisputeFreeze.t.sol#L153-L168)
-- [SlashDrillFork.t.sol:189-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SlashDrillFork.t.sol#L189-L205)
+- [DisputeFreeze.t.sol:153-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L155-L170)
+- [SlashDrillFork.t.sol:189-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L189-L205)
 
 #### Example 4: Expired Dispute Timeout
 - Committee files slash; operator disputes; committee never resolves.
@@ -332,8 +332,8 @@ Verification points:
 - No further action required from committee.
 
 **Section sources**
-- [DisputeFreeze.t.sol:170-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/DisputeFreeze.t.sol#L170-L187)
-- [slash-drill.md:232-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/slash-drill.md#L232-L235)
+- [DisputeFreeze.t.sol:170-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L172-L189)
+- [slash-drill.md:232-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L238-L248)
 
 #### Example 5: Queued Withdrawal Escape Attempt
 - Operator queues withdrawal; committee files slash; challenge period elapses; slash executes.
@@ -344,7 +344,7 @@ Verification points:
 - Queued withdrawal amount becomes zero.
 
 **Section sources**
-- [SlashDrillFork.t.sol:207-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/SlashDrillFork.t.sol#L207-L237)
+- [SlashDrillFork.t.sol:207-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L207-L237)
 
 ## Dependency Analysis
 The staking contract depends on:
@@ -374,12 +374,12 @@ Staking --> Access["AccessControlUpgradeable"]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L4-L11)
-- [SigvaraStaking.sol:123-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L123-L125)
+- [SigvaraStaking.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L4-L12)
+- [SigvaraStaking.sol:123-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L119-L121)
 
 **Section sources**
-- [SigvaraStaking.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L4-L11)
-- [SigvaraStaking.sol:123-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L123-L125)
+- [SigvaraStaking.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L4-L12)
+- [SigvaraStaking.sol:123-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L119-L121)
 
 ## Performance Considerations
 - Settlement avoids repeated external calls by crediting proceeds rather than pushing tokens to potentially blocklist recipients.
@@ -404,9 +404,9 @@ Operational checks:
 - Use fork tests to rehearse the full path against live wiring.
 
 **Section sources**
-- [SigvaraStaking.sol:167-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L167-L183)
-- [slash-drill.md:245-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/slash-drill.md#L245-L277)
-- [DisputeFreeze.t.sol:203-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/DisputeFreeze.t.sol#L203-L248)
+- [SigvaraStaking.sol:167-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L173-L195)
+- [slash-drill.md:245-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L258-L290)
+- [DisputeFreeze.t.sol:203-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L205-L250)
 
 ## Conclusion
 The slashing lifecycle enforces accountability through a structured process: committee-initiated proposals, a protected challenge window, operator dispute rights with stake freezing, committee resolution, and permissionless execution after the window. Settlement distributes proceeds fairly and securely, marking agents terminal and zeroing reputation. The state machine and safeguards prevent abuse, including escape attempts via queued withdrawals and indefinite freezes. Tests and documentation demonstrate end-to-end correctness and provide operational guidance for safe execution.
@@ -420,12 +420,12 @@ The slashing lifecycle enforces accountability through a structured process: com
 - Settlement credits proceeds to avoid permanent freezes caused by unreceivable recipients.
 
 **Section sources**
-- [SigvaraStaking.sol:410-419](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L410-L419)
-- [SigvaraStaking.sol:425-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L425-L443)
-- [SigvaraStaking.sol:492-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L492-L506)
-- [SigvaraStaking.sol:557-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/src/SigvaraStaking.sol#L557-L591)
-- [DisputeFreeze.t.sol:97-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/DisputeFreeze.t.sol#L97-L118)
-- [DisputeFreeze.t.sol:250-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/test/DisputeFreeze.t.sol#L250-L273)
+- [SigvaraStaking.sol:410-419](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L446-L455)
+- [SigvaraStaking.sol:425-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L470-L488)
+- [SigvaraStaking.sol:492-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L551-L566)
+- [SigvaraStaking.sol:557-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L664-L698)
+- [DisputeFreeze.t.sol:97-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L97-L118)
+- [DisputeFreeze.t.sol:250-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L252-L275)
 
 ### Demo Interface Behavior
 The site demo illustrates the slash lifecycle:
@@ -437,4 +437,4 @@ The site demo illustrates the slash lifecycle:
 - Executing slash after 7 days shows burn, victim, reporter shares, and terminal status.
 
 **Section sources**
-- [demo-page.js:154-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/site/assets/demo-page.js#L154-L166)
+- [demo-page.js:154-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js#L154-L166)

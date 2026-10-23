@@ -38,12 +38,12 @@ StakeView["Stake View<br/>Minimum stake check"] --> Identity
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
-- [SigvaraReputation.sol:153-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L153-L176)
-- [reputation-model.md:343-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L343-L360)
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraReputation.sol:153-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L174-L197)
+- [reputation-model.md:343-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L375)
 
 **Section sources**
-- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
 - [reputation-model.md:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L17)
 
 ## Core Components
@@ -67,10 +67,10 @@ Key responsibilities:
 - Track evidence roots for third-party verification.
 
 **Section sources**
-- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
-- [SigvaraReputation.sol:129-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L129-L147)
-- [SigvaraReputation.sol:153-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L153-L176)
-- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L583-L627)
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraReputation.sol:129-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L141-L168)
+- [SigvaraReputation.sol:153-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L174-L197)
+- [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 
 ## Architecture Overview
 The lifecycle flows from proposal through challenge to finalization. The oracle writes a pending score; the committee may reject it; otherwise, anyone can finalize it after the window elapses.
@@ -102,12 +102,12 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L386)
-- [SigvaraReputation.sol:392-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L392-L431)
-- [SigvaraReputation.sol:440-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L440-L450)
+- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
+- [SigvaraReputation.sol:392-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
+- [SigvaraReputation.sol:440-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L513-L523)
 
 **Section sources**
-- [SigvaraReputation.sol:326-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L450)
+- [SigvaraReputation.sol:326-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L523)
 
 ## Detailed Component Analysis
 
@@ -144,13 +144,13 @@ Updated --> End
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L386)
-- [SigvaraReputation.sol:392-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L392-L431)
-- [SigvaraReputation.sol:440-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L440-L450)
+- [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
+- [SigvaraReputation.sol:392-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
+- [SigvaraReputation.sol:440-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L513-L523)
 
 **Section sources**
-- [SigvaraReputation.sol:326-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L431)
-- [SigvaraReputation.sol:440-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L440-L450)
+- [SigvaraReputation.sol:326-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
+- [SigvaraReputation.sol:440-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L513-L523)
 
 ### Backup Operator Flow: proposeIfEmpty and Compare-and-Swap Semantics
 `proposeIfEmpty` is designed for a checking operator covering a silent primary. It performs a compare-and-swap on the pending slot:
@@ -171,12 +171,12 @@ Event --> End
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:355-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L355-L362)
-- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L367-L386)
+- [SigvaraReputation.sol:355-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L408-L422)
+- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L427-L448)
 
 **Section sources**
-- [SigvaraReputation.sol:333-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L333-L362)
-- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L367-L386)
+- [SigvaraReputation.sol:333-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L386-L422)
+- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L427-L448)
 
 ### Slashing Committee Role: rejectReputation
 The slashing committee can reject a pending proposal during its challenge window:
@@ -201,10 +201,10 @@ RevertExpired --> End
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:440-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L440-L450)
+- [SigvaraReputation.sol:440-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L513-L523)
 
 **Section sources**
-- [SigvaraReputation.sol:433-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L450)
+- [SigvaraReputation.sol:433-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L506-L523)
 
 ### Security Model: Scorability, Bonding, and Evidence
 - Scorability checks:
@@ -243,15 +243,15 @@ SigvaraReputation --> IOperatorSet : "optional bonded operator check"
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L367-L386)
-- [SigvaraReputation.sol:511-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L511-L528)
-- [SigvaraReputation.sol:534-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L534-L548)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L636-L644)
+- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L427-L448)
+- [SigvaraReputation.sol:511-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
+- [SigvaraReputation.sol:534-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L637-L656)
+- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 **Section sources**
-- [SigvaraReputation.sol:511-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L511-L528)
-- [SigvaraReputation.sol:534-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L534-L548)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L636-L644)
+- [SigvaraReputation.sol:511-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
+- [SigvaraReputation.sol:534-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L637-L656)
+- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 ### Examples: Proposal Races, Challenges, and Finalization
 
@@ -311,16 +311,16 @@ Rep --> Merkle["MerkleProof"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L10)
-- [SigvaraReputation.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L18-L20)
-- [SigvaraReputation.sol:153-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L153-L176)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L636-L644)
+- [SigvaraReputation.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L11)
+- [SigvaraReputation.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
+- [SigvaraReputation.sol:153-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L174-L197)
+- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 **Section sources**
-- [SigvaraReputation.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L10)
-- [SigvaraReputation.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L18-L20)
-- [SigvaraReputation.sol:153-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L153-L176)
-- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L636-L644)
+- [SigvaraReputation.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L11)
+- [SigvaraReputation.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
+- [SigvaraReputation.sol:153-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L174-L197)
+- [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 ## Performance Considerations
 - Factor validation occurs at proposal time; finalization reads and writes minimal storage.
@@ -352,13 +352,13 @@ Operational notes:
 - Chain helpers expose `getPendingScore` and `getChallengeWindow` for off-chain monitoring.
 
 **Section sources**
-- [SigvaraReputation.sol:218-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L218-L232)
-- [SigvaraReputation.sol:355-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L355-L362)
-- [SigvaraReputation.sol:392-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L392-L431)
-- [SigvaraReputation.sol:440-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L440-L450)
-- [SigvaraReputation.sol:511-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L511-L528)
-- [index.js:873-899](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L873-L899)
-- [chain.test.js:196-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L196-L221)
+- [SigvaraReputation.sol:218-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L239-L260)
+- [SigvaraReputation.sol:355-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L408-L422)
+- [SigvaraReputation.sol:392-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
+- [SigvaraReputation.sol:440-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L513-L523)
+- [SigvaraReputation.sol:511-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
+- [index.js:873-899](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1091-L1130)
+- [chain.test.js:196-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L198-L223)
 
 ## Conclusion
 The proposal workflow centers on an optimistic scoring model with a bounded challenge window. Oracles propose scores backed by evidence; the slashing committee can reject bad proposals; and anyone can finalize once the window closes. `proposeIfEmpty` enables backup operators to cover gaps safely using compare-and-swap semantics. Scorability and bonding checks ensure only accountable agents receive reputation, while maturity prevents instant spending of newly earned trust. Together, these mechanisms balance liveness, security, and economic accountability.

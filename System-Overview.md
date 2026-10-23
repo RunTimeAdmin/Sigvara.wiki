@@ -33,7 +33,7 @@ The high-level design answers three questions:
 
 **Section sources**
 - [architecture.md:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L8)
-- [0001-erc8004-as-identity-layer.md:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L1-L67)
+- [0001-erc8004-as-identity-layer.md:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md)
 
 ## Project Structure
 At a system level, Sigvara consists of:
@@ -73,9 +73,9 @@ CLIENTS --> REP
 
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
-- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
-- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L30-L43)
-- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L11-L33)
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
+- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
 
 **Section sources**
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
@@ -98,11 +98,11 @@ Key responsibilities:
 - The oracle network computes and proposes scores; the checker audits; the watcher escalates.
 
 **Section sources**
-- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L60)
-- [SigvaraIdentity.sol:20-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L20-L62)
-- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
-- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L30-L43)
-- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L11-L33)
+- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
+- [SigvaraIdentity.sol:20-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L64)
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
+- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
 
 ## Architecture Overview
 The signal flow starts with payment attestations and ends with a finalized, matured reputation score.
@@ -130,9 +130,9 @@ Stk->>Rep : "Slash → zero reputation"
 
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
-- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
-- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L431)
-- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L545-L591)
+- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L217-L289)
+- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
 
 ### Optimistic Scoring Model
 The scoring model is optimistic:
@@ -160,13 +160,13 @@ Live --> End
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:39-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L39-L78)
-- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L431)
-- [reputation-model.md:343-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L343-L360)
+- [SigvaraReputation.sol:39-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L31-L75)
+- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
+- [reputation-model.md:343-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L375)
 
 **Section sources**
-- [architecture.md:76-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L76-L90)
-- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L431)
+- [architecture.md:76-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L77-L93)
+- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
 
 ### Three-Process Architecture
 Sigvara intentionally runs three processes on separate hosts with different RPC providers:
@@ -187,12 +187,12 @@ WATCHER --> CHECKER
 ```
 
 **Diagram sources**
-- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L92-L125)
-- [oracle README.md:519-594](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L519-L594)
+- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
+- [oracle README.md:519-594](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L631-L716)
 
 **Section sources**
-- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L92-L125)
-- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L597-L646)
+- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
+- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
 
 ### Bonded Operator System
 When enabled, only admitted and bonded operators may propose scores. The operator bond registry tracks deposits, admission, unbonding, slashing, and active status. If an operator’s bond drops below the required amount, it is demoted out of the active set until it tops up and is re-admitted.
@@ -217,13 +217,13 @@ SigvaraReputation --> SigvaraOracleBond : "checks isActiveOperator"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:136-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L136-L261)
-- [SigvaraReputation.sol:511-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L511-L515)
+- [SigvaraOracleBond.sol:136-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L205-L378)
+- [SigvaraReputation.sol:511-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L604)
 
 **Section sources**
-- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L11-L33)
-- [SigvaraOracleBond.sol:136-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L136-L261)
-- [SigvaraReputation.sol:511-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L511-L515)
+- [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
+- [SigvaraOracleBond.sol:136-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L205-L378)
+- [SigvaraReputation.sol:511-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L604)
 
 ## Detailed Component Analysis
 
@@ -247,12 +247,12 @@ ORA --> REP["SigvaraReputation"]
 
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
-- [architecture.md:127-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L127-L135)
-- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L60)
+- [architecture.md:127-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L130-L138)
+- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 
 **Section sources**
-- [0001-erc8004-as-identity-layer.md:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L1-L67)
-- [architecture.md:127-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L127-L135)
+- [0001-erc8004-as-identity-layer.md:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md)
+- [architecture.md:127-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L130-L138)
 
 ### Signal Flow from Attestations to Scores
 The complete signal path is:
@@ -278,15 +278,15 @@ K["Slashing"] --> L["Zero Reputation"]
 ```
 
 **Diagram sources**
-- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
+- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L217-L289)
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L431)
-- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L545-L591)
+- [SigvaraReputation.sol:317-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
 
 **Section sources**
-- [architecture.md:42-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L90)
+- [architecture.md:42-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L93)
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L184-L246)
+- [oracle README.md:184-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L217-L289)
 
 ### Six-Factor Reputation Model
 The reputation score is deterministic and bounded between 0 and 100. The six factors are:
@@ -311,11 +311,11 @@ PR["Propagation ≤ 5"] --> SUM
 
 **Diagram sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [reputation-model.md:258-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L258-L303)
+- [reputation-model.md:258-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L266-L311)
 
 **Section sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [reputation-model.md:258-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L258-L303)
+- [reputation-model.md:258-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L266-L311)
 
 ### Maturity and Spendability
 A score is earned immediately upon finalization but becomes spendable over time. The matured score climbs toward the earned score at a fixed daily rate. Falls are immediate. Transfers restart maturity to prevent aged identities from becoming liquid commodities.
@@ -330,12 +330,12 @@ Transfer["Agent Transfer"] --> Reset["Restart Maturity Clock"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:573-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L573-L627)
-- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L222-L257)
+- [SigvaraReputation.sol:573-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L686-L752)
+- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L224-L265)
 
 **Section sources**
-- [SigvaraReputation.sol:573-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L573-L627)
-- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L222-L257)
+- [SigvaraReputation.sol:573-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L686-L752)
+- [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L224-L265)
 
 ### Slashing and Economic Finality
 Slashing is the mechanism that makes reputation meaningful:
@@ -358,12 +358,12 @@ Slashed --> [*]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L405-L591)
-- [reputation-model.md:306-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L306-L315)
+- [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L698)
+- [reputation-model.md:306-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L314-L323)
 
 **Section sources**
-- [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L405-L591)
-- [reputation-model.md:306-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L306-L315)
+- [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L698)
+- [reputation-model.md:306-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L314-L323)
 
 ## Dependency Analysis
 The system has clear dependency boundaries:
@@ -389,13 +389,13 @@ WAT["Watcher"] --> CHK
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L10-L20)
-- [SigvaraStaking.sol:11-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L11-L28)
+- [SigvaraReputation.sol:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L11-L12)
+- [SigvaraStaking.sol:11-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L12-L29)
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
 
 **Section sources**
-- [SigvaraReputation.sol:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L10-L20)
-- [SigvaraStaking.sol:11-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L11-L28)
+- [SigvaraReputation.sol:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L11-L12)
+- [SigvaraStaking.sol:11-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L12-L29)
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
 
 ## Performance Considerations
@@ -419,10 +419,10 @@ Operational recommendations:
 - Keep evidence endpoints reachable so third parties can audit scores without trusting the operator.
 
 **Section sources**
-- [oracle README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L71-L147)
-- [oracle README.md:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L492-L517)
-- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L597-L646)
-- [oracle README.md:700-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L700-L768)
+- [oracle README.md:71-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L86-L176)
+- [oracle README.md:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L586-L629)
+- [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
+- [oracle README.md:700-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L866-L934)
 
 ## Conclusion
 Sigvara’s system overview centers on a clean separation of concerns: ERC-8004 owns canonical identity and raw feedback, Sigvara computes a normalized reputation score, and staking/slashing gives that score economic meaning. The three-process oracle architecture isolates computation, auditing, and escalation across hosts and RPC providers. The optimistic scoring model balances liveness and security by allowing permissionless finalization while giving a committee a challenge window to reject bad proposals. The bonded operator system adds another layer of accountability for who may propose scores. Together, these choices make Sigvara auditable, slashable, and resilient against single-point failures.

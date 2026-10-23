@@ -56,12 +56,12 @@ REP --> CON
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
-- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L30-L43)
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
 
 **Section sources**
-- [README.md:70-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L123)
+- [README.md:70-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L161)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ## Core Components
@@ -78,8 +78,8 @@ Key responsibilities:
 - Evidence roots enable public verification of included payments.
 
 **Section sources**
-- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L23-L78)
-- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L30-L43)
+- [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraStaking.sol:30-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L44)
 - [reputation-model.md:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L19)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 
@@ -111,8 +111,8 @@ STK->>REP : zeroReputation(didHash) on slash
 
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
-- [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L450)
-- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L545-L591)
+- [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
 
 ## Detailed Component Analysis
 
@@ -137,15 +137,15 @@ Review --> |Yes| Deploy["Deploy oracle update + contract cap change"]
 ```
 
 **Diagram sources**
-- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L108-L155)
-- [SigvaraReputation.sol:98-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L98-L123)
-- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L367-L386)
+- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L110-L157)
+- [SigvaraReputation.sol:98-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L135)
+- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L427-L448)
 
 **Section sources**
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
-- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L108-L155)
-- [SigvaraReputation.sol:98-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L98-L123)
-- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L367-L386)
+- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L110-L157)
+- [SigvaraReputation.sol:98-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L135)
+- [SigvaraReputation.sol:367-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L427-L448)
 
 ### Creating Custom Evidence Sources
 Evidence intake has evolved from push-only attestations to pull-based payment scanning, improving convergence between operators.
@@ -201,12 +201,12 @@ ScoringModule --> ReputationContract : "proposes capped data"
 ```
 
 **Diagram sources**
-- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L108-L155)
-- [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L450)
+- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L110-L157)
+- [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
 **Section sources**
-- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L108-L155)
-- [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L450)
+- [scoring.js:108-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L110-L157)
+- [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
 ### Cross-Chain Considerations
 Cross-chain strategy centers on mirroring state via LayerZero while preserving trust assumptions:
@@ -227,7 +227,7 @@ ORASRC --> SRC
 ORADST --> DST
 ```
 **Section sources**
-- [README.md:631-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L631-L643)
+- [README.md:631-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L724-L737)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ### Governance and Upgrade Mechanisms
@@ -250,16 +250,16 @@ Script-->>Gov : Record live implementation
 ```
 
 **Diagram sources**
-- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
-- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L70-L95)
-- [SigvaraReputation.sol:669-670](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L669-L670)
-- [SigvaraStaking.sol:664-665](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L664-L665)
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
+- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
+- [SigvaraReputation.sol:669-670](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L806-L807)
+- [SigvaraStaking.sol:664-665](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L797-L798)
 
 **Section sources**
-- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L559-L578)
-- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
-- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L70-L95)
-- [Upgrade.s.sol:110-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L130)
+- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L641-L668)
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
+- [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
+- [Upgrade.s.sol:110-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L143)
 
 ### Proposal Processes and Slash Disputes
 Slash lifecycle includes initiation, suspension, challenge period, dispute, resolution, and execution:
@@ -280,14 +280,14 @@ Cancelled --> ActiveOrSuspended : reinstate if bonded
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L405-L443)
-- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L455-L506)
-- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L545-L591)
+- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
+- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L566)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
 
 **Section sources**
-- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L405-L443)
-- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L455-L506)
-- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L545-L591)
+- [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
+- [SigvaraStaking.sol:455-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L500-L566)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
 
 ### Upgrade Safety Protocols
 Upgrade safety emphasizes dependency ordering and storage layout stability:
@@ -305,14 +305,14 @@ Verify --> Record["Record live implementation"]
 ```
 
 **Diagram sources**
-- [Upgrade.s.sol:97-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L97-L130)
-- [Upgrade.s.sol:143-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L143-L152)
-- [SigvaraReputation.sol:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L270-L311)
+- [Upgrade.s.sol:97-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L143)
+- [Upgrade.s.sol:143-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L176-L185)
+- [SigvaraReputation.sol:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L316-L363)
 
 **Section sources**
-- [Upgrade.s.sol:97-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L97-L130)
-- [Upgrade.s.sol:143-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L143-L152)
-- [SigvaraReputation.sol:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L270-L311)
+- [Upgrade.s.sol:97-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L143)
+- [Upgrade.s.sol:143-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L176-L185)
+- [SigvaraReputation.sol:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L316-L363)
 
 ### Advanced Security Topics
 Security posture includes:
@@ -327,10 +327,10 @@ Key mitigations:
 - Timelock or Safe for admin and upgrade roles on mainnet.
 
 **Section sources**
-- [README.md:509-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L509-L557)
-- [SECURITY.md:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md#L1-L24)
-- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L528)
-- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L545-L591)
+- [README.md:509-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L639)
+- [SECURITY.md:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
+- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
+- [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
 
 ### Architectural Decision Records
 Design rationale and trade-offs are captured in ADRs:
@@ -344,11 +344,11 @@ ADR3["ADR 0003<br/>Pull-Based Evidence"] --> ORA["Oracle Convergence"]
 ```
 
 **Diagram sources**
-- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L60)
+- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 - [0003-evidence-intake.md:52-89](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L89)
 
 **Section sources**
-- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L60)
+- [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 - [0003-evidence-intake.md:52-89](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L89)
 
 ## Dependency Analysis
@@ -366,14 +366,14 @@ ORA["Oracle Scoring"] --> REP
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L528)
-- [SigvaraStaking.sol:220-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L220-L226)
-- [SigvaraStaking.sol:581-583](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L581-L583)
+- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
+- [SigvaraStaking.sol:220-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L249-L255)
+- [SigvaraStaking.sol:581-583](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L688-L690)
 
 **Section sources**
-- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L528)
-- [SigvaraStaking.sol:220-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L220-L226)
-- [SigvaraStaking.sol:581-583](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L581-L583)
+- [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
+- [SigvaraStaking.sol:220-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L249-L255)
+- [SigvaraStaking.sol:581-583](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L688-L690)
 
 ## Performance Considerations
 Optimization techniques:
@@ -388,9 +388,9 @@ Recommendations:
 - Use Merkle proofs for evidence verification to keep on-chain verification cheap.
 
 **Section sources**
-- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L92-L125)
-- [reputation-model.md:343-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L343-L401)
-- [scoring.js:114-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L114-L127)
+- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
+- [reputation-model.md:343-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L418)
+- [scoring.js:114-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L116-L129)
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -405,9 +405,9 @@ Operational steps:
 - Monitor slash disputes and ensure committee resolution within deadlines.
 
 **Section sources**
-- [README.md:42-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L42-L50)
-- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L92-L125)
-- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
+- [README.md:42-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L74)
+- [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
+- [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
 ## Conclusion
 Sigvara’s advanced topics center on deterministic scoring, robust evidence intake, secure governance and upgrades, and resilient multi-chain operations. Contributors should prioritize determinism, evidence verifiability, and careful dependency management when extending the system. Operators should enforce timelocked governance, run checker-mode recomputation, and maintain clear audit trails for upgrades and slash disputes.

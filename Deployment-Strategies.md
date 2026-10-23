@@ -72,20 +72,20 @@ DT --> D
 ```
 
 **Diagram sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L30)
-- [script/Deploy.s.sol:1-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L1-L213)
-- [script/DeployOracleBond.s.sol:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L1-L128)
-- [script/DeployEpochFees.s.sol:1-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L1-L69)
-- [script/Upgrade.s.sol:1-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L1-L184)
-- [script/SplitAuthority.s.sol:1-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L1-L455)
-- [src/SigvaraIdentity.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L1-L200)
-- [src/SigvaraReputation.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L200)
-- [src/SigvaraStaking.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L1-L200)
-- [docs/deploy-testnet.md:1-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L1-L208)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [script/Deploy.s.sol:1-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
+- [script/DeployOracleBond.s.sol:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol)
+- [script/DeployEpochFees.s.sol:1-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol)
+- [script/Upgrade.s.sol:1-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol)
+- [script/SplitAuthority.s.sol:1-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol)
+- [src/SigvaraIdentity.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L1-L211)
+- [src/SigvaraReputation.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L221)
+- [src/SigvaraStaking.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L1-L212)
+- [docs/deploy-testnet.md:1-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 
 **Section sources**
-- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L30)
-- [docs/deploy-testnet.md:1-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L1-L208)
+- [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [docs/deploy-testnet.md:1-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 
 ## Core Components
 - Deploy.s.sol: Deploys SVR token (or reuses an existing one), then deploys UUPS proxies for Identity, Reputation, and Staking; wires roles; logs parameters; writes `deployments/{chainId}.json` only on broadcast.
@@ -97,11 +97,11 @@ DT --> D
 Key environment variables include DEPLOYER_PRIVATE_KEY, SVR_ADDRESS, ORACLE_ADDRESS, COMMITTEE_ADDRESS, MINIMUM_STAKE, CHALLENGE_PERIOD, SCORE_CHALLENGE_WINDOW, UNBONDING_PERIOD, MATURITY_RATE_PER_DAY, SLASHER_ADDRESS, SLASH_BENEFICIARY, ORACLE_BOND_AMOUNT, ORACLE_UNBONDING, EPOCH_FEE, REWARD_POOL, IDENTITY_ADDRESS, PROXY, INIT_CALLDATA, SAFE, TIMELOCK, TIMELOCK_MIN_DELAY, and CONFIRM.
 
 **Section sources**
-- [script/Deploy.s.sol:12-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L12-L149)
-- [script/DeployOracleBond.s.sol:9-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L9-L78)
-- [script/DeployEpochFees.s.sol:9-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L9-L67)
-- [script/Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
-- [script/SplitAuthority.s.sol:7-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L7-L80)
+- [script/Deploy.s.sol:12-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L211)
+- [script/DeployOracleBond.s.sol:9-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L9-L112)
+- [script/DeployEpochFees.s.sol:9-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L9-L181)
+- [script/Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
+- [script/SplitAuthority.s.sol:7-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L7-L99)
 
 ## Architecture Overview
 The protocol deploys three core registries behind UUPS proxies:
@@ -155,13 +155,13 @@ COM --> |SLASHER_ROLE| P_OB
 ```
 
 **Diagram sources**
-- [script/Deploy.s.sol:77-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L77-L121)
-- [script/DeployOracleBond.s.sol:50-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L50-L77)
-- [script/DeployEpochFees.s.sol:40-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L40-L67)
-- [script/SplitAuthority.s.sol:19-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L19-L22)
-- [src/SigvaraIdentity.sol:35-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L35-L40)
-- [src/SigvaraReputation.sol:84-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L84-L95)
-- [src/SigvaraStaking.sol:56-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L56-L62)
+- [script/Deploy.s.sol:77-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L130-L179)
+- [script/DeployOracleBond.s.sol:50-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L81-L111)
+- [script/DeployEpochFees.s.sol:40-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L82-L181)
+- [script/SplitAuthority.s.sol:19-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L20-L24)
+- [src/SigvaraIdentity.sol:35-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L37-L42)
+- [src/SigvaraReputation.sol:84-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L81-L92)
+- [src/SigvaraStaking.sol:56-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L58-L64)
 
 ## Detailed Component Analysis
 
@@ -186,14 +186,14 @@ UpdateFrontend --> End(["Done"])
 ```
 
 **Diagram sources**
-- [foundry.toml:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L22-L30)
-- [docs/deploy-testnet.md:27-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L27-L137)
-- [script/Deploy.s.sol:17-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L17-L39)
+- [foundry.toml:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [docs/deploy-testnet.md:27-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L27-L149)
+- [script/Deploy.s.sol:17-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L18-L59)
 
 **Section sources**
-- [foundry.toml:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L22-L30)
-- [docs/deploy-testnet.md:1-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L1-L208)
-- [script/Deploy.s.sol:17-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L17-L39)
+- [foundry.toml:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [docs/deploy-testnet.md:1-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
+- [script/Deploy.s.sol:17-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L18-L59)
 
 ### Proxy Upgrade Procedures with SplitAuthority
 - Upgrade.s.sol deploys a fresh implementation for a chosen target, calls upgradeToAndCall on the proxy, verifies the ERC1967 implementation slot changed, and optionally executes init calldata atomically.
@@ -221,9 +221,9 @@ end
 ```
 
 **Diagram sources**
-- [script/Upgrade.s.sol:60-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L60-L95)
-- [script/Upgrade.s.sol:110-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L135)
-- [script/Upgrade.s.sol:143-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L143-L176)
+- [script/Upgrade.s.sol:60-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L71-L108)
+- [script/Upgrade.s.sol:110-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
+- [script/Upgrade.s.sol:143-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L176-L209)
 
 ```mermaid
 stateDiagram-v2
@@ -236,22 +236,22 @@ Renounce --> [*]
 ```
 
 **Diagram sources**
-- [script/SplitAuthority.s.sol:110-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L110-L120)
-- [script/SplitAuthority.s.sol:210-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L210-L230)
-- [script/SplitAuthority.s.sol:238-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L238-L256)
-- [script/SplitAuthority.s.sol:269-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L269-L298)
-- [script/SplitAuthority.s.sol:320-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L320-L364)
+- [script/SplitAuthority.s.sol:110-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L135-L145)
+- [script/SplitAuthority.s.sol:210-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L237-L258)
+- [script/SplitAuthority.s.sol:238-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L264-L296)
+- [script/SplitAuthority.s.sol:269-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L313-L346)
+- [script/SplitAuthority.s.sol:320-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L371-L421)
 
 **Section sources**
-- [script/Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L59)
-- [script/Upgrade.s.sol:60-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L60-L95)
-- [script/Upgrade.s.sol:110-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L176)
-- [script/SplitAuthority.s.sol:7-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L7-L80)
-- [script/SplitAuthority.s.sol:110-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L110-L120)
-- [script/SplitAuthority.s.sol:210-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L210-L230)
-- [script/SplitAuthority.s.sol:238-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L238-L256)
-- [script/SplitAuthority.s.sol:269-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L269-L298)
-- [script/SplitAuthority.s.sol:320-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L320-L364)
+- [script/Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
+- [script/Upgrade.s.sol:60-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L71-L108)
+- [script/Upgrade.s.sol:110-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L209)
+- [script/SplitAuthority.s.sol:7-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L7-L99)
+- [script/SplitAuthority.s.sol:110-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L135-L145)
+- [script/SplitAuthority.s.sol:210-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L237-L258)
+- [script/SplitAuthority.s.sol:238-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L264-L296)
+- [script/SplitAuthority.s.sol:269-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L313-L346)
+- [script/SplitAuthority.s.sol:320-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L371-L421)
 
 ### Migration Strategies
 - Use Deploy.s.sol for initial registry deployment and role wiring.
@@ -268,16 +268,16 @@ D --> E["Governed Upgrades"]
 ```
 
 **Diagram sources**
-- [script/Deploy.s.sol:77-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L77-L149)
-- [script/DeployOracleBond.s.sol:101-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L101-L121)
-- [script/DeployEpochFees.s.sol:9-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L9-L28)
-- [script/SplitAuthority.s.sol:19-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L19-L22)
+- [script/Deploy.s.sol:77-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L130-L211)
+- [script/DeployOracleBond.s.sol:101-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L174-L197)
+- [script/DeployEpochFees.s.sol:9-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L9-L52)
+- [script/SplitAuthority.s.sol:19-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L20-L24)
 
 **Section sources**
-- [script/Deploy.s.sol:77-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L77-L149)
-- [script/DeployOracleBond.s.sol:101-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L101-L121)
-- [script/DeployEpochFees.s.sol:9-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L9-L28)
-- [script/SplitAuthority.s.sol:19-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L19-L22)
+- [script/Deploy.s.sol:77-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L130-L211)
+- [script/DeployOracleBond.s.sol:101-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L174-L197)
+- [script/DeployEpochFees.s.sol:9-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L9-L52)
+- [script/SplitAuthority.s.sol:19-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L20-L24)
 
 ### Deployment Best Practices by Environment
 - Development:
@@ -294,10 +294,10 @@ D --> E["Governed Upgrades"]
   - Record and verify implementation addresses post-upgrade using the repository’s recording utility referenced by Upgrade.s.sol.
 
 **Section sources**
-- [docs/deploy-testnet.md:27-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L27-L137)
-- [script/Deploy.s.sol:151-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L151-L169)
-- [script/SplitAuthority.s.sol:19-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L19-L22)
-- [script/Upgrade.s.sol:50-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L50-L58)
+- [docs/deploy-testnet.md:27-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L27-L149)
+- [script/Deploy.s.sol:151-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L213-L231)
+- [script/SplitAuthority.s.sol:19-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L20-L24)
+- [script/Upgrade.s.sol:50-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L61-L69)
 
 ### Step-by-Step Guides for Deploying All Contracts
 - Prerequisites:
@@ -319,10 +319,10 @@ D --> E["Governed Upgrades"]
   - Confirm oracle and committee roles where applicable.
 
 **Section sources**
-- [docs/deploy-testnet.md:47-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L47-L137)
-- [script/Deploy.s.sol:62-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L62-L149)
-- [script/DeployOracleBond.s.sol:38-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L38-L77)
-- [script/DeployEpochFees.s.sol:30-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L30-L67)
+- [docs/deploy-testnet.md:47-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L47-L149)
+- [script/Deploy.s.sol:62-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L110-L211)
+- [script/DeployOracleBond.s.sol:38-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L65-L111)
+- [script/DeployEpochFees.s.sol:30-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L63-L181)
 
 ### Verifying Source Code
 - The repository configures OpenZeppelin remappings and optimizer settings in foundry.toml.
@@ -330,9 +330,9 @@ D --> E["Governed Upgrades"]
 - After deployment, use cast call to verify key parameters and roles on-chain as documented in the testnet runbook.
 
 **Section sources**
-- [foundry.toml:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L14)
-- [foundry.toml:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L22-L30)
-- [docs/deploy-testnet.md:113-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L113-L131)
+- [foundry.toml:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L17)
+- [foundry.toml:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
+- [docs/deploy-testnet.md:113-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L116-L134)
 
 ### Setting Up Governance Parameters
 - Initial parameters:
@@ -354,11 +354,11 @@ D --> E["Governed Upgrades"]
   - REWARD_POOL: validator/oracle reward destination.
 
 **Section sources**
-- [script/Deploy.s.sol:41-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L41-L56)
-- [script/Deploy.s.sol:66-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L66-L72)
-- [script/DeployOracleBond.s.sol:32-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L32-L34)
-- [script/DeployOracleBond.s.sol:42-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L42-L46)
-- [script/DeployEpochFees.s.sol:34-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L34-L38)
+- [script/Deploy.s.sol:41-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L61-L76)
+- [script/Deploy.s.sol:66-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L114-L120)
+- [script/DeployOracleBond.s.sol:32-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L41-L43)
+- [script/DeployOracleBond.s.sol:42-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L69-L73)
+- [script/DeployEpochFees.s.sol:34-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L71-L75)
 
 ### Gas Optimization During Deployment
 - foundry.toml enables optimizer with 200 runs and solc version 0.8.24.
@@ -368,8 +368,8 @@ D --> E["Governed Upgrades"]
 
 **Section sources**
 - [foundry.toml:10-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L10-L12)
-- [foundry.toml:22-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L22-L26)
-- [script/Deploy.s.sol:171-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L171-L178)
+- [foundry.toml:22-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L25-L29)
+- [script/Deploy.s.sol:171-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L320-L330)
 
 ### Transaction Monitoring
 - Use cast balance to confirm deployer funding.
@@ -379,8 +379,8 @@ D --> E["Governed Upgrades"]
 
 **Section sources**
 - [docs/deploy-testnet.md:47-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L47-L56)
-- [docs/deploy-testnet.md:106-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L106-L111)
-- [script/Upgrade.s.sol:78-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L78-L95)
+- [docs/deploy-testnet.md:106-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L109-L114)
+- [script/Upgrade.s.sol:78-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L91-L108)
 
 ### Rollback Procedures
 - There is no automatic rollback; upgrades replace the implementation address. If an upgrade breaks functionality:
@@ -390,8 +390,8 @@ D --> E["Governed Upgrades"]
 - Always validate storage layout compatibility before upgrading; the repository emphasizes slot-pinning tests and fork rehearsals.
 
 **Section sources**
-- [script/Upgrade.s.sol:46-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L46-L48)
-- [script/SplitAuthority.s.sol:320-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L320-L364)
+- [script/Upgrade.s.sol:46-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L57-L59)
+- [script/SplitAuthority.s.sol:320-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L371-L421)
 
 ## Dependency Analysis
 The deployment scripts establish explicit dependencies:
@@ -411,14 +411,14 @@ OB["SigvaraOracleBond"] --> SVR
 ```
 
 **Diagram sources**
-- [script/Deploy.s.sol:97-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L97-L121)
-- [script/DeployEpochFees.s.sol:40-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L40-L67)
-- [script/DeployOracleBond.s.sol:50-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L50-L77)
+- [script/Deploy.s.sol:97-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L150-L179)
+- [script/DeployEpochFees.s.sol:40-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L82-L181)
+- [script/DeployOracleBond.s.sol:50-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L81-L111)
 
 **Section sources**
-- [script/Deploy.s.sol:97-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L97-L121)
-- [script/DeployEpochFees.s.sol:40-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L40-L67)
-- [script/DeployOracleBond.s.sol:50-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L50-L77)
+- [script/Deploy.s.sol:97-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L150-L179)
+- [script/DeployEpochFees.s.sol:40-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L82-L181)
+- [script/DeployOracleBond.s.sol:50-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L81-L111)
 
 ## Performance Considerations
 - Optimizer enabled with 200 runs reduces bytecode size and runtime costs.
@@ -442,12 +442,12 @@ Common issues and resolutions:
   - Update frontend constants and docs after deployment; verify asset cache busting and CDN cache clearing.
 
 **Section sources**
-- [script/Deploy.s.sol:151-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L151-L169)
-- [foundry.toml:22-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L22-L26)
-- [script/Deploy.s.sol:195-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L195-L211)
-- [script/Upgrade.s.sol:110-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L135)
-- [script/SplitAuthority.s.sol:395-404](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L395-L404)
-- [docs/deploy-testnet.md:154-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L154-L208)
+- [script/Deploy.s.sol:151-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L213-L231)
+- [foundry.toml:22-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L25-L29)
+- [script/Deploy.s.sol:195-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L360-L378)
+- [script/Upgrade.s.sol:110-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
+- [script/SplitAuthority.s.sol:395-404](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L452-L461)
+- [docs/deploy-testnet.md:154-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 
 ## Conclusion
 The Sigvara deployment strategy centers on deterministic Foundry scripts, UUPS proxies, and careful role management. Testnet deployment follows a clear simulation-to-broadcast workflow with verification and oracle integration. Mainnet requires strict role separation and governance through Safe and TimelockController. Upgrades are guarded by dependency checks and ERC1967 slot verification, while SplitAuthority ensures irreversible authority transfer only after on-chain proof of Safe and Timelock readiness. Following the documented best practices, environment configurations, and troubleshooting steps will help ensure reliable and secure deployments across environments.
@@ -478,8 +478,8 @@ The Sigvara deployment strategy centers on deterministic Foundry scripts, UUPS p
 - CONFIRM: Must be yes-drop-the-deployer for renounce phase.
 
 **Section sources**
-- [script/Deploy.s.sol:24-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L24-L39)
-- [script/DeployOracleBond.s.sol:19-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L19-L27)
-- [script/DeployEpochFees.s.sol:20-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L20-L28)
-- [script/Upgrade.s.sol:27-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L27-L44)
-- [script/SplitAuthority.s.sol:68-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L68-L76)
+- [script/Deploy.s.sol:24-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L36-L59)
+- [script/DeployOracleBond.s.sol:19-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L22-L36)
+- [script/DeployEpochFees.s.sol:20-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L27-L52)
+- [script/Upgrade.s.sol:27-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L27-L55)
+- [script/SplitAuthority.s.sol:68-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L86-L94)

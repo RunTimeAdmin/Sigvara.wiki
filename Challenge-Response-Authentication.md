@@ -2,10 +2,10 @@
 
 <cite>
 **Referenced Files in This Document**
-- [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts)
-- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts)
-- [challenge.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/challenge.test.ts)
-- [quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md)
+- [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [challenge.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
+- [quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md)
 </cite>
 
 ## Table of Contents
@@ -44,16 +44,16 @@ D --> B
 ```
 
 **Diagram sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L168)
-- [challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/challenge.test.ts#L1-L175)
-- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L140-L169)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
+- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
 
 **Section sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L168)
-- [challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/challenge.test.ts#L1-L175)
-- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L140-L169)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
+- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
 
 ## Core Components
 - SigvaraAgent: Provides a high-level interface for agents to issue challenges and sign challenge payloads. It encapsulates key management, DID derivation, and default TTL configuration.
@@ -66,8 +66,8 @@ Key responsibilities:
 - Enforce expiration and reject malformed or unparseable payloads.
 
 **Section sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L168)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 
 ## Architecture Overview
 The authentication flow is a standard challenge-response protocol between two agents:
@@ -93,9 +93,9 @@ Note over V,P : Audience binding prevents relay attacks
 ```
 
 **Diagram sources**
-- [agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L68-L81)
-- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L43-L87)
-- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L140-L169)
+- [agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
+- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
+- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
 
 ## Detailed Component Analysis
 
@@ -130,11 +130,11 @@ ComputeExpiry --> ReturnChallenge["Return Challenge object"]
 ```
 
 **Diagram sources**
-- [challenge.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L43-L68)
+- [challenge.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L74)
 
 **Section sources**
-- [challenge.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L43-L68)
-- [challenge.test.ts:15-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/challenge.test.ts#L15-L36)
+- [challenge.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L74)
+- [challenge.test.ts:15-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L16-L37)
 
 ### Signing Challenges
 Agents sign challenge payloads using their Ed25519 private keys. The resulting signature is base58-encoded for transport.
@@ -157,11 +157,11 @@ Base58Encode --> ReturnSignature["Return base58-encoded signature"]
 ```
 
 **Diagram sources**
-- [challenge.ts:70-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L70-L75)
+- [challenge.ts:70-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L76-L81)
 
 **Section sources**
-- [challenge.ts:70-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L70-L75)
-- [challenge.test.ts:52-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/challenge.test.ts#L52-L81)
+- [challenge.ts:70-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L76-L81)
+- [challenge.test.ts:52-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L53-L82)
 
 ### Signature Verification and Payload Parsing
 Verification decodes the base58 signature, validates length, and checks it against the payload and public key. Payload parsing supports both legacy v1 and current v2 formats, ensuring backward compatibility while enforcing strict structure for v2.
@@ -193,11 +193,11 @@ ParseV1 --> ValidateLegacy["Validate legacy fields"]
 ```
 
 **Diagram sources**
-- [challenge.ts:77-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L77-L136)
+- [challenge.ts:77-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L83-L142)
 
 **Section sources**
-- [challenge.ts:77-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L77-L136)
-- [challenge.test.ts:38-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/challenge.test.ts#L38-L50)
+- [challenge.ts:77-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L83-L142)
+- [challenge.test.ts:38-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L39-L51)
 
 ### Expiration and Replay Prevention
 Challenges include a timestamp and TTL. Expired or malformed payloads are treated conservatively as expired to avoid false positives.
@@ -225,11 +225,11 @@ Expired --> |No| ReturnFalse["Return false"]
 ```
 
 **Diagram sources**
-- [challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L138-L149)
+- [challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
 
 **Section sources**
-- [challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L138-L149)
-- [challenge.test.ts:83-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/challenge.test.ts#L83-L98)
+- [challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
+- [challenge.test.ts:83-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L84-L107)
 
 ### Agent API: issueChallenge() and signChallenge()
 The agent class wraps challenge functionality:
@@ -259,12 +259,12 @@ SigvaraAgent --> ChallengeModule : "uses"
 ```
 
 **Diagram sources**
-- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L7-L82)
-- [challenge.ts:43-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L43-L149)
+- [agent.ts:7-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [challenge.ts:43-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L165)
 
 **Section sources**
-- [agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L68-L81)
-- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L43-L87)
+- [agent.ts:68-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
+- [challenge.ts:43-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
 
 ### Bidirectional Authentication Flows
 Two agents can authenticate each other by exchanging challenges and signatures:
@@ -290,10 +290,10 @@ B->>B : Verify A's signature + optional reputation check
 ```
 
 **Diagram sources**
-- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L140-L169)
+- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
 
 **Section sources**
-- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L140-L169)
+- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
 
 ## Dependency Analysis
 The challenge-response system has clear dependencies:
@@ -312,16 +312,16 @@ Docs --> Challenge
 ```
 
 **Diagram sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L168)
-- [challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/challenge.test.ts#L1-L175)
-- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L140-L169)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
+- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
 
 **Section sources**
-- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/agent.ts#L1-L83)
-- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L1-L168)
-- [challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/challenge.test.ts#L1-L175)
-- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/docs/quickstart.md#L140-L169)
+- [agent.ts:1-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
+- [challenge.ts:1-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
+- [challenge.test.ts:1-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
+- [quickstart.md:140-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
 
 ## Performance Considerations
 - Challenge generation is lightweight: random nonce creation, timestamp capture, and string assembly.
@@ -342,10 +342,10 @@ Error handling patterns:
 - Treating unparseable payloads as expired to err on the side of caution.
 
 **Section sources**
-- [challenge.ts:48-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L48-L56)
-- [challenge.ts:77-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L77-L87)
-- [challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/src/challenge.ts#L138-L149)
-- [challenge.test.ts:100-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara-main/packages/sdk/test/challenge.test.ts#L100-L175)
+- [challenge.ts:48-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L54-L62)
+- [challenge.ts:77-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L83-L93)
+- [challenge.ts:138-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
+- [challenge.test.ts:100-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
 
 ## Conclusion
 Sigvara’s challenge-response authentication provides a robust, decentralized method for peer-to-peer agent identity verification. By combining time-bound challenges, Ed25519 signatures, and dual-binding of prover and audience identities, it mitigates replay and relay attacks while enabling efficient real-time authentication flows. Proper implementation of TTL, nonce management, and audience validation ensures strong security guarantees. Integration patterns demonstrated in the quickstart guide show how agents can mutually authenticate without relying on a central authority.
