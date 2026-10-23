@@ -49,7 +49,7 @@ Test --> Helpers["test/helpers/RegistrationHelper.sol"]
 Test --> UnitTests["Unit Tests<br/>SigvaraStaking.t.sol<br/>SigvaraIdentity.t.sol"]
 Test --> IntegrationTests["Integration / E2E<br/>E2E.t.sol"]
 Test --> InvariantTests["Invariant Tests<br/>StakingInvariant.t.sol"]
-Test --> EdgeCases["Edge Cases<br/>FeeOnTransfer.t.sol<br/>DisputeFreeze.t.sol<br/>SecurityFixes.t.sol"]
+Test --> EdgeCases["Edge Cases<br/>FeeOnTransfer.t.sol<br/>DisputeFreeze.t.sol<br/>SecurityFixes.t.sol<br/>ReporterAuthority.t.sol<br/>UnbondingSnapshot.t.sol<br/>RejectedEvidence.t.sol"]
 ```
 
 **Diagram sources**
@@ -79,6 +79,7 @@ Key responsibilities:
 - StakingInvariant.t.sol drives randomized call sequences via a handler and asserts global invariants like custody conservation and collateralization.
 - FeeOnTransfer.t.sol ensures accounting correctness when the token charges a transfer fee.
 - DisputeFreeze.t.sol and SecurityFixes.t.sol pin regression paths for critical fixes.
+- ReporterAuthority.t.sol, UnbondingSnapshot.t.sol and RejectedEvidence.t.sol cover three staking changes: a slash is executed only while its reporter is on the committee, a withdrawal's claim time is fixed when it is queued, and evidence the admin rejected is refused for that agent. Each pins its behaviour with tests that fail when the change is removed.
 
 **Section sources**
 - [RegistrationHelper.sol:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
@@ -267,6 +268,7 @@ DisputeFreeze.t.sol and SecurityFixes.t.sol pin regression paths:
 - Expired disputes release the bond.
 - Cancelled slashes clear abandoned proposals.
 - Security fixes include slash guard validations, period floors, deposit validation for unregistered DIDs, zero-bond clearing, and faucet cooldown behavior.
+- Three later files each pin one staking change. ReporterAuthority.t.sol: a revoked reporter's proposal cannot be executed, yet a current member can cancel it and anyone can lapse it. UnbondingSnapshot.t.sol: lowering or raising `unbondingPeriod` leaves a queued exit where it was, with a fuzz test over any new period and any wait. RejectedEvidence.t.sol: a veto or a ruling for the agent blocks the same evidence, while a committee cancel, a lapse and an expired dispute do not.
 
 **Section sources**
 - [DisputeFreeze.t.sol:1-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L1-L202)

@@ -179,8 +179,8 @@ Minimum stake enforcement:
 - Full exit requires the agent to be Suspended first.
 
 Unbonding mechanics:
-- Sets unbondingAmount and unbondingAt.
-- Emits WithdrawalInitiated with claimableAt = current timestamp + unbondingPeriod.
+- Sets unbondingAmount and unbondingAt, and records the claim time in unbondingClaimableAt.
+- Emits WithdrawalInitiated with claimableAt = current timestamp + unbondingPeriod. That time is fixed here: a later change to unbondingPeriod moves only withdrawals queued after it.
 
 Edge cases:
 - Cannot withdraw more than held; returns InsufficientStake with context.
@@ -234,10 +234,10 @@ Preconditions:
 - There must be a queued withdrawal.
 - Caller must be the operator.
 - Slash must not be Pending or Disputed.
-- Current block timestamp must be at or after claimableAt.
+- Current block timestamp must be at or after the claimableAt fixed when the withdrawal was queued. A withdrawal queued before the unbondingClaimableAt field existed has none and uses its queue time plus the period in force at claim.
 
 Transfer logic:
-- Clears unbondingAmount and unbondingAt.
+- Clears unbondingAmount, unbondingAt and the fixed claim time.
 - Transfers the recorded amount to the operator.
 - Emits WithdrawalClaimed.
 
@@ -426,7 +426,7 @@ Common errors and causes:
 
 Operational tips:
 - Always approve the staking contract for the desired amount before depositing.
-- Use getPendingWithdrawal to check claimableAt before attempting to claim.
+- Use getPendingWithdrawal to check claimableAt before attempting to claim. It reports the time fixed when the withdrawal was queued.
 - If you need to fully exit, suspend the agent first, then queue the full stake.
 - Be aware that slash proposals freeze stake activity; resolve or wait for expiration before withdrawing or claiming.
 

@@ -26,7 +26,7 @@
 ## Introduction
 This document explains the slashing lifecycle and dispute resolution system implemented by the staking contract. It covers how a committee member initiates a slash, how the challenge period protects operators, how an operator disputes and freezes stake, how the admin rules on disputes and can veto a slash, how timeouts and lapses are handled, and how undisputed slashes are executed with token distribution. It also documents the SlashState state machine, security considerations around stake freezing, and complete workflow examples from initiation through execution or cancellation.
 
-This page describes the contract on `main`. The Arc testnet proxies still run the September 2026 implementation, where the committee rules on disputes and there is no veto, no lapse of an unexecuted proposal and no re-file cooldown. `test/SlashDrillFork.t.sol` rehearses that deployed behaviour.
+This page describes the contract on `main`. The Arc testnet proxies still run the September 2026 implementation, where the committee rules on disputes and there is no veto, no lapse of an unexecuted proposal and no re-file cooldown. It also lacks three later changes: `executeSlash` does not check that the reporter is still on the committee, a queued withdrawal's claim time is read from the live `unbondingPeriod`, and evidence the admin rejected can be filed again. `test/SlashDrillFork.t.sol` rehearses that deployed behaviour.
 
 ## Project Structure
 The slashing logic is centralized in the staking contract and interacts with identity and reputation contracts. Tests and documentation provide end-to-end workflows and regression coverage for dispute-related edge cases.
@@ -53,13 +53,14 @@ Token["SVR Token (ERC20)"] <--> Staking
 - Slash proposal state machine: `SlashState` enum with None, Pending, Executed, Cancelled, Disputed.
 - Slash proposal storage: reporter, victim, timestamps, evidence hash, challenge deadline snapshot, and dispute timestamp.
 - Stake accounting: active stake plus queued withdrawal amount are both slashable.
-- Who does what: the committee files and cancels; the admin rules on disputes and can veto; anyone can execute, expire a dispute, or lapse an unexecuted proposal.
+- Who does what: the committee files and cancels; the admin rules on disputes and can veto; anyone can execute (while the reporter is still on the committee), expire a dispute, or lapse an unexecuted proposal.
 - Time windows:
   - Challenge period: minimum 3 days, maximum 30 days; default 7 days.
   - Unbonding period: minimum 1 day, maximum 90 days; default 21 days.
   - Dispute resolution period: 14 days, the admin's window to rule before anyone may expire the dispute.
   - Execution period: 14 days after the challenge deadline, after which anyone may lapse a `Pending` proposal that nobody executed.
   - Re-file cooldown: one challenge period after any dropped proposal against the agent.
+  - Rejected evidence: evidence the admin vetoed or ruled against is refused for that agent from then on (`EvidenceAlreadyRejected`).
 - Settlement: 50% burn to `0xdead`, 25% credited to victim, 25% credited to reporter. Proceeds are claimable rather than pushed.
 
 **Section sources**
@@ -99,7 +100,7 @@ A->>S : resolveDispute(didHash, false)
 S->>S : _dropProposal()
 S->>I : clearSlashSuspension or restore Active
 end
-Note over S : Anyone may call executeSlash after challenge window closes
+Note over S : Anyone may call executeSlash after challenge window closes<br/>while the reporter still holds the committee role
 ```
 
 **Diagram sources**
@@ -123,6 +124,7 @@ Key validations and behaviors:
 - Slashable balance includes both active stake and queued withdrawal; if total is zero, revert.
 - Prevents re-filing while a Pending or Disputed proposal exists.
 - Refuses to file again until one challenge period has passed since the last dropped proposal against the agent (`SlashCooldownActive`).
+- Refuses evidence the admin has already vetoed or ruled against for the agent (`EvidenceAlreadyRejected`), checked after the cooldown.
 - Writes proposal state before external calls (CEI pattern).
 - Stores evidence hash for auditability.
 - Snapshots `challengeDeadline = block.timestamp + challengePeriod` so later admin changes do not move an in-flight window.
@@ -135,6 +137,7 @@ Security notes:
 - The victim/reporter split prevents one committee signature from becoming a 50% self-payment.
 - Checking total slashable stake blocks escape attempts using queued withdrawals.
 - The re-file cooldown stops a file, cancel and file-again loop that would keep the agent suspended and its stake frozen for good. It leaves the operator a window to act, and a withdrawal queued in that window stays slashable.
+- Rejected evidence is remembered per agent (`evidenceRejected`), so the committee cannot file the same package every period. It is a speed bump and not a wall, because the committee chooses the evidence bytes. A proposal the committee cancelled, one that lapsed, and a dispute that expired unruled are not recorded, since none was ruled against.
 
 **Section sources**
 - [SigvaraStaking.sol:435-488](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L488)
@@ -147,7 +150,7 @@ Purpose:
 Mechanism:
 - A challenge period begins when a slash is initiated.
 - During this window, the agent is Suspended and its stake is frozen.
-- After the window expires without a dispute, anyone may call `executeSlash`. Once 14 days have passed since the deadline, anyone may instead lapse the proposal with `expireSlash`.
+- After the window expires without a dispute, anyone may call `executeSlash`, as long as the reporter still holds `SLASHING_COMMITTEE_ROLE`. Once 14 days have passed since the deadline, anyone may instead lapse the proposal with `expireSlash`.
 - Admin can change the global challenge period, but each proposal snapshots its own deadline at initiation.
 
 Constraints:
@@ -237,6 +240,7 @@ Purpose:
 Behavior:
 - Permissionless: anyone may call it once the challenge window is closed. It stays open until someone lapses the proposal with `expireSlash`, which is possible 14 days after the deadline.
 - Validates that the proposal is still Pending and that the challenge deadline has passed.
+- Refuses with `ReporterNotAuthorized` if the reporter no longer holds `SLASHING_COMMITTEE_ROLE`, checked after the window. Revoking a compromised member therefore defuses the proposals it filed that nobody had executed: any current member can `cancelSlash` them, anyone can lapse them with `expireSlash`, and the committee can file again after the cooldown. The admin's `resolveDispute` ruling does not depend on the reporter. `SigvaraReputation` applies the same rule to a pending score whose proposer has lost its role.
 - Calls `_settleSlash` to distribute proceeds and finalize the slash.
 
 Distribution:
@@ -426,6 +430,8 @@ Common issues and diagnostics:
 - Expiring dispute too early: reverts with dispute resolution active; wait until 14 days after disputedAt.
 - Lapsing a pending slash too early: reverts with execution period active; wait until 14 days after the challenge deadline.
 - Filing against an agent again too soon: reverts with slash cooldown active; wait one challenge period after the last dropped proposal.
+- Filing evidence the admin already rejected for the agent: reverts with evidence already rejected; file new evidence.
+- Executing a slash whose reporter has left the committee: reverts with reporter not authorized; a current member can cancel it, or anyone can lapse it 14 days after its deadline.
 - Claiming nothing: reverts with nothing claimable; ensure settlement credited proceeds.
 - Blocklisted victim receiving token: settlement succeeds because proceeds are credited; only the victim’s claim may fail.
 
@@ -433,7 +439,8 @@ Operational checks:
 - Verify committee role holds before filing.
 - Confirm target agent is not the demo agent in drills.
 - Record challenge deadline and dispute timestamps for audits.
-- Run a keeper that executes a slash as soon as its window closes: execution is permissionless, so nothing happens unless someone calls it, and a slash not executed within 14 days of its deadline can be lapsed by anyone and has to be filed again.
+- Run a keeper that executes a slash as soon as its window closes: execution is permissionless, so nothing happens unless someone calls it, and a slash not executed within 14 days of its deadline can be lapsed by anyone and has to be filed again. The keeper skips a proposal whose reporter has left the committee, because `executeSlash` refuses it.
+- Before revoking a committee address, execute or cancel the proposals it filed that are ripe.
 - Use fork tests to rehearse the full path against live wiring.
 
 **Section sources**
@@ -452,7 +459,8 @@ The slashing lifecycle enforces accountability through a structured process: com
 - Dispute resolution period bounds the freeze; anyone can expire unruled disputes after 14 days.
 - The committee files and the admin rules, so no single key is accuser, judge and payee at once. A dispute can never bring a slash forward, because an upheld ruling waits for the challenge deadline.
 - The admin can veto a pending or disputed proposal, and anyone can lapse a proposal that nobody executes once 14 days have passed since its deadline, so a bond is never frozen for good by silence.
-- After any drop the committee waits one challenge period before it can file against the same agent again.
+- After any drop the committee waits one challenge period before it can file against the same agent again, and evidence the admin ruled against is refused for that agent.
+- Revoking a committee member also stops it executing what it had already filed, so a compromised key is defused with one transaction instead of one veto per agent.
 - Settlement credits proceeds to avoid permanent freezes caused by unreceivable recipients.
 
 **Section sources**
@@ -464,7 +472,7 @@ The slashing lifecycle enforces accountability through a structured process: com
 - [DisputeFreeze.t.sol:252-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L252-L275)
 
 ### Demo Interface Behavior
-The site demo illustrates the slash lifecycle with a simulated chain that follows the bond and slash rules on main. It leaves out score maturity, the per-payer fee cap and the PendingBond step, and it does not model the September code on the Arc testnet, where the committee rules on a dispute.
+The site demo illustrates the slash lifecycle with a simulated chain that follows the bond and slash rules on main. It leaves out score maturity, the per-payer fee cap and the PendingBond step, and it does not model the September code on the Arc testnet, where the committee rules on a dispute. It files a slash without evidence and never rotates the committee or changes a parameter, so it does not exercise the rule that refuses evidence the admin rejected, the reporter check at execution, or the fixed claim time of a queued withdrawal.
 - Initiating a slash shows Suspended status and the challenge deadline.
 - Disputing keeps the bond frozen and the agent Suspended.
 - The admin upholds or rejects. Upholding is refused until the challenge deadline, so the clock has to be advanced first; the upheld slash then burns and credits the shares. Rejecting reinstates the agent and releases the stake.

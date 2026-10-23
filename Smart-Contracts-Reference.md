@@ -207,19 +207,19 @@ Manages agent bonds and slashing.
 
 #### Public interface summary
 - `depositStake(didHash, amount)`. Closed while a guardian pause is running.
-- `initiateWithdrawal(didHash, amount)`.
-- `claimWithdrawal(didHash)`.
-- `initiateSlash(didHash, victim, evidenceHash)`. Committee only; refused for one challenge period after the last dropped proposal against the agent.
+- `initiateWithdrawal(didHash, amount)`. Fixes the claim time when it queues.
+- `claimWithdrawal(didHash)`. Honours the claim time fixed when the withdrawal was queued.
+- `initiateSlash(didHash, victim, evidenceHash)`. Committee only; refused for one challenge period after the last dropped proposal against the agent, and refused for evidence the admin already rejected for the agent.
 - `disputeSlash(didHash)`.
 - `resolveDispute(didHash, uphold)`. Admin only; upholding waits for the challenge deadline.
 - `expireDispute(didHash)`. Permissionless once the dispute resolution period (14 days) has passed.
 - `expireSlash(didHash)`. Permissionless once the execution period (14 days) has passed since the challenge deadline of a pending proposal.
 - `cancelSlash(didHash)`. Committee only.
-- `vetoSlash(didHash)`. Admin only; drops a pending or disputed proposal.
-- `executeSlash(didHash)`.
+- `vetoSlash(didHash)`. Admin only; drops a pending or disputed proposal and records its evidence as rejected for the agent.
+- `executeSlash(didHash)`. Permissionless once the challenge deadline has passed, as long as the reporter still holds the committee role.
 - `claimSlashProceeds()` returns amount.
 - Admin: `setMinimumStake`, `setChallengePeriod`, `setUnbondingPeriod`.
-- Views: `getStake`, `hasMinimumStake`, `getPendingWithdrawal`, `getSlashProposal`, `lastDroppedAt`.
+- Views: `getStake`, `hasMinimumStake`, `getPendingWithdrawal`, `getSlashProposal`, `lastDroppedAt`, `unbondingClaimableAt`, `evidenceRejected`.
 
 #### Slash lifecycle flow
 ```mermaid

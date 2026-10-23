@@ -70,8 +70,10 @@ Committee["Slashing Committee"] --> Staking
 - **Stake accounting**: Each agent’s `didHash` maps to a `Stake` struct tracking active amount, lock timestamp, queued withdrawal amount, and queue initiation time.
 - **Slash proposals**: Each `didHash` maps to a `SlashProposal` tracking reporter, victim, timing, state, evidence hash, and challenge/dispute deadlines.
 - **Re-file cooldown**: `lastDroppedAt[didHash]` records when a proposal against the agent was last dropped (cancelled, vetoed, expired, or ruled against the slash). `initiateSlash` refuses with `SlashCooldownActive` until one challenge period has passed.
+- **Fixed claim time**: `unbondingClaimableAt[didHash]` records when a queued withdrawal becomes claimable, fixed when it is queued. A withdrawal queued before that field existed has none and keeps the older rule: its queue time plus the period in force when it is claimed.
+- **Rejected evidence**: `evidenceRejected[didHash][keccak256(evidence)]` is set when the admin vetoes a proposal or rules against it. `initiateSlash` refuses that evidence for that agent with `EvidenceAlreadyRejected`.
 - **Roles**:
-  - `SLASHING_COMMITTEE_ROLE`: initiates slashes and cancels pending slashes. It does not rule on disputes. The role is administered by `UPGRADER_ROLE`, so granting it takes the timelock's delay.
+  - `SLASHING_COMMITTEE_ROLE`: initiates slashes and cancels pending slashes. It does not rule on disputes. A proposal can be executed only while its reporter still holds the role. The role is administered by `UPGRADER_ROLE`, so granting it takes the timelock's delay.
   - `DEFAULT_ADMIN_ROLE`: parameter changes (within the floors and ceilings below), `resolveDispute`, `vetoSlash`, and instant revocation of any role except `UPGRADER_ROLE`.
   - `UPGRADER_ROLE`: UUPS upgrades, and the grants of its own role and of `SLASHING_COMMITTEE_ROLE`. The mainnet target holder is the governance timelock.
   - `GUARDIAN_ROLE`: pauses new deposits for three days at a time (`pauseInflows`), and nothing else.
@@ -81,9 +83,9 @@ Committee["Slashing Committee"] --> Staking
 Important constants and parameters:
 - `minimumStake`: activation floor. Zero is refused, in `initialize` and in `setMinimumStake`.
 - `challengePeriod`: time before anyone can execute an undisputed slash. It also sets the re-file cooldown after a dropped proposal.
-- `unbondingPeriod`: delay before a queued withdrawal can be claimed.
+- `unbondingPeriod`: delay a withdrawal queued from now must wait. Each withdrawal keeps the period in force when it was queued.
 - `MIN_CHALLENGE_PERIOD` (3 days), `MIN_UNBONDING_PERIOD` (1 day): lower bounds protecting against admin abuse.
-- `MAX_CHALLENGE_PERIOD` (30 days), `MAX_UNBONDING_PERIOD` (90 days): ceilings, so a typo or a compromised key cannot lock every queued withdrawal or put a slash out of reach. `initialize` and the setters hold both bounds, and `initializeV2` holds them for the unbonding period.
+- `MAX_CHALLENGE_PERIOD` (30 days), `MAX_UNBONDING_PERIOD` (90 days): ceilings, so a typo or a compromised key cannot lock every withdrawal queued while a bad value stands or put a slash out of reach. `initialize` and the setters hold both bounds, and `initializeV2` holds them for the unbonding period.
 - `DISPUTE_RESOLUTION_PERIOD` (14 days): how long the admin has to rule on a dispute before anyone may expire it.
 - `EXECUTION_PERIOD` (14 days): how long after its challenge deadline a `Pending` proposal can still be executed before anyone may expire it.
 
@@ -138,12 +140,12 @@ Staking-->>Operator : StakeDeposited event
   - Requires existing stake and no already-queued withdrawal.
   - Freezes withdrawals while a slash proposal is `Pending` or `Disputed`.
   - Ensures an `Active` agent cannot drop below `minimumStake` unless fully exiting (which requires prior suspension).
-  - Moves the requested amount into `unbondingAmount` and sets `unbondingAt`.
-  - Emits `WithdrawalInitiated` with `claimableAt = block.timestamp + unbondingPeriod`.
+  - Moves the requested amount into `unbondingAmount`, sets `unbondingAt`, and records the claim time in `unbondingClaimableAt`.
+  - Emits `WithdrawalInitiated` with `claimableAt = block.timestamp + unbondingPeriod`, fixed at that moment.
 
 - `claimWithdrawal`:
-  - Requires a queued withdrawal, correct operator, no active slash proposal, and elapsed unbonding period.
-  - Transfers the queued amount back to the operator.
+  - Requires a queued withdrawal, correct operator, no active slash proposal, and that the claim time fixed when it was queued has been reached.
+  - Clears the fixed claim time and transfers the queued amount back to the operator.
   - Emits `WithdrawalClaimed`.
 
 - SDK helper `depositStake`:
@@ -200,6 +202,7 @@ Key operations:
   - Prevents self-victimization by the reporter.
   - Checks total slashable balance includes both active stake and queued withdrawal.
   - Refuses while a proposal is `Pending` or `Disputed`, and for one challenge period after the last dropped proposal against the agent (`SlashCooldownActive`).
+  - Refuses evidence the admin has already vetoed or ruled against for the agent (`EvidenceAlreadyRejected`), checked after the cooldown.
   - Creates a `SlashProposal`, snapshots `challengeDeadline`, and suspends the agent.
   - Emits `SlashInitiated`.
 
@@ -210,7 +213,7 @@ Key operations:
 
 - `resolveDispute`:
   - Admin-only (`DEFAULT_ADMIN_ROLE`) decision to uphold or drop. The committee files a slash and does not rule on it.
-  - Uphold triggers `_settleSlash`, but reverts (`ChallengePeriodActive`) until the challenge deadline fixed at filing has passed, so a dispute never brings a slash forward. Drop triggers `_dropProposal` and is open at any time.
+  - Uphold triggers `_settleSlash`, but reverts (`ChallengePeriodActive`) until the challenge deadline fixed at filing has passed, so a dispute never brings a slash forward. It does not depend on the reporter still being on the committee. Drop records the proposal's evidence as rejected for the agent, triggers `_dropProposal`, and is open at any time.
 
 - `expireDispute`:
   - Permissionless expiration after `DISPUTE_RESOLUTION_PERIOD` to prevent indefinite freezes.
@@ -222,10 +225,10 @@ Key operations:
   - Committee-only cancellation of a `Pending` proposal.
 
 - `vetoSlash`:
-  - Admin-only drop of a `Pending` or `Disputed` proposal at any point, including after the challenge deadline and before anyone executes it. Emits `SlashVetoed` alongside `SlashCancelled`.
+  - Admin-only drop of a `Pending` or `Disputed` proposal at any point, including after the challenge deadline and before anyone executes it. Records the proposal's evidence as rejected for the agent. Emits `SlashVetoed` alongside `SlashCancelled`.
 
 - `executeSlash`:
-  - Anyone can call after the challenge deadline. Once `EXECUTION_PERIOD` has passed since the deadline, anyone may lapse the proposal with `expireSlash` instead.
+  - Anyone can call after the challenge deadline, as long as the reporter still holds `SLASHING_COMMITTEE_ROLE` (`ReporterNotAuthorized` otherwise, checked after the window). Revoking a compromised member therefore defuses what it had filed: any current member can cancel such a proposal, and anyone can lapse it. Once `EXECUTION_PERIOD` has passed since the deadline, anyone may lapse the proposal with `expireSlash` instead.
   - Sweeps active stake and queued withdrawal.
   - Burns 50%, credits 25% to victim, 25% to reporter.
   - Marks agent `Slashed` and zeros reputation.
@@ -263,7 +266,7 @@ Cancelled --> [*]
 - A queued withdrawal remains slashable until claimed.
 - During a `Pending` or `Disputed` slash, neither initiating nor claiming a withdrawal is allowed.
 - While `Active`, an operator cannot reduce active stake below `minimumStake` unless fully exiting; full exit requires first moving the agent to `Suspended`.
-- After `unbondingPeriod`, the operator may claim the queued amount once.
+- At the claim time fixed when the withdrawal was queued (`unbondingPeriod` from then), the operator may claim the queued amount once. Changing `unbondingPeriod` later does not move it.
 
 These rules ensure that:
 - Operators cannot escape accountability by queuing all funds.
@@ -466,6 +469,8 @@ class SigvaraStaking {
 +getStake(didHash)
 +hasMinimumStake(didHash)
 +getPendingWithdrawal(didHash)
++unbondingClaimableAt(didHash)
++evidenceRejected(didHash, evidenceKey)
 +getSlashProposal(didHash)
 }
 class SigvaraIdentity {
@@ -508,6 +513,8 @@ Common issues and resolutions:
 - **Cannot claim slash proceeds**: Call `claimSlashProceeds` as the victim or reporter; proceeds are pull-based.
 - **Admin period too short**: `setChallengePeriod` and `setUnbondingPeriod` enforce minimums (`PeriodTooShort`) and ceilings (`PeriodTooLong`); adjust within bounds.
 - **Cannot file a slash again**: `SlashCooldownActive` means a proposal against the agent was dropped less than one challenge period ago; wait until `refileAt`.
+- **Cannot file the same evidence again**: `EvidenceAlreadyRejected` means the admin vetoed or ruled against that evidence for this agent; file new evidence.
+- **Cannot execute a slash**: `ReporterNotAuthorized` means the member who filed it no longer holds `SLASHING_COMMITTEE_ROLE`; a current member can cancel it, or anyone can lapse it 14 days after its deadline.
 - **Proposal stuck in `Pending`**: once `EXECUTION_PERIOD` has passed since its challenge deadline, anyone can call `expireSlash` (`ExecutionPeriodActive` before then).
 - **Deposit reverts with `InflowsPausedUntil`**: the guardian has paused new deposits; the pause ends by itself after three days. Withdrawals and claims are unaffected.
 

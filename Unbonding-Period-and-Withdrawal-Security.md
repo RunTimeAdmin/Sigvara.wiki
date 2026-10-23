@@ -25,7 +25,7 @@
 ## Introduction
 This document explains the unbonding period mechanics and withdrawal security model in the Sigvara staking system. It focuses on how the `unbondingPeriod` parameter prevents instant withdrawals, keeps queued stakes slashable during a discovery window, and interacts with slash proposals and challenge periods. It also covers the minimum and maximum unbonding constraints, edge cases such as slashing during unbonding, the sweep behavior that captures both active and unbonding stake, and the upgrade path for adding unbonding to existing deployments.
 
-This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, which have no maximum for the unbonding or challenge period, no admin ruling on disputes, no lapse of an unexecuted proposal and no re-file cooldown.
+This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, which have no maximum for the unbonding or challenge period, no admin ruling on disputes, no lapse of an unexecuted proposal and no re-file cooldown. They also read a queued withdrawal's claim time from the live `unbondingPeriod` at claim, instead of fixing it when the withdrawal is queued.
 
 ## Project Structure
 The unbonding and withdrawal logic lives primarily in the staking contract, while deployment scripts configure the default unbonding duration. Tests provide invariant coverage over deposit, withdrawal, slash, dispute, and claim flows. A related unbonding mechanism exists for oracle bonds, which provides a useful parallel for understanding cooldown-based exit safety.
@@ -91,7 +91,7 @@ The unbonding model ties these time windows together:
 | Dispute resolution period | Bounds the admin's time to rule once a dispute is filed | Disputed proposals can be expired by anyone after the deadline |
 | Execution period | Bounds how long an unexecuted proposal can hold a bond | A `Pending` proposal can be lapsed by anyone 14 days after its challenge deadline |
 | Re-file cooldown | Leaves the operator a window to act after a dropped proposal | The committee cannot file against the agent again for one challenge period |
-| Unbonding period | Prevents instant withdrawal and keeps queued stake slashable | Withdrawals are queued and claimable only after the cooldown |
+| Unbonding period | Prevents instant withdrawal and keeps queued stake slashable | Withdrawals are queued and claimable only after the cooldown, whose end is fixed when the withdrawal is queued |
 
 ```mermaid
 sequenceDiagram
@@ -220,7 +220,7 @@ EmitEvent --> EndExit
 
 ### Withdrawal Claim and Slash Interaction
 A queued withdrawal becomes claimable only after:
-- The current block timestamp reaches `unbondingAt + unbondingPeriod`.
+- The current block timestamp reaches the claim time fixed when the withdrawal was queued (`unbondingClaimableAt`, the queue time plus the `unbondingPeriod` then in force). A withdrawal queued before that field existed uses `unbondingAt + unbondingPeriod` at claim.
 - There is no pending or disputed slash proposal.
 - The caller is the registered operator.
 
@@ -235,10 +235,10 @@ NoQueue --> |No| VerifyOperator["Verify operator"]
 VerifyOperator --> SlashCheck["Check slash state"]
 SlashCheck --> SlashActive{"Pending or Disputed?"}
 SlashActive --> |Yes| RevertSlashPending["Revert: SlashAlreadyPending"]
-SlashActive --> |No| CheckTime["Check block.timestamp >= unbondingAt + unbondingPeriod"]
+SlashActive --> |No| CheckTime["Check block.timestamp >= unbondingClaimableAt"]
 CheckTime --> NotElapsed{"Not elapsed?"}
 NotElapsed --> |Yes| RevertUnbondingActive["Revert: UnbondingPeriodActive"]
-NotElapsed --> |No| ZeroQueue["Zero unbondingAmount and unbondingAt"]
+NotElapsed --> |No| ZeroQueue["Zero unbondingAmount, unbondingAt and unbondingClaimableAt"]
 ZeroQueue --> Transfer["Transfer queued amount to operator"]
 Transfer --> EmitClaim["Emit WithdrawalClaimed"]
 ```
@@ -281,7 +281,7 @@ MarkSlashed --> EmitSlash["Emit SlashExecuted"]
 - [SigvaraStaking.sol:652-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
 
 ### Minimum Unbonding Period Constraints
-The staking contract defines a minimum unbonding period constant. Admin setters enforce this lower bound, preventing administrators from making queued withdrawals instantly claimable while a slash is being prepared. It also defines a maximum (90 days), because the unbonding period is read when a withdrawal is claimed: one huge value would lock every queued exit, including those already waiting. `initialize`, `setUnbondingPeriod` and `initializeV2` all hold both bounds.
+The staking contract defines a minimum unbonding period constant. Admin setters enforce this lower bound, preventing administrators from making queued withdrawals instantly claimable while a slash is being prepared. It also defines a maximum (90 days), so one huge value cannot lock every withdrawal queued while it stands. The period is read when a withdrawal is queued and the claim time is fixed then, so changing the setting never moves a withdrawal that is already waiting: an administrator can neither release it early nor hold it back. `initialize`, `setUnbondingPeriod` and `initializeV2` all hold both bounds.
 
 | Parameter | Default Deployment Value | Protocol Lower Bound | Security Rationale |
 |---|---:|---:|---|
@@ -301,7 +301,7 @@ The code explicitly documents that withdrawal security should not rely solely on
 - Rejecting withdrawal claim when a slash is pending or disputed.
 - Sweeping queued unbonding stake during slash execution.
 
-This means even if `unbondingPeriod` were accidentally set shorter than `challengePeriod`, an operator could not escape accountability for the queued portion.
+This means even if `unbondingPeriod` were accidentally set shorter than `challengePeriod`, an operator could not escape accountability for the queued portion. And because each withdrawal's claim time is fixed when it is queued, the setting cannot be lowered to release one that is already waiting.
 
 The re-file cooldown (one challenge period after a dropped proposal) relies on the same property. A withdrawal queued after a drop stays slashable until it is claimed, and with the default periods (7 days against 21) the committee can file again before it can be claimed, so a cancelled slash is not a way to exit first.
 
@@ -476,7 +476,7 @@ Common issues and their likely causes:
 | Symptom | Likely Cause | Resolution |
 |---|---|---|
 | Withdrawal initiation reverts with slash-related error | A slash proposal is pending or disputed | Wait for dispute resolution or expiration before initiating another withdrawal |
-| Withdrawal claim reverts with unbonding active | The unbonding period has not elapsed | Wait until `unbondingAt + unbondingPeriod` |
+| Withdrawal claim reverts with unbonding active | The claim time has not been reached | Wait until the `claimableAt` that `getPendingWithdrawal` reports, which was fixed when the withdrawal was queued |
 | Withdrawal claim reverts with slash-related error | A slash proposal is pending or disputed | Resolve or expire the dispute before claiming |
 | Slash execution reverts with challenge period active | The challenge window has not closed | Wait until the challenge deadline passes |
 | Slash proceeds cannot be withdrawn | No proceeds are owed to the caller | Use the correct victim or reporter address |

@@ -233,7 +233,7 @@ SigvaraStaking manages agent stake and slashing:
 - Settlement burns half, distributes quarter to victim and quarter to reporter, marks agent Slashed, and zeros reputation.
 
 Access control:
-- `SLASHING_COMMITTEE_ROLE` allows slash initiation and cancellation. On main it no longer rules on disputes: the admin (`DEFAULT_ADMIN_ROLE`) calls `resolveDispute` and can drop a pending or disputed slash with `vetoSlash`.
+- `SLASHING_COMMITTEE_ROLE` allows slash initiation and cancellation, and a slash can be executed only while its reporter still holds it. On main it no longer rules on disputes: the admin (`DEFAULT_ADMIN_ROLE`) calls `resolveDispute` and can drop a pending or disputed slash with `vetoSlash`.
 - `UPGRADER_ROLE` controls upgrades and, on main, grants `SLASHING_COMMITTEE_ROLE`.
 - Admin roles update parameters like minimum stake, challenge period, and unbonding period. On main the minimum stake must be above zero, the challenge period between 3 and 30 days and the unbonding period between 1 and 90 days, in the initializers as well as the setters.
 - `GUARDIAN_ROLE` may pause `depositStake`.

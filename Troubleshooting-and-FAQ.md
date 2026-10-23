@@ -214,7 +214,7 @@ Resolution steps:
    - On `main` the admin resolves, not the committee: uphold executes the slash, but only after the challenge deadline fixed when the slash was filed (`ChallengePeriodActive` before then); drop cancels at any time and reinstates if bonded. The admin can also `vetoSlash` a pending or disputed proposal. The Arc testnet contracts predate this: the committee resolves there and there is no veto.
    - If unresolved, anyone may expireDispute after the resolution period (14 days).
 4. Execution:
-   - Anyone may executeSlash after the challenge period without dispute. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly.
+   - Anyone may executeSlash after the challenge period without dispute, as long as the reporter still holds the committee role. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly.
    - Distribution: 50% burn, 25% victim, 25% reporter.
    - Identity marked Slashed; reputation zeroed.
 
@@ -471,7 +471,7 @@ Symptoms:
 Checklist:
 - Verify challenge deadline and dispute deadlines.
 - The admin must resolve disputed slashes (the committee, on the Arc testnet contracts); otherwise expireDispute after period.
-- ExecuteSlash requires undisputed window to have elapsed.
+- ExecuteSlash requires undisputed window to have elapsed, and the reporter to still hold the committee role (`ReporterNotAuthorized` otherwise).
 - On `main`, a pending slash that nobody executes or cancels can be expired with `expireSlash` once 14 days have passed since its deadline.
 - After execution, identity becomes Slashed and reputation is zeroed.
 
