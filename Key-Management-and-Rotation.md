@@ -48,11 +48,11 @@ Challenge["challenge.ts"]
 Agent["agent.ts"]
 end
 subgraph "Tests"
-Tests["SigvaraIdentity.t.sol"]
+IdentityTests["SigvaraIdentity.t.sol"]
 end
 Agent --> Challenge
 Agent --> Keys
-Identity --> Tests
+Identity --> IdentityTests
 Challenge --> Keys
 ```
 

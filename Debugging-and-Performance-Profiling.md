@@ -150,6 +150,7 @@ Recommended commands and references:
 - CI fuzz intensity: `FOUNDRY_PROFILE=ci forge test`
 - Invariant suite: `forge test --match-contract StakingInvariantTest`
 - Operator bond invariants: `forge test --match-contract OracleBondInvariantTest`
+- Score store, fee registry and identity registry invariants: `forge test --match-contract ReputationInvariantTest`, `EpochFeesInvariantTest` and `IdentityInvariantTest`
 - E2E suite with verbose traces: `forge test --match-contract E2EIntegrationTest -vvv`
 - Deploy-script and handover tests: `forge test --match-contract DeployScriptGuardsTest`, `DeployScriptRunTest` and `SplitAuthorityTest`
 

@@ -154,7 +154,7 @@ Commands:
 - Oracle: `cd oracle && node --test`
 - SDK: `cd packages/sdk && npx vitest run`
 
-The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 22 October 2026 the contract suite has 654 tests (each of the 11 invariants counts once), the oracle suite 751 and the SDK suite 168. Without a fork URL, 647 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
+The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 23 October 2026 the contract suite has 665 tests (each of the 19 invariants counts once), the oracle suite 760 and the SDK suite 168. Without a fork URL, 658 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
 
 The Solidity dependencies are fetched into `lib/` before the first build with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin and forge-std each by commit, because `lib/` is gitignored and there are no submodules.
 
@@ -232,7 +232,15 @@ Important invariants:
 - Disputed agents stay bonded
 - Active agents are collateralized (at least minimum stake)
 
-The handler rules on disputes as the admin and also drives `expireSlash`. A second campaign, `OracleBondInvariantTest`, covers the operator bond registry with five more invariants: signer mappings stay symmetric, a signer is never also an operator, an address has standing only through a bonded Active operator, nobody is left signing for nobody, and the active count and custody still add up. Together the two hold the 11 invariants. Run it with `forge test --match-contract OracleBondInvariantTest`.
+The handler rules on disputes as the admin and also drives `expireSlash`. A second campaign, `OracleBondInvariantTest`, covers the operator bond registry with five more invariants: signer mappings stay symmetric, a signer is never also an operator, an address has standing only through a bonded Active operator, nobody is left signing for nobody, and the active count and custody still add up. Run it with `forge test --match-contract OracleBondInvariantTest`.
+
+Three more suites cover the score store, the fee registry and the identity registry. Each handler keeps a model of what its contract should hold, and fails a campaign both when a call the model says must be refused goes through and when one it says must work is refused, which is how funds or scores get stuck.
+
+- `ReputationInvariantTest` (three invariants): the books match the history, so the stored score, its evidence root and its maturity anchor are only what a finalize or a slash left there and a pending proposal is exactly as it was made; no factor is above its cap and a rise is released no faster than the maturity rate allows; and no call broke a rule about who may propose, finalize or reject, and when.
+- `EpochFeesInvariantTest` (two invariants): custody equals what is owed, each agent's balance equals its history, an agent is charged at most once per epoch, and every distribution splits by its stage.
+- `IdentityInvariantTest` (three invariants): every identity is what registration and the transitions since left, each operator's list holds exactly the agents that operator holds, a slash is final, nothing returns to PendingBond, and a signature made for another operator, key, chain or registry never registers an agent.
+
+Together the five suites hold 19 invariants. Run them with `forge test --match-contract ReputationInvariantTest`, `EpochFeesInvariantTest` and `IdentityInvariantTest`. `scripts/mutation/mutate-invariants.sh` breaks the three contracts 113 ways and requires an invariant to fail each time, with the unit tests out of the picture. It caught 109. The four it leaves alive change nothing observable: a bond check backs up two of the checks, and removal falls back to a scan when a recorded position in the operator index is stale.
 
 ```mermaid
 flowchart TD

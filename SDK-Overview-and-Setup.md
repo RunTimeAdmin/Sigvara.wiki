@@ -91,8 +91,8 @@ graph TB
 App["Your Application"] --> SDK["@sigvara/protocol-sdk"]
 SDK --> Provider["ethers JsonRpcProvider"]
 Provider --> RPC["RPC Endpoint"]
-RPC --> Contracts["Sigvara Contracts"]
-subgraph "Contracts"
+RPC --> Contracts
+subgraph Contracts["Sigvara Contracts"]
 Identity["SigvaraIdentity"]
 Reputation["SigvaraReputation"]
 Staking["SigvaraStaking"]

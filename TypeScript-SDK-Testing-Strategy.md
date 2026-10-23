@@ -80,7 +80,8 @@ T5 --> E
 - SigvaraAgent: Encapsulates Ed25519 key material, DID derivation, challenge issuance, and signing. Provides a static factory to generate agents without exposing low-level crypto directly.
 - Challenge module: Implements v1 and v2 challenge payloads, signature creation/verification, parsing, and expiration checks. v2 binds the audience to prevent relay attacks.
 - SigvaraVerifier: Interacts with Identity, Reputation, and Staking contracts via ethers. Validates signatures, enforces pre-chain guards (payload format, DID binding, audience binding, TTL, signature width), and builds W3C-compliant DID Documents.
-- Integration harness: Optional end-to-end tests that register an agent and exercise identity, reputation, and challenge-response flows against a live network when environment variables are present.
+- Integration harness: Optional end-to-end tests that register an agent and exercise identity, reputation, and challenge-response flows against a live network when environment variables are present. Registration moves no tokens, so the new agent waits in PendingBond until it is bonded, and the harness expects that.
+- Type checking: Vitest strips types without checking them, so `npm run typecheck` checks the tests against the SDK's types as well as its sources. CI runs it between the build and the tests.
 
 Key responsibilities and relationships:
 - Agent uses challenge and keys utilities to issue and sign challenges.

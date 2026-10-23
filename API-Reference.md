@@ -122,11 +122,12 @@ Submits an attestation for a Sigvara agent. The endpoint supports two modes:
 - Success: `200 OK`
   - Fields include `didHash`, `attester`, updated attestation totals (`successful`, `total`), and, when a payment was credited, `payment.txHash`, `payment.amount` (the total of the qualifying senders, in the asset’s base units) and `outcomeRecorded`.
 - Errors:
-  - `400 Bad Request`: Missing or invalid fields, `success` that is not a boolean for a token holder, an unreadable body, or an unknown `didHash`. A body over 1 MB is not answered with a 400: the oracle drops the connection.
+  - `400 Bad Request`: Missing or invalid fields, `success` that is not a boolean for a token holder, an unreadable body, or an unknown `didHash`.
   - `401 Unauthorized`: Missing or invalid bearer token when required.
   - `402 Payment Required`: Invalid payment, self-payment, or other payment-related failure. The `code` field says which (`bad_tx_hash`, `not_found`, `reverted`, `unconfirmed`, `no_transfer`, `below_minimum`, `self_payment`).
   - `403 Forbidden`: The credential is restricted by `ORACLE_SCOPES_<NAME>` to scopes that do not include `attest`.
   - `409 Conflict`: Settlement already credited (`replayed`), or the credited payment already has an outcome, which is final (`outcome_recorded`).
+  - `413 Payload Too Large`: The body is over 1 MB. `/flag`, `/flag/resolve` and `/link` answer the same way. A client still sending has the rest read and dropped, up to 8 MB, so it can read the answer; past that the oracle cuts the connection.
   - `429 Too Many Requests`: Rate limited or attestation cooldown active.
   - `502 Bad Gateway`: Upstream RPC failure while reading agent info or verifying payment. The body is `{ error: "could not read the chain", code: "rpc_error" }`, and the provider’s own message is logged and never sent.
 
@@ -393,7 +394,7 @@ E --> MR["buildEvidenceBody()"]
   - Missing `attester` when payment verification is disabled.
   - Unknown `didHash`.
   - `success` that is not `true`, `false` or omitted, from a token holder.
-  - A body that is not valid JSON. (A body over 1 MB gets no response: the oracle drops the connection.)
+  - A body that is not valid JSON.
 
 - `402 Payment Required`:
   - Invalid payment (`code` is `bad_tx_hash`, `not_found`, `reverted`, `unconfirmed`, `no_transfer` or `below_minimum`).
@@ -405,6 +406,9 @@ E --> MR["buildEvidenceBody()"]
 - `409 Conflict`:
   - Settlement already credited (`replayed`).
   - The credited payment already has an outcome (`outcome_recorded`).
+
+- `413 Payload Too Large`:
+  - The body is over 1 MB. The same applies to `/flag`, `/flag/resolve` and `/link`.
 
 - `429 Too Many Requests`:
   - Rate limited.
