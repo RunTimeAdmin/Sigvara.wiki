@@ -37,7 +37,7 @@ Key goals:
 - Slash proposals suspend the agent immediately, allow a challenge window, then distribute proceeds and mark the agent terminal.
 - Disputes freeze the stake until the admin rules on them; unresolved disputes expire after a bounded period.
 
-This page describes the contract on `main`. The Arc testnet proxies still run the September 2026 implementation, which does not yet have the admin ruling and veto, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the inflow pause or the timelocked grant of the committee role described below. It also accepts a zero `minimumStake` and checks no bounds in `initialize`.
+This page describes the contract on `main`. The Arc testnet proxies still run the September 2026 implementation, which does not yet have the admin ruling and veto, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the inflow pause or the timelocked grant of the committee role described below. It also accepts a zero `minimumStake` and checks no bounds in `initialize`. The same implementation also lacks the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of evidence the admin rejected.
 
 **Section sources**
 - [SigvaraStaking.sol:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L32-L45)

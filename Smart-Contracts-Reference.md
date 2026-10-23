@@ -30,7 +30,7 @@ This document is a comprehensive reference for Sigvara’s Solidity contracts: t
 
 The system anchors AI agent identities on-chain, enforces slashable bonds, stores computed reputation scores, and optionally gates oracle operators behind a performance bond. All contracts are upgradeable via UUPS proxies and use OpenZeppelin AccessControl roles to separate governance, upgrades, and protocol operations.
 
-This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, which predate the shared bases below and so have none of the timelocked role grants, the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry or the stored proposer and fixed review window on scores.
+This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, which predate the shared bases below and so have none of the timelocked role grants, the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry or the stored proposer and fixed review window on scores. The staking implementation there also lacks the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence.
 
 ## Project Structure
 The core protocol lives under `src/`:

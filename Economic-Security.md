@@ -31,7 +31,7 @@ This document explains Sigvara’s economic security model: how stake and bonds 
 
 The design intentionally separates these paths so agent-level accountability and oracle-operator accountability are enforced independently.
 
-This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, where the committee rules on disputes and there is no veto, no lapse of an unexecuted proposal, no re-file cooldown, no signer registry, no inflow pause, no period ceilings, no timelocked grants and no check that the slasher is not the slash beneficiary.
+This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, where the committee rules on disputes and there is no veto, no lapse of an unexecuted proposal, no re-file cooldown, no signer registry, no inflow pause, no period ceilings, no timelocked grants and no check that the slasher is not the slash beneficiary, no reporter check when a slash is executed, no fixed claim time for a queued withdrawal and no rule against filing rejected evidence again.
 
 ## Project Structure
 The economic security logic lives primarily in three contracts and supporting documentation:

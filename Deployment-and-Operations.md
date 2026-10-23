@@ -528,7 +528,7 @@ Sigvara’s production model combines UUPS-upgradeable contracts with a robust O
   - `ORACLE_ROLE` permits proposing scores; when `operatorBond` is set, the oracle must also be admitted and bonded, or be the signer an admitted operator has named (on `main`).
   - `SLASHING_COMMITTEE_ROLE` initiates and cancels slashes and rejects bad scores within the challenge window. On `main` it does not rule on disputes.
   - `GUARDIAN_ROLE` (on `main`) pauses new inflows for three days at a time, and nothing else.
-  - The Arc testnet proxies still run the September code, where the admin also grants the slasher, committee and staking core roles, the committee rules on disputes, and there is no guardian, veto or lapse.
+  - The Arc testnet proxies still run the September code, where the admin also grants the slasher, committee and staking core roles, the committee rules on disputes, and there is no guardian, veto, lapse or reporter check at slash execution.
 - Upgrade safety:
   - `Upgrade.s.sol` validates dependency ordering and implementation slot changes, and refuses a proxy that is not the kind its target names.
   - Post-upgrade, record live implementations and verify with `scripts/record-implementations.mjs --check`.

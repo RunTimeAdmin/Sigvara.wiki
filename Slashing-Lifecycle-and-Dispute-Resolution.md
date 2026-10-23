@@ -460,7 +460,7 @@ The slashing lifecycle enforces accountability through a structured process: com
 - The committee files and the admin rules, so no single key is accuser, judge and payee at once. A dispute can never bring a slash forward, because an upheld ruling waits for the challenge deadline.
 - The admin can veto a pending or disputed proposal, and anyone can lapse a proposal that nobody executes once 14 days have passed since its deadline, so a bond is never frozen for good by silence.
 - After any drop the committee waits one challenge period before it can file against the same agent again, and evidence the admin ruled against is refused for that agent.
-- Revoking a committee member also stops it executing what it had already filed, so a compromised key is defused with one transaction instead of one veto per agent.
+- Revoking a committee member also stops what it had already filed from being executed, so a compromised key is defused with one transaction instead of one veto per agent.
 - Settlement credits proceeds to avoid permanent freezes caused by unreceivable recipients.
 
 **Section sources**

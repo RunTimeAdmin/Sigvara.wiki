@@ -42,7 +42,7 @@ Sigvara is a computed reputation and staked slashing layer built on top of ERC-8
 
 The repository includes a published security policy, site-specific security guidance, and a detailed mainnet readiness review that identifies critical gaps such as missing external audits, centralized oracle operation, and governance hardening requirements.
 
-This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, which do not yet have the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, timelocked grants of the fund-moving roles, the operator signer registry or the guardian pause, and every privileged role on testnet is a single EOA.
+This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, which do not yet have the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, timelocked grants of the fund-moving roles, the operator signer registry or the guardian pause, and every privileged role on testnet is a single EOA. The same implementation also lacks the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of evidence the admin rejected.
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:89-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L89-L107)
@@ -398,7 +398,7 @@ Common security issues and their mitigations:
 - **Slashing Dodge**: Fixed by including unbonding amounts in slashable balance.
 - **Self-Victimization**: Prevented by rejecting reporter=victim in slash initiation.
 - **Zero-Bond Operators**: Cleared to allow re-registration after full slash.
-- **Compromised or conflicted committee**: A slash pays a quarter of the bond to whoever filed it, so the admin rules on disputes and can veto, an upheld ruling waits for the challenge deadline, and a dropped proposal starts a one-period re-file cooldown. Revoking a compromised member also stops it executing what it had already filed, because a slash is executed only while its reporter still holds the role.
+- **Compromised or conflicted committee**: A slash pays a quarter of the bond to whoever filed it, so the admin rules on disputes and can veto, an upheld ruling waits for the challenge deadline, and a dropped proposal starts a one-period re-file cooldown. Revoking a compromised member also stops what it had already filed from being executed, because a slash is executed only while its reporter still holds the role.
 - **Stolen oracle signing key**: The signer cannot move the bond, and the operator clears it at once; finalization refuses what a removed or cleared key proposed.
 - **Admin key compromise**: A compromised admin Safe can still grant itself `ORACLE_ROLE` or `GUARDIAN_ROLE` and move a parameter within its bounds at once (the minimum stake and the bond amount have a floor of one and no ceiling). It cannot upgrade, install a slasher or committee member, or repoint the stake view, reputation's operator registry or the slash beneficiary without 48 hours of public notice. It also cannot shorten a withdrawal that is already queued, because the claim time is fixed when the withdrawal is queued. ADR 0005 records the first part as a stated trust assumption.
 - **Live bug while a fix is built**: The guardian pauses new registrations, deposits, score proposals and bond deposits for three days, which outlasts the 48 hour upgrade delay.
