@@ -84,13 +84,13 @@ SR --> SI
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [epoch-policy.js:65-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L65-L93)
 - [reputation.html:134-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L134-L144)
-- [whitepaper.md:173-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L175-L192)
+- [whitepaper.md:175-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L175-L192)
 - [demo.js:106-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L106-L121)
 - [SigvaraReputation.t.sol:97-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L97-L111)
 
 **Section sources**
 - [SigvaraReputation.sol:12-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L75)
-- [whitepaper.md:173-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L175-L192)
+- [whitepaper.md:175-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L175-L192)
 
 ## Core Components
 This section documents the two primary data structures and their mathematical relationships.
@@ -119,7 +119,7 @@ Storage pattern:
 - [SigvaraReputation.sol:771-784](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L771-L784)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
 - [reputation.html:134-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L134-L144)
-- [whitepaper.md:173-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L175-L192)
+- [whitepaper.md:175-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L175-L192)
 - [demo.js:106-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L106-L121)
 
 ### PendingScore

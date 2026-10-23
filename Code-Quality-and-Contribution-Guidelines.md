@@ -61,12 +61,12 @@ A --> J["Configuration<br/>foundry.toml"]
 ```
 
 **Diagram sources**
-- [README.md:104-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
+- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
 - [.github/workflows/ci.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 **Section sources**
-- [README.md:104-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
+- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
 - [.github/workflows/ci.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
 
 ## Core Components
@@ -87,9 +87,9 @@ This section summarizes the core components relevant to code quality and contrib
   - Response headers and evidence fixtures are validated.
 
 **Section sources**
-- [README.md:142-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L144-L158)
-- [README.md:540-658](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L549-L667)
-- [README.md:690-741](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L699-L750)
+- [README.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L144-L158)
+- [README.md:549-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L549-L667)
+- [README.md:699-750](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L699-L750)
 - [.github/workflows/ci.yml:44-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L44-L101)
 
 ## Architecture Overview
@@ -125,7 +125,7 @@ REP --> CONS
 ```
 
 **Diagram sources**
-- [README.md:104-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L140)
+- [README.md:106-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L140)
 
 ## Detailed Component Analysis
 

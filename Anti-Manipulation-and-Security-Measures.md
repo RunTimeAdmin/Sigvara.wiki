@@ -66,7 +66,7 @@ Reputation --> OracleBond
 
 **Diagram sources**
 - [SigvaraIdentity.sol:22-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L107)
-- [SigvaraStaking.sol:31-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
+- [SigvaraStaking.sol:31-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 - [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
 - [index.js:264-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L264-L284)
@@ -77,7 +77,7 @@ Reputation --> OracleBond
 **Section sources**
 - [whitepaper.md:59-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L59-L67)
 - [SigvaraIdentity.sol:22-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L107)
-- [SigvaraStaking.sol:31-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
+- [SigvaraStaking.sol:31-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 - [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
 - [index.js:264-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L264-L284)
@@ -102,7 +102,7 @@ Key anti-manipulation properties:
 
 **Section sources**
 - [SigvaraIdentity.sol:47-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L107)
-- [SigvaraStaking.sol:31-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
+- [SigvaraStaking.sol:31-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 - [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
@@ -140,13 +140,13 @@ Staking->>Reputation : zeroReputation()
 
 **Diagram sources**
 - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
-- [SigvaraStaking.sol:298-341](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
-- [SigvaraStaking.sol:441-488](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
-- [SigvaraStaking.sol:500-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L539-L555)
-- [SigvaraStaking.sol:534-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L573-L606)
-- [SigvaraStaking.sol:652-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
+- [SigvaraStaking.sol:539-555](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L539-L555)
+- [SigvaraStaking.sol:573-606](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L573-L606)
+- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
 
 ## Detailed Component Analysis
 
@@ -298,9 +298,9 @@ SigvaraReputation --> SigvaraOracleBond : "require bonded operator"
 **Diagram sources**
 - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [SigvaraStaking.sol:298-341](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
-- [SigvaraStaking.sol:441-488](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
-- [SigvaraStaking.sol:652-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
+- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 - [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 - [SigvaraOracleBond.sol:210-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L234)
@@ -308,9 +308,9 @@ SigvaraReputation --> SigvaraOracleBond : "require bonded operator"
 
 **Section sources**
 - [SigvaraIdentity.sol:47-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L107)
-- [SigvaraStaking.sol:298-341](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
-- [SigvaraStaking.sol:441-488](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
-- [SigvaraStaking.sol:652-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
+- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 - [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 - [SigvaraOracleBond.sol:210-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L234)
@@ -438,8 +438,8 @@ Common issues and mitigations:
 
 **Section sources**
 - [SigvaraReputation.sol:408-422](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L408-L422)
-- [SigvaraStaking.sol:354-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L376-L422)
-- [SigvaraStaking.sol:441-488](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
+- [SigvaraStaking.sol:376-422](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L376-L422)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 ## Conclusion

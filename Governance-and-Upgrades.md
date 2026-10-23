@@ -77,7 +77,7 @@ ORB_PROXY --> ORB_IMPL
 - [SplitAuthority.s.sol:223-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L223-L258)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [SigvaraIdentity.sol:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L42)
-- [SigvaraStaking.sol:45-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
+- [SigvaraStaking.sol:46-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
 
 **Section sources**
 - [SplitAuthority.s.sol:8-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L99)
@@ -101,7 +101,7 @@ Key responsibilities:
 - [SplitAuthority.s.sol:8-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L99)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [SigvaraIdentity.sol:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L42)
-- [SigvaraStaking.sol:45-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
+- [SigvaraStaking.sol:46-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
 
 ## Architecture Overview
 The governance architecture separates immediate administration from code changes:
@@ -260,12 +260,12 @@ SigvaraStaking --|> UUPSUpgradeable
 **Diagram sources**
 - [SigvaraIdentity.sol:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L42)
 - [SigvaraIdentity.sol:646-647](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L646-L647)
-- [SigvaraStaking.sol:45-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
+- [SigvaraStaking.sol:46-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
 
 **Section sources**
 - [SigvaraIdentity.sol:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L42)
 - [SigvaraIdentity.sol:646-647](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L646-L647)
-- [SigvaraStaking.sol:45-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
+- [SigvaraStaking.sol:46-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
 
 ### Role Administration and Emergency Powers
 After the handover the powers divide as follows. The Safe's powers are not delayed, so its owners and threshold matter as much as the timelock does.
@@ -301,8 +301,8 @@ Examples:
 
 **Section sources**
 - [SigvaraIdentity.sol:81-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L81-L123)
-- [SigvaraStaking.sol:70-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L71-L99)
-- [SigvaraStaking.sol:126-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L127-L135)
+- [SigvaraStaking.sol:71-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L71-L99)
+- [SigvaraStaking.sol:127-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L127-L135)
 - [Upgrade.t.sol:100-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L100-L118)
 - [Upgrade.t.sol:169-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L169-L183)
 

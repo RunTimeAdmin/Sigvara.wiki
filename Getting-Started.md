@@ -41,7 +41,7 @@ The testnet proxies still run the 21 September 2026 implementations. This page d
 
 **Section sources**
 - [README.md:3-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L19)
-- [README.md:104-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
+- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
 
 ## Project Structure
 At a high level, this repository contains:
@@ -85,11 +85,11 @@ ST --> ID
 ```
 
 **Diagram sources**
-- [README.md:110-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L112-L140)
+- [README.md:112-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L112-L140)
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
 
 **Section sources**
-- [README.md:104-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
+- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ## Core Components
@@ -119,10 +119,10 @@ Slashed --> [*] : terminal
 Any move into `Active` requires the agent to hold `minimumStake`, including the ones the staking core makes when a slash is dropped. On main a slash is also dropped when the committee cancels it, when the admin vetoes it, and when anyone lapses it 14 days after its challenge deadline; the veto and the lapse are not on the testnet.
 
 **Diagram sources**
-- [README.md:209-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L211-L236)
+- [README.md:211-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L211-L236)
 
 **Section sources**
-- [README.md:209-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L211-L236)
+- [README.md:211-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L211-L236)
 - [reputation-model.md:266-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L266-L323)
 
 ## Architecture Overview
@@ -155,7 +155,7 @@ REP --> |"getTotalScore · meetsThreshold"| CONS
 ```
 
 **Diagram sources**
-- [README.md:110-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L112-L140)
+- [README.md:112-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L112-L140)
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
 
 The key design principle is separation of concerns:
@@ -168,7 +168,7 @@ The key design principle is separation of concerns:
 
 **Section sources**
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
-- [README.md:376-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
+- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
 
 ## Detailed Component Analysis
 
@@ -199,7 +199,7 @@ Arc-specific notes:
 - Do not add `[etherscan]` entries for chain IDs `5042002` or `5042` until Foundry ships native chain metadata for Arc.
 
 **Section sources**
-- [README.md:540-561](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L549-L570)
+- [README.md:549-570](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L549-L570)
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [arc.md:20-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L42)
 
@@ -263,7 +263,7 @@ If you audit agent actions with CounterAudit, pass the agent DID into ingest cal
 
 **Section sources**
 - [quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md)
-- [README.md:322-374](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L383)
+- [README.md:331-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L383)
 
 ### Testnet Deployment Walkthrough
 The full deployment flow is documented under Arc deployment. The practical steps are:
@@ -318,12 +318,12 @@ ST-->>Op : bond recorded, agent Active
 ```
 
 **Diagram sources**
-- [README.md:322-342](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L351)
+- [README.md:331-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L351)
 
 **Section sources**
-- [README.md:322-350](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L359)
+- [README.md:331-359](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L359)
 - [SigvaraIdentity.sol:222-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L222-L321)
-- [SigvaraStaking.sol:286-341](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L307-L362)
+- [SigvaraStaking.sol:307-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L307-L362)
 
 ### Contract-Level Flow: Slashing Lifecycle
 ```mermaid
@@ -357,11 +357,11 @@ end
 This is the flow on main. The 21 September implementations that the testnet still runs differ: the committee rules on a dispute, and there is no admin veto, no `expireSlash` and no re-file cooldown. On main the admin can also `vetoSlash` a pending or disputed proposal, and after any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
 
 **Diagram sources**
-- [README.md:268-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)
+- [README.md:270-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)
 
 **Section sources**
-- [README.md:262-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L264-L327)
-- [SigvaraStaking.sol:435-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L466-L767)
+- [README.md:264-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L264-L327)
+- [SigvaraStaking.sol:466-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L466-L767)
 
 ### Contract-Level Flow: Optimistic Reputation Updates
 ```mermaid
@@ -390,10 +390,10 @@ end
 ```
 
 **Diagram sources**
-- [README.md:376-405](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L414)
+- [README.md:385-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L414)
 
 **Section sources**
-- [README.md:376-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
+- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
 - [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
 
 ## Dependency Analysis
@@ -449,11 +449,11 @@ SigvaraReputation --> SigvaraIdentity : "validates agent"
 
 **Diagram sources**
 - [SigvaraIdentity.sol:22-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L160)
-- [SigvaraStaking.sol:31-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L217)
+- [SigvaraStaking.sol:31-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L217)
 - [SigvaraReputation.sol:12-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L92)
 
 **Section sources**
-- [README.md:142-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L144-L158)
+- [README.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L144-L158)
 - [SigvaraIdentity.sol:12-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L12-L20)
 - [SigvaraStaking.sol:12-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L12-L29)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
@@ -496,7 +496,7 @@ Key diagnostics:
 - Verify live contract addresses in `deployments/5042002.json`.
 
 **Section sources**
-- [README.md:563-637](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L572-L646)
+- [README.md:572-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L572-L646)
 - [arc.md:44-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L44-L106)
 - [arc.md:241-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L241-L276)
 
@@ -519,5 +519,5 @@ The protocol is intentionally early and transparent: it documents its testnet li
 | Decayed Evidence | Payment evidence weighted less as it ages |
 
 **Section sources**
-- [README.md:237-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L239-L260)
+- [README.md:239-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L239-L260)
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)

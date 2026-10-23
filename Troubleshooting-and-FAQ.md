@@ -56,11 +56,11 @@ OR --> CACHE
 ```
 
 **Diagram sources**
-- [README.md:104-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L157)
+- [README.md:106-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L157)
 - [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L40)
 
 **Section sources**
-- [README.md:104-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L157)
+- [README.md:106-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L157)
 - [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L40)
 
 ## Core Components
@@ -72,7 +72,7 @@ OR --> CACHE
 
 **Section sources**
 - [SigvaraIdentity.sol:22-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L160)
-- [SigvaraStaking.sol:31-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L217)
+- [SigvaraStaking.sol:31-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L217)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [chain.js:59-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L59-L186)
@@ -105,11 +105,11 @@ end
 ```
 
 **Diagram sources**
-- [README.md:376-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
+- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
 - [SigvaraReputation.sol:369-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
 **Section sources**
-- [README.md:376-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
+- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
 - [SigvaraReputation.sol:369-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
 ## Detailed Component Analysis
@@ -148,14 +148,14 @@ Error --> End
 ```
 
 **Diagram sources**
-- [README.md:322-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L358)
+- [README.md:331-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L358)
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
-- [SigvaraStaking.sol:298-341](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
 
 **Section sources**
-- [README.md:322-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L358)
+- [README.md:331-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L358)
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
-- [SigvaraStaking.sol:298-341](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
 
 ### Score Computation Troubleshooting
 Common symptoms:
@@ -240,12 +240,12 @@ end
 ```
 
 **Diagram sources**
-- [README.md:268-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)
-- [SigvaraStaking.sol:441-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L767)
+- [README.md:270-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)
+- [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L767)
 
 **Section sources**
-- [README.md:268-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)
-- [SigvaraStaking.sol:441-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L767)
+- [README.md:270-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)
+- [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L767)
 
 ### Integration Scenarios
 Common symptoms:
@@ -286,10 +286,10 @@ end
 ```
 
 **Diagram sources**
-- [README.md:351-374](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L360-L383)
+- [README.md:360-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L360-L383)
 
 **Section sources**
-- [README.md:351-374](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L360-L383)
+- [README.md:360-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L360-L383)
 
 ## Dependency Analysis
 Key dependencies:
@@ -345,13 +345,13 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 
 **Diagram sources**
 - [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L468)
-- [SigvaraStaking.sol:298-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L767)
+- [SigvaraStaking.sol:319-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L767)
 - [SigvaraReputation.sol:369-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L769)
 - [chain.js:702-854](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L702-L854)
 
 **Section sources**
 - [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L468)
-- [SigvaraStaking.sol:298-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L767)
+- [SigvaraStaking.sol:319-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L767)
 - [SigvaraReputation.sol:369-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L769)
 - [chain.js:702-854](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L702-L854)
 
@@ -405,7 +405,7 @@ Errors to watch:
 - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
 - [SigvaraIdentity.sol:328-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L397)
 - [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
-- [SigvaraStaking.sol:298-341](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
 
 ### Score Computation Failures
 Symptoms:
@@ -485,7 +485,7 @@ Errors to watch:
 - ExecutionPeriodActive (on `main`)
 
 **Section sources**
-- [SigvaraStaking.sol:441-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L767)
+- [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L767)
 
 ### Security Incident Response
 Key procedures:
@@ -500,7 +500,7 @@ Key procedures:
   - Coordinate disclosure after fix availability.
 
 **Section sources**
-- [README.md:419-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L428-L437)
+- [README.md:428-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L428-L437)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 
 ## Conclusion
@@ -527,6 +527,6 @@ Operational questions:
   - Suspend, rotate key, reinstate after rebonding.
 
 **Section sources**
-- [README.md:237-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L239-L260)
-- [README.md:262-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L264-L327)
-- [README.md:432-529](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L441-L538)
+- [README.md:239-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L239-L260)
+- [README.md:264-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L264-L327)
+- [README.md:441-538](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L441-L538)

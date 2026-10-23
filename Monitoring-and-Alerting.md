@@ -39,7 +39,7 @@ The repository exposes:
 - On-chain staking and slashing logic that zeroes reputation and distributes slashed stake.
 
 **Section sources**
-- [README.md:104-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L157)
+- [README.md:106-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L157)
 - [oracle/README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
 
 ## Project Structure
@@ -77,7 +77,7 @@ SLASH --> STK
 - [oracle/chain.js:199-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L199-L224)
 - [oracle/watcher.js:65-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L65-L86)
 - [oracle/watcher-policy.js:143-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L143-L172)
-- [src/SigvaraStaking.sol:362-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L384-L407)
+- [src/SigvaraStaking.sol:384-407](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L384-L407)
 
 **Section sources**
 - [oracle/index.js:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L39)
@@ -254,8 +254,8 @@ SlashedAgent --> [*]
 ```
 
 **Diagram sources**
-- [src/SigvaraStaking.sol:362-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L384-L407)
-- [README.md:268-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)
+- [src/SigvaraStaking.sol:384-407](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L384-L407)
+- [README.md:270-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)
 - [test/E2E.t.sol:474-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L474-L509)
 - [test/SlashDrillFork.t.sol:225-245](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L225-L245)
 
@@ -272,10 +272,10 @@ Recommended alert categories:
 | Queued withdrawal swept | High | Slash execution removes queued withdrawal amount | Confirm slash correctness, reconcile claimable balances. |
 
 **Section sources**
-- [src/SigvaraStaking.sol:362-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L384-L407)
+- [src/SigvaraStaking.sol:384-407](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L384-L407)
 - [test/E2E.t.sol:474-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L474-L509)
 - [test/SlashDrillFork.t.sol:225-245](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L225-L245)
-- [README.md:268-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L327)
+- [README.md:270-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L327)
 
 ### Oracle Failure Detection
 The oracle distinguishes between transient provider failures and protocol-level failures.
@@ -423,7 +423,7 @@ Communication protocols:
 - [oracle/README.md:720-779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L720-L779)
 - [oracle/watcher.js:65-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L65-L86)
 - [oracle/watcher-policy.js:143-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L143-L172)
-- [README.md:268-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L327)
+- [README.md:270-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L327)
 
 ### Best Practices for Monitoring
 - Prefer labeled Prometheus metrics over ad-hoc log parsing for alerting.
@@ -542,7 +542,7 @@ Common symptoms and diagnostics:
 - [oracle/README.md:86-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L86-L176)
 - [oracle/metrics.js:284-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L284-L312)
 - [oracle/index.js:564-585](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L585)
-- [src/SigvaraStaking.sol:362-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L384-L407)
+- [src/SigvaraStaking.sol:384-407](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L384-L407)
 
 ## Conclusion
 Sigvara’s monitoring surface is centered on the oracle’s Prometheus metrics, health endpoint, checker-driven divergence detection, and on-chain slash mechanics. Effective operations require:

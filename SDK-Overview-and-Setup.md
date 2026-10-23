@@ -104,7 +104,7 @@ SDK --> Staking
 
 **Diagram sources**
 - [verifier.ts:22-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L61)
-- [README.md:104-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L157)
+- [README.md:106-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L157)
 
 ## Detailed Component Analysis
 
@@ -186,7 +186,7 @@ Stake --> Active["Agent becomes Active"]
 **Diagram sources**
 - [agent.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L68)
 - [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
-- [README.md:322-342](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L351)
+- [README.md:331-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L351)
 
 **Section sources**
 - [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
@@ -224,7 +224,7 @@ R-->>V : Boolean
 **Diagram sources**
 - [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
 - [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
-- [README.md:351-374](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L360-L383)
+- [README.md:360-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L360-L383)
 
 **Section sources**
 - [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
