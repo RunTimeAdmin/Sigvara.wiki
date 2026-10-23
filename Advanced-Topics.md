@@ -7,6 +7,10 @@
 - [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
 - [0001-erc8004-as-identity-layer.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md)
 - [0003-evidence-intake.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md)
+- [0004-operator-custody.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0004-operator-custody.md)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
+- [SplitAuthority.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol)
+- [score-caps.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/score-caps.js)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 - [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
 - [Upgrade.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol)
@@ -120,7 +124,7 @@ STK->>REP : zeroReputation(didHash) on slash
 Extending the scoring model requires changes in both the oracle’s deterministic functions and the on-chain cap/validation layer.
 
 - Add or adjust factor functions in the oracle scoring module.
-- Update factor caps and validation constants in the reputation contract.
+- Update factor caps and validation constants in the reputation contract. The oracle keeps its six caps in one module, `score-caps.js`, and its test reads the contract's `MAX_*_SCORE` constants, so a reweight is one edit plus a failing test if the contract was not changed with it.
 - Ensure evidence accounting aligns with new inputs (e.g., per-payer caps, decay).
 - Maintain determinism across operators by anchoring time to chain timestamps and avoiding host-dependent drift.
 
@@ -232,9 +236,9 @@ ORADST --> DST
 
 ### Governance and Upgrade Mechanisms
 Governance and upgrades rely on UUPS proxies controlled by roles, with timelock targets for mainnet:
-- Roles include DEFAULT_ADMIN_ROLE, UPGRADER_ROLE, ORACLE_ROLE, SLASHING_COMMITTEE_ROLE, and STAKING_CORE_ROLE.
-- Upgrades use a dedicated script that validates dependencies, deploys new implementations, and verifies slot changes.
-- Timelock or Safe is the intended mainnet controller for admin and upgrade rights.
+- Roles include DEFAULT_ADMIN_ROLE, UPGRADER_ROLE, ORACLE_ROLE, SLASHING_COMMITTEE_ROLE, and STAKING_CORE_ROLE, and on `main` GUARDIAN_ROLE (plus SLASHER_ROLE on the bond registry).
+- Upgrades use a dedicated script that validates dependencies, deploys new implementations, and verifies slot changes. After the handover the upgrade goes through the timelock instead, because the script cannot act as it.
+- A Safe is the intended mainnet holder of the admin role and a 48 hour timelock the holder of the upgrade role. On `main` the upgrade role administers itself and the roles that move funds or change an agent's standing, so the Safe cannot give itself an upgrade or install a slasher in the next transaction. It can still revoke the fund-moving roles at once, but not the upgrade role, and it keeps the oracle and guardian grants. The Arc testnet proxies predate this: there the admin also grants those roles.
 
 ```mermaid
 sequenceDiagram
@@ -264,7 +268,7 @@ Script-->>Gov : Record live implementation
 ### Proposal Processes and Slash Disputes
 Slash lifecycle includes initiation, suspension, challenge period, dispute, resolution, and execution:
 - Initiation suspends the agent immediately.
-- Dispute freezes stake and moves proposal to committee resolution.
+- Dispute freezes stake and moves proposal to resolution. On `main` the admin rules, not the committee, and cannot uphold a dispute before the challenge deadline; the admin can also veto a pending or disputed slash, and a slash nobody executes can be lapsed by anyone 14 days after its deadline. After any dropped proposal the committee waits one challenge period before it can file against the agent again. On the Arc testnet contracts the committee resolves disputes and there is no veto or lapse.
 - Execution burns 50%, distributes 25% to victim and 25% to reporter, zeros reputation, and marks agent slashed.
 
 ```mermaid
@@ -273,8 +277,9 @@ stateDiagram-v2
 PendingSlash --> Suspended : initiateSlash()
 Suspended --> Disputed : disputeSlash()
 Disputed --> Executed : resolveDispute(uphold=true)
-Disputed --> Cancelled : resolveDispute(uphold=false)
+Disputed --> Cancelled : resolveDispute(uphold=false), expireDispute() or vetoSlash()
 PendingSlash --> Executed : executeSlash()
+PendingSlash --> Cancelled : cancelSlash(), vetoSlash() or expireSlash()
 Executed --> [*]
 Cancelled --> ActiveOrSuspended : reinstate if bonded
 ```
@@ -291,8 +296,8 @@ Cancelled --> ActiveOrSuspended : reinstate if bonded
 
 ### Upgrade Safety Protocols
 Upgrade safety emphasizes dependency ordering and storage layout stability:
-- The upgrade script checks that dependent interfaces exist before upgrading a contract.
-- Storage fields are appended to preserve proxy layouts; reinitializers configure new state atomically.
+- The upgrade script checks that dependent interfaces exist before upgrading a contract, and that the proxy is the kind of contract the target names.
+- Storage fields are appended to preserve proxy layouts (shared state such as the inflow pause sits in an ERC-7201 namespaced slot); reinitializers configure new state. They are admin-gated, so after the handover a timelocked upgrade lands with empty data and the Safe calls the reinitializer in a second transaction, which means a new reinitializer needs an unset state that fails closed.
 - Post-upgrade, record the live implementation address to maintain an auditable history.
 
 ```mermaid
@@ -324,7 +329,10 @@ Key mitigations:
 - Only bonded agents are scored; slashing zeroes reputation and terminates status.
 - Maturity prevents farm-and-cash-out exploitation.
 - Evidence roots allow public verification of included payments.
-- Timelock or Safe for admin and upgrade roles on mainnet.
+- A Safe for the admin role and a 48 hour timelock for upgrades and the roles that move funds, on mainnet.
+- On `main`: a guardian key can pause new inflows for three days at a time and nothing else, and the periods, the score window and the maturity rate have floors and ceilings enforced in the initializers as well as the setters.
+- The oracle fails safe against a wrong-chain RPC, a clock that disagrees with the chain's, fees above its caps and a state file it cannot trust.
+- The strength of the contract tests is measured with the mutation harnesses in `scripts/mutation`.
 
 **Section sources**
 - [README.md:509-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L639)
@@ -336,11 +344,16 @@ Key mitigations:
 Design rationale and trade-offs are captured in ADRs:
 - ADR 0001 adopts ERC-8004 as the canonical identity layer, retaining SigvaraReputation and SigvaraStaking as computed-score and slashing layers.
 - ADR 0003 shifts evidence intake to pull-based scanning, closing the gap where unreported work was invisible and improving operator convergence.
+- ADR 0004 separates the key that signs from the key that holds the bond: an operator names a signer, finalizing asks about the proposer, and an agent is charged once per epoch.
+- ADR 0005 records who can do what in an emergency: roles that move funds are granted through the timelock, the admin rules on disputes and can veto, a guardian can pause inflows, and the launch figures are floors in the mainnet scripts.
+- ADR 0002 records the static-analysis findings that were reviewed and accepted.
 
 ```mermaid
 graph LR
 ADR1["ADR 0001<br/>ERC-8004 Identity Layer"] --> SIGVARA["SigvaraReputation + Staking"]
 ADR3["ADR 0003<br/>Pull-Based Evidence"] --> ORA["Oracle Convergence"]
+ADR4["ADR 0004<br/>Operator Custody"] --> BOND["Operator signers and bond"]
+ADR5["ADR 0005<br/>Governance and Emergency Powers"] --> SIGVARA
 ```
 
 **Diagram sources**
@@ -395,14 +408,14 @@ Recommendations:
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Score not finalizing: Check challenge window and ensure no rejection occurred.
-- Operator not allowed to propose: Verify bonded operator registration and role assignment.
+- Operator not allowed to propose: Verify bonded operator registration (or, on `main`, that the key is the named signer of one) and role assignment.
 - Evidence mismatch: Rebuild Merkle root from chain logs and compare with stored root.
 - Upgrade failure: Confirm dependency interfaces exist and storage layout is compatible.
 
 Operational steps:
 - Use `record-implementations.mjs` to verify live implementation addresses.
 - Run checker-mode recomputation to detect divergence between operators.
-- Monitor slash disputes and ensure committee resolution within deadlines.
+- Monitor slash disputes and ensure the admin rules within the 14-day dispute window (`DISPUTE_RESOLUTION_PERIOD`); after that anyone can call `expireDispute`.
 
 **Section sources**
 - [README.md:42-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L74)

@@ -8,6 +8,7 @@
 - [slash-drill.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md)
 - [demo-page.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js)
 - [Deploy.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -23,7 +24,9 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document explains the slashing lifecycle and dispute resolution system implemented by the staking contract. It covers how a committee member initiates a slash, how the challenge period protects operators, how an operator disputes and freezes stake, how the committee resolves disputes, how timeouts are handled, and how undisputed slashes are executed with token distribution. It also documents the SlashState state machine, security considerations around stake freezing, and complete workflow examples from initiation through execution or cancellation.
+This document explains the slashing lifecycle and dispute resolution system implemented by the staking contract. It covers how a committee member initiates a slash, how the challenge period protects operators, how an operator disputes and freezes stake, how the admin rules on disputes and can veto a slash, how timeouts and lapses are handled, and how undisputed slashes are executed with token distribution. It also documents the SlashState state machine, security considerations around stake freezing, and complete workflow examples from initiation through execution or cancellation.
+
+This page describes the contract on `main`. The Arc testnet proxies still run the September 2026 implementation, where the committee rules on disputes and there is no veto, no lapse of an unexecuted proposal and no re-file cooldown. `test/SlashDrillFork.t.sol` rehearses that deployed behaviour.
 
 ## Project Structure
 The slashing logic is centralized in the staking contract and interacts with identity and reputation contracts. Tests and documentation provide end-to-end workflows and regression coverage for dispute-related edge cases.
@@ -32,9 +35,10 @@ The slashing logic is centralized in the staking contract and interacts with ide
 graph TB
 Committee["Committee Member"] --> Staking["SigvaraStaking<br/>initiateSlash / executeSlash / disputeSlash / resolveDispute / expireDispute"]
 Operator["Agent Operator"] --> Staking
-Identity["SigvaraIdentity"] < --> Staking
-Reputation["SigvaraReputation"] < --> Staking
-Token["SVR Token (ERC20)"] < --> Staking
+Admin["Admin<br/>resolveDispute / vetoSlash"] --> Staking
+Identity["SigvaraIdentity"] <--> Staking
+Reputation["SigvaraReputation"] <--> Staking
+Token["SVR Token (ERC20)"] <--> Staking
 ```
 
 **Diagram sources**
@@ -49,11 +53,14 @@ Token["SVR Token (ERC20)"] < --> Staking
 - Slash proposal state machine: `SlashState` enum with None, Pending, Executed, Cancelled, Disputed.
 - Slash proposal storage: reporter, victim, timestamps, evidence hash, challenge deadline snapshot, and dispute timestamp.
 - Stake accounting: active stake plus queued withdrawal amount are both slashable.
+- Who does what: the committee files and cancels; the admin rules on disputes and can veto; anyone can execute, expire a dispute, or lapse an unexecuted proposal.
 - Time windows:
-  - Challenge period: minimum 3 days; default 7 days.
-  - Unbonding period: minimum 1 day; default 21 days.
-  - Dispute resolution period: 14 days.
-- Settlement: 50% burn to address zero, 25% credited to victim, 25% credited to reporter. Proceeds are claimable rather than pushed.
+  - Challenge period: minimum 3 days, maximum 30 days; default 7 days.
+  - Unbonding period: minimum 1 day, maximum 90 days; default 21 days.
+  - Dispute resolution period: 14 days, the admin's window to rule before anyone may expire the dispute.
+  - Execution period: 14 days after the challenge deadline, after which anyone may lapse a `Pending` proposal that nobody executed.
+  - Re-file cooldown: one challenge period after any dropped proposal against the agent.
+- Settlement: 50% burn to `0xdead`, 25% credited to victim, 25% credited to reporter. Proceeds are claimable rather than pushed.
 
 **Section sources**
 - [SigvaraStaking.sol:71-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L73-L98)
@@ -67,6 +74,7 @@ The slashing flow is permissioned at initiation but designed to avoid liveness d
 ```mermaid
 sequenceDiagram
 participant C as "Committee"
+participant A as "Admin"
 participant O as "Operator"
 participant S as "SigvaraStaking"
 participant I as "SigvaraIdentity"
@@ -78,15 +86,16 @@ Note over S : Store proposal with Pending state,<br/>snapshot challengeDeadline
 O->>S : disputeSlash(didHash)
 S->>S : set state=Disputed,<br/>record disputedAt
 Note over S : Stake remains frozen
-alt Committee upholds
-C->>S : resolveDispute(didHash, true)
+alt Admin upholds
+Note over S : Upholding waits for the challenge deadline
+A->>S : resolveDispute(didHash, true)
 S->>S : _settleSlash()
 S->>T : transfer(0xdead, 50%)
 S->>S : credit victim 25%, reporter 25%
 S->>I : updateStatus(Slashed)
 S->>R : zeroReputation()
-else Committee rejects
-C->>S : resolveDispute(didHash, false)
+else Admin rejects
+A->>S : resolveDispute(didHash, false)
 S->>S : _dropProposal()
 S->>I : clearSlashSuspension or restore Active
 end
@@ -113,6 +122,7 @@ Key validations and behaviors:
 - Victim cannot be the same address as the reporter to prevent self-payment.
 - Slashable balance includes both active stake and queued withdrawal; if total is zero, revert.
 - Prevents re-filing while a Pending or Disputed proposal exists.
+- Refuses to file again until one challenge period has passed since the last dropped proposal against the agent (`SlashCooldownActive`).
 - Writes proposal state before external calls (CEI pattern).
 - Stores evidence hash for auditability.
 - Snapshots `challengeDeadline = block.timestamp + challengePeriod` so later admin changes do not move an in-flight window.
@@ -124,6 +134,7 @@ Events:
 Security notes:
 - The victim/reporter split prevents one committee signature from becoming a 50% self-payment.
 - Checking total slashable stake blocks escape attempts using queued withdrawals.
+- The re-file cooldown stops a file, cancel and file-again loop that would keep the agent suspended and its stake frozen for good. It leaves the operator a window to act, and a withdrawal queued in that window stays slashable.
 
 **Section sources**
 - [SigvaraStaking.sol:399-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L488)
@@ -136,12 +147,14 @@ Purpose:
 Mechanism:
 - A challenge period begins when a slash is initiated.
 - During this window, the agent is Suspended and its stake is frozen.
-- After the window expires without a dispute, anyone may call `executeSlash`.
+- After the window expires without a dispute, anyone may call `executeSlash`. Once 14 days have passed since the deadline, anyone may instead lapse the proposal with `expireSlash`.
 - Admin can change the global challenge period, but each proposal snapshots its own deadline at initiation.
 
-Minimum constraints:
+Constraints:
 - Minimum challenge period is 3 days.
+- Maximum challenge period is 30 days.
 - Default deployment uses 7 days.
+- A value outside the range is refused in the setter and in `initialize`.
 
 **Section sources**
 - [SigvaraStaking.sol:613-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L721-L751)
@@ -150,7 +163,7 @@ Minimum constraints:
 
 ### disputeSlash
 Purpose:
-- Allow the operator to dispute a pending slash and move it to committee resolution.
+- Allow the operator to dispute a pending slash and move it to an admin ruling.
 
 Key validations and behaviors:
 - Only callable when the proposal is in Pending state.
@@ -170,13 +183,13 @@ Security rationale:
 
 ### resolveDispute
 Purpose:
-- Allow the committee to rule on a disputed slash.
+- Allow the admin to rule on a disputed slash. The committee files a slash and does not rule on it, so nobody is accuser, judge and payee at once.
 
 Behavior:
-- Only callable by an account holding `SLASHING_COMMITTEE_ROLE`.
+- Only callable by an account holding `DEFAULT_ADMIN_ROLE`.
 - Requires the proposal to be in Disputed state.
-- If upheld, settles the slash exactly like an undisputed execution.
-- If rejected, drops the proposal and reinstates the agent where possible.
+- If upheld, settles the slash exactly like an undisputed execution, but only once the challenge deadline fixed at filing has passed (`ChallengePeriodActive` before that). A dispute therefore never brings a slash forward: one disputed on the first day is upheld between the end of the challenge period and the dispute's expiry.
+- If rejected, drops the proposal and reinstates the agent where possible. Dropping is open at any time.
 
 Settlement vs drop:
 - Uphold triggers `_settleSlash`, which burns 50%, credits 25% to victim, 25% to reporter, marks the agent Slashed, and zeroes reputation.
@@ -189,12 +202,12 @@ Settlement vs drop:
 
 ### expireDispute
 Purpose:
-- Provide a permissionless escape hatch if the committee never resolves a dispute.
+- Provide a permissionless escape hatch if the admin never rules on a dispute.
 
 Behavior:
 - Callable by anyone once `DISPUTE_RESOLUTION_PERIOD` has elapsed since `disputedAt`.
 - Drops the proposal and reinstates the agent similarly to rejection.
-- Ensures the committee cannot freeze an operator’s bond indefinitely.
+- Ensures an unruled dispute cannot freeze an operator’s bond indefinitely.
 
 Constraints:
 - Dispute resolution period is 14 days.
@@ -204,17 +217,30 @@ Constraints:
 - [SigvaraStaking.sol:621-625](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L728-L737)
 - [slash-drill.md:232-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L238-L248)
 
+### vetoSlash and expireSlash
+Two more ways a proposal ends without a slash.
+
+- `vetoSlash(didHash)` is admin-only. It drops a `Pending` proposal, including one past its challenge deadline that nobody has executed yet, or a `Disputed` one, and emits `SlashVetoed` alongside `SlashCancelled`. The committee is trusted to file slashes, and a quarter of the bond goes to whoever filed it and a quarter to the victim it names, so a compromised or mistaken committee has a reason to file. The veto is the independent check inside the challenge period, and it needs no role grant, so it is usable in the middle of an incident.
+- `expireSlash(didHash)` is permissionless. Once the challenge window has closed the operator can no longer dispute, so a `Pending` proposal that nobody executes or cancels would otherwise stay `Pending` for good, with the agent suspended and its withdrawals blocked. Anyone can drop it 14 days (`EXECUTION_PERIOD`) after its challenge deadline (`ExecutionPeriodActive` before then). Until it lapses it can still be executed by anyone.
+- Both drop the proposal like any other: the agent is reinstated where it is still bonded, and the committee waits one challenge period before it can file against the agent again.
+
+A legitimate slash therefore has to be executed within 14 days of its deadline, or anyone can lapse it, and it has to be filed again after the cooldown.
+
+**Section sources**
+- [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
+
 ### executeSlash
 Purpose:
 - Execute a slash after the challenge period has elapsed without dispute.
 
 Behavior:
-- Permissionless: anyone may call it once the challenge window is closed.
+- Permissionless: anyone may call it once the challenge window is closed. It stays open until someone lapses the proposal with `expireSlash`, which is possible 14 days after the deadline.
 - Validates that the proposal is still Pending and that the challenge deadline has passed.
 - Calls `_settleSlash` to distribute proceeds and finalize the slash.
 
 Distribution:
-- 50% burned to address zero.
+- 50% burned to `0xdead`.
 - 25% credited to victim.
 - 25% credited to reporter.
 - Agent marked Slashed; reputation zeroed.
@@ -230,7 +256,7 @@ Settlement details:
 - Zeros stake fields and sets proposal state to Executed.
 - Computes shares: half burned, quarter to victim, remainder to reporter (absorbs rounding dust).
 - Credits victim and reporter balances instead of pushing tokens, preventing recipient blocklists from permanently freezing the bond.
-- Burns the 50% share by transferring to address zero.
+- Burns the 50% share by transferring to `0xdead`, an unowned address that cannot refuse a standard transfer.
 - Updates agent status to Slashed and zeros reputation.
 
 Claiming proceeds:
@@ -244,7 +270,7 @@ Claiming proceeds:
 States:
 - None: no active proposal.
 - Pending: slash initiated, awaiting challenge window close or dispute.
-- Disputed: operator disputed within challenge window; awaiting committee decision or timeout.
+- Disputed: operator disputed within challenge window; awaiting the admin's ruling or timeout.
 - Executed: slash settled; stake burned and distributed; agent Slashed.
 - Cancelled: proposal dropped; agent reinstated where appropriate.
 
@@ -253,8 +279,8 @@ Transitions:
 - Pending → Disputed: `disputeSlash`.
 - Pending → Executed: `executeSlash`.
 - Disputed → Executed: `resolveDispute(uphold=true)`.
-- Disputed → Cancelled: `resolveDispute(uphold=false)` or `expireDispute`.
-- Pending → Cancelled: `cancelSlash`.
+- Disputed → Cancelled: `resolveDispute(uphold=false)`, `vetoSlash` or `expireDispute`.
+- Pending → Cancelled: `cancelSlash`, `vetoSlash` or `expireSlash`.
 
 ```mermaid
 stateDiagram-v2
@@ -265,7 +291,10 @@ Pending --> Executed : "executeSlash"
 Disputed --> Executed : "resolveDispute(uphold=true)"
 Disputed --> Cancelled : "resolveDispute(uphold=false)"
 Disputed --> Cancelled : "expireDispute"
+Disputed --> Cancelled : "vetoSlash"
 Pending --> Cancelled : "cancelSlash"
+Pending --> Cancelled : "vetoSlash"
+Pending --> Cancelled : "expireSlash"
 Executed --> [*]
 Cancelled --> [*]
 ```
@@ -292,12 +321,12 @@ Verification points:
 - Claimable balances reflect victim and reporter shares.
 
 **Section sources**
-- [SlashDrillFork.t.sol:82-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L82-L153)
+- [SlashDrillFork.t.sol:82-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L90-L161)
 - [slash-drill.md:202-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L290)
 
-#### Example 2: Dispute Upheld by Committee
+#### Example 2: Dispute Upheld by the Admin
 - Committee files slash; operator disputes within challenge window; proposal becomes Disputed; stake remains frozen.
-- Committee resolves with uphold; settlement occurs identically to undisputed execution.
+- Admin resolves with uphold once the challenge deadline has passed; settlement occurs identically to undisputed execution. (On the testnet proxies the committee rules and there is no wait for the deadline.)
 
 Verification points:
 - Stake becomes zero.
@@ -306,24 +335,24 @@ Verification points:
 - Agent becomes Slashed.
 
 **Section sources**
-- [SlashDrillFork.t.sol:175-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L175-L187)
+- [SlashDrillFork.t.sol:175-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L183-L195)
 - [DisputeFreeze.t.sol:133-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L133-L153)
 
-#### Example 3: Dispute Rejected by Committee
-- Committee files slash; operator disputes; committee rejects.
+#### Example 3: Dispute Rejected by the Admin
+- Committee files slash; operator disputes; admin rejects.
 - Proposal cancelled; agent reinstated; stake remains intact; withdrawals work again.
 
 Verification points:
 - Stake unchanged.
-- Agent status restored to Active or PendingBond depending on stake.
+- Agent status restored to Active if it is still bonded; otherwise it stays Suspended with the slash lock cleared.
 - Withdrawals permitted.
 
 **Section sources**
 - [DisputeFreeze.t.sol:153-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L155-L170)
-- [SlashDrillFork.t.sol:189-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L189-L205)
+- [SlashDrillFork.t.sol:189-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L197-L213)
 
 #### Example 4: Expired Dispute Timeout
-- Committee files slash; operator disputes; committee never resolves.
+- Committee files slash; operator disputes; the admin never rules.
 - After 14 days, anyone expires the dispute; proposal cancelled; agent reinstated; stake released.
 
 Verification points:
@@ -344,7 +373,7 @@ Verification points:
 - Queued withdrawal amount becomes zero.
 
 **Section sources**
-- [SlashDrillFork.t.sol:207-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L207-L237)
+- [SlashDrillFork.t.sol:207-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L215-L245)
 
 ## Dependency Analysis
 The staking contract depends on:
@@ -391,9 +420,12 @@ Common issues and diagnostics:
 - Early execution attempt: reverts with challenge period active; wait until after the deadline.
 - Dispute after challenge window: reverts with challenge period expired; cannot dispute late.
 - Dispute by non-operator: reverts with not operator; ensure caller matches registered operator.
-- Dispute while already disputed or pending: reverts with slash already pending; only one active proposal per agent.
-- Committee resolving non-disputed slash: reverts with slash not disputed; ensure proposal is Disputed.
+- Dispute while already disputed, or with no pending proposal: reverts with no active pending slash; only a Pending proposal can be disputed. Filing a new proposal while one is Pending or Disputed reverts with slash already pending.
+- Admin resolving non-disputed slash: reverts with slash not disputed; ensure proposal is Disputed.
+- Upholding a dispute before the challenge deadline: reverts with challenge period active; wait for the deadline. Dropping is open at any time.
 - Expiring dispute too early: reverts with dispute resolution active; wait until 14 days after disputedAt.
+- Lapsing a pending slash too early: reverts with execution period active; wait until 14 days after the challenge deadline.
+- Filing against an agent again too soon: reverts with slash cooldown active; wait one challenge period after the last dropped proposal.
 - Claiming nothing: reverts with nothing claimable; ensure settlement credited proceeds.
 - Blocklisted victim receiving token: settlement succeeds because proceeds are credited; only the victim’s claim may fail.
 
@@ -401,6 +433,7 @@ Operational checks:
 - Verify committee role holds before filing.
 - Confirm target agent is not the demo agent in drills.
 - Record challenge deadline and dispute timestamps for audits.
+- Run a keeper that executes a slash as soon as its window closes: execution is permissionless, so nothing happens unless someone calls it, and a slash not executed within 14 days of its deadline can be lapsed by anyone and has to be filed again.
 - Use fork tests to rehearse the full path against live wiring.
 
 **Section sources**
@@ -409,14 +442,17 @@ Operational checks:
 - [DisputeFreeze.t.sol:203-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L205-L250)
 
 ## Conclusion
-The slashing lifecycle enforces accountability through a structured process: committee-initiated proposals, a protected challenge window, operator dispute rights with stake freezing, committee resolution, and permissionless execution after the window. Settlement distributes proceeds fairly and securely, marking agents terminal and zeroing reputation. The state machine and safeguards prevent abuse, including escape attempts via queued withdrawals and indefinite freezes. Tests and documentation demonstrate end-to-end correctness and provide operational guidance for safe execution.
+The slashing lifecycle enforces accountability through a structured process: committee-initiated proposals, a protected challenge window, operator dispute rights with stake freezing, an admin ruling with a veto, and permissionless execution after the window. Settlement distributes proceeds fairly and securely, marking agents terminal and zeroing reputation. The state machine and safeguards prevent abuse, including escape attempts via queued withdrawals and indefinite freezes. Tests and documentation demonstrate end-to-end correctness and provide operational guidance for safe execution.
 ## Appendices
 
 ### Security Considerations Around Stake Freezing and Dispute Abuse Prevention
 - Disputes freeze stake rather than releasing it, preventing operators from escaping accountability by queuing withdrawals and cancelling proposals.
 - The committee cannot pay itself both halves by naming itself as victim; this is enforced at initiation.
 - Challenge deadlines are snapshotted at initiation, protecting against admin shortening of in-flight windows.
-- Dispute resolution period bounds committee power; anyone can expire unresolved disputes after 14 days.
+- Dispute resolution period bounds the freeze; anyone can expire unruled disputes after 14 days.
+- The committee files and the admin rules, so no single key is accuser, judge and payee at once. A dispute can never bring a slash forward, because an upheld ruling waits for the challenge deadline.
+- The admin can veto a pending or disputed proposal, and anyone can lapse a proposal that nobody executes once 14 days have passed since its deadline, so a bond is never frozen for good by silence.
+- After any drop the committee waits one challenge period before it can file against the same agent again.
 - Settlement credits proceeds to avoid permanent freezes caused by unreceivable recipients.
 
 **Section sources**
@@ -428,13 +464,14 @@ The slashing lifecycle enforces accountability through a structured process: com
 - [DisputeFreeze.t.sol:250-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L252-L275)
 
 ### Demo Interface Behavior
-The site demo illustrates the slash lifecycle:
-- Initiating slash shows Suspended status and challenge deadline.
-- Disputing keeps bond frozen and agent Suspended.
-- Upholding slash results in burn and credited shares.
-- Rejecting dispute reinstates agent and releases stake.
-- Expiring dispute reinstates agent and releases stake.
-- Executing slash after 7 days shows burn, victim, reporter shares, and terminal status.
+The site demo illustrates the slash lifecycle with a simulated chain that follows the bond and slash rules on main. It leaves out score maturity, the per-payer fee cap and the PendingBond step, and it does not model the September code on the Arc testnet, where the committee rules on a dispute.
+- Initiating a slash shows Suspended status and the challenge deadline.
+- Disputing keeps the bond frozen and the agent Suspended.
+- The admin upholds or rejects. Upholding is refused until the challenge deadline, so the clock has to be advanced first; the upheld slash then burns and credits the shares. Rejecting reinstates the agent and releases the stake.
+- The admin can veto a pending or disputed proposal, and the committee can cancel a pending one. Either starts a one challenge period cooldown before the committee can file again.
+- Expiring an unresolved dispute, or expiring an unexecuted slash 14 days after its deadline, reinstates the agent and releases the stake.
+- Executing a slash after 7 days shows burn, victim and reporter shares, and the terminal status.
 
 **Section sources**
-- [demo-page.js:154-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js#L154-L166)
+- [demo-page.js:154-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js#L154-L169)
+- [demo.js:273-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L273-L392)

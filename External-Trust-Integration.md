@@ -24,7 +24,7 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains how Sigvara integrates external trust through ERC-8004 reputation registries. It covers how linked agent feedback is retrieved from external sources, normalized into a common scale, and converted into Sigvara’s scoring framework. It also documents the scaling algorithm that maps heterogeneous external scores (for example 1–5 or 1–10 scales) to Sigvara’s 0–100 point system, the trust weighting mechanism for external influence, configuration options, fallback behavior when external data is unavailable, caching strategies, and security considerations around trusting external data sources.
+This document explains how Sigvara integrates external trust through ERC-8004 reputation registries. It covers how linked agent feedback is retrieved from external sources, normalized into a common scale, and converted into Sigvara’s scoring framework. It also documents the scaling algorithm that maps heterogeneous external ratings (the recognized tags use scales of 0 to 100, 0 to 1 and 0 to 5) to Sigvara’s 25-point external factor within the 0 to 100 score, the trust weighting mechanism for external influence, configuration options, fallback behavior when external data is unavailable, caching strategies, and security considerations around trusting external data sources.
 
 ## Project Structure
 External trust integration spans three layers:
@@ -68,7 +68,7 @@ EXT --> EID["ERC-8004 Identity Registry"]
 - [SigvaraReputation.sol:317-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L448)
 
 ## Architecture Overview
-The external trust path begins with an operator linking a Sigvara agent to an ERC-8004 identity it owns. During each oracle epoch, the oracle reads the linked agent’s feedback from the ERC-8004 Reputation Registry, normalizes recognized rating dimensions, and converts them into a single external factor. That factor contributes up to 25 points toward the 100-point total. The contract stores and serves the score; computation remains off-chain.
+The external trust path begins with an operator linking a Sigvara agent to an ERC-8004 identity it owns, through `POST /link`. That call needs a write credential (scope `link`) and is refused with 403 when the identity is not owned by the agent’s operator. During each oracle epoch, the oracle reads the linked agent’s feedback from the ERC-8004 Reputation Registry, normalizes recognized rating dimensions, and converts them into a single external factor. That factor contributes up to 25 points toward the 100-point total. The contract stores and serves the score; computation remains off-chain.
 
 ```mermaid
 sequenceDiagram
@@ -102,7 +102,7 @@ Store-->>Oracle : pending proposal
 
 ### ERC-8004 Feedback Retrieval and Ownership Verification
 - The external module initializes only when all three environment variables are set: RPC URL, identity registry address, and reputation registry address. If any are missing, the module is inert and every external score becomes zero.
-- For each linked agent, ownership is verified by checking that the ERC-8004 NFT owner matches the Sigvara operator wallet. Any error or mismatch yields zero.
+- For each linked agent, ownership is verified by checking that the ERC-8004 NFT owner matches the Sigvara operator wallet. Any error or mismatch yields zero. The only call made to the ERC-8004 Identity Registry is `ownerOf(agentId)`; the Reputation Registry is read with `getClients`, `getLastIndex` and `readFeedback`.
 - Feedback is fetched per client via `getClients`, then `getLastIndex`, then `readFeedback`. Revoked feedback is skipped, and index gaps are tolerated.
 - Each feedback row contains a value, decimals, and tag(s). The value is scaled by its decimals, and the tag is lowercased before normalization.
 
@@ -139,8 +139,8 @@ ScaleFactor --> End(["Return externalScore"])
 
 ### Normalization Algorithm and Scaling to Sigvara’s 0-100 System
 - Recognized tags are mapped to 0–1 ratings using predefined normalizers. Examples include percentage-based tags divided by 100, win-rate already in 0–1, and star-like ratings divided by 5.
-- Unrecognized tags are excluded rather than guessed, preserving meaningfulness.
-- The mean of recognized ratings is rounded and scaled to a maximum of 25 points.
+- Unrecognized tags are excluded rather than guessed, preserving meaningfulness. A tag is matched against the normalizer table by its own key only, because the tag is text chosen by whoever posts the feedback and a plain object also answers to `constructor` and `__proto__`.
+- The mean of recognized ratings is rounded and scaled to a maximum of 25 points, the external cap kept in `oracle/score-caps.js`.
 - In the overall scoring model, this external factor contributes up to 25 of the 100 total points. Other factors contribute fee activity (up to 20), success rate (up to 15), tenure (up to 30), community (up to 5), and propagation (up to 5).
 
 ```mermaid
@@ -167,6 +167,7 @@ Factor --> Total["Sum with other factors to get total (0-100)"]
   - Direct external factor: normalized ERC-8004 feedback contributes up to 25 points.
   - Propagation factor: counterparties’ external standing raises the value of their evidence and contributes up to 5 points.
 - Counterparty standing is computed as the minimum of the counterparty’s external score and their matured total. This prevents laundering a farmed total into another agent’s trust and ensures only external standing propagates.
+- An unregistered or slashed counterparty has none. A counterparty the node could not answer for is not read as having none: the read is retried, and if it still fails the agent is skipped for that epoch, because scoring on a missing standing would lower the proposal for the wrong reason.
 
 ```mermaid
 flowchart TD
@@ -228,6 +229,7 @@ ExternalModule --> Config : "reads"
 - Disabled feed: if `EXTERNAL_*` is unset, `externalScoreFor` returns zero without throwing.
 - Unreachable RPC: chain state reports “unreachable,” and individual reads fail safely, returning zero.
 - Epoch resilience: failures in external reads do not abort the epoch; they simply yield zero for that factor.
+- These fallbacks are for the ERC-8004 feed. On Sigvara's own chain a read the node could not get an answer to (throttled, timed out or dropped) is retried and, if it still fails, skips the agent for that epoch instead of yielding zero; a read that reverts counts as no standing.
 
 ```mermaid
 flowchart TD
@@ -281,7 +283,7 @@ ExternalReads["External feedback reads"] --> Timeout["withTimeout(promise)"]
 ### Security Considerations Around External Data Sources
 - Ownership verification: before trusting ERC-8004 feedback, the module checks that the ERC-8004 NFT owner matches the Sigvara operator. This prevents claiming another agent’s reputation.
 - Opt-in design: external integration is disabled unless explicitly configured, ensuring no accidental reliance on untrusted data.
-- Exclusion of double-counted signals: CounterAudit feedback is excluded from the external normalizer to avoid counting the same signal twice.
+- Avoiding double-counted signals: CounterAudit publishes under its own `counteraudit` tag, which the normalizer does not recognise, so the same signal is not counted twice.
 - Contract-side validation: proposed factors are validated against maximum caps; invalid proposals revert.
 - Maturity and challenge window: scores become spendable over time and can be challenged before finalization, mitigating farm-and-cash-out risks.
 

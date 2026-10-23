@@ -20,7 +20,7 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains how Sigvara’s reputation system turns real on-chain payments into trustworthy attestations. Instead of accepting a caller-chosen attester name, the oracle requires a settlement transaction that moved an accepted ERC-20 token to the agent’s own address. The payer is extracted from the blockchain transfer log, not from the request. Verified payments then contribute to fee volume, success ratios, tenure, and related reputation factors while being protected by anti-fraud rules such as self-payment rejection and per-payer diversity caps.
+This document explains how Sigvara’s reputation system turns real on-chain payments into trustworthy attestations. Instead of accepting a caller-chosen attester name, the oracle requires a settlement transaction that moved an accepted ERC-20 token to the agent’s own address. The payer is extracted from the blockchain transfer log, not from the request. Verified payments then contribute to fee volume and tenure, and to the success ratio when a credentialed caller reports an outcome, while being protected by anti-fraud rules such as self-payment rejection and per-payer diversity caps.
 
 The design intentionally verifies the settled outcome rather than re-executing any payment facilitator protocol. Whether the client paid through x402, EIP-3009, or a direct transfer, the oracle trusts only what can be independently audited: the `Transfer` event recorded on chain.
 
@@ -44,7 +44,7 @@ Scanner --> Evidence
 ```
 
 **Diagram sources**
-- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L270)
+- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
 - [payment-scan.js:174-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
 - [payment-backed-attestations.md:73-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L80-L110)
 
@@ -54,20 +54,20 @@ Scanner --> Evidence
 - [payment-scan.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L1-L40)
 
 ## Core Components
-- **Settlement verification**: reads a transaction receipt, confirms it succeeded, checks block confirmations, finds ERC-20 `Transfer` logs to the agent, sums partial credits, enforces minimum amount, and derives the payer from the chain.
-- **Identity extraction**: the attester is the largest contributing sender in the settlement; this is taken from indexed topics, never from user input.
+- **Settlement verification**: reads a transaction receipt, confirms it succeeded, checks block confirmations, finds ERC-20 `Transfer` logs to the agent, groups them by sender, holds each sender to the minimum amount on its own (a zero-value transfer never counts), and derives the payers from the chain.
+- **Identity extraction**: the attester is the largest contributing sender in the settlement, and every qualifying sender is credited as its own payer; this is taken from indexed topics, never from user input.
 - **Anti-fraud controls**:
   - Self-payment refusal for both the operator and the agent address.
-  - Per-payer contribution cap limiting how much one counterparty can influence `feeScore` and attestation weight.
+  - Per-payer contribution cap limiting how much one counterparty can influence `feeScore` and attestation weight (4 points by default, so five payers with no standing of their own fill the factor).
   - Optional trust weighting based on the payer’s external standing.
 - **Decay**: each payment carries its block timestamp; older events are weighted by `0.5^(age/half-life)` so reputation reflects recent activity.
 - **Pull-based scanning**: operators independently scan confirmed blocks for eligible transfers, applying the same anti-fraud and diversity logic so two honest operators converge.
 
 **Section sources**
-- [payments.js:44-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L102)
-- [payments.js:111-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L135-L270)
-- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L355-L360)
-- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L503)
+- [payments.js:44-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
+- [payments.js:111-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L271)
+- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
+- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [payment-scan.js:174-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
 - [payment-backed-attestations.md:118-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L125-L181)
 
@@ -107,7 +107,7 @@ end
 ```
 
 **Diagram sources**
-- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L270)
+- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
 - [payments.test.js:113-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L120-L191)
 
 ## Detailed Component Analysis
@@ -119,9 +119,9 @@ Verification begins with strict input validation: the settlement hash must be a 
 - Reverted transactions.
 - Transactions without enough confirmations.
 - Transfers that do not credit the agent’s registered address.
-- Total credited amount below `PAYMENT_MIN_AMOUNT`.
+- Transactions in which no sender paid at least `PAYMENT_MIN_AMOUNT`, or in which every transfer to the agent has a value of zero.
 
-When multiple `Transfer` logs credit the agent in one transaction, they are summed as one payment. The payer identity is derived from the largest contributor because routers or aggregators may split a single economic payment across several logs.
+When multiple `Transfer` logs from one sender credit the agent in one transaction, they are summed as that sender’s payment. Each sender is held to the minimum on its own, and a zero-value transfer never counts, because on a standard ERC-20 anyone can emit one naming any sender. Every qualifying sender is credited as its own payer, so the per-payer cap sees who actually paid. The largest contributor names the attestation: it decides the attester identity, the cooldown key and the request-level self-payment refusal.
 
 ```mermaid
 flowchart TD
@@ -137,22 +137,21 @@ Confirmed --> |No| Unconfirmed["Return unconfirmed"]
 Confirmed --> ParseLogs["Parse ERC-20 Transfer logs to agent"]
 ParseLogs --> HasTransfer{"Any matching transfer?"}
 HasTransfer --> |No| NoTransfer["Return no_transfer"]
-HasTransfer --> SumAmounts["Sum all matching transfer values"]
-SumAmounts --> MinAmount{"amount >= minAmount?"}
-MinAmount --> |No| BelowMinimum["Return below_minimum"]
-MinAmount --> GroupBySender["Group by sender and pick largest contributor"]
-GroupBySender --> ReadBlock["Read block for timestamp"]
+HasTransfer --> GroupBySender["Group matching transfers by sender"]
+GroupBySender --> MinAmount{"Any sender above zero and >= minAmount?"}
+MinAmount --> |No| BelowMinimum["Return below_minimum, or no_transfer if every value is zero"]
+MinAmount --> ReadBlock["Read block for timestamp"]
 ReadBlock --> TimestampValid{"timestamp finite?"}
 TimestampValid --> |No| RPCError["Return rpc_error"]
 TimestampValid --> ReturnVerified["Return verified payer, amount, legs, settledAt, txHash"]
 ```
 
 **Diagram sources**
-- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L270)
+- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
 - [payments.test.js:143-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L150-L191)
 
 **Section sources**
-- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L270)
+- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
 - [payments.test.js:113-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L120-L191)
 
 ### ERC-20 Transfer Log Parsing
@@ -164,6 +163,8 @@ The parser filters logs by:
 - Indexed `to` matching the agent’s registered address.
 
 From the second topic, the `from` address is recovered by zero-padding and extracting the lower 20 bytes. The third topic identifies the payee. The raw `data` field holds the transferred value as a BigInt.
+
+The scan applies the same checks to the logs it fetches (`decodeTransfer`): the emitter must be the configured asset, there must be exactly three topics (a log with four is an ERC-721 `Transfer`), a log flagged `removed` was reorganised away and is dropped, and `data` that is not a single word cannot be an amount.
 
 ```mermaid
 flowchart TD
@@ -179,11 +180,11 @@ ExtractValue --> PushLeg["Push {from, value}"]
 ```
 
 **Diagram sources**
-- [payments.js:111-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L135-L152)
+- [payments.js:111-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L153)
 - [payment-scan.js:141-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L152-L168)
 
 **Section sources**
-- [payments.js:111-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L135-L152)
+- [payments.js:111-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L153)
 - [payment-scan.js:141-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L152-L168)
 - [payments.test.js:89-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L96-L116)
 
@@ -197,6 +198,8 @@ A payment is rejected as a self-payment when the payer matches either:
 
 This prevents an operator from paying itself for only gas cost and treating the result as indistinguishable from a customer attestation. It raises the floor from free to deliberate but does not fully prevent an attacker from funding a separate wallet.
 
+The check is made for each sender. On the scan, a self-paying sender group is skipped as `self_payment` and the rest of the transaction is credited. On `/attest`, the request is refused with `self_payment` when the largest sender is the operator or the agent address, and any other self-paying leg is skipped, so an operator cannot slip its own leg into a transaction a real customer also paid into.
+
 ```mermaid
 flowchart TD
 Payer["Payer address"] --> CompareOperator{"payer == operator?"}
@@ -207,17 +210,17 @@ CompareAgent --> |No| Accept["Allow arm's-length payment"]
 ```
 
 **Diagram sources**
-- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L355-L360)
+- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [payment-scan.js:215-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L237-L241)
 
 **Section sources**
-- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L355-L360)
+- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [payment-scan.js:215-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L237-L241)
 - [payments.test.js:299-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L331-L354)
 - [payment-backed-attestations.md:156-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L181)
 
 #### Diversity Requirements and Per-Payer Caps
-Without a cap, one wallet making many payments would look identical to many wallets making one payment. The system limits each counterparty’s contribution to `maxPerPayer` points of `feeScore` and the equivalent attestation weight. The default configuration requires multiple distinct payers to saturate the factor, reducing the effectiveness of small rings.
+Without a cap, one wallet making many payments would look identical to many wallets making one payment. The system limits each counterparty’s contribution to `maxPerPayer` points of `feeScore` and the equivalent attestation weight. The default configuration (4 points per payer against a 20-point factor) requires five distinct payers with no standing of their own to saturate the factor (three if each has full standing), reducing the effectiveness of small rings.
 
 Trust weighting can raise a reputable counterparty’s effective cap proportionally to their external hard standing, while unknown or freshly created wallets receive no boost.
 
@@ -232,11 +235,11 @@ ApplyAttestations --> SuccessRatio["diversified success ratio"]
 ```
 
 **Diagram sources**
-- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L503)
-- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L401-L405)
+- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
+- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
 
 **Section sources**
-- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L503)
+- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [payments.test.js:324-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L356-L428)
 - [payment-backed-attestations.md:156-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L181)
 
@@ -247,7 +250,11 @@ A valid positive attestation includes:
 - `success: true`.
 - `payment.txHash`: a 32-byte hexadecimal transaction hash.
 
-The oracle does not accept a caller-supplied attester identity; the payer comes from the transfer log. Negative attestations still require administrative authority because they directly reduce the score, whereas positive attestations carry their own economic cost through the verified payment.
+The oracle does not accept a caller-supplied attester identity; the payer comes from the transfer log.
+
+A request with no token records the payment, as fee volume and tenure, and records no outcome. A settlement hash is public, so whoever submits one has not shown that they paid or that they saw the work, and the first credit for a settlement is final. The response says which happened with `outcomeRecorded`. Outcomes come from a caller holding a write credential, such as CounterAudit, and a token holder can add one to a payment that was credited without it, once; a recorded outcome is final. An oracle with no credentials configured at all, which only a loopback bind may run, treats every caller as a token holder.
+
+Negative attestations still require a write credential because they directly reduce the score, and a verified payment proves money moved but never that the work failed. Without a token, anything other than `success: true` returns 401. The responses are 200 (accepted), 400 (malformed body or unknown agent), 401, 402 (`code` says why the payment did not check out), 403 (a credential limited to other scopes), 409 (`replayed`, or `outcome_recorded` when the outcome is already set), 429 (the cooldown, or the limit of 60 requests a minute per caller; the cooldown applies to every attestation except a token holder's report on a payment the oracle verified in the same request, and is set only after a credit succeeds, so a refused replay does not arm it) and 502 (the RPC failed, which is not a verdict on the payment).
 
 ```mermaid
 classDiagram
@@ -272,11 +279,11 @@ Payment --> VerifiedPayment : "verified on chain"
 
 **Diagram sources**
 - [payment-backed-attestations.md:24-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L44)
-- [payments.js:142-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L172)
+- [payments.js:142-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L173)
 
 **Section sources**
 - [payment-backed-attestations.md:24-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L78)
-- [payments.js:142-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L172)
+- [payments.js:142-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L173)
 - [payments.test.js:161-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L168-L173)
 
 ### Block Confirmation Requirements
@@ -286,15 +293,28 @@ The oracle computes confirmations as `head - receipt.blockNumber + 1` and compar
 - Scanned path: at least six confirmations unless explicitly raised.
 
 **Section sources**
-- [payments.js:161-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L185-L197)
+- [payments.js:161-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L186-L198)
 - [payment-scan.js:100-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L100-L116)
 - [payments.test.js:149-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L156-L160)
+
+### Pull-Based Scan, Pacing, and Canary
+`payment-scan.js` finds payments without waiting for anyone to submit them, so two operators with the same chain view converge. It is off by default (`PAYMENT_SCAN_ENABLED=1` turns it on) because enabling it changes scores, and it must be on for every operator or for none.
+
+- **Credits**: A scanned payment is credited with no outcome. It counts toward fee volume and tenure and stays out of both sides of the success ratio. Every refusal is named: `self_payment`, `below_minimum`, `zero_value` and `already_credited`.
+- **Query shape**: Recipients are batched 50 to a `getLogs` call, over block ranges of `PAYMENT_SCAN_CHUNK` (the log chunk size, 2000 by default).
+- **Pacing**: `PAYMENT_SCAN_PACE_MS` (500 ms by default, 0 to opt out) spaces the calls. Both Arc endpoints limit with a bucket of about 60 requests: back-to-back calls were refused about 60% of the time, 250 ms cleared the first 60 and then failed every call, and 500 ms sustained 72 of 72. It applies only between calls, so a steady scan of one chunk pays nothing.
+- **Canary**: A `getLogs` that matches nothing looks the same whether nobody was paid or the filter is wrong. When a scan credits nothing, it re-runs the same filter shape for one recipient and one block against a settlement the operator already holds. `passed` means the empty range was empty. `failed` means the range is unverified, so the checkpoint is held and the whole range is scanned again at the next epoch. `unavailable` (no settlement to point at, or the RPC could not answer) never holds the checkpoint.
+- **Checkpoint**: It stops one block short of the earliest credit whose block time could not be read, so that payment is retried rather than skipped.
+
+**Section sources**
+- [payment-scan.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js)
+- [adr/0003-evidence-intake.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md)
 
 ### Edge Cases
 
 #### Partial Payments and Multi-Token Settlements
-- **Partial payments**: Multiple `Transfer` logs in one transaction are summed as one payment. The total must meet `PAYMENT_MIN_AMOUNT`.
-- **Multi-sender settlements**: When several senders credit the agent in one transaction, each leg is preserved. The largest contributor names the attestation identity, cooldown key, and self-payment check.
+- **Partial payments**: Multiple `Transfer` logs from one sender in one transaction are summed as one payment. Each sender’s total must be above zero and meet `PAYMENT_MIN_AMOUNT` on its own.
+- **Multi-sender settlements**: When several senders credit the agent in one transaction, each qualifying leg is recorded as its own payment from its own payer. The largest contributor names the attestation identity, cooldown key, and request-level self-payment check, and an attested outcome goes on that leg alone; the other legs carry no outcome and count toward fee volume and tenure only.
 - **Multi-token settlements**: Only transfers of the configured `PAYMENT_ASSET` are considered. Other tokens are ignored.
 
 ```mermaid
@@ -302,18 +322,18 @@ flowchart TD
 Receipt["Transaction receipt"] --> Logs["All Transfer logs"]
 Logs --> AssetFilter["Keep only configured asset"]
 AssetFilter --> ToFilter["Keep only logs where to == agent"]
-ToFilter --> SumTotal["Sum values for total payment"]
 ToFilter --> GroupSenders["Group by sender"]
-GroupSenders --> LargestPayer["Largest sender = attester identity"]
-SumTotal --> MinimumCheck["Total >= minimum?"]
+GroupSenders --> MinimumCheck["Each sender above zero and >= minimum?"]
+MinimumCheck --> Legs["Qualifying senders become legs"]
+Legs --> LargestPayer["Largest leg = attester identity"]
 ```
 
 **Diagram sources**
-- [payments.js:175-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L199-L238)
+- [payments.js:175-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L200-L239)
 - [payment-scan.js:174-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L220)
 
 **Section sources**
-- [payments.js:175-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L199-L238)
+- [payments.js:175-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L200-L239)
 - [payment-scan.js:174-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L220)
 - [payments.test.js:186-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L193-L199)
 - [payments.test.js:627-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L659-L699)
@@ -341,14 +361,14 @@ Scan["payment-scan.planCredits()"] --> VerifyRules["Same anti-fraud rules"]
 ```
 
 **Diagram sources**
-- [payments.js:44-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L102)
-- [payments.js:111-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L135-L270)
-- [payments.js:322-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L355-L503)
+- [payments.js:44-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
+- [payments.js:111-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L271)
+- [payments.js:322-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L504)
 - [payment-scan.js:174-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
 
 **Section sources**
-- [payments.js:44-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L102)
-- [payments.js:111-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L135-L503)
+- [payments.js:44-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
+- [payments.js:111-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L504)
 - [payment-scan.js:174-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
 
 ## Performance Considerations
@@ -356,11 +376,11 @@ Scan["payment-scan.planCredits()"] --> VerifyRules["Same anti-fraud rules"]
 - **Scaled integer weights**: Decay weights are multiplied by a scale factor before rounding to avoid floating-point drift.
 - **Event pruning**: Events whose decay weight falls below a small threshold are pruned once per epoch to prevent unbounded state growth.
 - **RPC resilience**: Provider failures return explicit `rpc_error` codes instead of silently rejecting valid payments.
-- **Scan pacing**: Pull scans pace `getLogs` calls to avoid rate-limiting during catch-up runs.
+- **Scan pacing**: Pull scans pace `getLogs` calls (500 ms apart by default) to avoid rate-limiting during catch-up runs.
 
 **Section sources**
-- [payments.js:240-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L273-L301)
-- [payments.js:219-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L252-L259)
+- [payments.js:240-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L302)
+- [payments.js:219-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L253-L260)
 - [payment-backed-attestations.md:150-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L157-L161)
 - [payment-scan.js:61-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L61-L79)
 
@@ -375,16 +395,19 @@ Common verification errors and their meanings:
 | `not_found` | Transaction not found | Unmined or unknown hash | Wait for mining or verify the correct chain and hash. |
 | `reverted` | Transaction status is not successful | Reverted execution | Check the transaction on a block explorer. |
 | `unconfirmed` | Not enough confirmations | Submitted too early | Wait until `head - blockNumber + 1 >= minConfirmations`. |
-| `no_transfer` | No matching ERC-20 transfer to the agent | Wrong token, wrong recipient, or wrong agent address | Confirm `PAYMENT_ASSET`, agent registry address, and token decimals. |
-| `below_minimum` | Total credited amount is too low | Payment under `PAYMENT_MIN_AMOUNT` | Increase the settlement amount. |
+| `no_transfer` | No matching ERC-20 transfer to the agent | Wrong token, wrong recipient, wrong agent address, or only zero-value transfers | Confirm `PAYMENT_ASSET`, agent registry address, and token decimals. |
+| `below_minimum` | No sender paid the minimum | Every sender’s payment is under `PAYMENT_MIN_AMOUNT` | Increase the settlement amount. |
 | `self_payment` | Payer is operator or agent address | Self-dealing attempt | Use a genuine counterparty wallet. |
 | `already_credited` | Same settlement already counted for this agent | Duplicate submission | Do not resubmit the same `txHash` for the same agent. |
+| `replayed` | HTTP 409 from `/attest`: this settlement was already credited for this agent and payer | Duplicate submission | Do not resubmit it. A token holder can still add an outcome if the first credit carried none. |
+| `outcome_recorded` | HTTP 409 from `/attest`: an outcome is already recorded for this settlement | A second outcome report | None; the first outcome is final. |
+| `zero_value` | The scan skipped a log whose value is zero | Anyone can emit a zero-value `Transfer` naming any sender | None; it never counts as a payment. |
 
 **Section sources**
-- [payments.js:142-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L203)
+- [payments.js:142-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L204)
 - [payment-scan.js:206-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L222-L251)
 - [payments.test.js:155-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L162-L191)
 - [payments.test.js:299-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L331-L354)
 
 ## Conclusion
-Payment-backed attestations replace anonymous HTTP claims with verifiable on-chain settlement. The oracle reads the payer from ERC-20 transfer logs, refuses self-payments, caps per-payer influence, timestamps payments by block time, and decays old evidence. Pull-based scanning ensures operators converge even when no one submits a settlement hash. While payments prove money moved and establish who paid, they do not prove the quality of work; negative outcomes remain gated, and diversity controls exist to make manipulation more expensive and less effective.
+Payment-backed attestations replace anonymous HTTP claims with verifiable on-chain settlement. The oracle reads the payer from ERC-20 transfer logs, refuses self-payments, caps per-payer influence, timestamps payments by block time, and decays old evidence. Pull-based scanning ensures operators converge even when no one submits a settlement hash. While payments prove money moved and establish who paid, they do not prove the quality of work; outcomes come only from credentialed callers, and diversity controls exist to make manipulation more expensive and less effective.

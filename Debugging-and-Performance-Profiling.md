@@ -97,7 +97,7 @@ This section maps the key debugging and profiling entry points:
 The debugging and profiling architecture spans three layers:
 
 - On-chain layer: Solidity contracts expose state and events; Foundry tests simulate full lifecycles and invariant properties.
-- Script layer: Deployment scripts write artifacts only during broadcast, preventing accidental dry-run artifacts.
+- Script layer: Deployment scripts write artifacts only during broadcast, preventing accidental dry-run artifacts. The write happens when forge runs the script locally, before the transactions confirm, so a failed broadcast can leave a file naming contracts that do not exist; check the chain with `scripts/record-implementations.mjs` before trusting it, and do not use `--resume`.
 - Off-chain layer: The Oracle service reads chain state, computes scores, proposes/finalizes reputation, and exposes Prometheus-compatible metrics.
 
 ```mermaid
@@ -149,7 +149,9 @@ Recommended commands and references:
 - Build and test: `forge build`, `forge test`
 - CI fuzz intensity: `FOUNDRY_PROFILE=ci forge test`
 - Invariant suite: `forge test --match-contract StakingInvariantTest`
+- Operator bond invariants: `forge test --match-contract OracleBondInvariantTest`
 - E2E suite with verbose traces: `forge test --match-contract E2EIntegrationTest -vvv`
+- Deploy-script and handover tests: `forge test --match-contract DeployScriptGuardsTest`, `DeployScriptRunTest` and `SplitAuthorityTest`
 
 **Section sources**
 - [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
@@ -222,10 +224,13 @@ The Oracle service tracks evidence response cache statistics:
 - Hits, misses, evictions, entries, and serialized bytes.
 - Optional exposure when evidence cache stats are supplied to metrics exposition.
 
+The state file is the other large allocation. It is written in pieces of about 1 MB (`state-serialize.js`), and the peak memory of one save was measured on Node 20 at 189 MB with 100,000 payments (a 38 MB file) against 449 MB before, 280 MB against 700 MB with 200,000, and 395 MB against 1,628 MB with 400,000. The mainnet compose file limits a container to 768 MB, which the old save would have passed at roughly 225,000 payments. Stored payment events are frozen, and `merkle.js` caches each leaf and each agent's root by identity; on 5,000 events, building the leaves became about three times faster (1,450 ms to 480 ms by the figures in `merkle.js`) with the encoding written by hand, and a cache hit costs a lookup.
+
 Profiling approach:
 
 - Observe hit rate to determine whether cache is effective.
 - Track entries and bytes to monitor memory growth.
+- Size the container for the peak of a save, not the size of the state file.
 - Correlate cache misses with RPC errors and badge request volume.
 
 **Section sources**
@@ -234,9 +239,9 @@ Profiling approach:
 ### Oracle Service Debugging
 The Oracle service is the primary off-chain component to debug:
 
-- Configuration validation: required env vars and epoch interval parsing fail fast at startup.
+- Configuration validation: required env vars and epoch interval parsing fail fast at startup, and so does any numeric setting that is set and unusable (a blank value means unset), a wrong `ORACLE_MODE`, a malformed signing key (never printed), and an RPC on a chain other than `EXPECTED_CHAIN_ID`.
 - Checker mode safeguards: prevents fee charging and enforces divergence tolerance.
-- Epoch loop guards: prevents overlapping epochs and handles transient RPC failures gracefully.
+- Epoch loop guards: prevents overlapping epochs and handles transient RPC failures gracefully. An epoch does not run while the chain's clock is more than `MAX_CLOCK_SKEW_SECONDS` from the host's.
 - Payment scanning: backfills transfers, credits evidence, and runs canary checks to validate query correctness.
 - Divergence detection: compares checker vs primary scores, records evidence roots, and surfaces actionable details.
 
@@ -245,6 +250,7 @@ Debugging workflow:
 - Validate environment variables and epoch intervals before starting.
 - Inspect epoch logs for skipped triggers, failed scans, and throttled writes.
 - Review divergence records to identify evidence mismatches or arithmetic disagreements.
+- Read `/health`: `commit` says which code is running, `stateSource` says whether the state was recovered from its backup, and `chainId` beside `expectedChainId` says which chain the RPC is on.
 - Use metrics to track propose/finalize success rates, payment scan results, and checker agreement/divergence.
 
 **Section sources**
@@ -256,7 +262,7 @@ Debugging workflow:
 ### Metric Monitoring and Observability
 The metrics module provides Prometheus-style exposition:
 
-- Counters: epochs, proposals, finalizations, attestations, payment scans, checker comparisons, throttling, HTTP requests.
+- Counters: epochs, proposals, finalizations, attestations, payment scans, checker comparisons, throttling, refused or unconfirmed transactions, epoch-fee charges, HTTP requests.
 - Gauges: last successful epoch timestamp, active agents, evidence cache size and bytes.
 - Static registry enforcement: every metric name used must be declared; undeclared names are no-ops, which CI catches by scanning source files.
 
@@ -344,6 +350,7 @@ Common issues and how to diagnose them:
 
 - Epoch already running: overlapping triggers are skipped; check scheduler configuration and manual `/epoch` calls.
 - Epoch aborted due to RPC failure: transient errors are logged and counted; retry next epoch rather than restarting repeatedly.
+- Transaction refused or never mined: a fee above `MAX_FEE_GWEI` or a worst-case cost above `MAX_TX_COST` is refused before it is signed, and a transaction not mined within `TX_WAIT_SECONDS` is replaced once at the same nonce. A refusal, or a transaction still not mined after the replacement, is counted in `sigvara_oracle_tx_refused_total` and is a reason to look at the RPC.
 - Payment scan empty but query broken: canary checks detect filter failures; alert on canary failures.
 - Checker divergence: compare evidence roots and per-factor differences; open challenge window allows committee rejection.
 - Undeclared metric names: CI will report problems where metrics are incremented but not registered.

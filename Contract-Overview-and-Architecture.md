@@ -10,6 +10,11 @@
 - [Upgrade.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol)
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [Upgrade.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [SigvaraReader.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)
+- [0004-operator-custody.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0004-operator-custody.md)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -86,6 +91,8 @@ UpgradeTest --> Staking
 
 All four contracts inherit from OpenZeppelin’s `Initializable`, `AccessControlUpgradeable`, and `UUPSUpgradeable`, and implement `_authorizeUpgrade` gated by `UPGRADER_ROLE`.
 
+On main they also inherit two small shared bases, `TimelockedGrants` and `InflowGuard`. Each registry’s `initialize` names `UPGRADER_ROLE` as the admin of the roles that move bonded funds or change an agent’s standing, so once the timelock holds `UPGRADER_ROLE`, as planned for mainnet, granting one waits out its delay, and `TimelockedGrants` lets the admin revoke any of them at once, except `UPGRADER_ROLE` itself. `InflowGuard` lets a guardian pause new registrations, stake deposits, score proposals and bond deposits for three days at a time, and nothing else. `SigvaraReader` is separate: a stateless, non-upgradeable contract that answers `isTrusted`, `isTrustedFresh` and `trust` for on-chain consumers, and that the protocol itself never calls. The Arc testnet proxies still run the 21 September 2026 implementations, which have neither base, and the reader is not yet deployed anywhere.
+
 **Section sources**
 - [SigvaraIdentity.sol:1-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
 - [SigvaraStaking.sol:1-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
@@ -124,7 +131,9 @@ class SigvaraStaking {
 +disputeSlash(didHash)
 +resolveDispute(didHash, uphold)
 +expireDispute(didHash)
++expireSlash(didHash)
 +cancelSlash(didHash)
++vetoSlash(didHash)
 +executeSlash(didHash)
 +claimSlashProceeds()
 +hasMinimumStake(didHash)
@@ -133,6 +142,7 @@ class SigvaraStaking {
 class SigvaraReputation {
 +initialize(admin, oracle, stakingCore, slashingCommittee, challengeWindow_)
 +proposeReputation(didHash, data, evidenceRoot)
++proposeIfEmpty(didHash, data, evidenceRoot)
 +finalizeReputation(didHash)
 +rejectReputation(didHash)
 +zeroReputation(didHash)
@@ -187,10 +197,12 @@ Storage layout discipline:
 Access control:
 - `DEFAULT_ADMIN_ROLE` and `UPGRADER_ROLE` granted to admin.
 - `STAKING_CORE_ROLE` granted to SigvaraStaking to mark agents as Slashed or manage slash suspension locks.
+- On main, `UPGRADER_ROLE` administers itself and `STAKING_CORE_ROLE`, and `GUARDIAN_ROLE` may pause `registerAgent`.
 
 Upgradeability:
 - `_authorizeUpgrade` restricts upgrades to `UPGRADER_ROLE`.
 - `initializeV2` wires the stake view after staking is deployed.
+- On main, `setStakeView` repoints it and requires `UPGRADER_ROLE`, so once the timelock holds that role a change takes its delay.
 
 ```mermaid
 flowchart TD
@@ -217,12 +229,14 @@ SigvaraStaking manages agent stake and slashing:
 - Enforces minimum stake for activation and withdrawal constraints.
 - Implements unbonding periods where queued withdrawals remain slashable.
 - Slash lifecycle: initiate -> challenge period -> dispute or execute -> settlement.
+- On main, an upheld ruling waits for the challenge deadline fixed when the slash was filed, a dispute nobody rules on expires after 14 days (`expireDispute`), and a pending slash nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`). Every dropped proposal starts a cooldown of one challenge period before the committee can file against the same agent again.
 - Settlement burns half, distributes quarter to victim and quarter to reporter, marks agent Slashed, and zeros reputation.
 
 Access control:
-- `SLASHING_COMMITTEE_ROLE` allows slash initiation and resolution.
-- `UPGRADER_ROLE` controls upgrades.
-- Admin roles update parameters like minimum stake, challenge period, and unbonding period with lower-bound guards.
+- `SLASHING_COMMITTEE_ROLE` allows slash initiation and cancellation. On main it no longer rules on disputes: the admin (`DEFAULT_ADMIN_ROLE`) calls `resolveDispute` and can drop a pending or disputed slash with `vetoSlash`.
+- `UPGRADER_ROLE` controls upgrades and, on main, grants `SLASHING_COMMITTEE_ROLE`.
+- Admin roles update parameters like minimum stake, challenge period, and unbonding period. On main the minimum stake must be above zero, the challenge period between 3 and 30 days and the unbonding period between 1 and 90 days, in the initializers as well as the setters.
+- `GUARDIAN_ROLE` may pause `depositStake`.
 
 Cross-contract interactions:
 - Reads `AgentIdentity` from Identity to validate operator and status.
@@ -239,8 +253,9 @@ Committee->>Staking : initiateSlash(didHash, victim, evidenceHash)
 Staking->>Identity : updateStatus(Suspended)
 Note over Staking : Record proposal with snapshot challengeDeadline
 alt Operator disputes
-Committee->>Staking : disputeSlash(didHash)
+Operator->>Staking : disputeSlash(didHash)
 Staking->>Staking : Set state=Disputed
+Admin->>Staking : resolveDispute(didHash, uphold)
 else No dispute
 Any->>Staking : executeSlash(didHash)
 Staking->>Staking : _settleSlash()
@@ -262,17 +277,19 @@ end
 
 ### SigvaraReputation
 SigvaraReputation stores six-factor reputation scores:
-- Oracle proposes scores within capped factors; a challenge window opens.
-- Anyone finalizes after the window if not rejected by the slashing committee.
-- Scores mature over time at a configurable rate; handovers restart maturity.
+- Oracle proposes scores within capped factors; a challenge window opens. On main each proposal records its proposer and a `finalizableAt` fixed when it is made, so a later change to the window moves no pending proposal.
+- Anyone finalizes after the window if not rejected by the slashing committee, as long as the proposer still holds `ORACLE_ROLE` and, with an operator set, is still active in it. A stranded proposal is replaced by a new one, or by `proposeIfEmpty` from a checking operator.
+- Scores mature over time at a configurable rate; handovers restart maturity, however mature the score was (on the Arc testnet proxy a score at or below its anchor is still returned whole).
 - Evidence roots commit to payment leaves; Merkle proofs verify individual payments.
-- Optional bonded operator registry integration ensures proposers are admitted and bonded.
+- Optional bonded operator registry integration ensures proposers are admitted and bonded, or are the signer of an admitted operator.
 
 Access control:
 - `ORACLE_ROLE` allows proposing scores.
 - `SLASHING_COMMITTEE_ROLE` allows rejecting proposals.
 - `STAKING_CORE_ROLE` allows zeroing scores on slash.
 - `UPGRADER_ROLE` controls upgrades.
+- On main, `UPGRADER_ROLE` also grants `STAKING_CORE_ROLE` and `SLASHING_COMMITTEE_ROLE`, and `setOperatorBond` requires it. `ORACLE_ROLE` stays with the admin. `GUARDIAN_ROLE` may pause `proposeReputation` and `proposeIfEmpty`.
+- The challenge window is held between 1 hour and 7 days and the maturity rate between 1 and 100 points a day.
 
 Cross-contract interactions:
 - Reads Identity to ensure the agent exists and is not slashed.
@@ -303,11 +320,12 @@ SigvaraOracleBond manages oracle operator performance bonds:
 - Operators deposit bonds, get admitted by governance, and can exit via unbonding cooldown.
 - Slashes reduce bond balances and may demote active operators below the required threshold.
 - Provides `isActiveOperator` which checks both status and current bond against the required amount.
+- On main, an Active operator can name one signer (`setSigner`, `clearSigner`). `isActiveOperator` answers for the signer as for the operator, so the key a service signs with need not be the key that owns the bond.
 
 Access control:
-- `SLASHER_ROLE` allows slashing.
+- `SLASHER_ROLE` allows slashing. On main it is granted by `UPGRADER_ROLE`, and the address that receives slashed bond cannot hold it.
 - `UPGRADER_ROLE` controls upgrades.
-- Admin can admit/remove operators and adjust parameters.
+- Admin can admit/remove operators and adjust parameters. On main the unbonding period is held between 1 and 90 days and the bond amount above zero, `setSlashBeneficiary` requires `UPGRADER_ROLE`, and `GUARDIAN_ROLE` may pause `depositBond`.
 
 Integration:
 - Consumed by SigvaraReputation to require bonded operators when configured.
@@ -335,6 +353,7 @@ The dependency graph reflects a clear hierarchy:
 - Staking depends on Identity and Reputation.
 - Reputation depends on Identity and optionally OracleBond.
 - OracleBond is standalone.
+- All four share the `TimelockedGrants` and `InflowGuard` bases on main. Both are abstract and exist only as part of each registry. `SigvaraReader` reads Identity, Reputation and Staking, and nothing depends on it.
 
 ```mermaid
 graph LR
@@ -367,9 +386,10 @@ Reputation --> OracleBond["SigvaraOracleBond"]
 ## Troubleshooting Guide
 Common issues and mitigations:
 - Upgrade ordering: upgrading Reputation before Identity can cause read failures if newer code calls functions not present in older Identity versions. The upgrade script checks for required function signatures and reverts if dependencies are missing.
-- Role separation: deploying with deployer holding multiple roles (oracle, committee, admin) is warned and blocked on mainnet to prevent single-key attacks.
+- Role separation: deploying with deployer holding multiple roles (oracle, committee, admin) is warned and blocked on mainnet to prevent single-key attacks. Mainnet also requires a guardian that is none of those keys.
 - Stake view wiring: Identity must have `stakeView` set to SigvaraStaking before allowing agents to return to Active; otherwise activation attempts revert with `StakeViewNotSet`.
-- Unbonding and challenge periods: parameters have minimum bounds enforced to prevent trivially short windows that undermine dispute rights.
+- Unbonding and challenge periods: parameters have minimum bounds enforced to prevent trivially short windows that undermine dispute rights. On main they also have ceilings (a 30 day slash challenge period, a 7 day score window, a 90 day unbonding period, a maturity rate of 100 points a day), refused in the initializers as well as the setters.
+- Paused inflows: on main, `registerAgent`, `depositStake`, `proposeReputation`, `proposeIfEmpty` and `depositBond` revert with `InflowsPausedUntil` while a guardian pause runs. Exits, disputes, rulings, slash execution and finalization are never paused.
 
 Operational steps:
 - Use `script/Upgrade.s.sol` to simulate and broadcast upgrades with dependency checks.
@@ -395,9 +415,11 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 - The deploy script constructs ERC1967 proxies for each implementation and initializes them in order:
   1. Token (existing or testnet).
   2. Identity proxy initialized with admin and placeholder staking core.
-  3. Reputation proxy initialized with admin, oracle, staking core, committee, and challenge window; then wired to Identity.
-  4. Staking proxy initialized with token, Identity, Reputation, minimum stake, challenge period, and unbonding period.
+  3. Reputation proxy initialized with admin, oracle, staking core, committee, and challenge window (the script passes zero for oracle, staking core and committee and grants those roles in step 5); then wired to Identity.
+  4. Staking proxy initialized with token, Identity, Reputation, minimum stake, challenge period, and unbonding period. The script then calls `initializeV2` with the same unbonding period, which uses up the one call a fresh deployment leaves open.
   5. Cross-role wiring: grant STAKING_CORE_ROLE to Staking on Identity and Reputation; grant ORACLE_ROLE and SLASHING_COMMITTEE_ROLE on Reputation; grant SLASHING_COMMITTEE_ROLE on Staking.
+  6. If `GUARDIAN_ADDRESS` is set, grant `GUARDIAN_ROLE` on Identity, Reputation and Staking. It is required on mainnet.
+- On chain 5042 (Arc mainnet) the script first refuses a missing or non-18-decimal bond token, periods outside the contracts’ floors and ceilings, a maturity rate above 100, a minimum stake under 10,000 SVR, and a missing guardian or one that is the deployer, the oracle or the committee.
 - Addresses are written to `deployments/<chainId>.json`.
 
 **Section sources**
@@ -407,7 +429,7 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 - Each contract uses `initializer` and `reinitializer` versioning to support multi-step setup:
   - Identity: `initialize` then `initializeV2` to wire stake view.
   - Reputation: `initialize`, `initializeV2` for slashing committee and window, `initializeV3` to wire Identity, `initializeV4` to set maturity rate.
-  - Staking: `initialize` then optional `initializeV2` to set unbonding period for pre-upgrade deployments.
+  - Staking: `initialize` then optional `initializeV2` to set unbonding period for pre-upgrade deployments. `initializeV2` is held to the same floor and ceiling as `setUnbondingPeriod`.
   - OracleBond: `initialize` sets admin, slasher, token, bond amount, unbonding period, and slash beneficiary.
 
 **Section sources**
@@ -418,8 +440,9 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 
 ### Migration Considerations for Upgrades
 - Always run slot-pinning tests to ensure storage layout compatibility.
-- Use `script/Upgrade.s.sol` to deploy a fresh implementation and call `upgradeToAndCall` atomically with any necessary initializer calldata.
-- The script verifies dependency readiness (e.g., Identity exposes required functions before upgrading Reputation).
+- Use `script/Upgrade.s.sol` to deploy a fresh implementation and call `upgradeToAndCall` atomically with any necessary initializer calldata. It broadcasts with the key it is given, so it fits a deployer that still holds `UPGRADER_ROLE`.
+- After the mainnet handover the timelock holds `UPGRADER_ROLE`, which the script cannot act as. The implementation is deployed from any funded key, the Safe schedules `upgradeToAndCall(impl, data)` on the timelock, and anyone executes it once the delay has run. `data` cannot be a reinitializer there, because reinitializers need `DEFAULT_ADMIN_ROLE` and the timelock is not the admin, so the upgrade lands with empty data and the Safe calls the reinitializer in a second transaction.
+- The script verifies dependency readiness (e.g., Identity exposes required functions before upgrading Reputation), and that the proxy answers a getter only the target has (`ProxyIsNotTheTarget`).
 - After upgrade, record live implementations using provided tooling to keep artifacts consistent.
 
 **Section sources**

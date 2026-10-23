@@ -10,6 +10,9 @@
 - [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
 - [whitepaper.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md)
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -29,10 +32,12 @@ The SigvaraStaking contract is the economic-security layer for registered agents
 
 Key goals:
 - Only the operator may deposit or withdraw stake for their agent.
-- An agent becomes scoreable and slashable only after reaching `minimumStake`.
+- An agent becomes Active and scoreable only after reaching `minimumStake`; any stake it holds, queued or not, is slashable.
 - Withdrawals are queued for an unbonding period during which they remain slashable.
 - Slash proposals suspend the agent immediately, allow a challenge window, then distribute proceeds and mark the agent terminal.
-- Disputes freeze the stake until a committee resolves them; unresolved disputes expire after a bounded period.
+- Disputes freeze the stake until the admin rules on them; unresolved disputes expire after a bounded period.
+
+This page describes the contract on `main`. The Arc testnet proxies still run the September 2026 implementation, which does not yet have the admin ruling and veto, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the inflow pause or the timelocked grant of the committee role described below. It also accepts a zero `minimumStake` and checks no bounds in `initialize`.
 
 **Section sources**
 - [SigvaraStaking.sol:31-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L32-L44)
@@ -64,23 +69,32 @@ Committee["Slashing Committee"] --> Staking
 ## Core Components
 - **Stake accounting**: Each agent’s `didHash` maps to a `Stake` struct tracking active amount, lock timestamp, queued withdrawal amount, and queue initiation time.
 - **Slash proposals**: Each `didHash` maps to a `SlashProposal` tracking reporter, victim, timing, state, evidence hash, and challenge/dispute deadlines.
+- **Re-file cooldown**: `lastDroppedAt[didHash]` records when a proposal against the agent was last dropped (cancelled, vetoed, expired, or ruled against the slash). `initiateSlash` refuses with `SlashCooldownActive` until one challenge period has passed.
 - **Roles**:
-  - `SLASHING_COMMITTEE_ROLE`: initiates slashes, resolves disputes, cancels pending slashes.
-  - `DEFAULT_ADMIN_ROLE` / `UPGRADER_ROLE`: admin configuration and UUPS upgrades.
+  - `SLASHING_COMMITTEE_ROLE`: initiates slashes and cancels pending slashes. It does not rule on disputes. The role is administered by `UPGRADER_ROLE`, so granting it takes the timelock's delay.
+  - `DEFAULT_ADMIN_ROLE`: parameter changes (within the floors and ceilings below), `resolveDispute`, `vetoSlash`, and instant revocation of any role except `UPGRADER_ROLE`.
+  - `UPGRADER_ROLE`: UUPS upgrades, and the grants of its own role and of `SLASHING_COMMITTEE_ROLE`. The mainnet target holder is the governance timelock.
+  - `GUARDIAN_ROLE`: pauses new deposits for three days at a time (`pauseInflows`), and nothing else.
 - **Token handling**: Uses `SafeERC20`; deposits measure actual received balance delta to tolerate fee-on-transfer tokens safely.
 - **Events**: Stake changes, withdrawal lifecycle, slash lifecycle, and parameter updates emit indexed events for off-chain indexing.
 
 Important constants and parameters:
-- `minimumStake`: activation floor.
-- `challengePeriod`: time before anyone can execute an undisputed slash.
+- `minimumStake`: activation floor. Zero is refused, in `initialize` and in `setMinimumStake`.
+- `challengePeriod`: time before anyone can execute an undisputed slash. It also sets the re-file cooldown after a dropped proposal.
 - `unbondingPeriod`: delay before a queued withdrawal can be claimed.
-- `MIN_CHALLENGE_PERIOD`, `MIN_UNBONDING_PERIOD`, `DISPUTE_RESOLUTION_PERIOD`: lower bounds protecting against admin abuse.
+- `MIN_CHALLENGE_PERIOD` (3 days), `MIN_UNBONDING_PERIOD` (1 day): lower bounds protecting against admin abuse.
+- `MAX_CHALLENGE_PERIOD` (30 days), `MAX_UNBONDING_PERIOD` (90 days): ceilings, so a typo or a compromised key cannot lock every queued withdrawal or put a slash out of reach. `initialize` and the setters hold both bounds, and `initializeV2` holds them for the unbonding period.
+- `DISPUTE_RESOLUTION_PERIOD` (14 days): how long the admin has to rule on a dispute before anyone may expire it.
+- `EXECUTION_PERIOD` (14 days): how long after its challenge deadline a `Pending` proposal can still be executed before anyone may expire it.
 
 **Section sources**
 - [SigvaraStaking.sol:73-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L75-L98)
 - [SigvaraStaking.sol:127-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L123-L134)
 - [SigvaraStaking.sol:151-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L155-L167)
 - [SigvaraStaking.sol:616-625](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L724-L737)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 
 ## Architecture Overview
 The staking contract coordinates three subsystems:
@@ -117,6 +131,7 @@ Staking-->>Operator : StakeDeposited event
   - Measures actual token transfer delta to avoid over-crediting on fee-on-transfer tokens.
   - Accumulates stake and records `lockedAt`.
   - Activates a `PendingBond` agent if total stake reaches `minimumStake`.
+  - Reverts while a guardian pause is running (`whenInflowsOpen`). The pause covers only this deposit path: withdrawals, claims, disputes, rulings and slash execution never wait on it.
   - Emits `StakeDeposited`.
 
 - `initiateWithdrawal`:
@@ -175,15 +190,16 @@ The slash lifecycle protects victims and reporters while giving operators a chan
 Lifecycle states:
 - `None`: no active proposal.
 - `Pending`: initiated by committee; agent suspended; challenge window open.
-- `Disputed`: operator disputed within the challenge window; stake frozen until committee resolution.
+- `Disputed`: operator disputed within the challenge window; stake frozen until the admin rules or the dispute expires.
 - `Executed`: slash finalized; stake swept; agent marked `Slashed`; reputation zeroed.
-- `Cancelled`: proposal withdrawn or expired without execution.
+- `Cancelled`: proposal withdrawn, vetoed, expired or ruled against without execution.
 
 Key operations:
 - `initiateSlash`:
   - Requires `SLASHING_COMMITTEE_ROLE`.
   - Prevents self-victimization by the reporter.
   - Checks total slashable balance includes both active stake and queued withdrawal.
+  - Refuses while a proposal is `Pending` or `Disputed`, and for one challenge period after the last dropped proposal against the agent (`SlashCooldownActive`).
   - Creates a `SlashProposal`, snapshots `challengeDeadline`, and suspends the agent.
   - Emits `SlashInitiated`.
 
@@ -193,17 +209,23 @@ Key operations:
   - Emits `SlashDisputed`.
 
 - `resolveDispute`:
-  - Committee-only decision to uphold or drop.
-  - Uphold triggers `_settleSlash`; drop triggers `_dropProposal`.
+  - Admin-only (`DEFAULT_ADMIN_ROLE`) decision to uphold or drop. The committee files a slash and does not rule on it.
+  - Uphold triggers `_settleSlash`, but reverts (`ChallengePeriodActive`) until the challenge deadline fixed at filing has passed, so a dispute never brings a slash forward. Drop triggers `_dropProposal` and is open at any time.
 
 - `expireDispute`:
   - Permissionless expiration after `DISPUTE_RESOLUTION_PERIOD` to prevent indefinite freezes.
 
+- `expireSlash`:
+  - Permissionless lapse of a `Pending` proposal that nobody executed or cancelled, once `EXECUTION_PERIOD` (14 days) has passed since its challenge deadline. The proposal is dropped like any other.
+
 - `cancelSlash`:
   - Committee-only cancellation of a `Pending` proposal.
 
+- `vetoSlash`:
+  - Admin-only drop of a `Pending` or `Disputed` proposal at any point, including after the challenge deadline and before anyone executes it. Emits `SlashVetoed` alongside `SlashCancelled`.
+
 - `executeSlash`:
-  - Anyone can call after the challenge deadline.
+  - Anyone can call after the challenge deadline. Once `EXECUTION_PERIOD` has passed since the deadline, anyone may lapse the proposal with `expireSlash` instead.
   - Sweeps active stake and queued withdrawal.
   - Burns 50%, credits 25% to victim, 25% to reporter.
   - Marks agent `Slashed` and zeros reputation.
@@ -220,8 +242,8 @@ None --> Pending : "initiateSlash"
 Pending --> Disputed : "disputeSlash"
 Pending --> Executed : "executeSlash after challenge"
 Disputed --> Executed : "resolveDispute(uphold)"
-Disputed --> Cancelled : "resolveDispute(drop) or expireDispute"
-Pending --> Cancelled : "cancelSlash"
+Disputed --> Cancelled : "resolveDispute(drop), vetoSlash or expireDispute"
+Pending --> Cancelled : "cancelSlash, vetoSlash or expireSlash"
 Executed --> [*]
 Cancelled --> [*]
 ```
@@ -235,6 +257,7 @@ Cancelled --> [*]
 **Section sources**
 - [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L698)
 - [SigvaraStaking.t.sol:435-628](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L446-L655)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 
 ### Unbonding Period Mechanics and Withdrawal Restrictions
 - A queued withdrawal remains slashable until claimed.
@@ -245,7 +268,7 @@ Cancelled --> [*]
 These rules ensure that:
 - Operators cannot escape accountability by queuing all funds.
 - Agents remain economically accountable throughout the challenge window.
-- Admins cannot set unrealistically short periods that undermine security.
+- Admins cannot set unrealistically short periods that undermine security, nor periods above the ceilings (a huge unbonding period would lock every queued withdrawal).
 
 **Section sources**
 - [SigvaraStaking.sol:318-393](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L354-L429)
@@ -256,13 +279,15 @@ These rules ensure that:
 ### Relationship with Slash Proposals and Dispute Resolution
 - Slash proposals are keyed by `didHash`; only one active proposal per agent at a time.
 - The agent is suspended immediately upon initiation, preventing activity during dispute.
-- Disputes do not cancel the proposal; they freeze the stake and require committee resolution.
-- If the committee never resolves, the operator can expire the dispute after the fixed period, but this does not reinstate the agent automatically if collateral is insufficient.
-- Dropping or expiring a proposal clears the slash suspension; if the agent still meets `minimumStake`, it is reinstated to `Active`; otherwise it remains `Suspended` until the operator tops up.
+- Disputes do not cancel the proposal; they freeze the stake and require an admin ruling.
+- If the admin never rules, anyone (the operator included) can expire the dispute after the fixed period, but this does not reinstate the agent automatically if collateral is insufficient.
+- The admin can also drop a `Pending` or `Disputed` proposal at any point with `vetoSlash`, and a `Pending` proposal that nobody executes can be lapsed by anyone 14 days after its deadline.
+- Dropping or expiring a proposal clears the slash suspension; if the agent still meets `minimumStake`, it is reinstated to `Active`; otherwise it remains `Suspended` until the operator tops up. After any drop the committee must wait one challenge period before filing against the same agent again.
 
 ```mermaid
 sequenceDiagram
 participant Committee as "Committee"
+participant Admin as "Admin"
 participant Staking as "SigvaraStaking"
 participant Operator as "Operator"
 participant Identity as "SigvaraIdentity"
@@ -271,7 +296,7 @@ Staking->>Identity : updateStatus(Suspended)
 Note over Staking : SlashProposal created with challengeDeadline
 Operator->>Staking : disputeSlash(didHash)
 Staking->>Staking : state = Disputed
-Committee->>Staking : resolveDispute(didHash, uphold/drop)
+Admin->>Staking : resolveDispute(didHash, uphold/drop)
 alt uphold
 Staking->>Staking : _settleSlash()
 Staking->>Identity : updateStatus(Slashed)
@@ -349,8 +374,10 @@ Validation examples:
 - `SlashDisputed`: emitted when an operator disputes.
 - `SlashExecuted`: emitted when slash settles, including burned, victim, and reporter amounts.
 - `SlashCancelled`: emitted when a proposal is cancelled.
+- `SlashVetoed`: emitted alongside `SlashCancelled` when the admin, not the committee, dropped the proposal.
 - `SlashProceedsClaimed`: emitted when victim/reporter pulls proceeds.
 - Parameter updates: `MinimumStakeUpdated`, `ChallengePeriodUpdated`, `UnbondingPeriodUpdated`.
+- Inflow pause (from `InflowGuard`): `InflowsPaused`, `InflowsResumed`.
 
 **Section sources**
 - [SigvaraStaking.sol:151-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L155-L167)
@@ -370,6 +397,7 @@ Validation examples:
 - **Fee-on-transfer safety**: Deposits measure actual balance delta rather than trusting `amount`, avoiding silent over-crediting.
 - **Pull-based payouts**: Slash proceeds are credited to `claimable` and pulled by recipients, preventing stuck settlements due to non-receiving contracts.
 - **Append-only storage**: New variables are appended after mappings to preserve proxy storage layout; tests pin mapping slots and verify upgrade safety.
+- **Namespaced pause state**: `InflowGuard` keeps its state in an ERC-7201 slot rather than in the contract's own layout, so adding it to a live proxy shifts no existing variable.
 - **CEI pattern**: State changes precede external calls where appropriate to reduce reentrancy risk.
 - **Named errors**: Arithmetic failures use custom errors with context instead of panics, improving debugging and gas efficiency compared to generic revert strings.
 - **Minimal view functions**: Read-only accessors return compact data for efficient off-chain queries.
@@ -403,7 +431,8 @@ These invariants provide strong guarantees:
 SigvaraStaking depends on:
 - **SigvaraIdentity**: reads agent identity and status; writes status transitions for activation, suspension, and slashing.
 - **SigvaraReputation**: narrows dependency to `zeroReputation(bytes32)` via `IReputationZero` to avoid pulling the full reputation contract graph.
-- **OpenZeppelin libraries**: AccessControlUpgradeable, UUPSUpgradeable, Initializable, ReentrancyGuard, SafeERC20, IERC20.
+- **OpenZeppelin libraries**: UUPSUpgradeable, Initializable, ReentrancyGuard, SafeERC20, IERC20, and AccessControlUpgradeable through `TimelockedGrants`.
+- **Shared bases**: `TimelockedGrants` (the committee role is granted through the timelock, and the admin can still revoke it at once) and `InflowGuard` (the guardian's pause on deposits).
 
 Coupling and cohesion:
 - High cohesion around stake and slash state management.
@@ -429,7 +458,9 @@ class SigvaraStaking {
 +disputeSlash(didHash)
 +resolveDispute(didHash, uphold)
 +expireDispute(didHash)
++expireSlash(didHash)
 +cancelSlash(didHash)
++vetoSlash(didHash)
 +executeSlash(didHash)
 +claimSlashProceeds()
 +getStake(didHash)
@@ -475,7 +506,10 @@ Common issues and resolutions:
 - **Withdrawal blocked by slash**: Wait for slash resolution or expiration; withdrawals are frozen during `Pending` or `Disputed`.
 - **Unbonding not elapsed**: Wait until `claimableAt`; check `getPendingWithdrawal`.
 - **Cannot claim slash proceeds**: Call `claimSlashProceeds` as the victim or reporter; proceeds are pull-based.
-- **Admin period too short**: `setChallengePeriod` and `setUnbondingPeriod` enforce minimums; adjust within bounds.
+- **Admin period too short**: `setChallengePeriod` and `setUnbondingPeriod` enforce minimums (`PeriodTooShort`) and ceilings (`PeriodTooLong`); adjust within bounds.
+- **Cannot file a slash again**: `SlashCooldownActive` means a proposal against the agent was dropped less than one challenge period ago; wait until `refileAt`.
+- **Proposal stuck in `Pending`**: once `EXECUTION_PERIOD` has passed since its challenge deadline, anyone can call `expireSlash` (`ExecutionPeriodActive` before then).
+- **Deposit reverts with `InflowsPausedUntil`**: the guardian has paused new deposits; the pause ends by itself after three days. Withdrawals and claims are unaffected.
 
 **Section sources**
 - [SigvaraStaking.sol:167-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L173-L195)
@@ -489,7 +523,7 @@ SigvaraStaking provides a robust economic-security model for agents:
 - Stake accumulation activates and sustains agent eligibility.
 - Unbonding delays and slashable queued withdrawals prevent exit-before-discovery.
 - Slash proposals suspend agents, enable challenges, and distribute proceeds securely.
-- Disputes freeze stake until committee resolution, with bounded expiration.
+- Disputes freeze stake until the admin rules, with bounded expiration, and a proposal nobody executes can be lapsed by anyone after 14 days.
 - Invariant tests validate custody, conservation, terminal slashing, and collateralization.
 - Gas-efficient patterns and upgrade-safe storage layout support long-term operation.
 
@@ -502,7 +536,7 @@ stateDiagram-v2
 [*] --> PendingBond : registerAgent()
 PendingBond --> Active : depositStake() reaches minimumStake
 Active --> Suspended : operator.updateStatus() or StakingCore.initiateSlash()
-Suspended --> Active : operator.updateStatus() or resolveDispute(false) or cancelSlash() / expireDispute()
+Suspended --> Active : operator.updateStatus() or resolveDispute(false) or cancelSlash() / vetoSlash() / expireDispute() / expireSlash()
 Active --> Slashed : StakingCore.executeSlash()
 Suspended --> Slashed : StakingCore.executeSlash()
 Slashed --> [*] : terminal

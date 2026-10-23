@@ -6,6 +6,7 @@
 - [SigvaraStaking.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol)
 - [stake.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts)
 - [abis.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
 </cite>
 
 ## Table of Contents
@@ -68,7 +69,7 @@ Key data structures:
 ## Architecture Overview
 The staking flow integrates three main parties:
 - **Operator**: Agent controller who deposits stake, queues withdrawals, and claims them after unbonding.
-- **Committee**: Authorized role that initiates slashes and resolves disputes.
+- **Committee**: Authorized role that initiates slashes. It does not rule on disputes; the admin does. (On main only: the testnet proxies still let the committee rule.)
 - **Token**: ERC-20 bond token (SVR), treated as a plain ERC-20 with explicit fee-on-transfer safety notes.
 
 ```mermaid
@@ -101,6 +102,7 @@ Purpose:
 - Reject unregistered or slashed agents; allow suspended agents so they can top up.
 - Transfer tokens and credit the actual received amount using pre/post balance checks.
 - Auto-transition from PendingBond to Active when total stake reaches the minimum.
+- Refuse deposits while a guardian pause is running (`InflowsPausedUntil`). On `main` only: the testnet proxies have no pause. The pause covers deposits and nothing else, so `initiateWithdrawal` and `claimWithdrawal` are never held up by it.
 
 Validation and state handling:
 - Agent must be registered and not Slashed.
@@ -348,7 +350,8 @@ SDK usage reference:
 The stake management functions depend on:
 - **SigvaraIdentity**: For reading AgentIdentity and updating status.
 - **IERC20**: For token transfers and balance reads.
-- **AccessControlUpgradeable**: For role-based admin controls.
+- **AccessControlUpgradeable**: For role-based admin controls, through `TimelockedGrants`.
+- **InflowGuard**: For the guardian's pause on deposits.
 - **ReentrancyGuard**: To prevent reentrant calls.
 
 ```mermaid
@@ -419,6 +422,7 @@ Common errors and causes:
 - **SlashAlreadyPending**: Initiating withdrawal or claiming while slash is Pending or Disputed.
 - **NoWithdrawalPending**: Claiming when there is no queued withdrawal.
 - **UnbondingPeriodActive**: Claiming before claimableAt.
+- **InflowsPausedUntil**: Depositing while the guardian's pause is running; deposits reopen when it ends, three days after it began at the latest.
 
 Operational tips:
 - Always approve the staking contract for the desired amount before depositing.

@@ -82,10 +82,12 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 ## Core Components
 - Epoch orchestrator (`index.js`)
   - Loads configuration, initializes chain and external modules, runs periodic epochs, exposes HTTP endpoints for attestations, evidence, divergence, jobs, badges, and scoring previews.
+  - Refuses to start on a numeric setting that is set but unusable, and on an `ORACLE_MODE` other than unset, `primary` or `checker`, since a misspelt mode would otherwise run a primary.
   - Coordinates payment scanning before scoring to ensure both operators converge on the same evidence set.
 - Epoch policy (`epoch-policy.js`)
   - Pure functions for deciding whether to propose, finalize, skip, or flag divergence.
   - Validates epoch interval and divergence tolerance to prevent misconfiguration from silently breaking checks.
+  - Holds the clock-skew check that stops an epoch when the chain's clock and the host's disagree, and the rule `/health` uses to call scoring stale.
 - Chain layer (`chain.js`)
   - Wraps RPC calls with exponential backoff and transient error detection.
   - Manages proposal finalization, pending score inspection, fee gating, and operator standing.
@@ -100,11 +102,11 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
   - Includes canary validation to prove query correctness when no payments are found.
 - State store (`store.js`)
   - Persists attestations, flags, links, payment events, used transactions, and divergence records.
-  - Provides pruning and cooldown mechanisms.
+  - Provides pruning and cooldown mechanisms, and keeps the previous save as a backup it falls back to.
 - Evidence commitment (`merkle.js`)
   - Builds Merkle trees over payment events and generates proofs for auditors.
 - External feedback (`external.js`)
-  - Reads ERC-8004 feedback, normalizes recognized tags, and caps external score by matured total.
+  - Reads ERC-8004 feedback, normalizes recognized tags, and caps the external score at 25. A counterparty's standing, as the web of trust reads it, is further limited by its matured total.
 - Job registry (`jobs.js`)
   - Observes ERC-8183 escrow lifecycle events and converts them to evidence-compatible records without feeding scores directly.
 - Response cache (`response-cache.js`)
@@ -115,7 +117,7 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 - [epoch-policy.js:16-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L51)
 - [chain.js:49-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L165-L186)
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [payments.js:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
+- [payments.js:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L104)
 - [payment-scan.js:83-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L83-L117)
 - [store.js:20-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L22-L82)
 - [merkle.js:18-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L18-L50)
@@ -124,7 +126,10 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 - [response-cache.js:35-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L43)
 
 ## Architecture Overview
-The epoch pipeline follows a two-phase design:
+The epoch pipeline follows a two-phase design, after a pre-flight check:
+- Pre-flight
+  - Confirm the RPC serves the chain named by `EXPECTED_CHAIN_ID` (when set) and the chain the state file was saved on, warn about transactions from this wallet still pending from an earlier epoch, and compare the chain's latest block time with the host clock.
+  - A gap past `MAX_CLOCK_SKEW_SECONDS` (600 by default) means one of the two clocks is wrong, because every payment is dated and every score aged by the block time the RPC reports. No epoch runs until they agree. A failed pre-flight aborts the epoch, which is logged and counted, and the next tick tries again.
 - Phase 1: Stateless reads
   - Fetch registered agents and their info concurrently in chunks.
   - Read pending scores and fee coverage.
@@ -132,7 +137,7 @@ The epoch pipeline follows a two-phase design:
 - Phase 2: Sequential writes
   - Guard reads per chunk to validate current status and bonding.
   - Decide action based on challenge window and mode (primary vs checker).
-  - Charge epoch fees (primary only), compute scores, commit evidence root, and propose or finalize.
+  - Compute scores and the evidence root, charge epoch fees (primary only, after a dry run of the proposal), and propose or finalize.
 
 ```mermaid
 sequenceDiagram
@@ -144,10 +149,12 @@ participant Store as "store.js"
 participant Policy as "epoch-policy.js"
 participant Contract as "SigvaraReputation"
 Timer->>Index : trigger runEpoch()
+Index->>Chain : assertChainId(), clock-skew check
 Index->>Chain : getRegisteredAgents()
 Index->>Scan : runPaymentScan(agents)
 Scan->>Chain : provider.getLogs(...)
-Scan->>Store : creditPayment(...)
+Scan-->>Index : payments found
+Index->>Store : creditPayment(...)
 Index->>Chain : getChallengeWindow(), getLatestBlockTimestamp()
 Index->>Policy : decideAction(pending, window, now)
 alt Primary proposes
@@ -184,21 +191,26 @@ end
 - Guard reads
   - Before each write, fresh agent info and bonding status are batched per chunk to minimize stale-state risk.
 - Fee gating
-  - Optional per-epoch fee charging occurs before proposing; checker mode never charges to avoid double-debiting.
+  - Optional per-epoch fee charging occurs before proposing; checker mode never charges to avoid double-debiting, and startup refuses `ORACLE_MODE=checker` together with a fee registry.
+  - A dry run of the proposal comes first, so an agent the contract would refuse is not charged, and one whose dry run cannot be made is skipped uncharged for the epoch. An agent already charged this epoch is not charged again.
 - Proposal strategy
   - Primary may overwrite its own stale proposal.
   - Checker uses compare-and-swap (`proposeIfEmpty`) to avoid overwriting another party’s proposal.
+  - On main, a pending proposal whose proposer has lost its authority cannot be finalized. The primary replaces it with a fresh proposal, and a checker treats it as an empty slot once a dry run shows the contract would accept its own proposal there. Both are counted as `proposalsStranded`.
+- Counterparty standing
+  - A payer’s standing is read once per epoch and retried when the node throttles or drops the read. A read that still fails skips that agent for the epoch rather than scoring it as no standing.
 
 ```mermaid
 flowchart TD
-Start(["Epoch start"]) --> Phase1["Phase 1: Concurrent reads<br/>getAgentInfo, getPendingScore, isCovered"]
-Phase1 --> Scan["Run payment scan<br/>backfill settlements"]
-Scan --> Phase2Start["Phase 2: Sequential writes"]
+Start(["Epoch start"]) --> PreFlight["Pre-flight: chain id, clock skew"]
+PreFlight --> Scan["Run payment scan<br/>backfill settlements"]
+Scan --> Phase1["Phase 1: Concurrent reads<br/>getAgentInfo, getPendingScore, isCovered"]
+Phase1 --> Phase2Start["Phase 2: Sequential writes"]
 Phase2Start --> Guards["Guard reads per chunk<br/>getAgentInfo, isBonded"]
 Guards --> Decision{"Primary or Checker?"}
-Decision --> |Primary| Charge["Charge epoch fee (if configured)"]
-Charge --> Compute["Compute score + evidence root"]
-Compute --> Propose["proposeReputation"]
+Decision --> |Primary| Compute["Compute score + evidence root"]
+Compute --> Charge["Dry-run the proposal, then charge epoch fee (if configured)"]
+Charge --> Propose["proposeReputation"]
 Decision --> |Checker| Audit["Audit against proposedAt clock"]
 Audit --> Compare{"Agree within tolerance?"}
 Compare --> |No| RecordDivergence["Record divergence"]
@@ -225,11 +237,12 @@ Skip --> End
 
 ### Payment Scanning and Chain Synchronization
 - Backfilling
-  - Scans ERC-20 Transfer logs for agent addresses in configurable chunks and recipient batches.
+  - Scans ERC-20 Transfer logs for agent addresses in configurable chunks and recipient batches (50 recipients to a call), with `PAYMENT_SCAN_PACE_MS` (500 ms by default) between calls so a long catch-up finishes instead of looping on refusals.
   - Plans credits using pure logic, then persists via store with deduplication keyed by transaction, recipient, and payer.
+  - Off by default (`PAYMENT_SCAN_ENABLED=1`), and it must be on for every operator or for none.
 - Safety and canary
-  - Stays behind chain head by minimum confirmations to avoid reorg issues.
-  - Runs a canary check when no payments are credited to verify the filter shape still finds a known settlement.
+  - Stays behind chain head by minimum confirmations (at least 6) to avoid reorg issues.
+  - Runs a canary check when no payments are credited to verify the filter shape still finds a known settlement. A canary that cannot find it (`failed`) holds the checkpoint, so the whole range is scanned again at the next epoch; one that cannot run (`unavailable`) does not.
 - Checkpointing
   - Advances only up to the earliest unresolved block timestamp to avoid losing future credits.
 
@@ -267,17 +280,19 @@ L --> M["Report metrics and summary"]
 ### Challenge Window Coordination Between Primary and Checker
 - Primary behavior
   - If a proposal exists and the challenge window has elapsed, it finalizes the existing proposal and proposes a new one.
+  - If finalizing is refused because the proposer has lost its authority (on main), it counts the proposal as stranded and proposes a fresh one in its place.
   - Otherwise, it skips until the window closes.
 - Checker behavior
   - Re-reads the pending slot immediately before writing to avoid races.
   - Recomputes the expected score at the proposal’s `proposedAt` time to compare apples-to-apples.
-  - Only proposes into an empty slot and finalizes when it agrees and the window has elapsed.
+  - Only proposes into an empty slot and finalizes when it agrees and the window has elapsed. On main, a proposal whose proposer has lost its authority counts as an empty slot.
   - Records divergence details including factor deltas and evidence roots for auditability.
 
 ```mermaid
 sequenceDiagram
 participant Checker as "Checker Operator"
 participant Chain as "chain.js"
+participant Store as "store.js"
 participant Policy as "epoch-policy.js"
 participant Contract as "SigvaraReputation"
 Checker->>Chain : getPendingScore(didHash)
@@ -290,7 +305,7 @@ Policy-->>Checker : finalize
 Checker->>Contract : finalizeReputation(didHash)
 else Disagrees beyond tolerance
 Policy-->>Checker : diverged
-Checker->>Chain : recordDivergence(...)
+Checker->>Store : recordDivergence(...)
 end
 ```
 
@@ -307,9 +322,9 @@ end
 ### Divergence Detection Mechanism
 - Factor-level comparison
   - Compares each of the six stored factors and reports deltas where they differ.
-  - Uses both total difference and maximum single-factor difference against a bounded tolerance.
+  - Uses both total difference and maximum single-factor difference against a bounded tolerance (`DIVERGENCE_TOLERANCE`, 3 by default and at most 10). A factor that cannot be compared counts as a divergence, not as agreement.
 - Evidence diagnostics
-  - Stores each side’s Merkle evidence root and event counts so auditors can diff evidence sets.
+  - Stores each side’s Merkle evidence root and event counts, under `evidence` (`ownEvidenceRoot`, `proposedEvidenceRoot`, `ownPaymentEvents`, `ownDistinctPayers` and `compareWith`), so auditors can diff evidence sets.
   - Provides a named endpoint for fetching the other side’s evidence.
 - Persistence and pruning
   - Divergences are persisted per agent with bounded history and age-based pruning.
@@ -322,11 +337,7 @@ class DivergenceRecord {
 +number pendingTotal
 +number ownTotal
 +object factors
-+string? ownEvidenceRoot
-+string? proposedEvidenceRoot
-+number? ownPaymentEvents
-+number? ownDistinctPayers
-+string? compareWith
++object? evidence
 }
 class Store {
 +recordDivergence(didHash, divergence, proposedAt, now, evidence)
@@ -385,11 +396,13 @@ F --> G["Return counts, dropped reasons, evidence"]
 ### Scoring Model and Normalized Reputation Scores
 - Factors
   - Fee score: measured volume divided by fee unit, capped.
-  - Success score: decay-weighted success ratio with pseudo-observations.
-  - Age score: tenure-based logarithmic curve weighted by recency.
-  - External score: normalized ERC-8004 feedback, capped and limited by matured total.
+  - Success score: decay-weighted success ratio with pseudo-observations, over the outcomes a token holder recorded.
+  - Age score: tenure-based logarithmic curve weighted by recency; 0 for an agent with no payments when verification is on.
+  - External score: normalized ERC-8004 feedback, capped at 25.
   - Community score: penalty based on age-weighted flags.
   - Propagation score: inherited trust from counterparties’ hard standing.
+- Caps
+  - The six factor caps (20, 15, 30, 25, 5 and 5) live in `oracle/score-caps.js`, and a test compares them with the contract’s `MAX_*_SCORE` constants.
 - Determinism
   - Uses chain clock for time-dependent factors to ensure identical computation across operators.
 
@@ -429,7 +442,7 @@ G --> H
 Key dependencies and relationships:
 - `index.js` depends on all core modules to orchestrate the epoch and serve HTTP endpoints.
 - `chain.js` depends on ethers and contract ABIs; provides retry wrappers and proposal/finalization methods.
-- `payment-scan.js` depends on `chain.js` for RPC access and `store.js` for crediting and checkpointing.
+- `payment-scan.js` is pure apart from the log reader `index.js` hands it, which wraps `chain.js`’s backoff. It shares `payments.js`’s transfer topic and `countsAsPayment` rule, and `index.js` does the crediting and checkpointing through `store.js`.
 - `payments.js` is pure except for config reading; used by scoring and attestation paths.
 - `merkle.js` is pure hashing and proof generation used to commit evidence roots.
 - `external.js` is optional and gated by environment variables.
@@ -447,7 +460,7 @@ Index --> Merkle["merkle.js"]
 Index --> External["external.js"]
 Index --> Jobs["jobs.js"]
 Index --> Cache["response-cache.js"]
-Scan --> Store
+Scan --> Payments
 Index --> Score["scoring.js"]
 ```
 
@@ -481,10 +494,12 @@ Index --> Score["scoring.js"]
 - Caching strategies
   - In-memory payer score cache cleared per epoch.
   - Byte-bounded LRU response cache for evidence payloads keyed by revision token.
+  - Merkle leaves cached against each frozen payment event and roots against each frozen event array, so an agent whose evidence has not changed reuses its root; leaves are also built by hand instead of through the ABI coder (5,000 events took 1,450 ms before and 480 ms after).
   - Badge cache with TTL and short TTL for unavailable states.
 - RPC resilience
   - Exponential backoff for view calls and log scans.
   - Distinction between throttling and real errors to avoid resubmitting potentially mempool’d transactions.
+  - A sent transaction is waited for `TX_WAIT_SECONDS` (60 by default), replaced once at twice the fee with the same nonce, and then given up on (counted as `txUnconfirmed`). The oracle will not sign a fee above `MAX_FEE_GWEI` or a worst-case cost above `MAX_TX_COST`.
 
 **Section sources**
 - [index.js:201-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L286-L324)
@@ -498,18 +513,19 @@ Index --> Score["scoring.js"]
 ## Troubleshooting Guide
 - Epoch failures
   - Aborted epochs are logged and counted; the guard prevents overlapping runs and protects against nonce collisions.
+  - A chain mismatch, or a chain clock more than `MAX_CLOCK_SKEW_SECONDS` from the host’s, aborts the epoch the same way. A payer standing that cannot be read skips only the agent it belongs to.
   - Payment scan failures do not abort the epoch; they are retried next cycle with checkpoint resume.
 - RPC throttling and rate limits
   - Throttled proposals and finalizations are skipped and retried next epoch; metrics distinguish throttling from real errors.
   - View calls retry transient network errors with exponential backoff.
 - State persistence
-  - Health endpoint probes writability and last persist result; failures surface as unhealthy status.
-  - State file writes are atomic (temp + rename + fsync) to avoid corruption.
+  - Health endpoint probes writability and last persist result; failures surface as unhealthy status. It also answers 503 once two epoch intervals pass with no successful epoch, counted from process start until the first one succeeds.
+  - State file writes are atomic (temp + rename + fsync) to avoid corruption. The previous save is kept as `<state>.bak`; an unreadable file falls back to it (`stateSource: backup` on `/health`), and the process stops rather than starting empty when neither is usable.
 - Divergence investigation
   - Use `/divergence` endpoints to inspect factor deltas, evidence roots, and recommended comparison endpoint.
   - Ensure checker epoch is shorter than half the challenge window to observe proposals.
 - Payment scan canary
-  - When no payments are credited, the canary verifies the filter shape; “failed” indicates a broken query, not quietness.
+  - When no payments are credited, the canary verifies the filter shape; “failed” indicates a broken query, not quietness, and the checkpoint stays where it was so the range is scanned again next epoch.
 
 **Section sources**
 - [index.js:244-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L389-L409)

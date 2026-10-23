@@ -27,7 +27,7 @@ This document explains the Merkle tree proof system used by Sigvara to commit ev
 - An off-chain oracle implementation that builds Merkle trees from verified payment events, generates per-leaf proofs, and serves evidence payloads.
 - An on-chain reputation contract that stores a Merkle root for each agent and exposes a gas-efficient verification function.
 
-The design ensures that anyone can independently rebuild the committed set from on-chain data, confirm that a specific payment was included in the score’s evidence, and detect if an oracle changes the set or misrepresents outcomes.
+The design ensures that anyone can independently rebuild the committed set from on-chain payment data, confirm that a specific payment was included in the score’s evidence, and detect if an oracle changes the set afterwards. The outcome in each leaf is not on the chain, so it is the oracle's report, and the root commits the oracle to it.
 
 ## Project Structure
 The Merkle proof system touches three main areas:
@@ -86,7 +86,7 @@ The outcome code distinguishes three states:
 |---|---|---|
 | Failed | Payment recorded but work failed | `0` |
 | Succeeded | Payment recorded and work succeeded | `1` |
-| Not reported | Payment found on chain but no outcome available | `2` |
+| Not reported | No outcome on record: the payment was found on chain, or attested without an oracle token | `2` |
 
 The leaf is double-hashed using `keccak256`. This prevents an internal node from being mistaken for a leaf and guards against second preimage attacks.
 
@@ -132,6 +132,7 @@ Important behavior:
 - If no root exists for the agent, verification returns `false`.
 - The proof is scoped to the agent’s `didHash`; it cannot be reused across agents.
 - The root becomes live only after finalization; it is not active while pending.
+- The live root is the one from the last finalized proposal, so it covers the payments as they stood then. A payment credited, given an outcome or pruned since changes what `/evidence` serves, not what was committed.
 - Slashing clears the evidence root along with the score.
 
 **Section sources**
@@ -181,14 +182,16 @@ The JavaScript module implements the canonical Merkle logic used by the oracle.
 |---|---|---|
 | `settledSeconds(event)` | Converts millisecond timestamps to block-aligned seconds | Prevents mismatch between off-chain milliseconds and on-chain seconds |
 | `outcomeCode(success)` | Maps boolean or null success to `uint8` | Three-state encoding avoids collapsing “not reported” into “failed” |
-| `leafFor(event)` | Encodes and double-hashes a payment event | Requires a settlement transaction hash |
+| `leafFor(event)` | Encodes and double-hashes a payment event | Requires a settlement transaction hash. Builds the five 32-byte words by hand and caches the leaf against a frozen event |
+| `leafByAbi(event)` | Produces the same leaf through the ABI coder | The definition of the encoding, and the fallback for anything `leafFor` does not recognise |
 | `hashPair(a, b)` | Sorted-pair keccak256 hash | Matches OpenZeppelin’s Merkle proof semantics |
 | `buildTree(events)` | Builds layered Merkle tree | Promotes odd nodes instead of duplicating them |
+| `rootFor(events)` | Returns the root of that tree | Cached against a frozen array of frozen events |
 | `proofFor(tree, index)` | Produces sibling path for a leaf | Ordered for `MerkleProof.verify` |
 | `verifyProof(leaf, proof, root)` | Local proof check | Used by the oracle to refuse invalid proofs |
 
 #### Data Structures
-- **Leaves:** One per payment event, derived deterministically from chain-verifiable fields.
+- **Leaves:** One per payment event, derived deterministically from the payment fields on the chain plus the reported outcome.
 - **Layers:** Array of arrays representing tree levels from leaves to root.
 - **Tree object:** Contains `root`, `leaves`, and `layers`.
 
@@ -227,7 +230,7 @@ The oracle builds a JSON evidence payload per agent and payment set. The payload
 - List of committed fields
 - Per-event evidence with leaf and proof
 
-The evidence body is cached because it is a pure function of the underlying events. It is recomputed only when payments are credited or pruned.
+The evidence body is cached because it is a pure function of the underlying events. It is recomputed only when payments are credited, given an outcome or pruned. The route needs no token, because a commitment only its maker can open is not a commitment to anyone else, but it is limited to 60 requests per caller per minute, since a cache miss rebuilds the tree. The `didHash` is read in its one lowercase spelling, so an agent has a single cache entry.
 
 ```mermaid
 flowchart TD
@@ -256,12 +259,14 @@ The reputation contract integrates Merkle proofs into the scoring lifecycle.
 1. Oracle proposes a score with an `evidenceRoot`.
 2. The root is stored in the pending proposal.
 3. During the challenge window, the committee may reject the proposal.
-4. After the window, anyone can finalize.
+4. After the window, anyone can finalize. On main, finalization refuses a proposal whose proposer has since lost its authority, and the end of the window is fixed when the score is proposed.
 5. Finalization writes the root to `evidenceRoots[didHash]`.
 6. Slash clears both the score and its evidence root.
 
 #### Verification Interface
 Consumers call `verifyEvidence(didHash, leaf, proof)`. Internally, this reads the stored root and delegates to OpenZeppelin’s `MerkleProof.verify`.
+
+On main, `PendingScore` also records the `proposer` and its `finalizableAt`; the Arc testnet proxies run the September implementations, which have neither.
 
 ```mermaid
 classDiagram
@@ -280,6 +285,8 @@ class PendingScore {
 +proposedAt uint256
 +exists bool
 +evidenceRoot bytes32
++proposer address
++finalizableAt uint256
 }
 class MerkleProof {
 +verify(proof, root, leaf) bool
@@ -382,7 +389,7 @@ These are optimization opportunities rather than existing features.
 
 ### Storage Optimization Strategies
 - Cache evidence bodies per `(didHash, events)` since they are pure functions of inputs.
-- Rebuild only when the underlying payment set changes.
+- Rebuild only when the underlying payment set changes. `merkle.js` also caches each leaf against its frozen event and each root against its frozen event array, so the epoch does not hash an agent's evidence again when none of it changed. Hashing 5,000 events took 1,450 ms before the leaf was built by hand and 480 ms after.
 - Avoid storing redundant fields already derivable from chain data.
 - Use deterministic serialization to keep cache keys stable.
 ## Troubleshooting Guide
@@ -392,7 +399,8 @@ These are optimization opportunities rather than existing features.
 |---|---|---|
 | `verifyEvidence` returns false even though the payment exists | No root stored for the agent | Ensure the score was proposed and finalized |
 | Proof works locally but fails on-chain | Mismatch in leaf encoding or pair ordering | Run the fixture generator and compare outputs |
-| Different operators publish different roots | Outcome encoding changed or inconsistent timestamp handling | Confirm `outcomeCode` and `settledSeconds` are consistent |
+| Different operators publish different roots | Outcome encoding changed, inconsistent timestamp handling, or one operator holds a payment or an outcome the other lacks | Confirm `outcomeCode` and `settledSeconds` are consistent, then diff the two `/evidence` bodies |
+| The root from `/evidence` differs from the one on chain | Payments were credited, given an outcome or pruned after the last finalized proposal | Compare with the root of the proposal that was finalized, not the live set |
 | Proof for one agent verifies against another agent’s root | Using wrong `didHash` | Bind proofs to the correct agent identity |
 | Old evidence remains usable after slash | Evidence root should have been cleared | Verify `zeroReputation` clears `evidenceRoots` |
 
@@ -410,7 +418,7 @@ These are optimization opportunities rather than existing features.
 - [check-evidence-fixture.mjs:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
 
 ## Conclusion
-Sigvara’s Merkle proof system provides auditable evidence commitments for reputation scoring. The oracle builds deterministic leaves from chain-verifiable payment data, constructs a Merkle tree with safe odd-node handling, and serves per-leaf proofs. The on-chain contract stores a single root per agent and exposes a simple verification interface.
+Sigvara’s Merkle proof system provides auditable evidence commitments for reputation scoring. The oracle builds deterministic leaves from payment data a verifier can read on chain plus the reported outcome, constructs a Merkle tree with safe odd-node handling, and serves per-leaf proofs. The on-chain contract stores a single root per agent and exposes a simple verification interface.
 
 The most important guarantees are:
 

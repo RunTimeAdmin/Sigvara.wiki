@@ -8,6 +8,8 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators.
 
+Last checked against the code on 23 October 2026 (main [`d8e44c2`](https://github.com/RunTimeAdmin/Sigvara/commit/d8e44c2)).
+
 ## Start here
 
 | If you want to | Read |
@@ -22,8 +24,9 @@ Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators.
 ## The score, in one table
 
 Six factors, capped at 100. Each is bounded so no single input can carry a score, and the
-practical ceiling today is 70 because `propagationScore` derives from counterparties that
-must themselves be scored.
+practical ceiling today is 70: `externalScore` needs an agent linked to an ERC-8004 identity
+whose NFT its operator holds, and none is linked, and `propagationScore` inherits only counterparties' ERC-8004
+standing, so both read zero until linked agents exist.
 
 | Factor | Max | What it measures |
 |---|---|---|
@@ -32,7 +35,7 @@ must themselves be scored.
 | `ageScore` | 30 | Tenure as *span of paid activity*, faded by how recently it traded |
 | `externalScore` | 25 | Standing in ERC-8004's registry, which this protocol does not control |
 | `communityScore` | 5 | Absence of unresolved flags |
-| `propagationScore` | 5 | Inherited trust from counterparties that are themselves scored |
+| `propagationScore` | 5 | Inherited trust from counterparties, limited to their ERC-8004 standing |
 
 ## What is actually proven
 
@@ -51,8 +54,8 @@ where nobody had misbehaved and the evidence simply never arrived.
 ## What is not
 
 - **No external security audit.** A precondition for mainnet.
-- **Admin and upgrade rights sit on a deployer EOA.** The migration script to a Safe and
-  timelock exists and has not been run.
+- **On the testnet, admin and upgrade rights sit on a deployer EOA.** The migration script to
+  a Safe and timelock exists and has not been run on a live deployment.
 - **Both operators are run by the same party.** The checker provides a real second
   computation on separate hardware and a separate RPC provider, but not independent
   corroboration.
@@ -66,6 +69,10 @@ These pages are **generated from the source tree** and then edited for publicati
 links were repointed at the repository so you can check any claim against the code it came
 from, and generator placeholders were removed. Generated at commit
 [`f852051`](https://github.com/RunTimeAdmin/Sigvara/commit/f852051).
+
+The pages describe the code on main, which is ahead of the contracts on the testnet. Those
+proxies still run the 21 September 2026 implementations, so changes merged since, such as
+timelocked role grants, the guardian pause and admin-ruled disputes, are not live there yet.
 
 Treat the code and the repository docs as authoritative where they disagree with a page
 here. In particular, `docs/` carries the material that is maintained by hand rather than

@@ -33,6 +33,8 @@ The repository uses a layered testing approach:
 - Oracle Node.js tests under `oracle/` using Node’s built-in test runner.
 - TypeScript SDK tests under `packages/sdk/test/` using Vitest.
 
+As of 22 October 2026 the contract suite has 654 tests (each of the 11 invariants counts once), the oracle suite 751 and the SDK suite 168. Without a fork URL, 647 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
+
 ```mermaid
 graph TB
 subgraph "Solidity"
@@ -71,6 +73,7 @@ VC --> S1
 
 ## Core Components
 - Foundry test harness with default and CI profiles, fuzz runs, and RPC endpoints.
+- Two invariant campaigns, `StakingInvariantTest` and `OracleBondInvariantTest`, with 11 invariants between them.
 - End-to-end Solidity suite covering full agent lifecycle, slash dispute, reputation challenge, unbonding, and multi-agent isolation.
 - Unit suite for identity contract including operator transfer, key rotation, status transitions, storage layout pinning, and access control.
 - Oracle adversarial scoring tests validating economic resistance to wash rings, sybil payers, decay, and flagging.
@@ -115,6 +118,7 @@ C -.-> D
 - Fixture management:
   - Contracts deployed in `setUp()` with proxies and role wiring.
   - Mock token `MockSVR` used for stake flows.
+  - `SigvaraReader.t.sol`, `GatedMarketplace.t.sol`, `InflowGuard.t.sol`, `OperatorCustody.t.sol` and `SmartWalletAgent.t.sol` share `test/helpers/StackFixture.sol`, which deploys the three registries behind proxies wired the way the deploy scripts wire them, a funded operator, and a `SigvaraReader` pointed at them.
 - Assertions:
   - Explicit revert selectors via `abi.encodeWithSelector`.
   - State assertions on identity status, stake balances, and reputation totals.
@@ -170,16 +174,16 @@ T->>T : assert caps, decay, bounds
 
 **Diagram sources**
 - [adversarial.test.js:45-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L45-L79)
-- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L149)
-- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L156-L193)
-- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L199-L218)
-- [adversarial.test.js:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L224-L254)
+- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
+- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L157-L194)
+- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L200-L219)
+- [adversarial.test.js:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L225-L255)
 
 **Section sources**
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
-- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L149)
-- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L156-L193)
-- [adversarial.test.js:199-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L199-L254)
+- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
+- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L157-L194)
+- [adversarial.test.js:199-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L200-L255)
 
 ### SDK Integration Testing
 - Optional execution: Skips when required environment variables are absent.
@@ -211,7 +215,7 @@ V-->>V : assert outcomes
 - [integration.test.ts:70-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L70-L123)
 
 ## Dependency Analysis
-- Foundry configuration defines source/output paths, remappings, optimizer settings, fuzz runs, CI profile, and RPC endpoints.
+- Foundry configuration defines source/output paths, remappings, optimizer settings, the EVM version (`cancun`, set explicitly so a Foundry upgrade cannot change what is compiled), fuzz runs (1,000 by default, 5,000 on the CI profile), and RPC endpoints.
 - Oracle package declares Node test script and dependencies.
 - SDK package configures Vitest globals and Node environment.
 
@@ -242,6 +246,7 @@ VC["packages/sdk/vitest.config.ts"] --> ST["SDK Tests"]
   - Use verbose output for E2E: `forge test --match-contract E2EIntegrationTest -vvv`.
   - Check expected revert selectors match contract errors.
   - Verify proxy initialization and role grants in `setUp()`.
+  - Two suites fork Arc testnet. `SlashDrillFork.t.sol` forks it on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer. `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`.
 - Oracle:
   - Confirm configuration values like `PAYMENT_VERIFICATION` and asset addresses.
   - Inspect console logs from adversarial scenarios to understand score ceilings.
@@ -252,7 +257,7 @@ VC["packages/sdk/vitest.config.ts"] --> ST["SDK Tests"]
 **Section sources**
 - [README.md:509-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L639)
 - [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L216)
-- [adversarial.test.js:115-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L149)
+- [adversarial.test.js:115-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L150)
 - [integration.test.ts:48-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L48-L68)
 
 ## Conclusion
@@ -273,7 +278,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 **Section sources**
 - [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L216)
 - [SigvaraIdentity.t.sol:52-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L52-L139)
-- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L149)
+- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
 - [integration.test.ts:70-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L70-L123)
 
 ### Test Organization Patterns
@@ -306,7 +311,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 **Section sources**
 - [SigvaraIdentity.t.sol:52-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L52-L139)
 - [E2E.t.sol:454-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L454-L508)
-- [adversarial.test.js:115-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L193)
+- [adversarial.test.js:115-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L194)
 
 ### Maintainability and Reliability
 - Prefer explicit revert selectors in assertions.
@@ -318,7 +323,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - [E2E.t.sol:409-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L409-L448)
 
 ### Code Coverage and Continuous Integration
-- Run full suite offline with `forge test`.
+- Run the contract suite with `forge test`. It runs offline except for the two fork suites described in the Troubleshooting Guide. Fetch the Solidity dependencies first with `sh scripts/fetch-deps.sh`.
 - Increase fuzz intensity with `FOUNDRY_PROFILE=ci forge test`.
 - Execute oracle tests with `cd oracle && node --test`.
 - Execute SDK tests with `cd packages/sdk && npx vitest run`.
@@ -334,8 +339,8 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - Monitor community factor impact under flagging to bound blast radius.
 
 **Section sources**
-- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L199-L218)
-- [adversarial.test.js:242-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L242-L254)
+- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L200-L219)
+- [adversarial.test.js:242-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L243-L255)
 
 ### Examples of Effective Descriptions and Assertion Patterns
 - Clear scenario titles: “one payer cannot buy more than maxPerPayer points”.
@@ -344,7 +349,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 
 **Section sources**
 - [adversarial.test.js:96-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L109)
-- [adversarial.test.js:136-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L136-L149)
+- [adversarial.test.js:136-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L137-L150)
 - [SigvaraIdentity.t.sol:63-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L63-L69)
 
 ### Debugging Techniques
@@ -354,7 +359,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 
 **Section sources**
 - [README.md:540-546](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L602-L608)
-- [adversarial.test.js:115-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L149)
+- [adversarial.test.js:115-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L150)
 - [integration.test.ts:31-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L31-L41)
 
 ### Test Data Lifecycle Management
@@ -378,6 +383,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - Default Foundry profile for local runs; CI profile for fuzz intensity.
 - Node test script for oracle suite.
 - Vitest command for SDK suite.
+- `.github/workflows/ci.yml` runs on every push to `main` and every pull request, with read-only repository permissions. It builds the contracts (`forge build --sizes`) and tests them on the `ci` profile with 5,000 fuzz runs, including `SlashDrillFork`. It builds and tests the SDK, runs the oracle tests and three repository checks (`scripts/check-docs.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs`), and runs Slither, which fails the build on High findings only.
 
 **Section sources**
 - [foundry.toml:16-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L19-L23)

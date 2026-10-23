@@ -54,7 +54,7 @@ WD["Watchdog Scanners"]
 end
 WD --> |"flags"| ORA
 ORA --> |"propose score + evidence root"| REP
-CHK --> |"record disagreement"| REP
+CHK --> |"reads pending score, records disagreement off chain"| REP
 WAT --> |"alert committee"| REP
 ST --> |"slash · suspend · zero reputation"| ID
 ST --> |"zero reputation"| REP
@@ -73,12 +73,12 @@ ST --> |"zero reputation"| REP
 - **SigvaraIdentity**: Anchors agent identities, enforces status transitions, and locks operator actions during slash disputes.
 - **SigvaraReputation**: Stores computed scores, accepts oracle proposals, exposes Merkle-backed evidence roots, and allows committee rejection during challenge windows.
 - **Oracle Watcher**: Polls checker divergences, re-validates chain state, and alerts the committee while rejection is still possible.
-- **Evidence Intake**: Pulls payment evidence from chain logs and validates attestations; negative outcomes remain credential-gated.
+- **Evidence Intake**: Pulls payment evidence from chain logs and validates attestations; outcomes are credential-gated.
 
 Key responsibilities:
 - Flags reduce community standing and can trigger divergence when operators disagree.
 - Committee-initiated slashes immediately suspend agents and freeze stakes.
-- Disputes move proposals into a resolution state where the committee upholds or drops them.
+- Disputes move proposals into a resolution state where the committee upholds or drops them; on main the admin rules, and can also veto a pending slash.
 - Finalized slash execution burns stake and zeroes reputation.
 
 **Section sources**
@@ -97,8 +97,8 @@ Community flags flow through the following stages:
 4. **Divergence detection**: A checker recomputes the score independently. If it disagrees, it records a divergence rather than overwriting the live proposal.
 5. **Committee alerting**: The watcher reads divergences, verifies they are still actionable, and notifies the committee before the window closes.
 6. **Slashing path**: The committee can initiate a slash against an agent. This suspends the agent, freezes stake, and opens a challenge period.
-7. **Dispute and resolution**: The operator may dispute, moving the proposal to a disputed state. The committee then upholds or drops the slash.
-8. **Settlement**: If upheld or undisputed after the window, anyone can execute the slash. Stake is split (burn, victim, reporter), identity becomes slashed, and reputation is zeroed.
+7. **Dispute and resolution**: The operator may dispute, moving the proposal to a disputed state. The committee then upholds or drops the slash; on main the admin rules instead, and an upheld ruling waits for the challenge deadline.
+8. **Settlement**: An undisputed slash can be executed by anyone once the window closes. An upheld ruling settles the slash itself, so there is nothing left to execute. Stake is split (burn, victim, reporter), identity becomes slashed, and reputation is zeroed.
 
 ```mermaid
 sequenceDiagram
@@ -112,7 +112,7 @@ participant ST as "SigvaraStaking"
 participant ID as "SigvaraIdentity"
 WD->>ORA : "Submit flags"
 ORA->>REP : "Propose score + evidence root"
-CHK->>REP : "Record divergence if disagreeing"
+CHK->>REP : "Read pending score, record divergence off chain if disagreeing"
 WAT->>WAT : "Poll checker /divergence"
 WAT->>REP : "Read pending score"
 WAT-->>CMT : "Alert to reject before window closes"
@@ -135,11 +135,13 @@ ST->>REP : "Zero reputation"
 
 ### Flag Submission Workflow
 - **Who submits**: Community members operate watchdog scanners that detect suspicious activity (e.g., rug patterns, abuse signals) and send flags to the primary oracle.
-- **Where flags enter**: The architecture documents that watchdog scanners feed flags into the oracle, which influences the community factor and overall score.
+- **Where flags enter**: The architecture documents that watchdog scanners feed flags into the oracle, which influences the community factor and overall score. A scanner raises one with `POST /flag`, which needs a write credential (scope `flag`); the oracle logs which credential raised it.
+- **How a flag counts**: Each flag is stored with its timestamp and decays on a half-life (`FLAG_HALF_LIFE_DAYS`, 30 by default, 0 turns decay off). The community factor is `max(0, floor(5 - 2 × decayed flags))`. `POST /flag/resolve` clears flags, newest first, and one too old to move the score is pruned each epoch.
 - **What happens next**: The oracle proposes a new score with an evidence root. During the challenge window, the committee can reject the proposal outright.
 
 Rate limiting and abuse prevention:
-- Negative outcomes require credentials to prevent free denial-of-service attacks. Positive payment-backed attestations are open because the transfer itself acts as proof.
+- Every outcome requires a credential (an oracle with none configured, which only a loopback bind may run, records every caller's outcome). A stranger’s positive attestation with a verified payment is accepted, but it only credits the payment, because a settlement hash is public and says nothing about how the work went. A negative outcome cannot be filed without a credential, which prevents free denial-of-service attacks.
+- Writes are limited to 60 requests per caller per minute, counted before the credential is checked.
 - Payment evidence is pulled from chain logs by each operator independently, closing the gap where unreported work was previously invisible.
 
 ```mermaid
@@ -166,7 +168,7 @@ Decision --> |No| Finalize
 
 ### Evidence Validation Requirements
 - **Payment evidence**: Each operator scans ERC-20 `Transfer` logs to registered agent addresses and credits what it finds. Attestation endpoints act as hints and success indicators.
-- **Outcome validation**: Success/failure remains push-based via CounterAudit; negative outcomes require credentials.
+- **Outcome validation**: Success/failure remains push-based via CounterAudit; every outcome requires a credential.
 - **Merkle evidence roots**: The oracle commits a Merkle root over the evidence set at proposal time. Consumers can verify individual leaves against the chain and compare with the stored root.
 
 Validation rules include:
@@ -188,20 +190,20 @@ When a slash is initiated:
 - The stake is frozen.
 - A challenge window begins.
 - The operator may dispute, moving the proposal to a disputed state without releasing the bond.
-- The committee resolves the dispute by upholding or dropping it.
-- If unresolved, anyone can expire the dispute after a fixed period so the freeze does not last forever.
+- On main the admin rules on the dispute, upholding or dropping it. An upheld ruling waits for the challenge deadline fixed when the slash was filed, so a dispute never brings a slash forward, and dropping is open at any time.
+- If unresolved, anyone can expire the dispute after a fixed period (14 days) so the freeze does not last forever.
+- On main, the admin can also veto a pending or disputed slash, and a pending slash that nobody executed lapses: anyone can expire it 14 days after its challenge deadline. A dropped proposal of any kind (cancelled, vetoed, expired or resolved in the agent’s favour) keeps the committee from filing against the same agent again for one challenge period. The Arc testnet proxies still run the September 2026 implementation, where the committee rules on disputes and there is no veto, no lapse of an unexecuted proposal and no re-file cooldown.
 
 ```mermaid
 stateDiagram-v2
 [*] --> Pending : "committee initiates slash"
 Pending --> Disputed : "operator disputes"
-Pending --> Executed : "challenge window expires"
-Disputed --> Executed : "committee upholds"
-Disputed --> Cancelled : "committee drops"
-Disputed --> Expired : "dispute resolution period ends"
+Pending --> Executed : "anyone executes after the challenge deadline"
+Pending --> Cancelled : "committee withdraws, admin vetoes, or anyone expires it after the execution period"
+Disputed --> Executed : "admin upholds after the challenge deadline"
+Disputed --> Cancelled : "admin drops or vetoes, or anyone expires it after 14 days"
 Executed --> [*]
 Cancelled --> [*]
-Expired --> [*]
 ```
 
 **Diagram sources**
@@ -215,9 +217,9 @@ Expired --> [*]
 - [slash-drill.md:202-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L251)
 
 ### Slashing Proposal Generation and Economic Penalties
-- **Initiation**: Only the slashing committee role can initiate a slash. The call includes the agent DID hash, victim address, and an evidence hash referencing off-chain evidence.
+- **Initiation**: Only the slashing committee role can initiate a slash. The call includes the agent DID hash, victim address, and an evidence hash referencing off-chain evidence. On main it is refused for one challenge period after a proposal against the agent was dropped.
 - **Suspension and freeze**: The agent is suspended and its stake is frozen during the challenge window.
-- **Execution**: After the challenge window, anyone can execute the slash.
+- **Execution**: After the challenge window, anyone can execute the slash. On main, once 14 days have passed since the deadline, anyone can instead lapse it with `expireSlash`.
 - **Distribution**: 50% burned, 25% to the victim, 25% to the reporter. Proceeds are credited and must be claimed.
 - **Consequences**: Identity becomes permanently slashed; reputation is zeroed.
 
@@ -227,12 +229,13 @@ File["Committee files slash"] --> Suspend["Agent suspended + stake frozen"]
 Suspend --> Window{"Challenge window active?"}
 Window --> |No| Execute["Anyone executes slash"]
 Window --> |Yes| Dispute{"Operator disputes?"}
-Dispute --> |Yes| Resolve["Committee resolves dispute"]
+Dispute --> |Yes| Resolve["Admin resolves dispute"]
 Dispute --> |No| Execute
 Resolve --> Uphold{"Uphold?"}
-Uphold --> |Yes| Execute
+Uphold --> |Yes| Settle["Ruling settles the slash"]
 Uphold --> |No| Drop["Proposal dropped"]
 Execute --> Split["Burn 50%, pay victim/reporter 25% each"]
+Settle --> Split
 Split --> Terminal["Identity slashed, reputation zeroed"]
 ```
 
@@ -250,12 +253,12 @@ Split --> Terminal["Identity slashed, reputation zeroed"]
 Appeal mechanisms exist at two levels:
 
 - **Score appeals**: During the reputation challenge window, the committee can reject a proposed score. If rejected, the existing finalized score remains untouched.
-- **Slash appeals**: An operator can dispute a slash, freezing the stake and moving the proposal to a disputed state. The committee then upholds or drops the slash. If the committee never resolves, anyone can expire the dispute after the resolution period, lifting the freeze.
+- **Slash appeals**: An operator can dispute a slash, freezing the stake and moving the proposal to a disputed state. On main the admin then upholds or drops the slash, and can also veto it outright. If nobody rules, anyone can expire the dispute after the resolution period, lifting the freeze.
 
 Important constraints:
 - Disputing does not cancel the slash automatically and does not reinstate the agent.
 - The stake remains locked while the dispute is open.
-- ExpireDispute prevents indefinite committee lockups.
+- `expireDispute` prevents an unruled dispute from locking the stake indefinitely; on main `expireSlash` does the same for a slash nobody executed.
 
 **Section sources**
 - [SigvaraReputation.sol:433-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L506-L523)
@@ -274,8 +277,10 @@ participant ORA as "Primary Oracle"
 participant CHK as "Checker"
 participant WAT as "Watcher"
 participant CMT as "Committee"
+participant CHN as "SigvaraReputation"
 WD->>ORA : "Flags"
-ORA->>CHK : "Proposed score"
+ORA->>CHN : "Proposes score"
+CHK->>CHN : "Reads the pending score"
 CHK-->>CHK : "Recompute and compare"
 CHK->>CHK : "Record divergence if disagreeing"
 WAT->>CHK : "Poll /divergence"
@@ -294,7 +299,7 @@ WAT-->>CMT : "Alert to reject before window closes"
 - [watcher-policy.js:23-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L23-L143)
 
 ### Rate Limiting and Abuse Prevention
-- **Negative outcome gating**: Negative attestations require credentials to prevent free denial-of-service attacks.
+- **Outcome gating**: Outcomes require credentials, and a negative attestation is refused without one, to prevent free denial-of-service attacks.
 - **Pull-based evidence**: Operators scan chain logs independently, reducing reliance on a single delivery channel and mitigating silent failures.
 - **Per-payer caps and deduplication**: Prevent wash trading and double-counting across multi-recipient transfers.
 - **Watcher safeguards**: The watcher treats checker silence as a finding and warns when the checker is unhealthy or too slow to see proposals before they expire.
@@ -345,7 +350,8 @@ Recommendations:
 Common issues and resolutions:
 
 - **Committee cannot reject a score**: Verify the proposal is still within the challenge window. Once expired, the committee loses the ability to reject.
-- **Dispute freeze persists**: Check whether the committee resolved the dispute or whether the dispute resolution period has elapsed. Anyone can expire an unresolved dispute after the period.
+- **Dispute freeze persists**: Check whether the dispute was ruled on (by the admin on main, by the committee on the Arc testnet proxies) or whether the dispute resolution period has elapsed. Anyone can expire an unresolved dispute after the period.
+- **Slash cannot be filed**: On main `initiateSlash` reverts with `SlashCooldownActive` for one challenge period after a proposal against the agent was dropped.
 - **Slash execution fails early**: Ensure the challenge window has fully elapsed before calling executeSlash.
 - **Proceeds not received**: Slash proceeds are credited, not pushed. Victims and reporters must claim their shares.
 - **Watcher not alerting**: Confirm the checker is healthy, completing epochs, and fast enough to see proposals before they expire. Also verify webhook configuration and payload compatibility.

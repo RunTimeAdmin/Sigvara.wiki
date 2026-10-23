@@ -10,6 +10,11 @@
 - [arc.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md)
 - [tokenomics.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md)
 - [RUNBOOK-second-operator.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [OracleBondInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/OracleBondInvariant.t.sol)
+- [0004-operator-custody.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0004-operator-custody.md)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -27,9 +32,11 @@
 ## Introduction
 This document explains the SigvaraOracleBond contract, which manages oracle operator admission and performance bonding for the Sigvara oracle network. It is a separate accounting and slashing path from agent staking: it bonds oracle operators who propose reputation scores, not the agents whose scores are computed.
 
-The contract defines a four-state lifecycle for operators: None, Bonded, Active, Exiting. Operators deposit SVR to become Bonded, governance admits them into the Active set, and they may initiate unbonding or be removed by governance. A designated slasher can slash active or exiting operators; slashing below the minimum bond demotes an operator out of the active set. The contract emits events for every state change and economic action, and its `isActiveOperator` view enforces both status and current bond level.
+The contract defines a four-state lifecycle for operators: None, Bonded, Active, Exiting. Operators deposit SVR to become Bonded, governance admits them into the Active set, and they may initiate unbonding or be removed by governance. A designated slasher can slash active or exiting operators; slashing below the minimum bond demotes an operator out of the active set. The contract emits events for every state change and economic action, and its `isActiveOperator` view enforces both status and current bond level. An operator can also name a signer, the key an oracle service signs with, so the key on a server need not be the key that holds the bond.
 
-The broader system uses this registry as an optional gate on score proposals: when configured, only admitted, bonded operators with ORACLE_ROLE may propose reputation updates. Oracle scoring itself is off-chain; the on-chain layer stores proposed and finalized scores, evidence roots, maturity, and committee challenges.
+The broader system uses this registry as an optional gate on score proposals: when configured, only an admitted, bonded operator, or the signer it has named, that holds ORACLE_ROLE may propose reputation updates. Oracle scoring itself is off-chain; the on-chain layer stores proposed and finalized scores, evidence roots, maturity, and committee challenges.
+
+This page describes the contract on `main`. The Arc testnet proxy still runs the 21 September 2026 implementation, which does not yet have the signer registry, the timelocked slasher grant and slash-beneficiary change, the check that keeps the slasher from being the beneficiary, the unbonding period bounds or the inflow pause.
 
 **Section sources**
 - [SigvaraOracleBond.sol:11-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
@@ -43,9 +50,10 @@ The relevant codebase parts are:
   - `SigvaraOracleBond.sol`: operator bonding, admission, slashing, and unbonding.
   - `SigvaraReputation.sol`: optimistic score proposal, challenge window, evidence roots, and optional operator-bond gating.
 - Deployment script under `script/`:
-  - `DeployOracleBond.s.sol`: deploys the proxy, initializes parameters, validates role separation, and records the proxy address.
+  - `DeployOracleBond.s.sol`: deploys the proxy, initializes parameters, validates role separation, and records the proxy address. On chain 5042 it also refuses the default bond amount or one under 2,500,000 SVR, an unbonding period outside 1 to 90 days, and a missing or unseparated guardian.
 - Tests under `test/`:
-  - `SigvaraOracleBond.t.sol`: covers initialization, deposit/admit, slashing, unbonding, admin setters, incumbent behavior, and storage layout pinning.
+  - `SigvaraOracleBond.t.sol`: covers initialization, deposit/admit, slashing, unbonding, admin setters, signers, incumbent behavior, and storage layout pinning.
+  - `OracleBondInvariant.t.sol`: five stateful invariants over arbitrary sequences of deposits, signers, slashes and exits.
 - Documentation:
   - `docs/reputation-model.md`: describes the six-factor score, maturity, oracle epochs, and multi-operator design.
   - `docs/arc.md`: deployment runbook notes and operational guidance around bonding, admission order, and live behavior.
@@ -88,27 +96,30 @@ STK --> REP
 SigvaraOracleBond implements:
 
 - Operator lifecycle management:
-  - Deposit bond: moves SVR into the contract and sets operator to Bonded.
+  - Deposit bond: moves SVR into the contract and sets operator to Bonded. It is refused while a guardian pause is running.
   - Admit: governance promotes a Bonded operator with sufficient bond to Active.
   - Initiate unbonding: operator signals exit and starts cooldown.
-  - Withdraw bond: after cooldown, operator clears their record and receives remaining SVR.
+  - Withdraw bond: after cooldown, operator clears their record and receives remaining SVR. Any signer the operator named is released.
   - Remove operator: governance forces an operator into Exiting.
+  - Signer registry: an Active operator names one signer with `setSigner`, and `clearSigner` removes it in any status.
 - Slashing:
   - Slasher reduces an operator’s bond and transfers slashed tokens to the slash beneficiary.
   - If an Active operator falls below the required bond, they are demoted to Bonded and removed from the active count.
-  - If the bond reaches zero, the operator record is reset to None.
+  - If the bond reaches zero, the operator record is reset to None and any signer is released.
 - Governance parameters:
-  - Minimum bond amount.
-  - Unbonding period.
-  - Slash beneficiary.
+  - Minimum bond amount (zero is refused).
+  - Unbonding period (between 1 and 90 days, in `initialize` and in the setter).
+  - Slash beneficiary (changed through the timelock, and never an address that holds the slasher role).
 - Read-only checks:
-  - `isActiveOperator(operator)` returns true only if the operator is Active and their bond meets the current requirement.
+  - `isActiveOperator(operator)` returns true only if the operator is Active and their bond meets the current requirement. A registered signer is answered for as the operator that named it.
   - `bondOf(operator)` returns the recorded bond.
+  - `signerOf(operator)` and `operatorOfSigner(signer)` read the signer registry in each direction.
 
 Key roles:
-- DEFAULT_ADMIN_ROLE: admits/removes operators and updates parameters.
-- SLASHER_ROLE: slashes operator bonds.
-- UPGRADER_ROLE: authorizes UUPS upgrades.
+- DEFAULT_ADMIN_ROLE: admits/removes operators, sets the bond amount and the unbonding period, and revokes any role except UPGRADER_ROLE at once.
+- SLASHER_ROLE: slashes operator bonds. It is administered by UPGRADER_ROLE, so a grant takes the timelock's delay.
+- UPGRADER_ROLE: authorizes UUPS upgrades, grants SLASHER_ROLE and its own role, and sets the slash beneficiary.
+- GUARDIAN_ROLE: pauses new bond deposits for three days at a time, and nothing else.
 
 Events emitted:
 - BondDeposited
@@ -120,8 +131,10 @@ Events emitted:
 - BondAmountUpdated
 - UnbondingPeriodUpdated
 - SlashBeneficiaryUpdated
+- SignerSet
+- SignerCleared
 
-Errors cover invalid addresses, zero amounts, wrong operator status, insufficient bond, slash exceeding bond, unbonding still active, and no bond.
+Errors cover invalid addresses, zero amounts, wrong operator status, insufficient bond, slash exceeding bond, unbonding still active, no bond, an unbonding period outside its bounds, signer conflicts, and a slasher that is also the slash beneficiary.
 
 **Section sources**
 - [SigvaraOracleBond.sol:42-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L56-L145)
@@ -202,10 +215,25 @@ EmitAdmit --> End(["Operator can propose scores"])
 - [SigvaraOracleBond.sol:302-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L425-L443)
 - [arc.md:293-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L306-L323)
 
+### Operator Signers
+The operator is whoever holds the bond: a cold key or a Safe. The signer is the key an oracle service uses to propose, finalize and charge, and it lives on a host. Before the two were separated they were one address, so whoever took the service's key could also start an unbond and withdraw once the cooldown ran.
+
+- `setSigner(signer)` is callable only by an `Active` operator, one governance has admitted and which still holds its bond. It names one signer and replaces any earlier one. The signer must be an address nobody else uses in the registry: it cannot hold a bond record, name a signer, or be another operator's signer (`SignerNotFree`).
+- `isActiveOperator(signer)` then answers for the operator that named it. Every function that moves the bond stays with the operator, and a signer cannot post a bond of its own (`depositBond` reverts `AlreadySigner`).
+- `clearSigner()` works in any status, `Exiting` included, and takes effect in the same block. The former signer's next propose or charge is refused, and the proposals it still has waiting out their challenge window will no longer finalize.
+- The signer is released when the operator withdraws its bond or is slashed to nothing. `removeOperator` does not release it.
+- Naming a signer grants no role anywhere. `ORACLE_ROLE` stays a separate governance decision on each contract, and the signer needs it as well.
+
+An operator that never names a signer behaves exactly as before.
+
+**Section sources**
+- [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [0004-operator-custody.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0004-operator-custody.md)
+
 ### Performance Monitoring and Scoring Context
 SigvaraOracleBond does not compute oracle performance metrics directly. Instead, it provides the economic enforcement layer for operators who participate in the performance monitoring pipeline implemented off-chain by the oracle network and consumed by SigvaraReputation.
 
-The reputation model defines six factors: fee activity, success rate, tenure, external trust, community standing, and trust propagation. Scores are proposed off-chain, committed on-chain with evidence roots, subject to a challenge window, and mature over time. When the operator-bond registry is configured, only admitted, bonded operators may propose scores.
+The reputation model defines six factors: fee activity, success rate, tenure, external trust, community standing, and trust propagation. Scores are proposed off-chain, committed on-chain with evidence roots, subject to a challenge window, and mature over time. When the operator-bond registry is configured, only admitted, bonded operators (or the signer one has named) may propose scores. Finalization stays permissionless, but it refuses a proposal whose proposer no longer holds ORACLE_ROLE or is no longer an active operator or signer, so removing an operator or clearing its signer also ends what that key has pending. A proposal from an authorized proposer replaces it.
 
 ```mermaid
 flowchart TD
@@ -237,10 +265,10 @@ Finalize --> Mature["Matured score grows toward earned score"]
 Slashing is the primary penalty mechanism enforced by SigvaraOracleBond. A slasher can reduce an operator’s bond for provably incorrect reputation data or extended downtime. Slashed SVR is transferred to the slash beneficiary.
 
 Key behaviors:
-- Slashing is permissioned to SLASHER_ROLE.
+- Slashing is permissioned to SLASHER_ROLE. The role is administered by UPGRADER_ROLE, so the admin cannot install a slasher in the next transaction, but can revoke one at once. The registry never lets one address be both the slasher and the slash beneficiary.
 - Slashing cannot exceed the operator’s bond.
 - If an Active operator’s bond drops below `bondAmount`, they are demoted to Bonded and removed from the active set.
-- If slashing reduces the bond to zero, the operator record is cleared to None.
+- If slashing reduces the bond to zero, the operator record is cleared to None and any signer is released.
 - Slashing works during unbonding, preventing operators from escaping accountability simply by initiating withdrawal.
 
 ```mermaid
@@ -252,7 +280,7 @@ DemoteCheck --> |Yes| Demote["Set status = Bonded<br/>activeCount--"]
 DemoteCheck --> |No| KeepStatus["Keep current status"]
 KeepStatus --> ZeroCheck{"bond == 0?"}
 Demote --> ZeroCheck
-ZeroCheck --> |Yes| ClearRecord["Set status = None<br/>unbondingAt = 0"]
+ZeroCheck --> |Yes| ClearRecord["Set status = None<br/>unbondingAt = 0<br/>Release the signer"]
 ZeroCheck --> |No| Transfer["Transfer amount to slashBeneficiary"]
 ClearRecord --> Transfer
 Transfer --> Emit["Emit OperatorSlashed"]
@@ -270,14 +298,14 @@ Emit --> SlashEnd(["Penalty applied"])
 Governance controls operator admission and key parameters:
 
 - Admitting operators: DEFAULT_ADMIN_ROLE calls `admit(operator)`.
-- Removing operators: DEFAULT_ADMIN_ROLE calls `removeOperator(operator)`.
-- Setting minimum bond: DEFAULT_ADMIN_ROLE calls `setBondAmount(newBondAmount)`.
-- Adjusting unbonding period: DEFAULT_ADMIN_ROLE calls `setUnbondingPeriod(newPeriod)`.
-- Changing slash beneficiary: DEFAULT_ADMIN_ROLE calls `setSlashBeneficiary(newBeneficiary)`.
+- Removing operators: DEFAULT_ADMIN_ROLE calls `removeOperator(operator)`. The operator's signer, if it has one, stays reserved until the operator withdraws or is slashed to nothing.
+- Setting minimum bond: DEFAULT_ADMIN_ROLE calls `setBondAmount(newBondAmount)`. Zero is refused.
+- Adjusting unbonding period: DEFAULT_ADMIN_ROLE calls `setUnbondingPeriod(newPeriod)`. The period must be between 1 day and 90 days (`PeriodTooShort`, `PeriodTooLong`), as it must be in `initialize`.
+- Changing slash beneficiary: UPGRADER_ROLE, which the timelock holds, calls `setSlashBeneficiary(newBeneficiary)`, because the call decides where value flows. It refuses the zero address and any address that holds SLASHER_ROLE (`SlasherIsBeneficiary`).
 
-The contract also supports UUPS upgrades via UPGRADER_ROLE.
+The contract also supports UUPS upgrades via UPGRADER_ROLE. That role administers itself and SLASHER_ROLE, so installing a slasher takes the timelock's delay, while the admin can still revoke one at once (`TimelockedGrants`).
 
-In the broader system, SigvaraReputation can be pointed at the operator-bond registry via `setOperatorBond`. Once enabled, proposing a score requires the caller to hold ORACLE_ROLE and pass `isActiveOperator`. This is the integration point where trusted oracle networks are enforced economically.
+In the broader system, SigvaraReputation can be pointed at the operator-bond registry via `setOperatorBond`, which also needs UPGRADER_ROLE and not the admin role. Once enabled, proposing a score requires the caller to hold ORACLE_ROLE and pass `isActiveOperator`, either as an admitted operator or as the signer one has named. This is the integration point where trusted oracle networks are enforced economically.
 
 **Section sources**
 - [SigvaraOracleBond.sol:206-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L322-L419)
@@ -294,6 +322,8 @@ A typical onboarding flow is:
 3. Governance calls `admit(operator)`.
 4. Governance grants ORACLE_ROLE on SigvaraReputation and/or SigvaraEpochFees.
 5. Operator begins proposing reputation scores.
+
+If the bond is held by a cold key or a Safe, the operator calls `setSigner(signingKey)` once admitted and governance grants ORACLE_ROLE to the signing key instead.
 
 Operational guidance emphasizes ordering: raise the bond floor only after ensuring existing operators remain above the new threshold, because `isActiveOperator` evaluates live.
 
@@ -317,7 +347,7 @@ When misbehavior is established:
 1. Slasher calls `slash(operator, amount)`.
 2. Contract reduces the bond and transfers slashed tokens to the slash beneficiary.
 3. If the operator was Active and now falls below the bond requirement, they are demoted.
-4. If the bond reaches zero, the operator record is cleared.
+4. If the bond reaches zero, the operator record is cleared and any signer is released.
 5. Events allow off-chain monitoring of penalties and demotions.
 
 **Section sources**
@@ -352,6 +382,8 @@ SigvaraOracleBond emits clear events for all state and economic transitions:
 - BondAmountUpdated(newBondAmount)
 - UnbondingPeriodUpdated(newPeriod)
 - SlashBeneficiaryUpdated(newBeneficiary)
+- SignerSet(operator, signer)
+- SignerCleared(operator, signer)
 
 These events enable off-chain monitoring dashboards, alerting systems, and audit trails for operator status changes and penalty enforcement.
 
@@ -410,8 +442,10 @@ However, collusion is not fully eliminated. The documentation acknowledges that 
 - Zero bond edge case: slashing to zero resets the operator record to avoid permanently bricking the address.
 - Unbonding safety: slashing remains possible during unbonding, preventing escape from accountability.
 - Live bond checks: `isActiveOperator` enforces current bond level, so raising the requirement binds immediately on the gating call.
-- Admin safeguards: zero bond amount is rejected; zero slash beneficiary address is rejected.
-- Role separation: deployment script warns or rejects on mainnet if deployer holds slasher and beneficiary roles simultaneously.
+- Admin safeguards: zero bond amount is rejected; zero slash beneficiary address is rejected; the unbonding period is held between 1 and 90 days; the slash beneficiary can only be changed through the timelock.
+- Role separation: the registry refuses one address as both slasher and slash beneficiary, in `initialize`, in every grant of SLASHER_ROLE and in `setSlashBeneficiary`. The deployment script stops on that pairing on every chain before anything is sent (both addresses default to the deployer, so state at least one), and on mainnet also refuses a deployer that holds either role. On testnet it only warns about the deployer.
+- Stolen signing key: a signer cannot start an unbond or withdraw the bond, and the operator ends its access in one transaction with `clearSigner` or `setSigner`.
+- Seized bonds: the admin cannot install a slasher or repoint the beneficiary without the timelock's delay, so a compromised admin cannot slash every operator and pay itself in one batch.
 
 **Section sources**
 - [SigvaraOracleBond.sol:146-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L216-L234)
@@ -422,14 +456,15 @@ However, collusion is not fully eliminated. The documentation acknowledges that 
 ## Dependency Analysis
 SigvaraOracleBond depends on:
 
-- OpenZeppelin upgradeable access control and UUPS upgradeability.
+- OpenZeppelin upgradeable access control (through `TimelockedGrants`) and UUPS upgradeability.
+- `InflowGuard`, for the guardian's pause on bond deposits.
 - ERC20 interfaces for SVR.
 - SafeERC20 for secure token transfers.
 - ReentrancyGuard for protection against reentrant calls.
 
 It integrates with:
 
-- SigvaraReputation via IOperatorSet interface.
+- SigvaraReputation and SigvaraEpochFees via the IOperatorSet interface, which this contract implements.
 - Governance through DEFAULT_ADMIN_ROLE and SLASHER_ROLE.
 - Deployment scripts for proxy setup and parameter initialization.
 
@@ -444,6 +479,8 @@ class SigvaraOracleBond {
 +depositBond(amount)
 +initiateUnbond()
 +withdrawBond()
++setSigner(signer)
++clearSigner()
 +admit(operator)
 +removeOperator(operator)
 +slash(operator, amount)
@@ -515,7 +552,13 @@ Common issues and resolutions:
 - Zero bond after slashing:
   - Operator record is reset to None; operator must redeposit and be readmitted.
 - Deployment warnings:
-  - If deployer also holds slasher and slash beneficiary roles, mainnet deployment is rejected; separate roles are required.
+  - If the slasher and the slash beneficiary are the same address, the script stops on every chain; both default to the deployer, so state at least one of them.
+  - On mainnet the script also stops if the deployer holds either role; separate roles are required.
+- `setSigner` reverts:
+  - `WrongStatus`: the caller is not an Active operator.
+  - `SignerNotFree`: the address already has a bond record, names a signer, is another operator's signer, or is the caller.
+  - Use `clearSigner` (any status) to drop a signer; it reverts `NoSigner` when there is none.
+- `depositBond` reverts `InflowsPausedUntil`: the guardian has paused new bonds; the pause ends by itself after three days. `depositBond` also reverts `AlreadySigner` for an address that is some operator's signer.
 
 **Section sources**
 - [RUNBOOK-second-operator.md:164-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L164-L208)
@@ -534,17 +577,21 @@ Operators must post meaningful collateral, maintain active status, and face econ
 
 | Function | Access | Purpose | Key Behavior |
 |---|---|---|---|
-| `depositBond(amount)` | Operator | Post or top up bond | Transfers SVR, sets Bonded, emits BondDeposited |
+| `depositBond(amount)` | Operator | Post or top up bond | Transfers SVR, sets Bonded, emits BondDeposited; closed while an inflow pause runs |
 | `initiateUnbond()` | Operator | Signal exit | Sets Exiting, starts cooldown, emits UnbondInitiated |
-| `withdrawBond()` | Operator | Claim bond after cooldown | Clears record, transfers remaining SVR |
+| `withdrawBond()` | Operator | Claim bond after cooldown | Clears record and signer, transfers remaining SVR |
+| `setSigner(signer)` | Active operator | Name the key that signs | Replaces any earlier signer, requires an address nobody else uses, emits SignerSet |
+| `clearSigner()` | Operator, any status | Stop anyone signing for the operator | Takes effect in the same block, emits SignerCleared |
 | `admit(operator)` | DEFAULT_ADMIN_ROLE | Admit bonded applicant | Requires Bonded and sufficient bond, sets Active |
 | `removeOperator(operator)` | DEFAULT_ADMIN_ROLE | Force exit | Sets Exiting, emits OperatorRemoved |
 | `slash(operator, amount)` | SLASHER_ROLE | Partially slash bond | Transfers to beneficiary, demotes if needed |
 | `setBondAmount(newBondAmount)` | DEFAULT_ADMIN_ROLE | Update minimum bond | Rejects zero, emits BondAmountUpdated |
-| `setUnbondingPeriod(newPeriod)` | DEFAULT_ADMIN_ROLE | Update cooldown | Emits UnbondingPeriodUpdated |
-| `setSlashBeneficiary(newBeneficiary)` | DEFAULT_ADMIN_ROLE | Update payee | Rejects zero address, emits SlashBeneficiaryUpdated |
-| `isActiveOperator(operator)` | View | Check active and bonded | Returns true only if Active and bond >= bondAmount |
+| `setUnbondingPeriod(newPeriod)` | DEFAULT_ADMIN_ROLE | Update cooldown | Rejects under 1 day or over 90 days, emits UnbondingPeriodUpdated |
+| `setSlashBeneficiary(newBeneficiary)` | UPGRADER_ROLE | Update payee | Rejects zero address and any holder of SLASHER_ROLE, emits SlashBeneficiaryUpdated |
+| `pauseInflows()` | GUARDIAN_ROLE | Pause new bonds | Closes `depositBond` for 3 days; `resumeInflows()` (guardian or admin) lifts it early |
+| `isActiveOperator(operator)` | View | Check active and bonded | Returns true only if Active and bond >= bondAmount; a registered signer answers for its operator |
 | `bondOf(operator)` | View | Read bond | Returns operator bond |
+| `signerOf(operator)`, `operatorOfSigner(signer)` | View | Read the signer registry | Zero means no signer |
 
 **Section sources**
 - [SigvaraOracleBond.sol:141-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L447)
@@ -556,6 +603,8 @@ Operators must post meaningful collateral, maintain active status, and face econ
 - Unbonding cooldown and withdrawal.
 - Admin-only setters and zero-value guards.
 - Incumbent behavior under bond changes.
+- Signer registry: naming, replacing, clearing, and the conflicts it refuses.
+- Five stateful invariants in `OracleBondInvariant.t.sol`: signer mappings stay symmetric, a signer is never also an operator, standing comes only from a bonded Active operator, no signer outlives its operator's record, and `activeCount` and custody still add up.
 - Storage layout pinning for upgrade safety.
 
 **Section sources**

@@ -8,6 +8,8 @@
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [RegistrationHelper.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol)
 - [SigvaraIdentity.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
 </cite>
 
 ## Table of Contents
@@ -131,7 +133,7 @@ end
   - Active: Fully operational and slashable.
   - Suspended: Temporarily halted; may be self-suspended or slashed-initiated.
   - Slashed: Terminal state; no further updates allowed.
-  - PendingBond: Registered but not yet bonded above minimumStake.
+  - PendingBond: Registered but not yet bonded to at least minimumStake.
 
 ```mermaid
 classDiagram
@@ -166,6 +168,7 @@ AgentIdentity --> AgentStatus : "uses"
   - ed25519PubKey: Raw 32-byte Ed25519 public key. Must not be zero.
   - signature: Signature over registrationDigest() produced by agentAddress. Supports EOA and ERC-1271 contracts.
 - Validation:
+  - Reverts with `InflowsPausedUntil` while a guardian pause is running (main only).
   - Zero-address and zero-key checks.
   - Signature verification via SignatureChecker against MessageHashUtils-prefixed digest.
   - Digest binds chainId, registry address, agentAddress, operator, and ed25519PubKey to prevent replay and interception.
@@ -220,13 +223,15 @@ Note: Do not copy code here; use the referenced lines as implementation guidance
 ### Relationship Between Registration and Staking
 - Minimum stake requirement:
   - An agent becomes Active only when its stake amount >= minimumStake.
-  - If depositStake brings the stake above minimumStake while the agent is PendingBond, SigvaraStaking calls updateStatus to Active.
+  - If depositStake brings the stake to at least minimumStake while the agent is PendingBond, SigvaraStaking calls updateStatus to Active.
 - Collateral checks:
   - Returning to Active always requires hasMinimumStake(didHash) to return true.
   - If the stake view is unset, returning to Active reverts with StakeViewNotSet.
 - Suspension and exit:
   - Operators can suspend without collateral.
   - Withdrawing stake below minimumStake while Active is disallowed unless fully exiting via suspension first.
+- Guardian pause (main only):
+  - `depositStake` reverts with `InflowsPausedUntil` while a pause runs, as `registerAgent` does. Withdrawals, claims, disputes and slash proceedings are never paused.
 
 ```mermaid
 flowchart TD
@@ -258,6 +263,7 @@ Allowed transitions and constraints:
 - Suspended → Active:
   - Allowed by operator or staking core. Requires sufficient collateral.
   - If staking core applied a slash suspension lock, operator cannot lift it; only staking core can clear the lock or reinstate.
+  - When a slash proposal is dropped (committee cancel, admin veto or ruling, `expireDispute`, `expireSlash`; the veto and `expireSlash` are on main only, and on the Arc testnet the committee rules), the staking core reinstates the agent only if its bond is still at least `minimumStake`. Otherwise the agent stays Suspended with the lock cleared, and its operator re-bonds and reactivates it.
 - Any → Slashed:
   - Only STAKING_CORE_ROLE can set Slashed.
   - Slashed is terminal: no further status updates, public key rotation, or transfers allowed.
@@ -283,6 +289,8 @@ Slashed --> [*]
 - [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 - [SigvaraStaking.sol:405-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L488)
 - [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
+- [SigvaraStaking.sol:626-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L626-L644)
+- [SigvaraIdentity.sol:537-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L537-L548)
 
 ### Events Emitted During Registration and Lifecycle Changes
 - AgentRegistered: Emitted upon successful registration with didHash, operator, agentAddress, and ed25519PubKey.
@@ -305,8 +313,9 @@ These events enable off-chain systems to track registrations, ownership changes,
 ## Dependency Analysis
 - SigvaraIdentity depends on:
   - OpenZeppelin AccessControlUpgradeable and UUPSUpgradeable for roles and upgradeability.
+  - TimelockedGrants and InflowGuard on main: admin revocation of upgrader-administered roles, and the guardian’s pause on registrations.
   - SignatureChecker and MessageHashUtils for signature verification.
-  - IStakeView interface to check collateral without importing SigvaraStaking directly.
+  - IStakeView interface to check collateral without importing SigvaraStaking directly. It is wired after deployment, and on main `setStakeView` needs `UPGRADER_ROLE`.
 - SigvaraStaking depends on:
   - SigvaraIdentity for identity queries and status updates.
   - IReputationZero interface to zero reputation upon slashing.
@@ -359,7 +368,7 @@ Common errors and resolutions:
 - InsufficientCollateral:
   - Before updating to Active, ensure stake >= minimumStake via depositStake.
 - SlashSuspensionLocked:
-  - If staking core initiated a slash, operators cannot lift suspension; wait for dispute resolution or call clearSlashSuspension via staking core.
+  - If staking core initiated a slash, operators cannot lift suspension. The lock clears when the proposal is dropped: a committee cancel, an admin veto or ruling, `expireDispute` 14 days after a dispute, or `expireSlash` 14 days after the challenge deadline of an undisputed proposal. An executed slash leaves the agent Slashed, which is terminal. The veto, the ruling and `expireSlash` are on main only; on the Arc testnet the committee rules. `clearSlashSuspension` is called by the staking contract itself, when a dropped proposal leaves an under-bonded agent Suspended.
 - NotOperator:
   - Only the recorded operator can perform privileged actions like rotatePublicKey or offerOperatorTransfer.
 

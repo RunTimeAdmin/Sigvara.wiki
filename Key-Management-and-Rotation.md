@@ -7,6 +7,7 @@
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 - [SigvaraIdentity.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol)
+- [CHANGELOG.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)
 </cite>
 
 ## Table of Contents
@@ -99,7 +100,7 @@ participant Keys as "keys.ts"
 participant Registry as "SigvaraIdentity.sol"
 Client->>SDK : Generate agent + private key
 SDK->>Keys : seedToKeyPair()
-SDK->>Registry : registerAgent(agentAddress, ed25519PubKey, signature)
+Client->>Registry : registerAgent(agentAddress, ed25519PubKey, signature), sent by the operator through the registerAgent() helper
 Registry->>Registry : verifyRegistration()
 Registry-->>Client : didHash emitted
 Client->>SDK : issueChallenge(peerDid)
@@ -193,7 +194,7 @@ These functions implement a two-phase operator transfer mechanism:
   - Only the offered recipient can accept.
   - Prevents acceptance if slashed or slash-suspended.
   - Requires minimum stake via stakeView oracle.
-  - Transfers operatorship, updates indexes, records change timestamp and transfer count.
+  - Transfers operatorship, updates indexes, records change timestamp and transfer count. The change timestamp restarts the score’s maturity in `SigvaraReputation`, so the new operator re-earns the right to spend it.
 
 ```mermaid
 sequenceDiagram
@@ -228,6 +229,11 @@ The SDK implements a secure challenge-response protocol:
 - signChallenge:
   - Signs the UTF-8 payload with Ed25519 using tweetnacl.
   - Returns base58-encoded signature.
+  - Signs whatever it is handed, with no check on who the challenge is addressed to.
+
+- signChallengeFor (on main, not in the 1.0.0-alpha.9 npm release):
+  - Signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes, the verifier it means to prove itself to. Anything else throws and nothing is signed.
+  - Closes the signer’s half of the audience binding. Without it a verifier could hand the agent a payload naming a different verifier, collect the signature and present it there as the agent.
 
 - verifyChallenge:
   - Decodes base58 signature and verifies against the payload and public key.
@@ -235,6 +241,7 @@ The SDK implements a secure challenge-response protocol:
 
 - isChallengeExpired:
   - Parses payload and compares timestamp against current time and max age.
+  - On main, also refuses a payload dated more than 60 seconds ahead of the verifier’s clock (`MAX_FUTURE_SKEW_SECONDS`). A future timestamp used to count as fresh for as long as it stayed in the future.
 
 ```mermaid
 flowchart TD
@@ -268,13 +275,14 @@ NaClVerify --> ReturnResult["Return verification result"]
 - Slash state is terminal for mutations like key rotation and operator transfer.
 - Slash suspension lock prevents operators from reactivating mid-slash.
 - Collateral checks prevent under-collateralized activations and transfers.
-- Challenge-response binds audience to prevent cross-verifier impersonation.
+- Challenge-response binds audience to prevent cross-verifier impersonation. The verifier checks it (`expectedAudience`), and on main the agent can check it before signing (`signChallengeFor`).
+- On main, `SigvaraAgent` keeps its secret key in a JavaScript private field, so `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 the key is an ordinary property.
 
 Best practices:
 - Store private keys securely offline or in hardware wallets.
 - Rotate keys promptly upon suspected compromise.
 - Use short TTLs for challenges to limit replay windows.
-- Ensure stake remains above minimum before reactivation or transfer.
+- Ensure stake is at least `minimumStake` before reactivation or transfer.
 - Monitor slash events and suspend agents proactively if needed.
 
 **Section sources**
@@ -333,7 +341,7 @@ Common issues and resolutions:
 - Challenge verification fails:
   - Check payload format and audience binding.
   - Ensure signature is base58-encoded and decodes to 64 bytes.
-  - Validate timestamp is within TTL.
+  - Validate timestamp is within TTL, and not more than 60 seconds ahead of the verifier’s clock (main).
 
 **Section sources**
 - [SigvaraIdentity.sol:247-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L258-L271)

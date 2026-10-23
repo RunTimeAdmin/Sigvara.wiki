@@ -6,6 +6,7 @@
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 - [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
 </cite>
 
 ## Table of Contents
@@ -205,6 +206,7 @@ Verifier->>Contract : registerAgent(agentAddress, ed25519PubKey, signature)
 - [verifier.ts:224-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L259)
 
 ### On-chain Registration: registerAgent()
+- Reverts with `InflowsPausedUntil` while a guardian pause is running (main only; the Arc testnet registry has no pause).
 - Validates inputs: non-zero agent address and non-zero public key.
 - Verifies the signature using `verifyRegistration()`, which applies EIP-191 prefixing and supports EOA and ERC-1271 contracts.
 - Computes `didHash` via `computeDidHash(agentAddress)`.
@@ -362,12 +364,16 @@ Common registration failures and resolutions:
   - Resolution: Validate inputs before calling `registerAgent()`.
   - References:
     - [SigvaraIdentity.sol:288-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L300-L301)
+- Registration paused:
+  - Cause: A guardian pause is running and `registerAgent()` reverts with `InflowsPausedUntil` (main only). A pause ends by itself within three days.
+  - Resolution: Retry after the time in the error, or once the guardian or admin lifts the pause.
 - Stake requirements:
   - Cause: Agent remains `PendingBond` until sufficient stake is deposited.
-  - Resolution: Deposit stake above `minimumStake` to transition to `Active`.
+  - Resolution: Deposit stake of at least `minimumStake` to transition to `Active`. The deposit that reaches it activates the agent; no separate status call is needed.
   - References:
     - [SigvaraIdentity.sol:302](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L314)
     - [SigvaraIdentity.sol:370-373](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L382-L385)
+    - [SigvaraStaking.sol:330-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L330-L336)
 
 **Section sources**
 - [SigvaraIdentity.sol:288-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L300-L321)

@@ -39,6 +39,8 @@ This document explains Sigvara’s TypeScript SDK for agent identity, cryptograp
 
 The SDK is modular: agent operations, verification utilities, and access control are separated into focused modules with a clean public API surface.
 
+This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the refusal of a challenge dated in the future, the checks on a gate's `threshold` and `ttlSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
+
 ## Project Structure
 The SDK lives under `packages/sdk/src` and exposes a cohesive API through its index. The main modules are:
 - Public entry point that re-exports the stable API
@@ -158,6 +160,8 @@ Key behaviors:
 - DID and hash are derived deterministically from agent address and chain ID
 - Challenges include prover DID, audience, nonce, and timestamp
 - Signing uses Ed25519 over UTF-8 payload and returns base58-encoded signatures
+- `signChallenge(payload)` signs whatever it is handed. `signChallengeFor(payload, audience)` signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes, and otherwise throws and signs nothing. Prefer it, because the audience in a challenge protects an agent from relay only if the agent checks it before signing (unreleased: on alpha.9 only `signChallenge` exists, so check the payload's audience yourself)
+- The Ed25519 secret key is held in a true private field, so `JSON.stringify(agent)`, a logged agent and an error reporter's snapshot do not carry it (unreleased: on alpha.9 the key is an ordinary property and they do)
 
 ```mermaid
 classDiagram
@@ -174,6 +178,7 @@ class SigvaraAgent {
 +publicKeyBytes32
 +issueChallenge(peerDid, ttlSeconds)
 +signChallenge(payload)
++signChallengeFor(payload, audience)
 }
 ```
 
@@ -197,6 +202,8 @@ Security considerations:
 - Audience binding prevents relay attacks when expectedAudience is provided
 - Nonce freshness is enforced by TTL; integrators must track nonces if not using the gate
 - Signature length and alphabet validation prevent malformed inputs from causing errors or crashes
+- A challenge dated more than 60 seconds (`MAX_FUTURE_SKEW_SECONDS`) ahead of the verifier's clock is refused as not fresh. Before this fix a payload dated ahead counted as fresh for as long as the date stayed ahead (unreleased: not in alpha.9)
+- Chain reads give up after 30 seconds (`DEFAULT_RPC_TIMEOUT_MS`), and `timeoutMs` on `SigvaraVerifier` and `SigvaraGate` changes it. ethers waits five minutes by default, which is what alpha.9 does (unreleased)
 
 ```mermaid
 flowchart TD
@@ -233,6 +240,9 @@ Responsibilities:
 - Enforce replay protection via nonce store
 - Validate signatures, agent activity, and reputation thresholds
 - Return structured admission results with explicit refusal reasons
+- Refuse to be built with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` that is not a positive number. A `NaN` threshold, for example `Number(process.env.X)` with `X` unset, would otherwise admit every active agent that can prove its key (unreleased)
+
+Order of work in `admit`: the proof is checked first, the nonce is spent second, and the status and the score are read last. The last two reads do not depend on each other and go out together, so an admit costs two round trips and not three (unreleased: alpha.9 reads them one after the other). The answer is the same, and standing is still named before score. Checking the proof costs one read of the agent's registered key, because the key lives on chain, so rate-limit callers where the gate is exposed.
 
 Nonce management:
 - Default in-memory store suitable for single-process deployments
@@ -299,6 +309,7 @@ Complexity notes:
 - v1 payloads remain supported for legacy signatures
 - Newline-delimited format avoids ambiguity with colon-bearing fields
 - Expiry checks treat unparseable payloads as expired
+- Expiry checks also refuse a payload dated more than 60 seconds ahead of the verifier's clock (`MAX_FUTURE_SKEW_SECONDS`), so a signature over a far-future timestamp cannot stay valid for years. Challenges a gate issues are dated by its own clock and are unaffected (unreleased)
 
 **Section sources**
 - [challenge.ts:8-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L14-L48)
@@ -376,6 +387,7 @@ Stake --> Abis
 - MemoryNonceStore prunes entries proportionally to expired items, keeping memory bounded by issue rate and TTL
 - Signature length checks before chain reads reduce unnecessary RPC calls
 - Challenge parsing treats malformed payloads as expired to fail fast
+- `SigvaraGate.admit` reads the status and the score together, and each chain read gives up after 30 seconds by default (both unreleased)
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Invalid base58 signature: ensure signatures are produced by signChallenge and transmitted unchanged; verify character set and length
@@ -383,8 +395,10 @@ Common issues and resolutions:
 - Expired challenges: ensure clients sign promptly; adjust TTL appropriately for your environment
 - Replay attempts: use SigvaraGate or implement a shared nonce store with atomic consume semantics
 - Unregistered or inactive agents: confirm registration and stake deposit; check status and minimum stake
-- Network connectivity: verify rpcUrl and chainId; handle provider errors gracefully
+- Network connectivity: verify rpcUrl and chainId; handle provider errors gracefully. A read that gets no answer fails after 30 seconds on main (set `timeoutMs` to change it) and after ethers' default of five minutes on alpha.9
 - Hex seed errors: validate hex strings and length; use SigvaraAgent.generate to avoid manual mistakes
+- `signChallengeFor` throws and signs nothing: the payload is not a v2 Sigvara challenge, names a different prover, or is addressed to a different audience than the one you passed (unreleased)
+- `new SigvaraGate(...)` throws: `threshold` is not a finite number of 0 or more, or `ttlSeconds` is not a positive number (unreleased)
 
 Operational tips:
 - For multi-instance deployments, provide a NonceStore backed by Redis or database with atomic insert-if-absent

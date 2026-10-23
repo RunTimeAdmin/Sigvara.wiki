@@ -9,6 +9,14 @@
 - [metrics.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js)
 - [epoch-policy.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.test.js)
 - [payment-scan.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js)
+- [config.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/config.test.js)
+- [secrets.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/secrets.test.js)
+- [store.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.test.js)
+- [state-serialize.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/state-serialize.test.js)
+- [chain-safety.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain-safety.test.js)
+- [attest.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/attest.test.js)
+- [http.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http.test.js)
+- [robustness.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/robustness.test.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [payments.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js)
 - [metrics.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
@@ -32,9 +40,9 @@
 This document explains how the Sigvara oracle tests validate reputation scoring, payment verification, metrics collection, epoch scheduling, and chain-scanning behavior. It focuses on adversarial scenarios that simulate malicious actors, sybil rings, wash trading, manipulation attempts against community and propagation factors, and operator disagreement. It also provides guidance for performance testing epoch processing, score computation, API response times, load handling, monitoring coverage, environment setup, and validation of decentralization properties.
 
 The repository includes:
-- Contract-level tests under `test/` and Foundry configuration.
-- Oracle Node.js tests under `oracle/`.
-- SDK tests under `packages/sdk/test/`.
+- Contract-level tests under `test/` and Foundry configuration: 654 tests as of 22 October 2026, including 11 invariants. Without a fork URL 647 run and 7 skip.
+- Oracle Node.js tests under `oracle/`: 751 tests, no network access required.
+- SDK tests under `packages/sdk/test/`: 168 tests, 8 of which skip without a live deployment.
 - Documentation describing protocol architecture, reputation model, and deployment status.
 
 **Section sources**
@@ -49,6 +57,9 @@ The oracle test suite is organized by feature:
 - Metrics tests ensure every counter/gauge is declared, exposed, and structurally valid.
 - Epoch policy tests enforce proposal/finalize timing, checker divergence rules, and safe concurrency.
 - Payment scan tests implement ADR 0003 pull scanning with pacing, batching, canary checks, and checkpoint safety.
+- Startup and state tests (`config.test.js`, `secrets.test.js`, `store.test.js`, `state-serialize.test.js`) cover the refusal of unusable settings and malformed keys, state loading with `.bak` recovery, and the state file written in pieces.
+- Chain safety tests (`chain-safety.test.js`) cover a transaction that never lands, an absurd fee, an RPC on the wrong chain and a proposal the contract would refuse, using real ethers objects against a fake JSON-RPC endpoint.
+- End-to-end tests (`attest.test.js`, `http.test.js`, `robustness.test.js`, `payer-reads.test.js`, `scan-checkpoint.test.js`) run the real `index.js` and `watcher.js` as child processes against a stubbed chain from `test-support/`, so startup refusals, exit codes, request handling and the order in which an epoch charges and proposes are tested as they happen.
 
 ```mermaid
 graph TB
@@ -84,12 +95,12 @@ This section maps the core components exercised by the tests and their responsib
 - Scoring pipeline: pure functions compute fee activity, success rate, tenure, external trust, community flags, and propagation. The total is capped at 100. Deterministic time input prevents operator drift.
 - Payment verification: validates ERC-20 Transfer logs, enforces minimum amount, confirmations, asset matching, payer provenance, self-payment refusal, and outcome semantics.
 - Metrics registry: in-memory counters and gauges exported as Prometheus text; tests assert completeness, family grouping, TYPE declarations, and evidence cache exposure.
-- Epoch policy: decides propose/skip/finalize actions, validates timer intervals, tolerance bounds, divergence comparison, and chunked mapping concurrency.
+- Epoch policy: decides propose/skip/finalize actions, validates timer intervals, tolerance bounds, divergence comparison, and chunked mapping concurrency, and holds the clock-skew check and the stale-scoring rule that `/health` uses.
 - Payment scan (ADR 0003): pulls Transfer logs, plans credits, batches recipients, paces RPC calls, verifies query mechanism via canary, and advances checkpoints safely.
 
 **Section sources**
 - [scoring.js:9-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L157)
-- [payments.js:44-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L573)
+- [payments.js:44-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L574)
 - [metrics.js:8-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
 - [epoch-policy.js:16-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L232)
 - [payment-scan.js:83-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L83-L422)
@@ -118,7 +129,7 @@ Client->>Reputation : finalizeReputation(didHash)
 Reputation-->>Client : ReputationUpdated(totalScore)
 end
 Checker->>Oracle : Re-score pending proposal
-Checker->>Reputation : finalize if agreed or diverged
+Checker->>Reputation : finalize only if agreed
 ```
 
 **Diagram sources**
@@ -152,17 +163,17 @@ AssertBounds --> |No| Fail["Test fails — caps weakened"]
 
 **Diagram sources**
 - [adversarial.test.js:59-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L59-L79)
-- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L149)
-- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L156-L193)
-- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L199-L218)
-- [adversarial.test.js:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L224-L254)
+- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
+- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L157-L194)
+- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L200-L219)
+- [adversarial.test.js:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L225-L255)
 
 **Section sources**
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
-- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L149)
-- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L156-L193)
-- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L199-L218)
-- [adversarial.test.js:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L224-L254)
+- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
+- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L157-L194)
+- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L200-L219)
+- [adversarial.test.js:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L225-L255)
 
 ### Scoring Algorithm Tests
 Unit tests cover each factor and the composite score:
@@ -194,7 +205,7 @@ Scoring --> Payments : "uses measured factors"
 
 **Diagram sources**
 - [scoring.js:9-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L157)
-- [payments.js:240-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L273-L536)
+- [payments.js:240-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L537)
 
 **Section sources**
 - [scoring.test.js:7-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L7-L20)
@@ -234,7 +245,7 @@ TimestampValid --> |Yes| ReturnVerified["Return verified payment with settledAt,
 ```
 
 **Diagram sources**
-- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L270)
+- [payments.js:142-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
 
 **Section sources**
 - [payments.test.js:64-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L64-L92)
@@ -290,6 +301,8 @@ Tests validate:
 - Checker mode: never finalize or overwrite a disputed score; small skew tolerated; offsetting factor errors still diverge.
 - Divergence comparison: reports differing factors and totals; incomparable factors fail closed.
 - Chunked mapping: preserves order, respects concurrency limits, handles empty lists, rejects invalid sizes, propagates mapper errors.
+- Clock skew: a chain clock far ahead of or behind the host's is refused and the reason says which; a timestamp that is not a number is refused rather than compared.
+- Stale scoring: after a success the limit is two epoch intervals from it, and a process that has never finished an epoch is given two intervals from its start.
 
 ```mermaid
 stateDiagram-v2
@@ -321,7 +334,7 @@ Tests validate:
 - Crediting payments to registered agents with `success: null`.
 - Grouping multi-leg transactions per sender and summing amounts.
 - Refusals: self-payment, operator self-payment, below minimum, already credited; all reasons named.
-- Safe head and checkpoint logic: avoids reorg stranding and never commits past unresolved blocks.
+- Safe head and checkpoint logic: avoids reorg stranding, never commits past unresolved blocks, and holds the checkpoint after a failed canary so the range is scanned again.
 - Canary verification: proves query mechanism works even when scans return nothing.
 - Pacing: waits between calls except first/last; scales across recipient batches; default pace derived from measured limiter behavior.
 
@@ -373,7 +386,7 @@ EP["epoch-policy.js"] --> |pure| EPTEST["epoch-policy.test.js"]
 **Diagram sources**
 - [adversarial.test.js:31-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L31-L35)
 - [scoring.js:128-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L157)
-- [payments.js:510-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L550-L573)
+- [payments.js:510-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
 - [payment-scan.js:376-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L406-L422)
 - [metrics.js:321-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
 - [epoch-policy.js:188-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L228-L232)
@@ -381,7 +394,7 @@ EP["epoch-policy.js"] --> |pure| EPTEST["epoch-policy.test.js"]
 **Section sources**
 - [adversarial.test.js:31-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L31-L35)
 - [scoring.js:128-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L157)
-- [payments.js:510-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L550-L573)
+- [payments.js:510-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
 - [payment-scan.js:376-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L406-L422)
 - [metrics.js:321-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
 - [epoch-policy.js:188-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L228-L232)
@@ -430,6 +443,9 @@ Common issues and diagnostics:
 
 - Epoch loop runaway:
   - Invalid EPOCH_HOURS parses to NaN or exceeds timer limit; validator rejects these cases explicitly.
+
+- A test that fails only under load:
+  - "a rate-limited receipt lookup does not undo a transaction that was mined" in `chain-safety.test.js` failed in 15 to 20 percent of runs when eight copies of the suite ran at once, and passes alone every time. If it is the only red test, run it again before looking for a cause.
 
 - Payment scan empty results:
   - Canary verifies query mechanism; if canary fails, report “failed” instead of “passed”.

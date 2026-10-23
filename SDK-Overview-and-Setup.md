@@ -33,6 +33,8 @@ This document explains the Sigvara TypeScript SDK, its purpose, installation, co
 
 The repository also documents the broader protocol: ERC-8004-based agent identity, computed reputation, staked accountability, slashing, and an oracle-driven scoring system.
 
+This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the refusal of a challenge dated in the future, the checks on a gate's `threshold` and `ttlSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
+
 **Section sources**
 - [README.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L20)
 - [SDK README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
@@ -65,7 +67,7 @@ Verifier --> Keys["keys.ts (key encoding)"]
 ## Core Components
 - **Agent**: Generates and holds an Ed25519 keypair, derives the agent’s DID and on-chain `didHash`, signs challenges, and exposes the bytes32 public key used during registration.
 - **Verifier**: Connects to an RPC provider, reads identity and reputation data, verifies signatures against on-chain public keys, builds W3C-compliant DID Documents, and registers agents when called by an operator.
-- **Gate**: Issues signed challenges, enforces nonce replay protection, validates proofs before any chain reads, checks agent status, compares the matured score against a threshold, and returns a structured result with a reason code.
+- **Gate**: Issues signed challenges, enforces nonce replay protection, validates proofs before it reads status or score (checking a proof costs one read of the agent's registered key), checks agent status, compares the matured score against a threshold, and returns a structured result with a reason code.
 - **Types**: Shared interfaces for contract addresses, agent identity, reputation data, challenge payloads, verifier configuration, and DID documents.
 
 Key responsibilities:
@@ -125,7 +127,7 @@ For web applications, you can bundle the SDK with your frontend toolchain. There
 
 ### Environment Requirements
 - Node.js: 18+
-- Browser support: depends on your bundler and polyfills; the SDK uses standard Web APIs plus `ethers` and `tweetnacl`. Ensure your build targets environments compatible with those libraries.
+- Browser support: depends on your bundler and polyfills. The SDK builds as CommonJS and imports Node's `crypto` for random bytes (`challenge.ts`), so a browser bundle needs a `crypto` shim or fallback as well as `ethers` and `tweetnacl`.
 - Network access: required for RPC calls unless you are only performing local cryptographic operations.
 
 **Section sources**
@@ -141,7 +143,7 @@ Example environment variables commonly used in quickstart guides:
 - `RPC_URL=https://rpc.testnet.arc.io`
 - Testnet contract addresses for Arc testnet chain ID `5042002`
 
-These values are passed into `SigvaraVerifier` and `SigvaraGate` configuration objects.
+These values are passed into `SigvaraVerifier` and `SigvaraGate` configuration objects. Both also take an optional `timeoutMs`, a positive number of milliseconds that one chain read may take before it is abandoned. It defaults to 30000 (unreleased: alpha.9 uses ethers' own default, which is five minutes).
 
 **Section sources**
 - [quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
@@ -156,7 +158,7 @@ The SDK exposes:
 - Key utilities: base58/hex conversion, seed/keypair helpers, bytes32/public-key conversions
 - Types: `ContractAddresses`, `AgentIdentity`, `ReputationData`, `Challenge`, `ParsedChallenge`, `VerifierConfig`, `DidDocument`, `VerificationMethod`, and `AgentStatus`
 
-Import from the package root rather than internal files.
+Import from the package root rather than internal files. The two newer constants, `MAX_FUTURE_SKEW_SECONDS` (60, in `challenge.ts`) and `DEFAULT_RPC_TIMEOUT_MS` (30000, in `verifier.ts`), are exported from their modules but not re-exported from the package root (both unreleased).
 
 **Section sources**
 - [index.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L39)
@@ -199,7 +201,7 @@ The SDK handles:
 
 Challenge-response flow:
 1. Verifier issues a challenge payload bound to the prover’s DID and an audience.
-2. Prover signs the payload with its Ed25519 private key.
+2. Prover signs the payload with its Ed25519 private key. `signChallengeFor(payload, audience)` does this only if the payload is a v2 challenge naming the prover and exactly the audience the prover passes, and otherwise throws and signs nothing. `signChallenge(payload)` signs whatever it is handed (unreleased: alpha.9 has only `signChallenge`, so check the audience yourself before you sign).
 3. Verifier resolves the public key from the identity contract and verifies the signature.
 4. Verifier may additionally check reputation thresholds.
 
@@ -257,6 +259,10 @@ Nonce handling:
 - Default store is per process
 - For multiple instances, provide a shared `NonceStore` with atomic `consume` semantics
 
+Construction and reads (unreleased, not in alpha.9):
+- `new SigvaraGate(...)` throws when `threshold` is not a finite number of 0 or more, or `ttlSeconds` is not a positive number. A `NaN` threshold, such as `Number(process.env.X)` with `X` unset, would otherwise admit every active agent that can prove its key
+- The status and the score are read together once the proof and the nonce have passed, so an admit costs two round trips and not three. Standing is still named before score
+
 ```mermaid
 flowchart TD
 Start(["admit(did, challenge, signature)"]) --> Parse["Parse signed payload"]
@@ -303,7 +309,7 @@ Threshold --> |Yes| Admit["Return ok=true"]
 2. Configure an RPC endpoint and contract addresses in your app settings.
 3. Use `SigvaraAgent` for client-side signing if your agent runs in the browser.
 4. Use `SigvaraVerifier` or `SigvaraGate` on the server side for secure verification and reputation checks.
-5. If running verification in the browser, ensure your bundler supports `ethers` and `tweetnacl`.
+5. If running verification in the browser, ensure your bundler supports `ethers` and `tweetnacl` and provides a `crypto` module for Node's `randomBytes`.
 
 Note: The package metadata does not declare a CDN entry point; treat it as a normal npm module.
 
@@ -353,6 +359,8 @@ Optimization tips:
   - Pass the same stable audience value to challenge generation and verification
 - Signature width or encoding errors:
   - The verifier rejects malformed signatures early; ensure clients send base58-encoded Ed25519 signatures within expected length bounds
+- A request that hangs on a dead RPC:
+  - On main a read gives up after 30 seconds and `timeoutMs` changes that. On alpha.9 ethers waits five minutes
 
 **Section sources**
 - [SDK README.md:11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L11)
@@ -414,7 +422,7 @@ Gate --> Challenge
 - Signature verification fails:
   - Confirm the payload names the correct DID and audience.
   - Confirm the signature is base58-encoded and within expected length bounds.
-  - Confirm the challenge has not expired.
+  - Confirm the challenge has not expired. On main a payload dated more than 60 seconds ahead of the verifier's clock is refused as well (unreleased).
 - Gate returns `replayed`:
   - Issue a fresh challenge; do not reuse a previous response.
   - Implement a shared nonce store if running multiple instances.

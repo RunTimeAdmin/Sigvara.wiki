@@ -7,6 +7,7 @@
 - [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
 - [SigvaraOracleBond.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -22,7 +23,9 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document explains the unbonding period mechanics and withdrawal security model in the Sigvara staking system. It focuses on how the `unbondingPeriod` parameter prevents instant withdrawals, keeps queued stakes slashable during a discovery window, and interacts with slash proposals and challenge periods. It also covers minimum unbonding constraints, edge cases such as slashing during unbonding, the sweep behavior that captures both active and unbonding stake, and the upgrade path for adding unbonding to existing deployments.
+This document explains the unbonding period mechanics and withdrawal security model in the Sigvara staking system. It focuses on how the `unbondingPeriod` parameter prevents instant withdrawals, keeps queued stakes slashable during a discovery window, and interacts with slash proposals and challenge periods. It also covers the minimum and maximum unbonding constraints, edge cases such as slashing during unbonding, the sweep behavior that captures both active and unbonding stake, and the upgrade path for adding unbonding to existing deployments.
+
+This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, which have no maximum for the unbonding or challenge period, no admin ruling on disputes, no lapse of an unexecuted proposal and no re-file cooldown.
 
 ## Project Structure
 The unbonding and withdrawal logic lives primarily in the staking contract, while deployment scripts configure the default unbonding duration. Tests provide invariant coverage over deposit, withdrawal, slash, dispute, and claim flows. A related unbonding mechanism exists for oracle bonds, which provides a useful parallel for understanding cooldown-based exit safety.
@@ -67,8 +70,8 @@ OracleBondTest --> OracleBond
 - **Withdrawal initiation**: Moves funds from active stake into an unbonding queue, enforcing minimum stake rules and slash proposal freezes.
 - **Withdrawal claim**: Transfers queued funds only after the unbonding window closes and no slash is pending or disputed.
 - **Slash execution**: Sweeps both active and unbonding stake, zeroes queued state, marks the agent slashed, and distributes proceeds.
-- **Minimum unbonding constraint**: Admin cannot set an unbonding period shorter than a protocol-defined lower bound.
-- **Upgrade initializer**: Adds unbonding functionality to proxies deployed before the feature existed.
+- **Minimum and maximum unbonding constraints**: Admin cannot set an unbonding period shorter than a protocol-defined lower bound (1 day) or longer than an upper bound (90 days).
+- **Upgrade initializer**: Adds unbonding functionality to proxies deployed before the feature existed, held to the same bounds.
 
 **Section sources**
 - [SigvaraStaking.sol:73-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L75-L84)
@@ -80,12 +83,14 @@ OracleBondTest --> OracleBond
 - [SigvaraStaking.sol:228-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L257-L280)
 
 ## Architecture Overview
-The unbonding model ties three time windows together:
+The unbonding model ties these time windows together:
 
 | Window | Purpose | Key Contract Behavior |
 |---|---|---|
 | Challenge period | Gives operators time to dispute a slash proposal | Slash initiation records a deadline; execution is blocked until it expires |
-| Dispute resolution period | Bounds committee liveness once a dispute is filed | Disputed proposals can be expired by anyone after the deadline |
+| Dispute resolution period | Bounds the admin's time to rule once a dispute is filed | Disputed proposals can be expired by anyone after the deadline |
+| Execution period | Bounds how long an unexecuted proposal can hold a bond | A `Pending` proposal can be lapsed by anyone 14 days after its challenge deadline |
+| Re-file cooldown | Leaves the operator a window to act after a dropped proposal | The committee cannot file against the agent again for one challenge period |
 | Unbonding period | Prevents instant withdrawal and keeps queued stake slashable | Withdrawals are queued and claimable only after the cooldown |
 
 ```mermaid
@@ -94,6 +99,7 @@ participant Operator as "Operator"
 participant Staking as "SigvaraStaking"
 participant Identity as "SigvaraIdentity"
 participant Committee as "Slashing Committee"
+participant Admin as "Admin"
 participant Reporter as "Reporter"
 participant Victim as "Victim"
 Operator->>Staking : "initiateWithdrawal(didHash, amount)"
@@ -105,7 +111,7 @@ Staking-->>Committee : "Event : SlashInitiated"
 Operator->>Staking : "disputeSlash(didHash)"
 Staking->>Staking : "Set state = Disputed"
 Note over Staking : "During Pending/Disputed : <br/>- Withdrawal initiation reverts<br/>- Withdrawal claim reverts"
-Committee->>Staking : "resolveDispute(didHash, uphold=true)"
+Admin->>Staking : "resolveDispute(didHash, uphold=true)"
 Staking->>Staking : "_settleSlash()"
 Staking->>Staking : "Sweep active + unbonding stake"
 Staking->>Reporter : "Credit 25%"
@@ -275,13 +281,15 @@ MarkSlashed --> EmitSlash["Emit SlashExecuted"]
 - [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
 
 ### Minimum Unbonding Period Constraints
-The staking contract defines a minimum unbonding period constant. Admin setters enforce this lower bound, preventing administrators from making queued withdrawals instantly claimable while a slash is being prepared.
+The staking contract defines a minimum unbonding period constant. Admin setters enforce this lower bound, preventing administrators from making queued withdrawals instantly claimable while a slash is being prepared. It also defines a maximum (90 days), because the unbonding period is read when a withdrawal is claimed: one huge value would lock every queued exit, including those already waiting. `initialize`, `setUnbondingPeriod` and `initializeV2` all hold both bounds.
 
 | Parameter | Default Deployment Value | Protocol Lower Bound | Security Rationale |
 |---|---:|---:|---|
 | Challenge period | 7 days | 3 days | Ensures operators have a meaningful dispute window |
 | Unbonding period | 21 days | 1 day | Prevents instant withdrawal claims during slash preparation |
-| Dispute resolution period | Fixed constant | N/A | Binds committee liveness so disputes cannot freeze bonds indefinitely |
+| Dispute resolution period | Fixed constant (14 days) | N/A | Bounds the admin's time to rule so disputes cannot freeze bonds indefinitely |
+
+The challenge period also has an upper bound of 30 days, so a slash cannot be put out of reach by a typo or a compromised key.
 
 **Section sources**
 - [Deploy.s.sol:50-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L70-L72)
@@ -294,6 +302,8 @@ The code explicitly documents that withdrawal security should not rely solely on
 - Sweeping queued unbonding stake during slash execution.
 
 This means even if `unbondingPeriod` were accidentally set shorter than `challengePeriod`, an operator could not escape accountability for the queued portion.
+
+The re-file cooldown (one challenge period after a dropped proposal) relies on the same property. A withdrawal queued after a drop stays slashable until it is claimed, and with the default periods (7 days against 21) the committee can file again before it can be claimed, so a cancelled slash is not a way to exit first.
 
 **Section sources**
 - [SigvaraStaking.sol:371-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L407-L417)
@@ -354,7 +364,7 @@ The invariant test suite fuzzes realistic sequences of actions across multiple o
 ```mermaid
 flowchart TD
 Setup["Setup contracts, roles, operators, agents"] --> Seed["Seed bonds for all agents"]
-Seed --> Fuzz["Fuzz actions:<br/>deposit, initiateWithdrawal, claimWithdrawal,<br/>initiateSlash, disputeSlash, executeSlash,<br/>resolveDispute, expireDispute, cancelSlash,<br/>claimProceeds, warp"]
+Seed --> Fuzz["Fuzz actions:<br/>deposit, initiateWithdrawal, claimWithdrawal,<br/>initiateSlash, disputeSlash, executeSlash,<br/>resolveDispute, expireDispute, expireSlash,<br/>cancelSlash, claimProceeds, warp"]
 Fuzz --> AssertCustody["Assert custodyMatchesRecordedObligations"]
 Fuzz --> AssertConservation["Assert tokenConservation"]
 Fuzz --> AssertSlashedZero["Assert slashedAgentsFullyZeroed"]
@@ -377,7 +387,8 @@ Fuzz --> AssertCollateralized["Assert activeAgentsAreCollateralised"]
 - **Withdrawal initiation blocked by slash**: Pending or disputed slash proposals prevent new withdrawals.
 - **Withdrawal claim blocked by slash**: Pending or disputed slash proposals prevent claiming queued funds.
 - **Admin cannot bypass dispute rights**: Minimum challenge period prevents instant slash execution.
-- **Committee liveness bounded**: Disputes can be expired after a fixed resolution period.
+- **Freezes bounded**: A dispute nobody rules on can be expired after a fixed resolution period, and a `Pending` proposal nobody executes can be lapsed 14 days after its deadline. The admin can also drop either with `vetoSlash`.
+- **Re-file cooldown**: After any dropped proposal the committee waits one challenge period before filing against the same agent again, so it cannot file, cancel and file again to keep a stake frozen.
 - **Active agent collateralization**: Active agents must keep enough stake (including queued) to satisfy `minimumStake`.
 - **Slash proceeds pull model**: Proceeds are credited rather than pushed, avoiding permanent freezes caused by recipient reverts.
 
@@ -394,6 +405,8 @@ For proxies deployed before unbonding support:
 - A new `initializeV2()` function is provided to set `unbondingPeriod`.
 - It uses `reinitializer(2)` so it can run exactly once on upgraded proxies.
 - It is admin-gated to prevent strangers from configuring unbonding.
+- It is held to the same floor and ceiling as `setUnbondingPeriod`, so the one free call a fresh deployment leaves cannot set a shorter period than the setter would. `script/Deploy.s.sol` now uses it up straight after `initialize`, with the period just set.
+- Call it through `upgradeToAndCall` when the caller holds both `DEFAULT_ADMIN_ROLE` and `UPGRADER_ROLE`, as the testnet deployer does. Behind a timelock the upgrade lands with empty data and the admin makes this call in a second transaction.
 - If not called, `unbondingPeriod` would remain zero, making withdrawals instantly claimable — hence the deployment and upgrade process must ensure the correct unbonding period is set.
 
 ```mermaid
@@ -419,6 +432,7 @@ The oracle bond contract implements a similar cooldown pattern:
 - The contract records `unbondingAt`.
 - `withdrawBond()` is blocked until `block.timestamp >= unbondingAt + unbondingPeriod`.
 - While unbonding, the bond remains slashable.
+- The cooldown is held between 1 and 90 days, the same bounds as staking's unbonding period.
 
 This reinforces the broader design principle: unbonding is a cooldown, not an immediate exit.
 
@@ -481,11 +495,11 @@ The unbonding period in Sigvara is a core security mechanism that prevents insta
 ### Default Configuration Values
 | Setting | Default Value | Notes |
 |---|---:|---|
-| Minimum stake | 1,000 SVR | Assumes 18 decimals; override for other tokens |
-| Challenge period | 7 days | Slash dispute window |
-| Score challenge window | 6 hours | Reputation score challenge window |
-| Unbonding period | 21 days | Queued withdrawal cooldown |
-| Maturity rate per day | 4 points | Reputation maturity schedule |
+| Minimum stake | 1,000 SVR | Assumes 18 decimals; override for other tokens. On Arc mainnet (5042) the script refuses this default and anything under 10,000 SVR |
+| Challenge period | 7 days | Slash dispute window; 3 to 30 days |
+| Score challenge window | 6 hours | Reputation score challenge window; 1 hour to 7 days |
+| Unbonding period | 21 days | Queued withdrawal cooldown; 1 to 90 days |
+| Maturity rate per day | 4 points | Reputation maturity schedule; at most 100 |
 
 **Section sources**
 - [Deploy.s.sol:41-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L61-L76)

@@ -13,6 +13,8 @@
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
 - [SigvaraIdentity.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
 </cite>
 
 ## Table of Contents
@@ -34,6 +36,8 @@ The design intentionally separates:
 - Computed reputation score (SigvaraReputation).
 - Bonding, unbonding, and slashing (SigvaraStaking).
 - On-chain identity extension for Ed25519 keys and slash state (SigvaraIdentity).
+
+Direction of travel, not the present state: ADR 0001 makes ERC-8004 agent ids the intended long-term key, with `SigvaraIdentity` shrinking to an extension keyed to one. That cutover has not happened. Every agent registered today is keyed by its `didHash` in `SigvaraIdentity`, which `script/Deploy.s.sol` deploys for mainnet and which every deployed component reads and writes.
 
 **Section sources**
 - [ADR 0001 — ERC-8004 as the identity layer:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md)
@@ -227,7 +231,7 @@ CheckBond --> |Yes| Update["Update operator,<br/>record changedAt,<br/>increment
 
 ### Status State Machine
 States:
-- `PendingBond`: Registered but not yet bonded. Not slashable or scoreable.
+- `PendingBond`: Registered but not yet bonded. It cannot be scored until it is bonded, but any stake it has already posted can be slashed.
 - `Active`: Bonded and operational. Can earn reputation.
 - `Suspended`: Temporarily halted; may be self-suspended or slashed-initiated.
 - `Slashed`: Terminal; cannot rotate keys or change status.
@@ -238,6 +242,7 @@ Transitions:
 - Operator ↔ `Suspended` toggle allowed; returning to `Active` requires collateral.
 - Staking core sets `Slashed`; no further transitions.
 - Slash suspension lock prevents operator from clearing staking-applied suspension mid-slash.
+- When a slash proposal is dropped (committee cancel, admin veto or ruling, `expireDispute`, `expireSlash`; the veto and `expireSlash` are on main only, and on the Arc testnet the committee rules), the staking core returns the agent to `Active` if its bond is still at least `minimumStake`. Otherwise the agent stays `Suspended` with the lock cleared, and its operator re-bonds and reactivates it.
 
 ```mermaid
 stateDiagram-v2
@@ -259,6 +264,8 @@ Slashed --> [*] : "terminal"
 - [SigvaraIdentity.sol:54-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L56-L64)
 - [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 - [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
+- [SigvaraStaking.sol:626-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L626-L644)
+- [SigvaraIdentity.sol:537-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L537-L548)
 - [SigvaraIdentity.t.sol:55-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L55-L132)
 
 ### Integration Between Off-Chain Ed25519 Keys and On-Chain Registry
@@ -351,8 +358,9 @@ Finalize --> Mature["Matured score over time"]
 ## Dependency Analysis
 - `SigvaraIdentity` depends on:
   - AccessControlUpgradeable and UUPSUpgradeable.
+  - `TimelockedGrants` (lets the admin revoke upgrader-administered roles at once) and `InflowGuard` (the guardian’s pause on registrations), on main.
   - OpenZeppelin cryptography utilities for signature verification.
-  - Optional `IStakeView` interface to check collateral for activation.
+  - The `IStakeView` interface to check collateral for activation. It is wired after deployment: until `initializeV2` or `setStakeView` sets it, any move to `Active` reverts with `StakeViewNotSet`, and on main `setStakeView` needs `UPGRADER_ROLE`.
 - `SigvaraReputation` depends on:
   - `SigvaraIdentity` to validate scorable agents.
   - Optional `IOperatorSet` to enforce bonded oracles.
@@ -396,13 +404,16 @@ Common issues and resolutions:
 - Cannot return to Active after suspension:
   - Ensure minimum stake is posted; activation checks collateral.
 - Slash suspension lock prevents reactivation:
-  - Only staking core can clear the lock; wait for dispute resolution or expiration.
+  - Only staking core can clear the lock, and it does so when the proposal is dropped: a committee cancel, an admin veto or ruling, `expireDispute` 14 days after a dispute, or `expireSlash` 14 days after the challenge deadline of an undisputed proposal. An executed slash leaves the agent Slashed, which is terminal. The veto, the ruling and `expireSlash` are on main only; on the Arc testnet the committee rules.
 - Operator transfer blocked:
   - Slash pending transfers are disallowed; ensure no active slash proposal.
   - Agent must be bonded at handover.
 - Reputation not scoring:
   - Agent must be registered, not slashed, and bonded.
   - Identity registry and stake view must be configured.
+  - Proposals are closed while a guardian pause is running (main only).
+- Registration reverts with `InflowsPausedUntil`:
+  - A guardian pause is running (main only). It ends by itself within three days.
 
 **Section sources**
 - [SigvaraIdentity.sol:284-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)

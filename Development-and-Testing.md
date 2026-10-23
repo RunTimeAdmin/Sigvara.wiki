@@ -34,6 +34,7 @@ The repository is organized into clear layers:
 - Oracle service under `oracle/` with Node.js modules and tests
 - TypeScript SDK under `packages/sdk/` with Vitest tests
 - Deployment scripts under `script/`
+- Repository checks and tools under `scripts/` (including `scripts/fetch-deps.sh`, which fetches the Solidity dependencies, and `scripts/check-docs.mjs`) and worked examples under `examples/`
 - Documentation under `docs/` and site assets under `site/`
 - Archive token-launch contracts under `archive/token-launch/`
 
@@ -117,6 +118,7 @@ Key points:
 - Remappings include OpenZeppelin contracts and forge-std
 - Optimizer enabled with 200 runs
 - Solidity compiler version 0.8.24
+- EVM version `cancun`, set explicitly so a Foundry upgrade cannot change what is compiled
 - Fuzz runs: 1000 default, 5000 in CI profile
 - Filesystem read-write permission for deployments directory
 - RPC endpoints for Arc testnet and mainnet
@@ -152,7 +154,9 @@ Commands:
 - Oracle: `cd oracle && node --test`
 - SDK: `cd packages/sdk && npx vitest run`
 
-The README enumerates these commands and counts, while package manifests define scripts and dependencies.
+The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 22 October 2026 the contract suite has 654 tests (each of the 11 invariants counts once), the oracle suite 751 and the SDK suite 168. Without a fork URL, 647 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
+
+The Solidity dependencies are fetched into `lib/` before the first build with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin and forge-std each by commit, because `lib/` is gitignored and there are no submodules.
 
 **Section sources**
 - [README.md:509-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L573)
@@ -160,7 +164,7 @@ The README enumerates these commands and counts, while package manifests define 
 - [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
 
 ### Unit Tests
-Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Typical usage:
+Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Two fork suites are the exception: `test/SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
 - Run all contract tests: `forge test`
 - Increase fuzz density: `FOUNDRY_PROFILE=ci forge test`
 
@@ -227,6 +231,8 @@ Important invariants:
 - Burned balance only grows
 - Disputed agents stay bonded
 - Active agents are collateralized (at least minimum stake)
+
+The handler rules on disputes as the admin and also drives `expireSlash`. A second campaign, `OracleBondInvariantTest`, covers the operator bond registry with five more invariants: signer mappings stay symmetric, a signer is never also an operator, an address has standing only through a bonded Active operator, nobody is left signing for nobody, and the active count and custody still add up. Together the two hold the 11 invariants. Run it with `forge test --match-contract OracleBondInvariantTest`.
 
 ```mermaid
 flowchart TD
@@ -303,7 +309,7 @@ Common issues and resolutions:
 - Fee estimation errors: Retry `forge script` with `--legacy` if fee estimation behaves unexpectedly.
 - Chain metadata unknown: Avoid adding Etherscan entries for unsupported chain IDs until native support ships.
 - Test failures due to time-sensitive logic: Use `vm.warp` to advance block timestamps in tests.
-- Role misassignment: Ensure admin grants correct roles to staking core, oracle, and committee addresses.
+- Role misassignment: Ensure admin grants correct roles to staking core, oracle, and committee addresses. On main the staking-core, committee and slasher roles are administered by `UPGRADER_ROLE`, which the timelock holds on a real deployment, so the admin alone cannot grant them there.
 
 **Section sources**
 - [foundry.toml:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
@@ -319,7 +325,7 @@ Sigvara’s development and testing infrastructure combines robust Foundry confi
 - Node.js: Modularize oracle components, add tests per module, and handle errors gracefully.
 ### Pull Request Processes and Contribution Workflows
 - Branching strategy: Feature branches off main, PRs reviewed before merge.
-- CI checks: Ensure all tests pass (contracts, oracle, SDK).
+- CI checks: Ensure all tests pass (contracts, oracle, SDK) along with `scripts/check-docs.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs` and Slither, which fails the build on High findings only.
 - Documentation: Update relevant docs for protocol changes.
 - Security: Include audit notes and threat model updates where applicable.
 ### Security Considerations

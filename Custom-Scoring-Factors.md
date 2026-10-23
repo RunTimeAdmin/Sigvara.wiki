@@ -74,13 +74,15 @@ IN --> REP
 ## Core Components
 The current scoring system has six factors:
 - Fee Activity: measures verified payment volume, capped at 20 points.
-- Success Rate: measures attested outcomes against total attestations, capped at 15 points.
+- Success Rate: measures outcomes recorded by a credentialed service (CounterAudit today) against total outcome-bearing attestations, capped at 15 points.
 - Tenure: measures span of verified paid activity faded by recency, capped at 30 points.
 - External Trust: normalizes ERC-8004 feedback, capped at 25 points.
 - Community: penalizes unresolved flags, capped at 5 points.
 - Propagation: inherits trust from counterparties’ external standing, capped at 5 points.
 
 These factors are computed off-chain and summed to a maximum of 100. The contract validates each factor against its cap before accepting a proposal.
+
+The oracle keeps the six caps in one frozen table, `oracle/score-caps.js`, which `scoring.js`, `payments.js` and `external.js` all read. `score-caps.test.js` compares each cap with the matching `MAX_*_SCORE` constant in `SigvaraReputation.sol`, so a reweight is one edit there, plus a failing test if the contract was not changed with it.
 
 **Section sources**
 - [scoring.js:9-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
@@ -159,7 +161,7 @@ Sum --> Return(["Return {factors, total}"])
 ### Evidence Source Integration Patterns
 
 #### ERC-8004 External Feedback
-External trust is normalized from recognized tags in the ERC-8004 registry. The module verifies ownership of the linked identity and excludes CounterAudit feedback to prevent double-counting.
+External trust is normalized from recognized tags in the ERC-8004 registry. The module verifies ownership of the linked identity. CounterAudit feedback uses its own tag, which is not recognised, so it is not counted twice.
 
 Integration steps:
 - Configure external RPC and contracts.
@@ -221,7 +223,7 @@ The store persists attestation outcomes, flags with timestamps, links, cooldowns
 Integration steps:
 - Validate and record attestations with cooldowns.
 - Record flags with timestamps and decay weights.
-- Credit payment events with txHash, amount, payer, and outcome.
+- Credit payment events with txHash, amount, payer, and outcome. An outcome is recorded only for a caller holding an oracle token; a stranger's attestation, like a payment found by the chain scan, credits the payment with no outcome, and a token holder can add one later, once.
 - Prune old events and flags based on half-life thresholds.
 
 ```mermaid
@@ -262,7 +264,7 @@ Curve characteristics:
 - Logarithmic growth over days.
 - Capped amplitude.
 - Recency clamped to 0–1.
-- Without activity data, falls back to calendar age for legacy deployments.
+- With payment verification off there is no activity data, and it falls back to calendar age for legacy deployments. With verification on, an agent with no payments gets an empty window and scores 0.
 
 **Section sources**
 - [scoring.js:38-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L98)
@@ -301,7 +303,7 @@ To add a custom factor:
 3. Normalize and validate inputs.
 4. Apply decay if appropriate.
 5. Add the factor to the aggregation step in `computeScore`.
-6. Update the contract’s `ReputationData` struct and caps if adding a new slot.
+6. Update the contract’s `ReputationData` struct and caps if adding a new slot, and the matching entry in `oracle/score-caps.js`.
 7. Add tests covering edge cases, bounds, and determinism.
 
 ```mermaid
@@ -422,7 +424,6 @@ Index --> Store["store.js"]
 Index --> External["external.js"]
 Index --> Jobs["jobs.js"]
 Index --> EpochPolicy["epoch-policy.js"]
-Scoring --> Store
 External --> Index
 Jobs --> Index
 Store --> Index
@@ -472,11 +473,11 @@ Extending Sigvara’s reputation scoring system requires careful integration of 
 | Factor | Max Points | Source | Formula Notes |
 |---|---:|---|---|
 | Fee Activity | 20 | Verified payment volume | Decayed volume per payer, capped |
-| Success Rate | 15 | Attested outcomes | Ratio with pseudo-observations |
+| Success Rate | 15 | Outcomes reported by a credentialed service | Ratio with pseudo-observations |
 | Tenure | 30 | Span of verified activity | Logarithmic curve × recency |
 | External Trust | 25 | ERC-8004 feedback | Normalized tag mean scaled to cap |
 | Community | 5 | Unresolved flags | Linear penalty with decay |
-| Propagation | 5 | Counterparty external standing | Pro-rated by counterparty score |
+| Propagation | 5 | Counterparty external standing | Pro-rated by counterparty external standing |
 
 **Section sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)

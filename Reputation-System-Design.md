@@ -76,11 +76,11 @@ Sigvara’s reputation is a deterministic 0–100 score composed of six live fac
 | Factor | Max Points | Source | Formula Summary |
 |---|---:|---|---|
 | Fee Activity | 20 | Settled payments to the agent’s own address | `min(20, decayedVolume / PAYMENT_FEE_UNIT)`, capped per payer |
-| Success Rate | 15 | Outcome reported by the party that paid | `floor(successful / (total + 5) × 15)` on decayed weights |
+| Success Rate | 15 | Outcome reported by a credentialed service (CounterAudit today) | `floor(successful / (total + 5) × 15)` on decayed weights |
 | Tenure | 30 | Span of verified trading faded by recency | `min(30, floor(log₂(spanDays+1) × 3)) × recency` |
 | External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Mean of recognized rating tags × 25 |
 | Community | 5 | Unresolved flags | `max(0, 5 − flags × 2)` |
-| Propagation | 5 | Standing of counterparties that paid | 1 point per fully-trusted counterparty, pro-rated by its score |
+| Propagation | 5 | Standing of counterparties that paid | 1 point per fully-trusted counterparty, pro-rated by its external standing |
 
 Only bonded agents are scored. A newly registered agent starts as PendingBond and cannot be proposed until it posts minimum stake.
 
@@ -125,12 +125,12 @@ Consumer->>Rep : Query matured score
 ### Six-Factor Breakdown and Formulas
 
 #### Fee Activity (20 points)
-Fee Activity measures real economic activity rather than request volume. When payment verification is enabled, the oracle reads settled transfers to the agent’s own address and converts accumulated volume into points using `PAYMENT_FEE_UNIT`. Each payment is decayed by age using `0.5^(age/half-life)`, and any single payer’s contribution is capped at `PAYMENT_MAX_PER_PAYER`.
+Fee Activity measures real economic activity rather than request volume. When payment verification is enabled, the oracle reads settled transfers to the agent’s own address and converts accumulated volume into points using `PAYMENT_FEE_UNIT`. Each payment is decayed by age using `0.5^(age/half-life)`, and any single payer’s contribution is capped at `PAYMENT_MAX_PER_PAYER` points.
 
 Mathematical summary:
 - Decayed volume = sum of `(amount × decayWeight)` across events.
 - Fee points = `min(20, floor(decayedVolume / PAYMENT_FEE_UNIT))`.
-- Per-payer cap ensures diversity: at default settings, reaching 20 requires multiple distinct payers.
+- Per-payer cap ensures diversity: `PAYMENT_MAX_PER_PAYER` defaults to 4 points, so reaching 20 requires five distinct payers with no standing of their own, fewer if the payers are themselves trusted.
 
 Rationale:
 - Volume decays so recent activity matters more than old bursts.
@@ -150,12 +150,12 @@ Anti-sybil measures:
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
 - [payment-backed-attestations.md:118-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L125-L181)
-- [payments.js:240-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L273-L302)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L480)
-- [payments.js:498-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L538-L548)
+- [payments.js:240-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L303)
+- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [payments.js:498-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L539-L549)
 
 #### Success Rate (15 points)
-Success Rate reflects outcomes reported by the parties that paid. It divides successful weight by total weight plus a pseudo-observation prior of 5. This prior prevents one lucky job from matching a long record and ensures decayed records shrink toward zero when activity stops.
+Success Rate reflects outcomes reported by credentialed services, such as CounterAudit, which audits the work. It divides successful weight by total weight plus a pseudo-observation prior of 5. This prior prevents one lucky job from matching a long record and ensures decayed records shrink toward zero when activity stops.
 
 Mathematical summary:
 - Success points = `floor(successful / (total + 5) × 15)`.
@@ -168,19 +168,19 @@ Rationale:
 - Negative outcomes require stronger provenance because they directly lower the score.
 
 Evidence sources:
-- Positive outcomes can be submitted with verified payment receipts.
-- Negative outcomes come from CounterAudit, which seals identity and outcome.
+- Outcomes come from a caller holding an oracle token, such as CounterAudit, which seals identity and outcome. Each is attached to a verified payment receipt.
+- A stranger's attestation with a verified payment credits the payment and records no outcome, the same as a payment found by the chain scan.
 
 Anti-sybil measures:
 - Payer identity is taken from chain logs.
 - Per-payer caps apply to success weight similarly to volume.
-- Negative attestations require admin token to prevent cheap downgrade attacks.
+- Without an oracle token no outcome is recorded and a negative attestation is refused outright, which prevents cheap downgrade attacks.
 
 **Section sources**
 - [reputation-model.md:50-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L81)
 - [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
 - [payment-backed-attestations.md:46-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L46-L60)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L330-L345)
+- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 
 #### Tenure (30 points)
 Tenure measures the span between an agent’s first and most recent verified payment, multiplied by recency. It no longer measures time since registration because waiting was free and did not prove ongoing work.
@@ -191,7 +191,7 @@ Mathematical summary:
 - Recency is the decay weight of the last verified payment.
 
 Rationale:
-- An agent that never worked scores zero regardless of registration age.
+- With payment verification on, an agent that never worked scores zero regardless of registration age.
 - A single payment after a long wait does not unlock tenure because the span starts at first activity.
 - Abandoned activity fades quickly; two years of trading abandoned a year ago is worth about one point.
 
@@ -206,7 +206,7 @@ Anti-sybil measures:
 **Section sources**
 - [reputation-model.md:81-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L82-L131)
 - [scoring.js:38-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L98)
-- [payments.js:472-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L505-L531)
+- [payments.js:472-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L506-L532)
 
 #### External Trust (25 points)
 External Trust carries reputation already established under ERC-8004. The oracle reads feedback for an agent linked to an ERC-8004 identity owned by the same operator wallet, normalizes recognized rating dimensions, and scales the mean to 25 points.
@@ -214,7 +214,7 @@ External Trust carries reputation already established under ERC-8004. The oracle
 Mathematical summary:
 - Recognized tags are normalized to 0–1 values.
 - External score = `round(mean(recognized ratings) × 25)`.
-- CounterAudit feedback is excluded from this factor to avoid double-counting.
+- CounterAudit publishes under its own `counteraudit` tag, which is not one of the recognised tags, so its feedback is not counted a second time.
 
 Rationale:
 - External standing lives in a registry Sigvara does not control, so it cannot be minted by the agent itself.
@@ -236,7 +236,7 @@ Anti-sybil measures:
 - [external.js:150-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L161-L180)
 
 #### Community (5 points)
-Community score starts at the full 5 points and is reduced by unresolved flags. Flags are submitted through governance separate from slashing.
+Community score starts at the full 5 points and is reduced by unresolved flags. Flags are raised by credentialed services through `POST /flag`, separate from slashing.
 
 Mathematical summary:
 - Community points = `max(0, 5 − flags × 2)`.
@@ -248,7 +248,7 @@ Rationale:
 
 Evidence sources:
 - Watchdog scanners report misbehaving agents.
-- Governance mechanism processes flags.
+- Token holders raise flags with `POST /flag` and clear them with `POST /flag/resolve`; a flag decays on a 30-day half-life by default.
 
 **Section sources**
 - [reputation-model.md:150-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L162)
@@ -276,11 +276,12 @@ Anti-sybil measures:
 - Uses hard standing, not total score.
 - Matured total caps inherited value.
 - Unknown counterparties read as zero.
+- A counterparty the node cannot get an answer for (throttled, timed out or dropped) is retried; if the read still fails the agent is skipped for that epoch, because a failed read says nothing about the counterparty.
 
 **Section sources**
 - [reputation-model.md:163-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L164-L223)
-- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L407-L429)
-- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L431-L443)
+- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
+- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
 ### Anti-Sybil Measures
 
@@ -305,15 +306,15 @@ Self-payments are refused when the payer equals the agent’s operator or agent 
 
 **Section sources**
 - [payment-backed-attestations.md:156-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L171)
-- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L347-L360)
+- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
 
 #### Diversity Caps
-Per-payer caps limit how much any single counterparty can contribute to fee activity and success evidence. This forces diversity: reaching maximum fee points requires multiple separately funded payers.
+Per-payer caps limit how much any single counterparty can contribute to fee activity and success evidence. This forces diversity: reaching maximum fee points requires multiple separately funded payers, five at the default of 4 points per payer when the payers have no standing of their own, and as few as three when each is fully trusted.
 
 **Section sources**
 - [reputation-model.md:42-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L42-L45)
 - [payment-backed-attestations.md:166-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L173-L181)
-- [payments.js:75-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L79-L102)
+- [payments.js:75-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L80-L103)
 
 ### Maturity Mechanism and Decay Algorithms
 
@@ -330,7 +331,7 @@ Applied to:
 
 **Section sources**
 - [payment-backed-attestations.md:118-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L125-L161)
-- [payments.js:240-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L273-L302)
+- [payments.js:240-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L303)
 
 #### Maturity Curve
 Maturity controls spendability:
@@ -359,7 +360,8 @@ Proposals open a challenge window during which:
 - A fresh proposal replaces a still-pending one and restarts the window.
 
 Finalization:
-- Permissionless execution.
+- Permissionless execution. On main, it refuses a proposal whose proposer has since lost its authority (operator removed, signer cleared or `ORACLE_ROLE` revoked), and its successor replaces that proposal; the Arc testnet proxies predate this check.
+- On main, the end of the window is fixed when the score is proposed, and the window itself is held between 1 hour and 7 days.
 - Re-checks agent scorable status.
 - Stores finalized score and evidence root.
 - Sets maturity anchor from matured score before update.
@@ -368,7 +370,7 @@ Finalization:
 - [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
 #### Evidence Verification
-Each proposal includes a Merkle root over evidence leaves. Verifiers can rebuild leaves from on-chain transactions and verify them against the stored root without trusting the oracle’s state file.
+Each proposal includes a Merkle root over evidence leaves. Verifiers can rebuild leaves from the on-chain transaction plus the outcome the oracle reports, and verify them against the stored root without trusting the oracle’s state file.
 
 Leaf encoding:
 - Double-hashed leaf prevents internal node collision.
@@ -398,13 +400,13 @@ Starting earned score: 5. Matured score climbs toward 5 at the configured maturi
 #### Example 2: Diverse Active Agent
 An agent with:
 - 2,000 USDC settled volume → 20 fee points
-- 100 successes out of 105 observations → near 15 success points
-- 2-year span with recent activity → near 30 tenure points
+- 100 successes out of 105 observations → 13 success points (the prior of 5 keeps it below 15)
+- 2-year span with recent activity → 28 tenure points
 - Linked ERC-8004 feedback averaging 80% → 20 external points
 - No flags → 5 community points
 - Five counterparties with strong external standing → 5 propagation points
 
-Earned score approaches 100. Consumers should gate on matured score, not just earned score.
+Earned score is 91 of 100. Consumers should gate on matured score, not just earned score.
 
 **Section sources**
 - [reputation-model.md:21-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L171)
@@ -415,7 +417,7 @@ A consumer contract gates access using:
 - `meetsThreshold(didHash, threshold)`
 - Reads matured score via `getTotalScore`
 
-This ensures thresholds reflect spendable reputation, not instantly claimable peaks.
+This ensures thresholds reflect spendable reputation, not instantly claimable peaks. `meetsThreshold` does not check the agent's status or bond, so a suspended agent passes it; on main, `SigvaraReader.isTrusted` (not deployed on any chain yet) adds both checks.
 
 **Section sources**
 - [reputation-model.md:319-340](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L355)
@@ -463,6 +465,7 @@ Key dependencies:
 ### Common Issues
 - **Proposal rejected**: Check if the agent is registered, not slashed, and bonded.
 - **Challenge window active**: Wait until the window expires before finalizing.
+- **Finalize reverts with `ProposerNotAuthorized`** (main): The proposer of the pending score no longer holds `ORACLE_ROLE` or is no longer an active operator. A fresh proposal replaces it.
 - **No score pending**: Ensure a proposal exists before finalizing.
 - **Evidence verification fails**: Confirm leaf encoding, settledAt units, and Merkle proof structure.
 - **External trust zero**: Verify ERC-8004 configuration, ownership, and feed reachability.

@@ -15,6 +15,10 @@
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
 - [chain.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js)
 - [abis.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts)
+- [SigvaraReader.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [RUNBOOK-second-operator.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md)
+- [oracle README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md)
 </cite>
 
 ## Table of Contents
@@ -103,9 +107,10 @@ For multi-chain deployment, the following components must be understood and repl
 | `SigvaraReputation` | Anchors computed reputation scores, challenge windows, maturity, and slash effects. | Scores cannot be blindly copied across chains; they must be recomputed from local evidence. |
 | `SigvaraStaking` | Manages bonds, slashing, unbonding, and minimum stake enforcement. | Bond assets and gas tokens differ by chain; Arc uses USDC as native gas and testnet uses a faucet SVR token. |
 | `SigvaraOracleBond` | Records bonded oracle operators and enables slashing of operator performance bonds. | Operator sets should be independent per chain unless a coordinated cross-chain governance model is implemented. |
-| `SigvaraEpochFees` | Collects epoch fees when enabled. | Fee policy and collection may vary by chain. |
+| `SigvaraEpochFees` | Collects epoch fees when enabled. Never deployed, and left out of the mainnet launch and the first audit. | Fee policy and collection may vary by chain. `script/DeployEpochFees.s.sol` refuses chain 5042. |
 | Oracle service | Scans identity/reputation events, verifies payment-backed attestations, computes scores, and proposes/finalizes them. | Each chain needs its own indexer configuration, RPC provider, start block, and external feed settings. |
 | TypeScript SDK | Provides registration, verification, challenge-response, and threshold checks. | Consumers configure one chain at a time through addresses and chain ID. |
+| `SigvaraReader` | Stateless read helper for on-chain consumers: `isTrusted`, `isTrustedFresh` (adds a limit on the score’s age) and `trust`. The protocol never calls it, and it is not yet deployed on any chain. | Deploy one per chain, pointed at that chain’s identity, reputation and staking proxies. |
 
 **Section sources**
 - [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L141-L155)
@@ -139,7 +144,7 @@ SIG_ID --> SIG_REP
 ARC --- LZ
 BASE --- LZ
 SOL --- LZ
-Note:::note[Cross-chain state mirroring is planned for Q2 2027.<br/>No bridge implementation exists in this repository.]
+Note["Cross-chain state mirroring is planned for Q2 2027.<br/>No bridge implementation exists in this repository."]
 ```
 
 **Diagram sources**
@@ -220,6 +225,8 @@ Recommended multi-chain patterns:
 - Per-chain deployment artifacts: keep `deployments/{chainId}.json` for each target network.
 - Per-chain operator sets: do not assume the same oracle wallet can operate all chains identically.
 - Per-chain bond assets: Arc uses USDC as native gas and testnet uses a faucet SVR token; mainnet will use SVR according to token policy.
+- Per-chain launch parameters: the contracts hold the period floors and ceilings (score window, slash challenge, unbonding, maturity rate) on every chain, but the deploy scripts’ launch checks apply only on chain 5042 (Arc mainnet). There they refuse a missing or non-18-decimal bond token, a minimum stake under 10,000 SVR, an operator bond under 2,500,000 SVR, and a missing guardian or one that is the deployer, the oracle, the committee or the slasher. On any other chain the testnet defaults apply unless the numbers are stated, except that `DeployOracleBond` refuses one address as both slasher and payee on every chain, and both default to the deployer, so a run that states neither stops. The bond-token check is in `Deploy.s.sol` only.
+- Per-chain pause guardian: `GUARDIAN_ADDRESS` is optional on a testnet and required on mainnet. It can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time, and nothing else.
 - Per-chain upgrade procedures: simulate against forks, verify proxy storage slots, and rehearse critical upgrades before broadcasting.
 
 ```mermaid
@@ -280,7 +287,7 @@ class SigvaraOracleBond {
 }
 SigvaraReputation --> SigvaraIdentity : "validates identity"
 SigvaraStaking --> SigvaraIdentity : "checks status and stake view"
-SigvaraReputation --> SigvaraStaking : "slash zeroes score"
+SigvaraStaking --> SigvaraReputation : "slash zeroes score"
 SigvaraReputation --> SigvaraOracleBond : "requires bonded operator"
 ```
 
@@ -297,7 +304,7 @@ SigvaraReputation --> SigvaraOracleBond : "requires bonded operator"
 Arc demonstrates how network differences matter:
 - Gas token: USDC is native gas on Arc, not ETH.
 - Bond token configuration: the contracts take the bond token by address at initialization, and decimals must match the intended economic model.
-- RPC providers: production oracle indexing should use Alchemy, QuickNode, dRPC, or Blockdaemon rather than public endpoints.
+- RPC providers: production oracle indexing should use a dedicated provider rather than the public endpoint, and the provider has to be measured, not assumed. On Arc testnet only QuickNode worked among the alternatives: dRPC accepts `eth_getLogs` ranges of only about 100 blocks, and Blockdaemon returns nothing for older transactions.
 - External feeds: the oracle can read an external ERC-8004 feed on another chain (Base Sepolia historically), but that is a read-only signal, not a bridge.
 
 ```mermaid
@@ -346,6 +353,7 @@ Operational safeguards:
 ### Practical Examples: Oracle Nodes Across Networks
 The oracle service is the operational heart of multi-chain deployment. For each network:
 - Configure RPC URL, identity contract address, reputation contract address, and start block.
+- Set `EXPECTED_CHAIN_ID` (`5042` for Arc mainnet, `5042002` for the testnet). With it set, nothing is read for scoring or signed while the RPC reports another chain. A state file saved on another chain is refused either way. Unset, the oracle signs for whatever chain `RPC_URL` serves and says so at startup.
 - Fund the oracle wallet with the chain’s gas token.
 - Enable payment scanning if desired, understanding that it changes scores and requires consistent configuration across operators.
 - Point external feeds only if reading another chain’s ERC-8004 feedback is supported and configured.
@@ -399,7 +407,7 @@ Cache --> Health["Report health status"]
 ### Managing Gas Optimization Across Networks
 Gas optimization differs by chain:
 - On Arc, gas is paid in USDC as the native token, so fee estimation and script execution may require legacy mode if standard EIP-1559 estimation fails.
-- Bond token decimals matter: if pointing bonds at USDC, ensure amounts and contract initialization match the token’s decimal model.
+- Bond token decimals matter: if pointing bonds at USDC, ensure amounts and contract initialization match the token’s decimal model. On chain 5042 the deploy script refuses a bond token that is not 18 decimals.
 - Batch operations where possible, but do not batch unrelated cross-chain state changes.
 - Separate simulation and broadcast steps to reduce risk.
 
@@ -509,10 +517,11 @@ Common multi-chain and cross-chain readiness issues:
 
 | Symptom | Likely Cause | Resolution |
 |---|---|---|
-| Oracle cannot propose scores | Operator not bonded or not admitted | Check `SigvaraOracleBond.isActiveOperator` and admin admission steps. |
+| Oracle cannot propose scores | Operator not bonded or not admitted, or the signing wallet is not the signer its operator named (main) | Check `SigvaraOracleBond.isActiveOperator` for the signing wallet and the admin admission steps. |
 | Reputation proposals revert | Identity registry not wired or stake view not set | Upgrade reputation and identity in the documented order and initialize required storage. |
 | External score remains zero | No ERC-8004 link or external feed unreachable | Configure external RPC and verify agent linkage; external feed failure should not break epochs. |
-| Payment factors collapse after restart | In-memory payment state lost | Reseed settlement hashes through `/attest` and rescan from checkpoint. |
+| Payment factors collapse after restart | State file lost or not on a persistent volume, so recorded payments and outcomes are gone | Re-post the settlement hashes to `/attest` with a token, adding `success` only where the primary holds that outcome. The scan restarts at `PAYMENT_SCAN_FROM_BLOCK` by itself, because its checkpoint was in the lost file, and it never refills an outcome. |
+| Registrations, deposits, proposals or bond deposits revert with `InflowsPausedUntil` | A guardian pause is running (main only) | Wait for the time in the error, at most three days, or for the guardian or admin to lift it. Exits, disputes, rulings, slash execution and finalization are not paused. |
 | Same-key oracle transactions collide | Multiple instances running with same private key | Run only one instance per signing key. |
 | Cross-chain score mismatch | Attempting to copy source score to destination | Recompute destination score from destination-chain evidence. |
 

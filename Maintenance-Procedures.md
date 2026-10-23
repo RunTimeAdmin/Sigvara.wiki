@@ -7,6 +7,7 @@
 - [oracle README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md)
 - [SigvaraEpochFees.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
 - [Upgrade.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 - [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 - [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
@@ -86,7 +87,7 @@ Key maintenance responsibilities:
 - [oracle README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
 
 ## Architecture Overview
-The protocol uses UUPS proxies behind stable addresses. Upgrades are gated by `UPGRADER_ROLE`, typically held by a governance timelock on mainnet. The Oracle proposes scores; the committee can reject during a challenge window; anyone can finalize after the window. Slashing zeroes reputation and marks identities terminal.
+The protocol uses UUPS proxies behind stable addresses. Upgrades are gated by `UPGRADER_ROLE`, held by a 48 hour governance timelock on mainnet. The Oracle proposes scores; the committee can reject during a challenge window; anyone can finalize after the window, though on `main` a proposal whose proposer has lost its authority cannot be finalized. Slashing zeroes reputation and marks identities terminal.
 
 ```mermaid
 sequenceDiagram
@@ -118,11 +119,13 @@ Parameters that require governance or admin role updates include:
 - Epoch fee and fee distribution stage.
 - Reward pool address.
 
+These setters are `DEFAULT_ADMIN_ROLE` calls, so on mainnet they are Safe transactions and take effect at once. On `main`, only upgrades, the wiring that decides who counts as bonded and where slashed funds go (`setStakeView`, `SigvaraReputation.setOperatorBond`, `setSlashBeneficiary`) and grants of the slasher, committee and staking-core roles wait on the timelock; on the Arc testnet proxies the admin does all of these at once. On `main` the challenge periods, the score window, the unbonding periods and the maturity rate each have a floor and a ceiling (challenge period 3 to 30 days, score window 1 hour to 7 days, unbonding period 1 to 90 days, maturity rate 1 to 100 points a day), and the minimum stake and the bond amount only have to be above zero. A value outside those bounds needs a contract upgrade.
+
 Recommended procedure:
 1. Draft proposal with current values, target values, rationale, and impact analysis.
 2. Run test suites locally to ensure behavior remains correct.
 3. Simulate on testnet or fork; verify events and storage layout.
-4. Submit to governance timelock; allow timelock delay.
+4. Submit to the governance Safe (or, for an upgrade or the wiring above, schedule it on the timelock and allow the delay).
 5. Execute via governance-controlled transaction.
 6. Record new values and emit event logs for audit trail.
 
@@ -131,8 +134,10 @@ flowchart TD
 Start(["Proposal Draft"]) --> Test["Run unit/fuzz/invariant tests"]
 Test --> ForkSim["Simulate on testnet/fork"]
 ForkSim --> Review["Governance review"]
-Review --> Timelock["Timelock delay"]
-Timelock --> Execute["Execute parameter update"]
+Review --> Route{"Upgrade, wiring or role grant?"}
+Route --> |Yes| Timelock["Timelock delay"]
+Route --> |No| Execute["Execute the change"]
+Timelock --> Execute
 Execute --> Record["Record values + events"]
 Record --> End(["Complete"])
 ```
@@ -148,8 +153,10 @@ Record --> End(["Complete"])
 - [SigvaraEpochFees.sol:252-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L347-L361)
 
 ### Fee Adjustments and Configuration Changes
+`SigvaraEpochFees` has never been deployed and is left out of the mainnet launch, so what follows applies to a later deployment.
+
 - Prepay epoch fees per agent through `depositFor`; only registered agents may be funded.
-- Oracle charges one `epochFee` per agent per epoch; uncovered agents are skipped from active scoring but remain readable.
+- Oracle charges one `epochFee` per agent per epoch (a second charge in the same epoch reverts `AlreadyCharged`, and the oracle counts that as paid); uncovered agents are skipped from active scoring but remain readable.
 - Fees accumulate and are distributed according to governance stage: bootstrap, transition, mature.
 - Admin can set reward pool, epoch fee, and stage.
 
@@ -183,13 +190,18 @@ All registries use UUPS proxies controlled by `UPGRADER_ROLE`. The upgrade scrip
 - Calls `upgradeToAndCall` with optional initializer calldata.
 - Verifies the implementation slot changed.
 - Requires dependency checks (e.g., identity must expose required functions before upgrading reputation/staking).
+- Refuses a `PROXY` override that is not the kind of contract `TARGET` names.
+
+After the handover `UPGRADER_ROLE` belongs to the timelock, which the script cannot act as. The implementation is deployed from any funded key, the Safe schedules `upgradeToAndCall` on the timelock, and anyone executes it once the delay has run. Reinitializers are `DEFAULT_ADMIN_ROLE`-gated and the timelock is not the admin, so the upgrade lands with empty data and the Safe calls the reinitializer in a second transaction.
 
 Pre-upgrade checklist:
 - Ensure storage layout compatibility and pass slot-pinning tests.
 - Run full test suite including upgrade tests.
 - Simulate upgrade on testnet/fork; validate events and state.
-- Prepare reinitializer calldata if new state requires initialization.
+- Prepare reinitializer calldata if new state requires initialization. It runs in a second transaction after a timelocked upgrade, so a new reinitializer needs an unset state that fails closed.
 - Confirm governance approval and timelock readiness.
+- On mainnet, run `check_new_implementation <address> <contract>` from `scripts/check-mainnet.sh` against the new implementation before the Safe schedules the upgrade.
+- Before upgrading a reputation proxy from before `finalizableAt` existed (the Arc testnet one), clear its pending proposals and do not change the challenge window while one is pending: a proposal pending across the upgrade has no fixed end and is judged against the live window.
 
 Post-upgrade checklist:
 - Record live implementations via the recording script.
@@ -224,9 +236,9 @@ Forge-->>Dev : Log old/new impl, success/failure
 - [Upgrade.t.sol:21-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Testing Requirements
-- Contracts: unit, fuzz, E2E, upgrade, and invariant tests.
-- Oracle: Node.js test suite.
-- SDK: Vitest suite.
+- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (654 as of 22 October 2026, 11 of them invariants; 647 run without a fork URL and 7 skip).
+- Oracle: Node.js test suite (751 tests).
+- SDK: Vitest suite (168 tests, 8 of which skip without a live deployment).
 
 Maintenance gates:
 - All suites must pass before any parameter change or upgrade.
@@ -238,10 +250,10 @@ Maintenance gates:
 - [Upgrade.t.sol:21-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Governance Approval Workflows
-- Roles: `DEFAULT_ADMIN_ROLE` and `UPGRADER_ROLE` should be held by a governance timelock on mainnet.
+- Roles: on mainnet `DEFAULT_ADMIN_ROLE` is held by the admin Safe and `UPGRADER_ROLE` by a 48 hour timelock that the Safe proposes to.
 - Parameters updated via admin-gated setters.
 - Upgrades authorized by `UPGRADER_ROLE`.
-- Slash committee and oracle roles are separate per contract; coordinate role grants carefully.
+- Slash committee and oracle roles are separate per contract; coordinate role grants carefully. On `main` the slasher, committee and staking-core roles are granted only through the timelock (the admin can revoke any of them at once), while `ORACLE_ROLE` and `GUARDIAN_ROLE` stay with the admin.
 
 Operational guidance:
 - Use timelock delays to allow community review and exit.
@@ -257,11 +269,13 @@ Operational guidance:
 ### Database Maintenance for Oracle Service
 The Oracle persists state to a file path configured by `ORACLE_STATE_PATH`. Operational maintenance includes:
 - Backups:
-  - Schedule periodic snapshots of the state file.
+  - Schedule periodic snapshots of the state file, and copy it off the host. Each save keeps the file it replaces as `<state>.bak`, but that is one save behind and on the same disk.
   - Validate backup integrity and restore drills.
 - Cleanup:
   - Rotate or archive old state files based on retention policy.
   - Ensure `/attest` idempotency and deduplication remain effective after restarts.
+  - A state file that exists but cannot be read falls back to the `.bak` and is kept aside as `<state>.corrupt-<time>`; with no usable backup the process stops rather than start empty. Deleting the file is the documented way to rescan, but a rescan rebuilds only what the chain holds, so outcomes, flags, links and the record of used settlements are lost with it. Any `.bak` beside it is moved aside as `<state>.bak.orphaned-<time>`.
+  - The oracle holds state in memory and rewrites the file at every save, so edit it only with the oracle stopped.
 - Performance optimization:
   - Tune `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_PACE_MS`, and confirmation depths.
   - Monitor `/metrics` counters for epoch failures, propose attempts, finalize attempts, evidence cache hits/misses.
@@ -282,6 +296,7 @@ Health and monitoring:
 ### Security Maintenance
 - Key rotation:
   - If an Ed25519 private key is compromised, suspend the agent immediately, rotate the public key, then reinstate.
+  - On `main`, an operator whose bond sits behind another key can replace the oracle's signing key with `setSigner` or remove it with `clearSigner()`, effective in the same block. What the old key proposed can no longer be finalized and a successor replaces it. Grant `ORACLE_ROLE` to the new key and keep it in a file secret (`ORACLE_PRIVATE_KEY_FILE`). The Arc testnet contracts predate the signer registry.
 - Certificate renewal:
   - Renew TLS certificates for reverse proxies serving Oracle endpoints.
   - Validate CORS headers and CSP policies for badge endpoints.
@@ -290,7 +305,7 @@ Health and monitoring:
   - Apply patches to Oracle service and SDK; re-run tests.
 
 Operational safeguards:
-- Separate write tokens per integration for revocation and attribution.
+- Separate write tokens per integration for revocation and attribution, each limited to the writes it needs with `ORACLE_SCOPES_<NAME>`.
 - Keep read paths unauthenticated but rate-limited.
 - Avoid exposing sensitive management endpoints publicly.
 
@@ -304,7 +319,8 @@ Operational safeguards:
 Critical incident response:
 - Suspend misbehaving agents via staking core role to halt activity.
 - Reject bad reputation proposals during the challenge window.
-- Execute slash if undisputed after challenge period.
+- Execute slash if undisputed after challenge period. On `main` a slash nobody executes can be lapsed by anyone 14 days after its deadline, so execute a legitimate one as soon as its window closes.
+- On `main`, the admin Safe can veto a pending or disputed slash, and the guardian key can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time. A pause never covers withdrawals, rulings, slash execution or finalization.
 - For Oracle outages:
   - Checker mode can propose when primary is silent.
   - Watcher escalates divergences and silence.
@@ -432,7 +448,7 @@ FEES["SigvaraEpochFees"] --> ID
 Common issues and resolutions:
 - Oracle health 503:
   - Check state file writability and persistence errors.
-  - Verify last successful epoch timestamp and RPC connectivity.
+  - Verify last successful epoch timestamp and RPC connectivity, and that the RPC is on `EXPECTED_CHAIN_ID` with a clock close to the host's.
 - Epoch failures:
   - Inspect propose/attempt metrics and RPC refusal counters.
   - Validate environment variables for external feeds and payment assets.
@@ -456,6 +472,7 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 ### Deployed Contract Addresses and Implementation Records
 - Proxy addresses are stable; implementations are recorded in the deployment artifact.
 - Use the recording script to synchronize artifact with chain state.
+- The Arc testnet proxies still run the implementations of 21 September 2026, and `--check` confirmed the artifact matches them on 23 October 2026. The changes merged since are on `main` and are not deployed there.
 
 **Section sources**
 - [README.md:41-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L65-L74)

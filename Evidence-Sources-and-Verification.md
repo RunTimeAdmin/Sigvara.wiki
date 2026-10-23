@@ -66,7 +66,7 @@ STAKING --> REP
 ```
 
 **Diagram sources**
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L271)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [merkle.js:78-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L204)
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:326-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
@@ -78,10 +78,11 @@ STAKING --> REP
 
 ## Core Components
 - **Payment verification**: Validates settlement transactions, extracts payer from transfer logs, enforces minimum amount and confirmations, and timestamps events by block time.
+- **Pulled payments**: When `PAYMENT_SCAN_ENABLED=1`, each operator scans `Transfer` logs to registered agent addresses itself and credits what it finds with no outcome ([ADR 0003](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md)). `/attest` stays as a hint and as the only carrier of outcomes.
 - **Anti-fraud controls**: Rejects self-payments, limits per-payer contribution, decays volume and success evidence, and uses maturity to prevent farm-and-cash-out.
-- **External trust**: Normalizes ERC-8004 feedback into a capped external score and excludes CounterAudit feedback to avoid double counting.
-- **Community flags**: Unresolved flags reduce the community factor; flags are submitted through governance rather than slashing.
-- **Merkle evidence**: Each proposal carries a Merkle root over evidence leaves; verifiers rebuild leaves from chain data and check them against the contract-stored root.
+- **External trust**: Normalizes ERC-8004 feedback into a capped external score. CounterAudit's own tag is not recognised, so its feedback is not counted twice.
+- **Community flags**: Unresolved flags reduce the community factor; flags are raised by credentialed services through `POST /flag`, separate from slashing.
+- **Merkle evidence**: Each proposal carries a Merkle root over evidence leaves; verifiers rebuild leaves from chain data, taking the outcome from the oracle, and check them against the contract-stored root.
 - **Counterparty validation**: Per-payer caps scale with counterparty standing; propagation grants points only for counterparties with external trust, gated by maturity.
 
 **Section sources**
@@ -118,7 +119,7 @@ Contract-->>Client : bool
 ```
 
 **Diagram sources**
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L271)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [merkle.js:78-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L204)
 - [SigvaraReputation.sol:326-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
 - [SigvaraReputation.sol:636-644](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
@@ -129,11 +130,12 @@ Contract-->>Client : bool
 Attestations now require a real settlement transaction. The oracle:
 - Reads the agent address from the identity registry
 - Fetches the transaction receipt and scans for accepted asset transfers to the agent
-- Enforces minimum amount and minimum confirmations
-- Extracts the payer from the largest contributor in the transfer logs
-- Records the settlement hash to prevent replay
+- Enforces the minimum amount on each sender (a zero-value transfer never counts) and the minimum confirmations
+- Reads each qualifying sender from the transfer logs as its own payer; the largest contributor names the attestation
+- Records the settlement per transaction, agent and sender to prevent replay
 - Stamps evidence with the block timestamp, not submission time
 - Computes fee activity from accumulated, decayed volume
+- Records an outcome only when the caller holds an oracle token; otherwise it credits the payment with none
 
 ```mermaid
 flowchart TD
@@ -147,35 +149,34 @@ Confirmed --> |No| Unconfirmed["Reject unconfirmed"]
 Confirmed --> ScanTransfers["Scan Transfer logs for asset credit to agent"]
 ScanTransfers --> CreditsFound{"Any credits?"}
 CreditsFound --> |No| NoTransfer["Reject no transfer"]
-CreditsFound --> SumAmounts["Sum credits across logs"]
-SumAmounts --> MinAmount{"Meets minimum amount?"}
+CreditsFound --> GroupBySender["Group credits by sender"]
+GroupBySender --> MinAmount{"Any sender above zero and at the minimum amount?"}
 MinAmount --> |No| BelowMin["Reject below minimum"]
-MinAmount --> GroupBySender["Group by sender and pick largest contributor"]
-GroupBySender --> BlockTime["Read block timestamp"]
+MinAmount --> BlockTime["Read block timestamp"]
 BlockTime --> SelfCheck{"Self-payment?"}
 SelfCheck --> |Yes| SelfPay["Reject self_payment"]
 SelfCheck --> Dedupe["Deduplicate by (tx, agent, sender)"]
-Dedupe --> StoreEvent["Store settledAt in seconds for leaf encoding"]
+Dedupe --> StoreEvent["Store settlement time in ms, leaf encodes seconds"]
 StoreEvent --> End(["Verified payment event"])
 ```
 
 **Diagram sources**
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L271)
-- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L355-L360)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
+- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [0003-evidence-intake.md:156-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L156-L180)
 
 **Section sources**
 - [payment-backed-attestations.md:24-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L78)
 - [payment-backed-attestations.md:87-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L94-L124)
-- [payments.js:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L271)
+- [payments.js:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L104)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 
 ### Payer Identity Extraction and Anti-Fraud Measures
-- **Payer identity**: Taken from the largest contributor in the transfer logs, not from the caller-supplied attester field.
+- **Payer identity**: Taken from the transfer logs, not from the caller-supplied attester field. Each qualifying sender is its own payer, and the largest contributor names the attestation.
 - **Self-payment detection**: Refuses payments where the payer equals the operator or agent address.
 - **Per-payer cap**: Limits each counterparty’s contribution to feeScore and attestation weight; trusted counterparties receive a scaled multiplier based on their external standing.
 - **Decay**: Volume and success evidence decay by half-life; stale evidence cannot maintain a score indefinitely.
-- **Outcome handling**: Pulled payments carry no outcome and are excluded from both sides of the success ratio.
+- **Outcome handling**: Pulled payments, and payments attested without an oracle token, carry no outcome and are excluded from both sides of the success ratio. An attested outcome goes on the largest leg alone.
 
 ```mermaid
 flowchart TD
@@ -187,20 +188,20 @@ E --> F["Aggregate diversified volume and attestations"]
 ```
 
 **Diagram sources**
-- [payments.js:336-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L369-L388)
-- [payments.js:419-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L452-L503)
+- [payments.js:336-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L370-L389)
+- [payments.js:419-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L453-L504)
 - [payment-backed-attestations.md:156-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L181)
 
 **Section sources**
 - [payment-backed-attestations.md:156-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L181)
-- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L355-L360)
-- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L401-L405)
-- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L503)
+- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
+- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
+- [payments.js:438-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 
 ### External Trust Integration via ERC-8004
 - ERC-8004 provides canonical identity and raw signed feedback.
 - The oracle reads linked agent feedback, normalizes recognized rating dimensions, and scales the mean to a capped external score.
-- CounterAudit feedback is excluded from the normalizer to avoid double counting since outcomes already feed the success factor directly.
+- CounterAudit publishes under its own `counteraudit` tag, which the normalizer does not recognise, so its feedback is not counted twice: outcomes already feed the success factor directly.
 - Propagation grants up to 5 points based on counterparties’ external standing, pro-rated and capped, using matured totals to damp reflexivity.
 
 ```mermaid
@@ -209,7 +210,7 @@ LINK["Operator links Sigvara agent to ERC-8004 identity"] --> READ["Oracle reads
 READ --> NORMALIZE["Normalize recognized tags"]
 NORMALIZE --> SCALE["Scale to externalScore cap"]
 SCALE --> SCORE["Include in computeScore"]
-CA["CounterAudit outcomes"] --> EXCLUDE["Excluded from normalizer"]
+CA["CounterAudit outcomes"] --> EXCLUDE["Own tag, not recognised by the normalizer"]
 EXCLUDE --> SCORE
 ```
 
@@ -225,14 +226,14 @@ EXCLUDE --> SCORE
 
 ### Community Flag Processing and Governance
 - Community factor starts at 5 points and decreases with unresolved flags.
-- Flags are submitted through governance, separate from slashing.
+- Flags are raised by credentialed services through `POST /flag`, separate from slashing, and cleared with `POST /flag/resolve`.
 - Decay makes flag penalties gradual; flooring ensures integer scores.
 
 ```mermaid
 flowchart TD
-Flags["Unresolved flags"] --> Penalty["Penalty = floor(flags × 2)"]
+Flags["Unresolved flags"] --> Penalty["Penalty = flags × 2"]
 Penalty --> Cap["Cap penalty at 5"]
-Cap --> Community["communityScore = max(0, 5 - penalty)"]
+Cap --> Community["communityScore = max(0, floor(5 - penalty))"]
 ```
 
 **Diagram sources**
@@ -245,7 +246,7 @@ Cap --> Community["communityScore = max(0, 5 - penalty)"]
 
 ### Merkle Tree Proof System for Evidence Commitment
 Each proposal includes a Merkle root over evidence leaves. Verifiers:
-- Rebuild leaves from chain data: txHash, payer, amount, settledAt (seconds), outcome code
+- Rebuild leaves from chain data (txHash, payer, amount, settledAt in seconds) and the outcome code the oracle reports
 - Verify the leaf against the contract-stored root using OpenZeppelin’s MerkleProof
 - Use sorted-pair hashing and promote odd nodes to prevent malleability
 
@@ -281,8 +282,8 @@ Merkle --> SigvaraReputation : "verifies leaves against root"
 ### Counterparty Validation, Diversity Requirements, and Caps
 - **Self-payment refusal**: Prevents trivial wash attempts using operator or agent addresses.
 - **Per-payer cap**: Limits contribution to feeScore and attestation weight; trusted counterparties gain a multiplier based on external standing.
-- **Diversity requirement**: Reaching the feeScore cap requires multiple distinct payers; the exact number depends on configuration and trusted scaling.
-- **Propagation gating**: Only counterparties with external trust contribute to propagation; unknown or unreachable parties count as zero.
+- **Diversity requirement**: Reaching the feeScore cap requires multiple distinct payers; at the default of 4 points per payer it takes five payers with no standing of their own, and fewer when the payers are trusted (down to three at full standing); the exact number depends on configuration.
+- **Propagation gating**: Only counterparties with external trust contribute to propagation; unknown parties count as zero. A counterparty the node could not get an answer for (throttled, timed out or dropped) is retried, and if the read still fails the agent is skipped for that epoch.
 
 ```mermaid
 flowchart TD
@@ -294,14 +295,14 @@ D --> G["Gate propagation on external trust"]
 ```
 
 **Diagram sources**
-- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L355-L360)
-- [payments.js:419-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L452-L503)
-- [payments.js:385-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L418-L429)
+- [payments.js:322-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
+- [payments.js:419-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L453-L504)
+- [payments.js:385-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L430)
 
 **Section sources**
 - [payment-backed-attestations.md:156-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L181)
 - [reputation-model.md:174-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L175-L223)
-- [payments.js:368-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L401-L429)
+- [payments.js:368-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L430)
 
 ## Dependency Analysis
 The oracle depends on chain data and external registries; the contract depends on identity and optional operator bonding.
@@ -318,14 +319,14 @@ REP --> OP["IOperatorSet (optional)"]
 ```
 
 **Diagram sources**
-- [payments.js:28-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L28-L103)
+- [payments.js:28-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L28-L104)
 - [merkle.js:18-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L18-L18)
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
 - [SigvaraReputation.sol:159-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L180-L197)
 
 **Section sources**
-- [payments.js:28-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L28-L103)
+- [payments.js:28-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L28-L104)
 - [merkle.js:18-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L18-L18)
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
@@ -334,22 +335,22 @@ REP --> OP["IOperatorSet (optional)"]
 ## Performance Considerations
 - **Decay arithmetic**: Uses scaled integers to preserve precision with BigInt amounts and avoid float drift.
 - **Event pruning**: Leaves with negligible weight are pruned once per epoch to prevent unbounded state growth.
-- **Scanning cost**: Pulling payment evidence increases RPC load; backoff and chunking mitigate rate limits.
+- **Scanning cost**: Pulling payment evidence increases RPC load; backoff and chunking mitigate rate limits. The scan also spaces its `getLogs` calls (`PAYMENT_SCAN_PACE_MS`, 500 ms by default) and, when it credits nothing, re-runs its filter against a settlement it already holds. A failed canary holds the checkpoint, so the range is scanned again at the next epoch.
 - **Maturity**: Read-time extrapolation avoids reliance on oracle liveness for score accrual.
 ## Troubleshooting Guide
 Common issues and resolutions:
 - **RPC failures**: Treat as transient errors; do not interpret as rejected attestations.
 - **Unconfirmed transactions**: Require configured confirmation depth before acceptance.
-- **Missing asset configuration**: In required mode, missing `PAYMENT_ASSET` stops startup.
+- **Missing asset configuration**: In required mode, a missing `PAYMENT_ASSET`, or a `PAYMENT_MIN_AMOUNT` of 0, stops startup.
 - **Outcome mismatch**: Ensure settledAt is in seconds and outcome uses the three-state code to avoid root mismatches.
 - **Duplicate settlement**: Deduplication key includes transaction, agent, and sender to handle batch transfers.
 
 **Section sources**
 - [payment-backed-attestations.md:105-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L112-L124)
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L271)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [merkle.js:20-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L20-L40)
 - [merkle.js:72-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L72-L76)
 - [0003-evidence-intake.md:156-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L156-L180)
 
 ## Conclusion
-Sigvara’s evidence system ties reputation to verifiable on-chain payments, external trust, and community governance. Payment verification anchors attestations to real economic activity, anti-fraud controls limit manipulation, and the Merkle proof system makes the oracle’s inputs auditable. External trust integration and propagation ensure that reputation reflects broader ecosystem standing while resisting reflexivity and Sybil amplification. Together, these mechanisms make reputation costly to fake, perishable over time, and transparently verifiable.
+Sigvara’s evidence system ties reputation to verifiable on-chain payments, external trust, and community flags. Payment verification anchors attestations to real economic activity, anti-fraud controls limit manipulation, and the Merkle proof system makes the oracle’s inputs auditable. External trust integration and propagation ensure that reputation reflects broader ecosystem standing while resisting reflexivity and Sybil amplification. Together, these mechanisms make reputation costly to fake, perishable over time, and transparently verifiable.

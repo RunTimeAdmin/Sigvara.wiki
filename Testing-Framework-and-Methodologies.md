@@ -39,6 +39,8 @@ Sigvara organizes tests by layer and runtime:
 - TypeScript SDK tests under packages/sdk/test/ using Vitest
 - Oracle service tests under oracle/ using Node’s built-in test runner
 
+As of 22 October 2026 the contract suite has 654 tests (each of the 11 invariants counts once), the oracle suite 751 and the SDK suite 168. Without a fork URL, 647 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
+
 ```mermaid
 graph TB
 subgraph "Solidity Tests"
@@ -75,7 +77,7 @@ ADV --> PKG
 - [package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 
 ## Core Components
-- Foundry configuration defines source/output directories, remappings, optimizer settings, and fuzz profiles. It also configures RPC endpoints for Arc chains used by scripts and tests.
+- Foundry configuration defines source/output directories, remappings, optimizer settings, the EVM version (`cancun`, set explicitly), and fuzz profiles. It also configures RPC endpoints for Arc chains used by scripts and tests.
 - End-to-end Solidity tests cover the full agent lifecycle: registration, staking, reputation proposal/finalization, slashing, unbonding, and terminal slash outcomes.
 - Fuzz and invariant tests drive a handler contract that exercises all reachable transitions and asserts global properties like token conservation and collateralization.
 - TypeScript SDK integration tests run against a live EVM deployment when environment variables are present; otherwise they skip automatically.
@@ -122,9 +124,10 @@ Node-->>Node : Validate caps, decay, community impact
 
 ### Foundry Smart Contract Testing Infrastructure
 - Configuration and profiles:
-  - Default profile sets source, output, libraries, remappings, optimizer, solc version, and fuzz runs.
-  - CI profile increases fuzz runs for stricter coverage.
+  - Default profile sets source, output, libraries, remappings, optimizer, solc version, EVM version, and fuzz runs (1,000).
+  - CI profile increases fuzz runs to 5,000 for stricter coverage.
   - RPC endpoints for Arc testnet/mainnet are defined for script/test usage.
+  - Two suites fork Arc testnet. `SlashDrillFork.t.sol` forks it on every run, so it needs the `arc_testnet` endpoint to answer. `SplitAuthorityFork.t.sol` skips its seven tests unless `--fork-url https://rpc.testnet.arc.io` is passed.
 - End-to-end tests:
   - Deploy mock ERC20 token and proxy-backed implementations for Identity, Reputation, and Staking.
   - Wire roles between contracts and fund operators.
@@ -133,7 +136,8 @@ Node-->>Node : Validate caps, decay, community impact
   - Enforce terminal slash semantics: slashed agents cannot be reactivated or rescored.
 - Fuzz and invariants:
   - A handler contract exposes every externally reachable transition with bounded random inputs.
-  - The fuzzer targets the handler and asserts invariants such as custody matching obligations, token conservation, slashed agents fully zeroed, burn address monotonicity, disputed agents staying bonded, and active agents being collateralized.
+  - The fuzzer targets the handler and asserts invariants such as custody matching obligations, token conservation, slashed agents fully zeroed, burn address monotonicity, disputed agents staying bonded, and active agents being collateralized. The handler rules on disputes as the admin and also drives `expireSlash`, so the lapse path is reachable.
+  - `OracleBondInvariantTest` is a second campaign over the operator bond registry. Its five invariants say that signer mappings stay symmetric, a signer is never also an operator, standing comes only through a bonded Active operator, nobody is left signing for nobody, and the active count and custody still add up. Together the two campaigns hold the 11 invariants.
 
 ```mermaid
 flowchart TD
@@ -166,13 +170,14 @@ Reinstated --> End
 #### Helper Utilities and Fixtures
 - RegistrationHelper abstracts signing and registration so tests can create agents without repeating signature ceremony code.
 - It computes the registration digest, signs it with the agent key, and submits the registration call on behalf of the operator.
+- `StackFixture` (`test/helpers/StackFixture.sol`) deploys the three registries behind proxies wired the way the deploy scripts wire them, a funded operator, and a `SigvaraReader` pointed at them. `SigvaraReader.t.sol`, `GatedMarketplace.t.sol`, `InflowGuard.t.sol`, `OperatorCustody.t.sol` and `SmartWalletAgent.t.sol` use it instead of each carrying its own copy of that setup.
 
 ```mermaid
 sequenceDiagram
 participant Test as "Test Contract"
 participant Helper as "RegistrationHelper"
 participant Identity as "SigvaraIdentity"
-Test->>Helper : registerSigned(operator, agentPk, pubKey)
+Test->>Helper : registerSigned(identity, operator, agentPk, pubKey)
 Helper->>Helper : signRegistration(...)
 Helper->>Identity : registerAgent(agentAddress, pubKey, sig)
 Identity-->>Helper : didHash
@@ -187,6 +192,7 @@ Helper-->>Test : didHash
 
 ### TypeScript SDK Testing Strategy with Vitest
 - Vitest configuration enables globals and node environment for tests.
+- The unit suites need no chain: the verifier's and the gate's contract reads are stubbed, and `ethers.Contract` is replaced by a fake for `registerAgent` and `depositStake`. The 8 integration tests are the only ones that need a live deployment.
 - Integration tests:
   - Require environment variables for RPC URL, addresses, and operator private key.
   - Skip automatically when required env vars are missing, preventing CI blockage.
@@ -217,7 +223,7 @@ SDK-->>VT : boolean
 - [integration.test.ts:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L123)
 
 ### Oracle Service Testing Approach
-- Node test runner is configured via package.json scripts.
+- Node test runner is configured via package.json scripts (`npm test` runs `node --test`).
 - Adversarial tests:
   - Feed attacker-crafted payment sets into the real scoring pipeline without stubs.
   - Validate per-payer caps, wash ring ceilings, sybil bootstrap resistance, tenure decay, abandonment decay, failure reporting bounds, and flagging damage limits.
@@ -235,10 +241,10 @@ Checks --> |No| Fail["Fail regression"]
 **Diagram sources**
 - [package.json:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L6-L9)
 - [adversarial.test.js:59-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L59-L79)
-- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L149)
-- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L156-L193)
-- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L199-L218)
-- [adversarial.test.js:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L224-L254)
+- [adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
+- [adversarial.test.js:156-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L157-L194)
+- [adversarial.test.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L200-L219)
+- [adversarial.test.js:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L225-L255)
 
 **Section sources**
 - [package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
@@ -336,7 +342,7 @@ Sigvara’s testing framework combines rigorous Foundry-based Solidity tests (un
 - [StakingInvariant.t.sol:216-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L225-L268)
 - [StakingInvariant.t.sol:262-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L363)
 - [integration.test.ts:48-122](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L48-L122)
-- [adversarial.test.js:96-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L254)
+- [adversarial.test.js:96-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L255)
 
 ### Test Organization and Naming Conventions
 - Solidity:

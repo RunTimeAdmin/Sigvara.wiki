@@ -34,6 +34,8 @@ The SDK lives under packages/sdk with a focused set of source modules and corres
 - Source modules include agent identity, challenge generation/signing/verification, DID helpers, and a verifier that interacts with on-chain contracts.
 - Tests are organized by feature: agent behavior, challenge protocol, verifier pre-chain guards, DID utilities, and an integration suite that runs against a live EVM when environment variables are provided.
 
+The suite is 168 tests in 12 files, run with `npx vitest run` in `packages/sdk`. Eight of them are the integration tests, which skip without a live deployment. Beside the five files in the diagram below, [`gate.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts) covers the gate, [`verifier-reads.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier-reads.test.ts) the verifier's reads and `verifySignature` against a registered key, [`rpc-timeout.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/rpc-timeout.test.ts) the read timeout, [`register-agent.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/register-agent.test.ts), [`stake.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/stake.test.ts) and [`registration-signature.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/registration-signature.test.ts) the registration and bonding helpers, and [`keys.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts) the base58, hex and key conversions.
+
 ```mermaid
 graph TB
 subgraph "SDK Package"
@@ -41,6 +43,7 @@ A["src/index.ts"]
 B["src/agent.ts"]
 C["src/challenge.ts"]
 D["src/verifier.ts"]
+E["src/did.ts"]
 T1["test/agent.test.ts"]
 T2["test/challenge.test.ts"]
 T3["test/verifier.test.ts"]
@@ -55,7 +58,7 @@ T1 --> C
 T2 --> C
 T3 --> D
 T4 --> A
-T5 --> D
+T5 --> E
 ```
 
 **Diagram sources**
@@ -128,6 +131,8 @@ Verifier-->>Test : boolean
 - Challenge issuance: Ensures peer DID inclusion and unique nonces per issued challenge.
 - A2A sign/verify flow: Demonstrates full round-trip where one agent issues a challenge to another, the target signs it, and the signature verifies against the correct public key. Also validates failure paths with wrong keys and freshness checks.
 - Static factory: Confirms deterministic keypair reconstruction, uniqueness across calls, and successful challenge signing from generated agents.
+- `signChallengeFor`: Signs a v2 challenge addressed to the audience it expects, and the signature verifies. It refuses, and signs nothing, for a different audience (a difference of case or a trailing slash counts), a different prover, a v1 challenge, or something that is not a challenge. It accepts the prover DID however the address is cased (unreleased).
+- Secret key: A test checks that the key is not in the agent's JSON, its console output or its enumerable properties, and that signing still works through the private field (unreleased).
 
 Mocking strategy:
 - Uses tweetnacl directly within tests to construct deterministic or random keypairs for predictable outcomes.
@@ -163,6 +168,7 @@ Testing highlights:
 - Valid signature verification and rejection with wrong keys or tampered payloads.
 - Audience binding scenarios, including DID audiences and colon-bearing URLs.
 - Backward compatibility with v1 payloads and safe handling of unparseable inputs.
+- A timestamp more than 60 seconds ahead of the clock is not fresh, and one within that allowance is (unreleased).
 
 ```mermaid
 flowchart TD
@@ -191,6 +197,8 @@ Testing highlights:
 - Short-circuit behavior verified by pointing at an unreachable RPC; failures occur before chain access.
 - Width guard boundaries tested with minimal and maximal base58 lengths.
 - Audience binding enforcement when expectedAudience is provided.
+
+`verifier-reads.test.ts` stubs the contract handles on the verifier instead of the RPC layer, because what it tests is which didHash the verifier asks about and how it turns the contracts' answers into SDK types. It also runs `verifySignature` against a registered key: a signature by that key is accepted, and any other key, a different payload, an unregistered agent, a zero key, a different audience and a v1 payload (once an audience is expected) are refused. A non-base58 signature of legal width returns false instead of throwing. A payload dated in the future is refused however well it is signed, and one a little ahead of the clock is accepted (the future-date refusal is unreleased).
 
 ```mermaid
 sequenceDiagram
@@ -231,6 +239,11 @@ Tests cover:
 
 **Section sources**
 - [packages/sdk/test/did.test.ts:1-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/did.test.ts#L1-L61)
+
+### Gate, Registration and Timeout Tests
+- Gate: `gate.test.ts` stubs the verifier's methods, because the gate's logic is the order it asks questions in and the reason it gives when it refuses. It checks that each of the four refusal reasons comes back for the right cause, that an inactive agent is refused on standing and not on score, that a bad proof reads neither the status nor the score, that a failed proof does not burn the nonce, that the nonce and the expiry come from the signed payload and not the wrapper, that two concurrent admits of one nonce succeed once, that a store's atomic `consume()` is preferred, and how pruning behaves. It also checks that the status and the score are requested together, and that a `threshold` or `ttlSeconds` that is not a usable number throws at construction (both unreleased).
+- Registration and bonding: `register-agent.test.ts` and `stake.test.ts` replace `ethers.Contract` with a fake that records calls. `registerAgent` signs the contract's digest once as raw bytes, or passes a ready signature straight through, and finds the `AgentRegistered` log among others. `depositStake` approves only when the allowance is short and rejects a zero amount before touching the chain. `registration-signature.test.ts` shows that a signature made over the raw digest recovers to the agent address and a double-prefixed one does not.
+- Timeouts: `rpc-timeout.test.ts` reads the timeout back from the provider (30 seconds by default, the caller's `timeoutMs` on a verifier and through a gate, a positive number required) and checks that a read is abandoned against a local HTTP server that accepts the request and never answers (unreleased).
 
 ### Integration Test Patterns
 - Environment gating: Tests skip automatically unless all required environment variables are set.
@@ -302,7 +315,7 @@ T_Integration["test/integration.test.ts"] --> Index
 Common issues and resolutions:
 - Malformed challenge payload: Ensure payloads start with the correct version header and contain required fields. Tests assert strict prefix validation and field parsing.
 - Wrong audience binding: When expectedAudience is provided, only v2 payloads with matching audience pass. For agent-to-agent auth, use the issuer’s DID as the audience.
-- Expired challenges: Verify timestamps and TTL settings. Unparseable payloads are treated as expired to fail safely.
+- Expired challenges: Verify timestamps and TTL settings. Unparseable payloads are treated as expired to fail safely, and so is a payload dated more than 60 seconds ahead of the clock (unreleased).
 - Signature width errors: Base58-encoded signatures must be between 64 and 88 characters. Out-of-range values are rejected before chain access.
 - Network connectivity: Integration tests require valid environment variables; otherwise, they are skipped. Ensure RPC URL, addresses, and operator private key are set correctly.
 

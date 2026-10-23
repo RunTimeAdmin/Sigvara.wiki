@@ -124,14 +124,14 @@ Index->>Chain : getRegisteredAgents()
 Index->>Index : runPaymentScan(agents)
 Index->>Chain : mapChunked(agent reads)
 Index->>Policy : decideAction(...) or decideCheckerAction(...)
-alt Primary propose path
-Index->>Contract : proposeIfEmpty(...)
+alt Propose path
+Index->>Scoring : computeScore({now=chainNow})
+Index->>Contract : proposeReputation(...), or proposeIfEmpty(...) in checker mode
 Contract-->>Index : tx result
 else Finalize path
-Index->>Contract : finalizeScore(...)
+Index->>Contract : finalizeReputation(didHash)
 Contract-->>Index : tx result
 end
-Index->>Scoring : computeScore({now=chainNow})
 Index->>Store : persistState()
 ```
 
@@ -148,6 +148,7 @@ The epoch pipeline enforces safe timing, idempotent behavior, and bounded RPC pr
 
 - Interval validation prevents misconfiguration from running epochs continuously.
 - A global guard prevents overlapping epoch runs.
+- Before anything is read for scoring or signed, the epoch checks which chain the RPC serves (against `EXPECTED_CHAIN_ID` when set, and against the chain the state file was saved on), warns about transactions from the oracle wallet still pending from an earlier epoch, and compares the chain's latest block time with the host clock. A gap past `MAX_CLOCK_SKEW_SECONDS` (600 by default) means one of the two is wrong, and no epoch runs. A failed check aborts that epoch, which is counted, and the next tick tries again.
 - Payment scanning runs before scoring so the epoch reflects chain state rather than per-operator HTTP delivery.
 - Phase one performs concurrent reads in fixed-size chunks to avoid RPC bursts.
 - Phase two applies sequential write guards while batching guard reads.
@@ -160,7 +161,8 @@ flowchart TD
 Start(["Epoch start"]) --> ValidateInterval["Validate EPOCH_HOURS"]
 ValidateInterval --> GuardOverlap{"Already running?"}
 GuardOverlap --> |Yes| Skip["Skip trigger"]
-GuardOverlap --> |No| ScanPayments["runPaymentScan(agents)"]
+GuardOverlap --> |No| PreFlight["Check chain id and clock skew"]
+PreFlight --> ScanPayments["runPaymentScan(agents)"]
 ScanPayments --> ReadAgents["mapChunked(agentInfo, pendingScore, covered)"]
 ReadAgents --> FilterAgents["Filter slashed/uncovered/errors"]
 FilterAgents --> GuardBatch["Guard chunk: fresh info + bonded"]
@@ -187,7 +189,7 @@ Determinism is central to multi-operator agreement:
 - Time source: scoring uses chain timestamp converted to milliseconds, not `Date.now()`.
 - Pure scoring: all six factors are pure functions over inputs.
 - Evidence roots: payment events are committed via Merkle roots; divergences record each side’s evidence root.
-- Payer standing cache: cleared each epoch to avoid stale cross-agent trust.
+- Payer standing cache: cleared each epoch to avoid stale cross-agent trust. A throttled or dropped read of a payer's standing is retried; one that still fails skips the agent for that epoch instead of reading as no standing, which would lower the proposal and make an honest checker record a divergence.
 - Checker audit reconstruction: when auditing a pending proposal, the checker recomputes at the proposal’s recorded time so comparisons reflect what the primary should have computed.
 
 ```mermaid
@@ -237,6 +239,7 @@ GuardBatch --> SequentialWrites["Sequential propose/finalize per agent"]
 ### Multi-Operator Architecture: Primary and Checker
 - Primary operator proposes new scores and finalizes after the challenge window.
 - Checker operator audits pending proposals independently and only proposes into empty slots or finalizes agreed scores.
+- On main, a pending proposal whose proposer has lost its authority cannot be finalized. The primary replaces it with a fresh proposal, and a checker treats it as an empty slot once a dry run of `proposeIfEmpty` shows the contract would accept it (counted as `proposalsStranded`).
 - Divergence detection compares totals and per-factor deltas against a configured tolerance.
 - Divergences are persisted with evidence roots and diagnostic metadata.
 - The watcher monitors checker divergence records and alerts before challenge windows close.
@@ -244,11 +247,12 @@ GuardBatch --> SequentialWrites["Sequential propose/finalize per agent"]
 ```mermaid
 classDiagram
 class Primary {
-+proposeIfEmpty()
++proposeReputation()
 +finalizeScore()
 +decideAction(pending, window, now)
 }
 class Checker {
++proposeIfEmpty()
 +comparePendingProposal()
 +decideCheckerAction(pending, own, window, now, tolerance)
 +recordDivergence()
@@ -309,8 +313,9 @@ FinalizeOrSkip --> |No| Skip["skip"]
 ### State Management and Checkpointing
 - Attestations, flags, links, cooldowns, payment events, used-payment transaction keys, divergences, and scan checkpoints are persisted.
 - Flags are stored as timestamps and decayed using the same curve as payments.
-- Payment events are immutable arrays; credit adds a new array to support revision-based cache invalidation.
-- Atomic file writes use temp file, fsync, and rename to prevent partial state.
+- Payment events and the arrays that hold them are frozen. A credit, a later outcome or a prune replaces the array, which supports revision-based cache invalidation and lets `merkle.js` cache leaves and roots by identity.
+- Atomic file writes use temp file, fsync, and rename to prevent partial state. The file is written in pieces of about 1 MB rather than as one string, and the file it replaces is kept as `<state>.bak`.
+- A state file that cannot be read falls back to the `.bak` (reported as `stateSource: backup` on `/health`), and if neither is usable the process stops instead of starting empty. The file records its chain id and a schema version, and one from another chain or from a newer build is refused.
 - Scan checkpoints ensure restarts resume without replaying entire chains.
 
 ```mermaid
@@ -361,6 +366,7 @@ Watcher["watcher.js"] --> Webhook["Webhook alerts"]
 - Payer score lookups are deduplicated and awaited concurrently.
 - Evidence response cache is byte-bounded LRU with revision invalidation.
 - Payment event arrays are frozen to preserve revision identity.
+- Merkle leaves are built by hand rather than through the ABI coder and cached against each frozen event, and roots against each frozen array, so an agent whose evidence has not changed reuses its root (5,000 events took 1,450 ms before and 480 ms with the hand-built encoding, and a cache hit is a lookup).
 - Flag and payment event pruning removes low-weight history safely.
 
 ```mermaid
@@ -390,7 +396,7 @@ ServeOnly --> Return
 
 ### Error Handling
 - Epoch failures are caught and logged without killing the process; the next tick retries.
-- Payment scan failures do not abort scoring; checkpointing ensures resumption.
+- Payment scan failures do not abort scoring; checkpointing ensures resumption. A scan whose canary fails does not advance its checkpoint, so the range is scanned again at the next epoch.
 - Proposal and finalization errors distinguish rate limiting, slot taken, and real failures.
 - State persistence failures are exposed through health and last-persist tracking.
 - Watcher webhook delivery failures are logged without stopping the polling loop.
@@ -406,19 +412,20 @@ ServeOnly --> Return
 ### API Endpoints Summary
 The following endpoints are referenced by the codebase. Exact route definitions live in the HTTP layer; this section summarizes behavior derived from the implementation.
 
-- `/attest` — Accepts attestation payloads; enforces cooldown, payment verification, and stores outcomes.
-- `/flag` — Raises flags against agents; supports resolve and decay.
+- `/attest` — Accepts attestation payloads; enforces cooldown and payment verification. A verified payment is credited for any caller sending `success: true`, but an outcome is stored only for a caller holding an oracle token, and anything other than `success: true` needs one.
+- `/flag` — Raises flags against agents (token required); `/flag/resolve` clears them, and flags decay on a half-life.
 - `/evidence/:didHash` — Returns Merkle evidence and proofs for an agent; served from response cache when revision matches.
 - `/jobs` — Reads ERC-8183 job logs and returns assembled job evidence when configured.
-- `/health` — Reports configuration readiness, state writability, and basic service status.
+- `/health` — Reports configuration readiness, state writability, and basic service status. It answers 503 when the state path is not writable, when the last state save failed, or when two epoch intervals pass with no successful epoch (counted from process start until the first one succeeds).
 - `/metrics` — Exposes Prometheus-style counters and gauges.
 - `/divergence` — Returns recent divergences recorded by checker mode.
 - `/score/:didHash` — Retrieves computed score information; may proxy upstream reads and report RPC errors.
-- Administrative endpoints — Protected by admin tokens and credential policies; used for state inspection, pruning, and operational controls.
+- Token-gated endpoints: `POST /epoch`, `/flag`, `/flag/resolve` and `/link`, plus `/attest` for outcomes. Each credential is a named bearer token: `ORACLE_ADMIN_TOKEN`, which is never restricted, or an `ORACLE_TOKEN_<NAME>`, which `ORACLE_SCOPES_<NAME>` can limit to the scopes `attest`, `flag`, `link` and `epoch`.
 
 Operational notes:
-- Unauthenticated endpoints are rate-limited where applicable.
-- Admin endpoints require credentials parsed at startup.
+- Reads and writes are limited to 60 requests per caller per minute, in a separate bucket for each kind of route, and writes are metered before they are authorised.
+- A request target that is not already a canonical path gets `400 bad request target`, and a handler that throws costs one request rather than the process.
+- Credentials are parsed at startup, and a non-loopback bind with none configured refuses to start.
 - Health and metrics are essential for monitoring liveness, state persistence, and performance.
 
 **Section sources**
@@ -481,7 +488,7 @@ Watcher["watcher.js"] --> Index
 ## Troubleshooting Guide
 Common operational issues and diagnostics:
 
-- Epoch never advances: check `EPOCH_HOURS`, RPC connectivity, and `epochsStarted` vs `epochsFailed`.
+- Epoch never advances: check `EPOCH_HOURS`, RPC connectivity, and `epochsStarted` vs `epochsFailed`. An epoch aborts, and is counted as failed, when the RPC serves a different chain from `EXPECTED_CHAIN_ID` or from the state file's, or when the chain clock and the host clock differ by more than `MAX_CLOCK_SKEW_SECONDS`.
 - Payments not reflected: verify payment scan configuration, asset setting, and `paymentScanCanaryFailures`; inspect `paymentsPulled`.
 - Divergences reported: review per-factor deltas, evidence roots, and `compareWith` URL; confirm both operators have the same payment evidence.
 - State not persisting: check `isStatePathWritable`, disk space, and `lastPersist.ok`; inspect `getStatePath`.

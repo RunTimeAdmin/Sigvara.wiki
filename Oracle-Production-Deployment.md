@@ -3,6 +3,8 @@
 <cite>
 **Referenced Files in This Document**
 - [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
+- [.env.mainnet.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.example)
 - [Dockerfile](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile)
 - [Caddyfile.oracle.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example)
 - [nginx-checker.conf.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/nginx-checker.conf.example)
@@ -121,19 +123,28 @@ Operational notes:
 - Mount a persistent volume at /data to avoid losing state.
 - Keep admin endpoints off the public internet; use loopback access or a secure management plane.
 
+Mainnet:
+- `docker-compose.mainnet.yml` is the Arc mainnet arrangement. The primary, the checker and the watcher are three profiles of one file; `COMPOSE_PROFILES` in a host's `.env` picks one, and the three belong on three separate hosts.
+- It builds from `SIGVARA_REF`, a full 40-character commit hash. A deploy is a change to that line followed by `docker compose up -d`; a restart reruns the same image and fetches nothing.
+- The signing key is a file secret, read through `ORACLE_PRIVATE_KEY_FILE`, so it is not in the container's environment.
+- Each container runs as the unprivileged `node` user on a read-only root filesystem with every capability dropped and a 768 MB memory limit. The only writable places are `/data` and `/tmp`. Only the primary joins the edge network it shares with the reverse proxy.
+
 **Section sources**
 - [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
 
 ### Container Image Build
-- Base image: Node 20 Alpine.
-- Deterministic dependency installation using package-lock.json.
-- Source copied wholesale; .dockerignore excludes secrets and local state.
+- Base image: Node 24 Alpine, pinned by digest (the VPS compose files, which clone `main` at container start, still run `node:20-alpine`).
+- Deterministic dependency installation using package-lock.json (`npm ci --omit=dev --ignore-scripts`).
+- Source copied wholesale; .dockerignore excludes secrets, local state, tests and probe scripts.
 - Build-time static check validates that all local requires resolve, preventing runtime MODULE_NOT_FOUND errors.
+- The commit the image was built from is passed as `SIGVARA_COMMIT`, which `/health` reports. When it is given, the build stops unless it is a full 40-character hash.
+- The process runs as the unprivileged `node` user, `/data` is created owned by that user, and a `HEALTHCHECK` probes `/health`.
 - Entrypoint runs index.js.
 
 Best practices:
 - Pin base image versions and lockfiles.
-- Run the image with minimal privileges and read-only root filesystem where possible.
+- Run the image with minimal privileges and read-only root filesystem where possible (the mainnet compose file does).
 - Use multi-stage builds if you need to separate build tools from runtime.
 
 **Section sources**
@@ -144,7 +155,7 @@ Public read surface:
 - Only explicitly listed paths are proxied: /health, /score/*, /evidence/*, /badge/*.
 - POST /attest is proxied with CORS headers and no-store cache policy.
 - Read endpoints set short Cache-Control to absorb bursts without serving stale data.
-- X-Forwarded-For is preserved so per-client rate limiting works behind the proxy.
+- X-Forwarded-For is preserved so per-client rate limiting works behind the proxy. The oracle believes the header only from loopback or from a peer listed in `TRUSTED_PROXIES`. Caddy reaches the oracle from a Docker bridge address, so set `TRUSTED_PROXIES` to the proxy network (for example `172.16.0.0/12`); without it every visitor shares one rate-limit bucket.
 - Security headers include HSTS, nosniff, referrer policy, and Server header removal.
 
 Important behaviors:
@@ -176,7 +187,7 @@ Deployment steps:
 ### Environment Variables and Configuration
 Required variables:
 - RPC_URL: Primary blockchain RPC endpoint
-- ORACLE_PRIVATE_KEY: Oracle wallet private key
+- ORACLE_PRIVATE_KEY: Oracle wallet private key, or ORACLE_PRIVATE_KEY_FILE, the path of a file that holds it (set one, not both; a file secret keeps the key out of the container's environment)
 - IDENTITY_ADDRESS: Identity contract address
 - REPUTATION_ADDRESS: Reputation contract address
 
@@ -187,6 +198,11 @@ Optional variables:
 - LOG_CHUNK_SIZE: Batch size for log processing
 - ORACLE_ADMIN_TOKEN: Admin token for protected endpoints
 - ORACLE_TOKEN_<NAME>: Additional named tokens
+- ORACLE_SCOPES_<NAME>: Restricts that token to some of attest, flag, link and epoch
+- EXPECTED_CHAIN_ID: The chain this oracle is for (5042 on Arc mainnet, 5042002 on the testnet). With it set, nothing is read for scoring or signed while the RPC reports another chain, and a state file saved on another chain is refused
+- TRUSTED_PROXIES: Addresses or CIDR ranges whose X-Forwarded-For is believed, besides loopback
+- TX_WAIT_SECONDS, MAX_FEE_GWEI, MAX_TX_COST: How long a transaction is waited for before one replacement, and the fee and total-cost ceilings the oracle will sign under
+- MAX_CLOCK_SKEW_SECONDS: How far the chain's clock may be from the host's before an epoch is not run
 - FEE_REGISTRY_ADDRESS: Optional fee gating registry
 - EXTERNAL_RPC, EXTERNAL_IDENTITY_ADDRESS, EXTERNAL_REPUTATION_ADDRESS: ERC-8004 feed configuration
 - ORACLE_MODE=checker: Enable checker mode
@@ -200,24 +216,29 @@ Optional variables:
 Startup validation:
 - Missing required variables cause immediate failure.
 - Invalid epoch intervals or tolerance values abort startup.
+- Any numeric setting that is set and is not a plain number in range aborts startup, with every offending setting named. A blank value means unset and takes the default.
+- An `ORACLE_MODE` other than `primary` or `checker`, or both forms of the signing key, abort startup, as does a non-loopback bind with no write credential.
 - Checker mode rejects fee gating configuration to prevent double-charging.
 
 **Section sources**
 - [index.js:40-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L130)
 - [index.js:74-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L132-L167)
 - [store.js:20-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L22-L46)
+- [config.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/config.js)
+- [secrets.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/secrets.js)
 
 ### Health Check and Metrics
 Health endpoint:
-- Returns 200 when the state path is writable, last persistence succeeded, and the last successful epoch is within two epochs’ duration.
-- Reports uptime, epoch timing, store writability, last persist status, attest cooldown, current epoch status, commit info, external feed status and chain id, payment scan status, and jobs feed status.
+- Returns 200 when the state path is writable, last persistence succeeded, and the last successful epoch is within two epochs’ duration. Before the first success the two epochs are counted from process start, so a primary that has never completed an epoch reports 503 once it has been up that long.
+- Reports uptime, epoch timing, store writability, last persist status, where the state was loaded from (`stateSource`), attest cooldown, current epoch status, commit info, the chain the RPC was last seen on beside the configured one (`chainId`, `expectedChainId`), external feed status and chain id, payment scan status, and jobs feed status.
 
 Metrics endpoint:
-- Exposes Prometheus-compatible text metrics including request counts, epoch counters, rate-limit hits, and cache statistics.
+- Exposes Prometheus-compatible text metrics including request counts, epoch counters, rate-limit hits, refused or unconfirmed transactions, epoch-fee charges, and cache statistics.
 
 Operational guidance:
 - Monitor timeSinceLastEpochMs against EPOCH_HOURS to detect stalled epochs.
 - Alert on storeWritable=false or statePersisted=false.
+- Treat a `stateSource` other than `file` after a restart as a state that was recovered from the `.bak` or started empty.
 - Track externalFeed status and externalChainId to detect misconfiguration.
 
 **Section sources**
@@ -228,17 +249,20 @@ State contents:
 - Attestations, flags, links, attestation cooldowns, payment events, used payment transactions, divergence records, scan checkpoints, and timestamps.
 
 Persistence model:
-- Atomic writes via temp file + rename + fsync to avoid partial corruption.
+- Atomic writes via temp file + rename + fsync to avoid partial corruption. The file is written in pieces of about 1 MB, so a save does not need several copies of it in memory, and the file it replaces is kept as `<state>.bak` (a hard link, so it costs no copy).
+- The file records a `schemaVersion` and the `chainId` it belongs to.
 - Periodic pruning of expired flags, payment events, and divergences to bound growth.
 - Writability probe integrated into /health.
 
 Backup recommendations:
 - Snapshot the named volume or the underlying directory containing oracle-state.json regularly.
+- Copy the state file off the host on a schedule. The `.bak` is always one save behind and sits on the same disk.
 - Include both the state file and any related logs in your backup strategy.
 - Test restore procedures periodically to ensure recoverability.
 
 Disaster recovery:
 - Restore the state file to the same path and restart the service.
+- On start, a state file that exists but cannot be read falls back to the `.bak` (the bad file is kept as `<state>.corrupt-<time>` and `/health` reports `stateSource: "backup"`). The process stops instead if there is no usable backup, if the file was written by a newer version, or if it was saved on a different chain from the one the RPC reports.
 - Verify /health indicates statePersisted=true and storeWritable=true.
 - Re-run a manual epoch if needed to catch up after recovery.
 
@@ -251,7 +275,7 @@ Disaster recovery:
 ### Scaling Considerations and Load Balancing
 Horizontal scaling:
 - Each Oracle instance maintains its own state and proposes independently. For redundancy, run multiple instances behind a load balancer that routes read traffic and uses a single writer or coordinated writers.
-- If multiple writers exist, ensure nonce coordination and avoid duplicate charges; the code guards against double-charging in checker mode but operators must design their deployment carefully.
+- If multiple writers exist, ensure nonce coordination and avoid duplicate charges; the code guards against double-charging in checker mode but operators must design their deployment carefully. Instances that share one wallet share a nonce, and the contract holds one pending score per agent, so a second operator should run as a checker (`ORACLE_MODE=checker`) with its own key, state and RPC provider rather than as a second proposer.
 
 Load balancing strategies:
 - Route reads through Caddy/Nginx with rate limiting and caching headers.
@@ -271,8 +295,9 @@ Network considerations:
 - Enforce CORS only for trusted origins.
 - Set security headers (HSTS, nosniff, referrer policy) and remove server identification.
 - Validate and fail fast on missing or malformed configuration at startup.
-- Rate limit high-cost endpoints (/score, /evidence, /attest).
-- Use least-privilege containers and restrict filesystem writes to the state volume.
+- Keep the signing key out of the environment with `ORACLE_PRIVATE_KEY_FILE`, and limit each integration's token to the writes it needs with `ORACLE_SCOPES_<NAME>`.
+- Rate limit high-cost endpoints (/score, /evidence, /attest). A request target that is not a canonical path gets a 400 before routing, so a proxy that matches on a normalised path cannot be used to reach a route it did not allow.
+- Use least-privilege containers and restrict filesystem writes to the state volume (the mainnet compose file runs read-only with every capability dropped).
 
 **Section sources**
 - [Caddyfile.oracle.example:132-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L140-L151)
@@ -285,8 +310,10 @@ Network considerations:
   - proposeErrors, finalizeErrors
   - rateLimitHits spikes
   - paymentScanCanaryFailures
+  - `sigvara_oracle_tx_refused_total` (a fee cap that trips, or a transaction sent and never seen mined) and `sigvara_oracle_fee_charges_total{result="skipped"}` (proposals are being refused)
   - timeSinceLastEpochMs exceeding EPOCH_HOURS * 2
   - storeWritable=false or statePersisted=false
+  - stateSource other than `file` after a restart
 - Integrate with log aggregation for structured logs from Caddy and the Oracle service.
 
 **Section sources**
@@ -324,12 +351,13 @@ Index --> ResponseCache["response-cache.js"]
 ## Performance Considerations
 - Epoch batching: Phase-one reads are chunked to avoid RPC bursts; phase-two writes are sequential due to nonce constraints.
 - RPC batching: Concurrent calls issued in the same tick are batched by the client library.
-- Evidence caching: Large responses are cached to reduce recomputation cost.
+- Evidence caching: Large responses are cached to reduce recomputation cost, and Merkle leaves and per-agent roots are cached for evidence that has not changed.
 - Payment event pruning: Old events are pruned based on decay curves to bound state size.
 - Flag decay: Flags decay faster than payment evidence to reflect their nature.
+- State saves: The state file is streamed in pieces. Measured on Node 20, the peak memory of one save fell from 449 MB to 189 MB with 100,000 payments, and from 700 MB to 280 MB with 200,000. The mainnet compose file limits a container to 768 MB, so size memory for the peak of a save, not the size of the file.
 
 Tuning guidelines:
-- Adjust PHASE_ONE_CHUNK and GUARD_CHUNK based on RPC provider limits and agent count.
+- The epoch reads agents 32 at a time and its pre-write guard reads 32 at a time; both are constants in `runEpochInner`, so changing them means editing the code. The settings are `EPOCH_HOURS`, `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_CHUNK`, `PAYMENT_SCAN_PACE_MS` and `PAYMENT_SCAN_CONFIRMATIONS`.
 - Tune EPOCH_HOURS to balance freshness and RPC costs.
 - Configure JOBS_MAX_SPAN to cap job registry scans.
 - Monitor RPC throttling and adjust pacing or provider tier accordingly.
@@ -343,9 +371,9 @@ Tuning guidelines:
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Missing required environment variables: The process exits immediately with an error message.
-- Stalled epochs: Check /health timeSinceLastEpochMs and metrics epochsFailed; verify RPC connectivity and fee gating configuration.
+- Stalled epochs: Check /health timeSinceLastEpochMs and metrics epochsFailed; verify RPC connectivity and fee gating configuration. An epoch does not run while the RPC reports a chain other than `EXPECTED_CHAIN_ID`, or a clock more than `MAX_CLOCK_SKEW_SECONDS` from the host's; the log says which.
 - State persistence failures: Inspect storeWritable and statePersistError in /health; ensure the volume is mounted and has sufficient space.
-- Rate limiting: High rateLimitHits indicate excessive requests; adjust client behavior or increase limits cautiously.
+- Rate limiting: High rateLimitHits indicate excessive requests; adjust client behavior; the oracle's limit is a constant in `http-helpers.js` (60 requests per caller per minute in each route's bucket), not a setting. If every visitor behind a proxy is limited at once, `TRUSTED_PROXIES` is missing.
 - Checker divergence: Review /divergence endpoints and compare evidence roots to identify discrepancies.
 
 Recovery steps:
@@ -366,8 +394,10 @@ Deploying the Oracle service in production requires careful attention to contain
 ### Example Environment File Keys
 - RPC_URL
 - ORACLE_PRIVATE_KEY
+- ORACLE_PRIVATE_KEY_FILE
 - IDENTITY_ADDRESS
 - REPUTATION_ADDRESS
+- EXPECTED_CHAIN_ID
 - EPOCH_HOURS
 - HOST
 - PORT
@@ -375,6 +405,12 @@ Deploying the Oracle service in production requires careful attention to contain
 - LOG_CHUNK_SIZE
 - ORACLE_ADMIN_TOKEN
 - ORACLE_TOKEN_<NAME>
+- ORACLE_SCOPES_<NAME>
+- TRUSTED_PROXIES
+- TX_WAIT_SECONDS
+- MAX_FEE_GWEI
+- MAX_TX_COST
+- MAX_CLOCK_SKEW_SECONDS
 - FEE_REGISTRY_ADDRESS
 - EXTERNAL_RPC
 - EXTERNAL_IDENTITY_ADDRESS

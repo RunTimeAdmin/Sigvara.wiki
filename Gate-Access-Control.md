@@ -27,12 +27,14 @@ The gate separates authentication from authorization:
 - Authentication proves that the caller controls the claimed agent identity for this specific request.
 - Authorization checks whether that agent is active and has sufficient matured reputation.
 
-Gates are intended for off-chain services such as web applications, APIs, or tooling that need reputation-based access control without requiring on-chain calls for every decision.
+Gates are intended for off-chain services such as web applications, APIs, or tooling that need reputation-based access control without sending an on-chain transaction for every decision. Each admit does make read calls to the chain: one for the agent's registered key, then the status and the score.
+
+This page describes the gate as it is on main. npm has 1.0.0-alpha.9 as its latest release, and these changes to the gate are not in it (they are listed under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): the constructor refusing a `threshold` or `ttlSeconds` that is not a usable number, the `timeoutMs` option and the 30 second read timeout, the status and the score being read together, and the refusal of a challenge dated in the future. They are marked "unreleased" below.
 
 ## Project Structure
 The gate logic lives in the SDK package under `packages/sdk`. The relevant files are:
 - `packages/sdk/src/gate.ts`: the gate class, nonce store interface, and admission flow.
-- `packages/sdk/test/gate.test.ts`: tests covering admission, refusal reasons, nonce handling, concurrency, and store behavior.
+- `packages/sdk/test/gate.test.ts`: tests covering admission, refusal reasons, nonce handling, concurrency, store behavior, and configuration that would fail open.
 - `docs/reputation-model.md`: background on how reputation scores are computed, matured, and consumed.
 - `packages/sdk/README.md`: integration notes about audience configuration and shared nonce stores.
 
@@ -57,7 +59,7 @@ Verifier --> Chain["On-chain Reputation Data"]
 - `SigvaraGate`: the main authorization component. It issues challenges, verifies signatures, tracks nonces, checks agent activity, reads matured reputation, and returns structured admission results.
 - `NonceStore`: an interface for tracking spent nonces. It supports per-process memory storage by default and can be replaced with a distributed store for multi-instance deployments.
 - `AdmitResult` and `AdmitReason`: typed responses describing whether access was granted and why it was refused.
-- `GateConfig`: configuration for RPC connection, contract addresses, chain ID, reputation threshold, audience binding, challenge TTL, and optional nonce store.
+- `GateConfig`: configuration for RPC connection, contract addresses, chain ID, reputation threshold, audience binding, challenge TTL, optional nonce store, and the read timeout `timeoutMs` (unreleased).
 
 Key responsibilities:
 - Issue a signed challenge containing a nonce, timestamp, audience, and DID.
@@ -66,6 +68,7 @@ Key responsibilities:
 - Check whether the agent is active.
 - Compare the matured score against the configured threshold.
 - Return a clear reason for every refusal.
+- Refuse to be built with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` that is not a positive number (unreleased).
 
 **Section sources**
 - [gate.ts:44-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L44-L72)
@@ -97,6 +100,7 @@ Store-->>Gate : "allowed or already spent"
 alt "Already spent"
 Gate-->>App : "{ok : false, reason : 'replayed'}"
 else "Allowed"
+Note over Gate,Verifier : isActive and getTotalScore are sent together
 Gate->>Verifier : "isActive(did)"
 Verifier-->>Gate : "active or not"
 alt "Not active"
@@ -123,7 +127,7 @@ end
 ## Detailed Component Analysis
 
 ### Gate Evaluation Flow
-The gate evaluates requests in a strict order designed to avoid unnecessary chain reads and to provide actionable refusal reasons.
+The gate evaluates requests in a strict order designed to avoid unnecessary chain reads and to provide actionable refusal reasons. The proof is checked first, the nonce is spent second, and the status and the score are read last, so a caller who cannot prove an identity cannot make the gate read either. Those last two reads do not depend on each other and are sent together, and the answer still names standing before score (unreleased: alpha.9 reads the status, then the score).
 
 ```mermaid
 flowchart TD
@@ -139,7 +143,7 @@ Spent --> |Yes| Replayed["Return 'replayed'"]
 Spent --> |No| Active["Check agent activity"]
 Active --> IsActive{"Agent active?"}
 IsActive --> |No| NotActive["Return 'not_active'"]
-IsActive --> |No| Score["Read matured total score"]
+IsActive --> |Yes| Score["Read matured total score"]
 Score --> Threshold{"Score >= threshold?"}
 Threshold --> |No| BelowThreshold["Return 'below_threshold' with score"]
 Threshold --> |Yes| Admit["Return ok with score"]
@@ -222,7 +226,7 @@ Only `below_threshold` is about reputation. Collapsing all failures into a singl
 - [gate.test.ts:45-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L45-L70)
 
 ### Reputation Thresholds and Maturity
-The gate compares the agent’s matured total score against the configured threshold. It uses the same value the reputation contract uses for threshold checks, avoiding disagreement between off-chain gates and on-chain policies.
+The gate compares the agent’s matured total score against the configured threshold. It uses the same value the reputation contract uses for threshold checks, avoiding disagreement with on-chain policies built on `meetsThreshold`. The gate checks status and score but not the bond, which `SigvaraReader.isTrusted` also checks, so the two can still differ for an Active agent whose bond is below the current minimum.
 
 Key points:
 - The gate reads the matured total score, not the raw sum of factors.
@@ -253,9 +257,9 @@ Matured --> ThresholdCheck["Gate compares matured score to threshold"]
 
 #### Implementing a Custom Gate
 To integrate reputation-based access control:
-1. Create a `SigvaraGate` with your RPC URL, contract addresses, chain ID, threshold, and a stable audience.
+1. Create a `SigvaraGate` with your RPC URL, contract addresses, chain ID, threshold, and a stable audience. The constructor throws if the audience is missing, and (unreleased) if the threshold is not a finite number of 0 or more or `ttlSeconds` is not a positive number. A threshold taken from `Number(process.env.X)` with `X` unset is `NaN`: on alpha.9 that admits every active agent that can prove its key, whatever its score, and on main the constructor throws.
 2. When a user wants to perform a protected action, call `challenge(did)` and return the challenge object to the client.
-3. Have the agent sign `challenge.payload`.
+3. Have the agent sign `challenge.payload`. The agent should use `signChallengeFor(payload, audience)`, which signs only a challenge addressed to the audience it passes (unreleased: alpha.9 has only `signChallenge`, which signs whatever it is handed).
 4. Call `admit(did, challenge, signature)` and inspect the result.
 5. If `ok` is false, handle the specific `reason`.
 
@@ -304,6 +308,8 @@ Use the gate as an authorization middleware:
 - Audience binding prevents relay attacks where one service’s response is reused at another.
 - Using matured score prevents short-lived farms from passing gates before maturity catches up.
 - Threshold selection should account for the reachable ceiling when external trust and propagation are limited.
+- A caller who can form a well-sized signature for a registered agent makes the gate do one identity read, because the key the signature is checked against lives on chain. Nothing else is read until the proof and the nonce pass, so rate-limit callers where the gate is exposed.
+- A challenge dated more than 60 seconds ahead of the gate's clock is refused as not fresh, so a proof over a far-future timestamp cannot stay valid, and its nonce cannot sit in the store until a far-off expiry. Challenges the gate issues itself are dated by its own clock (unreleased).
 
 **Section sources**
 - [gate.ts:14-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L14-L26)
@@ -354,8 +360,9 @@ Gate --> Config["GateConfig"]
 - [gate.ts:126-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L166)
 
 ## Performance Considerations
-- The gate avoids chain reads until after signature verification, reducing unnecessary RPC work.
+- The gate reads neither the status nor the score until the signature and the nonce have passed. Checking the signature costs one identity read, so a caller who can form a well-sized signature for a registered agent still makes the gate do that one read.
 - It reads the matured total score directly rather than fetching the full reputation breakdown, minimizing contract calls.
+- It reads the status and the score together, so an admit costs two round trips and not three, and each read gives up after 30 seconds by default (both unreleased).
 - Nonce pruning runs opportunistically and stops at the first live entry in the default store, keeping admission cost proportional to recent activity rather than total lifetime state.
 - Use a shared nonce store with atomic `consume` in production fleets to avoid race conditions and reduce round trips.
 
@@ -372,6 +379,8 @@ Gate --> Config["GateConfig"]
 - **Unexpected `replayed`**: Ensure the client requests a fresh challenge for each attempt. If using multiple server instances, configure a shared nonce store with atomic `consume`.
 - **Agents stuck at `not_active`**: Investigate bonding, suspension, or slashing status. Do not advise earning points as the fix.
 - **Agents failing at `below_threshold`**: Review the current score and threshold. Consider adjusting the threshold relative to the reachable reputation ceiling.
+- **The constructor throws**: The audience is missing, the `threshold` is not a finite number of 0 or more, or `ttlSeconds` is not a positive number. The last two checks are unreleased.
+- **`admit` waits a long time**: The RPC has gone quiet. A read is abandoned after 30 seconds on main, and `timeoutMs` changes that. On alpha.9 ethers waits five minutes.
 
 ### Debugging Tips
 - Inspect the `reason` field in `AdmitResult`; it tells you exactly which layer failed.
@@ -400,11 +409,12 @@ When deploying in production, prioritize:
 |---|---|---|
 | `rpcUrl` | Ethereum RPC endpoint | Used by the verifier to read on-chain data |
 | `addresses` | Contract addresses | Identity, reputation, and staking addresses |
-| `chainId` | Optional chain identifier | Helps bind signatures to a specific chain |
-| `threshold` | Minimum matured score required | Choose against the reachable ceiling |
+| `chainId` | Optional chain identifier | Passed to the verifier, which uses it only when it builds a DID Document; the gate's own checks do not depend on it, and the DID in a challenge already carries its chain |
+| `threshold` | Minimum matured score required | Choose against the reachable ceiling. Must be a finite number, 0 or more (unreleased check) |
 | `audience` | Stable service identifier | Signed into every challenge to prevent relays |
-| `ttlSeconds` | Challenge validity duration | Default applies if omitted |
+| `ttlSeconds` | Challenge validity duration | Default 300 seconds if omitted. Must be a positive number (unreleased check) |
 | `nonceStore` | Optional custom nonce store | Required for multi-instance safety |
+| `timeoutMs` | How long one chain read may take, in milliseconds | Default 30000 (unreleased; alpha.9 uses ethers' five minutes) |
 
 **Section sources**
 - [gate.ts:110-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L111-L127)

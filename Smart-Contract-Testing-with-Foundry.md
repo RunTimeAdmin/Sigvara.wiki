@@ -36,7 +36,9 @@ The repository uses:
 - Regression suites that pin security fixes and edge cases.
 
 ## Project Structure
-The Solidity test suite lives under `test/`, with shared helpers under `test/helpers/`. The main configuration is in `foundry.toml`, which defines source/output directories, remappings, optimizer settings, fuzz runs, RPC endpoints, and filesystem permissions.
+The Solidity test suite lives under `test/`, with shared helpers under `test/helpers/`. The main configuration is in `foundry.toml`, which defines source/output directories, remappings, optimizer settings, the EVM version (`cancun`), fuzz runs, RPC endpoints, and filesystem permissions.
+
+As of 22 October 2026 the suite has 654 tests across 24 files, and each of the 11 invariants counts once. Without a fork URL, 647 of them run and 7 skip. Beside the files in the diagram below, other suites cover the consumer reads (`SigvaraReader.t.sol`, `GatedMarketplace.t.sol`), the guardian pause (`InflowGuard.t.sol`), timelocked role grants (`TimelockedGrants.t.sol`, `UpgraderRoleAdmin.t.sol`), operator custody (`OperatorCustody.t.sol`), the move of admin and upgrade rights to a timelock and Safe (`SplitAuthority.t.sol`, with `SplitAuthorityFork.t.sol` rehearsing it on a fork of the testnet), the deploy scripts (`DeployScripts.t.sol`), reentrancy guards (`Reentrancy.t.sol`), smart-wallet agents (`SmartWalletAgent.t.sol`), a slash rehearsal against the live testnet deployment (`SlashDrillFork.t.sol`), and the operator bond registry's invariants (`OracleBondInvariant.t.sol`). `SigvaraReader.t.sol`, `GatedMarketplace.t.sol`, `InflowGuard.t.sol`, `OperatorCustody.t.sol` and `SmartWalletAgent.t.sol` share `test/helpers/StackFixture.sol`, which deploys the three registries behind proxies, a funded operator and a `SigvaraReader`. `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`.
 
 ```mermaid
 graph TB
@@ -69,7 +71,7 @@ Test --> EdgeCases["Edge Cases<br/>FeeOnTransfer.t.sol<br/>DisputeFreeze.t.sol<b
 - Mock SVR Token: Minimal ERC-20 used by most tests to represent the bond/stake token.
 - Proxy Setup Pattern: Tests deploy upgradeable implementations behind ERC1967 proxies and wire roles between Identity, Reputation, Staking, and other contracts.
 - Time Control: Tests use `vm.warp` to advance time through challenge windows, unbonding periods, and dispute resolution windows.
-- Role Management: Admin grants roles such as STAKING_CORE_ROLE, ORACLE_ROLE, and SLASHING_COMMITTEE_ROLE during setup.
+- Role Management: Admin grants roles such as STAKING_CORE_ROLE, ORACLE_ROLE, and SLASHING_COMMITTEE_ROLE during setup. That address can do it because `initialize` also gives it UPGRADER_ROLE: on main the staking-core, committee and slasher roles are administered by UPGRADER_ROLE, which the timelock holds on a real deployment (`TimelockedGrants.t.sol` and `UpgraderRoleAdmin.t.sol` pin this).
 
 Key responsibilities:
 - RegistrationHelper abstracts signature creation and registration calls so tests focus on business logic.
@@ -191,6 +193,8 @@ StakingInvariant.t.sol defines a handler that randomly drives staking operations
 - Disputed agents stay bonded: disputed proposals cannot release stake.
 - Active agents are collateralized: active agents must hold at least minimum stake including queued withdrawals.
 
+The handler rules on disputes as the admin, and it also drives `expireSlash`, so a proposal nobody executes or cancels can lapse in the fuzzed state space. `OracleBondInvariant.t.sol` is a second campaign, over the operator bond registry, with five more invariants: signer mappings stay symmetric, a signer is never also an operator, an address has standing only through a bonded Active operator, nobody is left signing for nobody, and the active count and custody still add up. Together the two campaigns hold the 11 invariants.
+
 ```mermaid
 classDiagram
 class StakingHandler {
@@ -203,6 +207,7 @@ class StakingHandler {
 +executeSlash(seed)
 +resolveDispute(seed, uphold)
 +expireDispute(seed)
++expireSlash(seed)
 +cancelSlash(seed)
 +claimProceeds(seed)
 +warp(secondsForward)
@@ -298,7 +303,7 @@ Helpers["test/helpers/RegistrationHelper.sol"] --> Tests
 
 ## Performance Considerations
 - Optimizer enabled with 200 runs in default profile.
-- CI fuzz runs increased to 5000 iterations for stronger coverage.
+- Fuzz runs are 1,000 in the default profile and are increased to 5000 iterations in the CI profile for stronger coverage.
 - Gas-sensitive behavior is validated indirectly through event emissions and accounting constraints (e.g., fee-on-transfer tests).
 - Invariant tests stress complex state transitions to expose hidden inefficiencies or vulnerabilities.
 
@@ -339,10 +344,13 @@ Sigvara’s Foundry test suite provides comprehensive coverage across unit, inte
 ## Appendices
 
 ### Running Tests
+- Fetch the Solidity dependencies first: `sh scripts/fetch-deps.sh` (OpenZeppelin and forge-std, each fetched by commit into `lib/`, which is gitignored; there are no submodules)
 - All contract tests: `forge test`
 - CI fuzz runs: `FOUNDRY_PROFILE=ci forge test`
 - Invariant tests: `forge test --match-contract StakingInvariantTest`
+- Operator bond invariants: `forge test --match-contract OracleBondInvariantTest`
 - E2E integration tests: `forge test --match-contract E2EIntegrationTest -vvv`
+- Fork suites: `forge test --match-contract SlashDrillFork -vv` forks the testnet, and `forge test --match-path test/SplitAuthorityFork.t.sol --fork-url https://rpc.testnet.arc.io -vv` runs the seven tests that are skipped without a fork URL
 
 **Section sources**
 - [README.md:509-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L640)

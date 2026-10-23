@@ -8,6 +8,9 @@
 - [script/SplitAuthority.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol)
 - [script/DeployEpochFees.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol)
 - [script/DeployOracleBond.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol)
+- [script/DeployReader.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployReader.s.sol)
+- [scripts/check-mainnet.sh](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-mainnet.sh)
+- [scripts/record-implementations.mjs](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/record-implementations.mjs)
 - [docs/deploy-testnet.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 - [src/SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
 - [src/SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
@@ -34,7 +37,7 @@ The repository deploys UUPS proxies behind ERC1967 proxy storage slots, wires ro
 ## Project Structure
 The deployment surface consists of:
 - Foundry configuration defining source layout, remappings, optimizer settings, RPC endpoints, and filesystem permissions for deployment artifacts.
-- Core deployment scripts for the registry suite, oracle bond, epoch fees, upgrades, and authority split.
+- Core deployment scripts for the registry suite, oracle bond, epoch fees, the stateless reader, upgrades, and authority split.
 - On-chain contracts implementing Identity, Reputation, and Staking as upgradeable registries.
 - A testnet runbook describing Arc testnet setup, simulation, broadcast, verification, and post-deployment tasks.
 
@@ -88,13 +91,14 @@ DT --> D
 - [docs/deploy-testnet.md:1-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 
 ## Core Components
-- Deploy.s.sol: Deploys SVR token (or reuses an existing one), then deploys UUPS proxies for Identity, Reputation, and Staking; wires roles; logs parameters; writes `deployments/{chainId}.json` only on broadcast.
-- DeployOracleBond.s.sol: Deploys Oracle Bond behind a UUPS proxy, grants SLASHER_ROLE, validates initialization, and appends its address to the existing deployment artifact.
-- DeployEpochFees.s.sol: Deploys Epoch Fees behind a UUPS proxy, grants ORACLE_ROLE, and leaves fee gating disabled until governance sets a non-zero fee.
-- Upgrade.s.sol: Upgrades a single target proxy to a freshly compiled implementation, reads/writes the ERC1967 implementation slot, checks dependencies, and supports optional init calldata.
+- Deploy.s.sol: Deploys SVR token (or reuses an existing one), then deploys UUPS proxies for Identity, Reputation, and Staking; wires roles, and grants the pause guardian its role on all three when `GUARDIAN_ADDRESS` is set; logs parameters; writes `deployments/{chainId}.json` only on broadcast.
+- DeployOracleBond.s.sol: Deploys Oracle Bond behind a UUPS proxy, grants SLASHER_ROLE (and the guardian role, when set), validates initialization, and appends its address to the existing deployment artifact.
+- DeployEpochFees.s.sol: Deploys Epoch Fees behind a UUPS proxy, grants ORACLE_ROLE, sets the epoch length and the operator bond registry, records the address as `epochFees` in the artifact, and leaves fee gating disabled until governance sets a non-zero fee. It refuses to run on Arc mainnet.
+- DeployReader.s.sol: Deploys `SigvaraReader`, the stateless read for contracts that gate on an agent's standing. It has no proxy, no roles and nothing to initialize, and nothing in the protocol reads from it. On `main` only; it has not been deployed anywhere.
+- Upgrade.s.sol: Upgrades a single target proxy to a freshly compiled implementation, reads the ERC1967 implementation slot before and after the upgrade, checks dependencies and that the proxy is the kind the target names, and supports optional init calldata. After the handover it cannot act as the timelock that holds `UPGRADER_ROLE`.
 - SplitAuthority.s.sol: Multi-phase migration moving DEFAULT_ADMIN_ROLE and UPGRADER_ROLE off the deployer onto a Safe and TimelockController, with safety checks and read-only planning.
 
-Key environment variables include DEPLOYER_PRIVATE_KEY, SVR_ADDRESS, ORACLE_ADDRESS, COMMITTEE_ADDRESS, MINIMUM_STAKE, CHALLENGE_PERIOD, SCORE_CHALLENGE_WINDOW, UNBONDING_PERIOD, MATURITY_RATE_PER_DAY, SLASHER_ADDRESS, SLASH_BENEFICIARY, ORACLE_BOND_AMOUNT, ORACLE_UNBONDING, EPOCH_FEE, REWARD_POOL, IDENTITY_ADDRESS, PROXY, INIT_CALLDATA, SAFE, TIMELOCK, TIMELOCK_MIN_DELAY, and CONFIRM.
+Key environment variables include DEPLOYER_PRIVATE_KEY, SVR_ADDRESS, ORACLE_ADDRESS, COMMITTEE_ADDRESS, GUARDIAN_ADDRESS, MINIMUM_STAKE, CHALLENGE_PERIOD, SCORE_CHALLENGE_WINDOW, UNBONDING_PERIOD, MATURITY_RATE_PER_DAY, SLASHER_ADDRESS, SLASH_BENEFICIARY, ORACLE_BOND_AMOUNT, ORACLE_UNBONDING, EPOCH_FEE, EPOCH_LENGTH, OPERATOR_BOND, REWARD_POOL, IDENTITY_ADDRESS, REPUTATION_ADDRESS, STAKING_ADDRESS, SMOKE_AGENT, TARGET, PROXY, INIT_CALLDATA, PHASE, SAFE, TIMELOCK, TIMELOCK_MIN_DELAY, and CONFIRM.
 
 **Section sources**
 - [script/Deploy.s.sol:12-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L211)
@@ -111,10 +115,10 @@ The protocol deploys three core registries behind UUPS proxies:
 
 Additional components:
 - SigvaraOracleBond manages operator performance bonds and slashing proceeds.
-- SigvaraEpochFees enables fee-based coverage gating controlled by governance/oracle roles.
+- SigvaraEpochFees enables fee-based coverage gating controlled by governance/oracle roles. It has never been deployed and is left out of the mainnet launch.
 
 Governance separation:
-- DEFAULT_ADMIN_ROLE and UPGRADER_ROLE are moved from the deployer to a Safe and TimelockController through SplitAuthority phases.
+- DEFAULT_ADMIN_ROLE and UPGRADER_ROLE are moved from the deployer to a Safe and TimelockController through SplitAuthority phases: the Safe ends up with the admin role and the timelock (48 hours by default) with the upgrader role.
 
 ```mermaid
 graph TB
@@ -168,7 +172,7 @@ COM --> |SLASHER_ROLE| P_OB
 ### Testnet vs Mainnet Deployment Procedures
 - Network configuration is defined in foundry.toml with rpc_endpoints for arc_testnet and arc_mainnet. Gas on Arc chains is USDC at the EVM level.
 - The testnet runbook documents chain ID 5042002, funding via faucet.circle.com, simulating before broadcasting, verifying role wiring, committing the deployments artifact, pointing the oracle service, updating frontend constants, and deploying the static site.
-- Mainnet usage mirrors testnet commands but uses arc_mainnet and enforces stricter role separation.
+- Mainnet usage mirrors testnet commands but uses arc_mainnet and enforces stricter rules before anything is sent. `Deploy.s.sol` refuses to run on chain 5042 without `SVR_ADDRESS`, with a bond token that has no code or is not 18 decimals, with the oracle or committee equal to the deployer or to each other, without a `GUARDIAN_ADDRESS` that is none of them, with `MINIMUM_STAKE` at the testnet default or under the published 10,000 SVR, or with periods outside the floors and ceilings the contracts enforce. `DeployOracleBond.s.sol` applies the same kind of checks to its bond amount (not the default, not under 2,500,000 SVR), its unbonding period and its guardian. The variable is named in the error.
 
 ```mermaid
 flowchart TD
@@ -178,9 +182,11 @@ Simulate --> Review{"Review output<br/>and warnings?"}
 Review --> |No| Fix["Fix env or roles"]
 Fix --> Simulate
 Review --> |Yes| Broadcast["Broadcast deploy:<br/>forge script script/Deploy.s.sol --rpc-url arc_testnet --broadcast -vvvv"]
-Broadcast --> Record["Record block number and commit<br/>deployments/{chainId}.json"]
+Broadcast --> Record["Record block number"]
 Record --> Verify["Verify parameters and roles on-chain"]
-Verify --> PointOracle["Point oracle service at deployed proxies"]
+Verify --> CheckProxies["Check each proxy on chain:<br/>record-implementations.mjs"]
+CheckProxies --> CommitArtifact["Commit deployments/{chainId}.json"]
+CommitArtifact --> PointOracle["Point oracle service at deployed proxies"]
 PointOracle --> UpdateFrontend["Update frontend constants and docs"]
 UpdateFrontend --> End(["Done"])
 ```
@@ -196,9 +202,9 @@ UpdateFrontend --> End(["Done"])
 - [script/Deploy.s.sol:17-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L18-L59)
 
 ### Proxy Upgrade Procedures with SplitAuthority
-- Upgrade.s.sol deploys a fresh implementation for a chosen target, calls upgradeToAndCall on the proxy, verifies the ERC1967 implementation slot changed, and optionally executes init calldata atomically.
-- Dependency checks prevent upgrading Reputation or Staking before their required identity functions exist, avoiding live breakage when implementations are out of order.
-- SplitAuthority.s.sol moves DEFAULT_ADMIN_ROLE and UPGRADER_ROLE off the deployer in five phases: plan, deploy-timelock, grant-admin, safe-calldata, renounce. Phase 5 refuses unless all replacements are verified on-chain.
+- Upgrade.s.sol deploys a fresh implementation for a chosen target, calls upgradeToAndCall on the proxy, verifies the ERC1967 implementation slot changed, and optionally executes init calldata atomically. That works only while the broadcasting key holds both roles, as the deployer does before the handover: reinitializers are admin-gated and the timelock is not the admin, so a timelocked upgrade lands with empty data and the Safe calls the reinitializer in a second transaction.
+- Dependency checks prevent upgrading Reputation or Staking before their required identity functions exist, avoiding live breakage when implementations are out of order. A `PROXY` override must also answer a getter only the target kind has, or the run reverts.
+- SplitAuthority.s.sol moves DEFAULT_ADMIN_ROLE and UPGRADER_ROLE off the deployer in five phases: plan, deploy-timelock, grant (`grant-admin` is the old name and still works), safe-calldata, renounce. The grant phase gives admin to the Safe and upgrader to the timelock, and the deployer keeps both through it. Phase 4 has the Safe itself remove the deployer's admin role, which proves the Safe can execute against these contracts. Phase 5 refuses unless all replacements are verified on-chain, including that the Safe is not one the deployer can drive alone (an owner at threshold 1), that the timelock has a delay and the Safe as proposer, and that on every registry `UPGRADER_ROLE` administers itself and the slasher, committee and staking-core roles can be granted only through the timelock.
 
 ```mermaid
 sequenceDiagram
@@ -229,7 +235,7 @@ end
 stateDiagram-v2
 [*] --> Plan
 Plan --> DeployTimelock : "PHASE=deploy-timelock"
-DeployTimelock --> GrantAdmin : "PHASE=grant-admin"
+DeployTimelock --> GrantAdmin : "PHASE=grant"
 GrantAdmin --> SafeCalldata : "Execute from Safe"
 SafeCalldata --> Renounce : "PHASE=renounce CONFIRM=yes-drop-the-deployer"
 Renounce --> [*]
@@ -256,13 +262,14 @@ Renounce --> [*]
 ### Migration Strategies
 - Use Deploy.s.sol for initial registry deployment and role wiring.
 - Use DeployOracleBond.s.sol to add operator bonding; it merges into the existing deployments artifact rather than replacing it.
-- Use DeployEpochFees.s.sol to enable fee gating later; defaults keep gating disabled until governance sets a non-zero fee.
+- Use DeployEpochFees.s.sol to enable fee gating later; defaults keep gating disabled until governance sets a non-zero fee. It is refused on mainnet while the module is left out of the launch.
+- Use DeployReader.s.sol at any time to add the stateless reader; nothing in the protocol depends on it.
 - Use SplitAuthority.s.sol to move admin and upgrader roles off the deployer safely, with phase-gated execution and on-chain verification.
 
 ```mermaid
 flowchart TD
 A["Initial Deploy"] --> B["Deploy Oracle Bond"]
-B --> C["Deploy Epoch Fees"]
+B --> C["Deploy Epoch Fees<br/>(refused on mainnet)"]
 C --> D["Split Authority"]
 D --> E["Governed Upgrades"]
 ```
@@ -291,6 +298,9 @@ D --> E["Governed Upgrades"]
   - Enforce strict role separation; the deployer must not be oracle or committee.
   - Complete SplitAuthority migration before enabling governance-controlled upgrades.
   - Use TimelockController with a meaningful minimum delay; proposers should be the Safe, executors open to allow public execution after delay.
+  - Name a pause guardian that is a different, lighter key from the deployer, the oracle and the committee (and the slasher, on the bond registry).
+  - A Safe with a threshold of one, or one that shares an owner with the committee, defeats the split. `check_safes` in `scripts/check-mainnet.sh` fails on both, and the `renounce` phase refuses a Safe the deployer can drive alone.
+  - Run the matching check in `scripts/check-mainnet.sh` after each step, and `scripts/check-role-holders.mjs` after the handover.
   - Record and verify implementation addresses post-upgrade using the repository’s recording utility referenced by Upgrade.s.sol.
 
 **Section sources**
@@ -301,19 +311,20 @@ D --> E["Governed Upgrades"]
 
 ### Step-by-Step Guides for Deploying All Contracts
 - Prerequisites:
-  - Ensure lib/ is populated and foundry.toml is configured.
+  - Ensure lib/ is populated (`sh scripts/fetch-deps.sh` fetches OpenZeppelin and forge-std, each at a pinned commit; there are no submodules) and foundry.toml is configured.
   - Fund the deployer with USDC on Arc testnet if applicable.
 - Deploy Core Registries:
-  - Export DEPLOYER_PRIVATE_KEY, ORACLE_ADDRESS, COMMITTEE_ADDRESS, MINIMUM_STAKE.
+  - Export DEPLOYER_PRIVATE_KEY, ORACLE_ADDRESS, COMMITTEE_ADDRESS, MINIMUM_STAKE (and, on mainnet, SVR_ADDRESS and GUARDIAN_ADDRESS).
   - Simulate: forge script script/Deploy.s.sol --rpc-url arc_testnet -vvvv.
   - Broadcast: forge script script/Deploy.s.sol --rpc-url arc_testnet --broadcast -vvvv.
+  - Check every proxy in the artifact against the chain with `node scripts/record-implementations.mjs` (run `cd oracle && npm ci` once first; it exits non-zero on an address that is not a proxy). Do not use `--resume`: the file is written when forge runs the script locally, before the transactions confirm.
   - Commit deployments/{chainId}.json.
 - Deploy Oracle Bond:
-  - Export SVR_ADDRESS and optional SLASHER_ADDRESS, SLASH_BENEFICIARY, ORACLE_BOND_AMOUNT, ORACLE_UNBONDING.
+  - Export SVR_ADDRESS and optional SLASHER_ADDRESS, SLASH_BENEFICIARY, ORACLE_BOND_AMOUNT, ORACLE_UNBONDING, GUARDIAN_ADDRESS. The slasher and the beneficiary must be different addresses and both default to the deployer, so state at least one of them.
   - Run DeployOracleBond.s.sol; it appends .oracleBond to the artifact.
 - Deploy Epoch Fees:
-  - Export SVR_ADDRESS, IDENTITY_ADDRESS, optional ORACLE_ADDRESS, REWARD_POOL, EPOCH_FEE.
-  - Run DeployEpochFees.s.sol; fee gating remains disabled until set.
+  - Export SVR_ADDRESS, IDENTITY_ADDRESS, optional ORACLE_ADDRESS, REWARD_POOL, EPOCH_FEE, EPOCH_LENGTH, OPERATOR_BOND (it defaults to the artifact's `oracleBond`, so deploy the bond registry first).
+  - Run DeployEpochFees.s.sol; fee gating remains disabled until set. It refuses to run on mainnet.
 - Verify:
   - Check minimum stake, challenge period, unbonding period, and role assignments on Identity, Reputation, and Staking.
   - Confirm oracle and committee roles where applicable.
@@ -336,21 +347,24 @@ D --> E["Governed Upgrades"]
 
 ### Setting Up Governance Parameters
 - Initial parameters:
-  - MINIMUM_STAKE: default 1,000 units of an 18-decimal token; override for non-18 decimals like USDC.
+  - MINIMUM_STAKE: default 1,000 units of an 18-decimal token; override for non-18 decimals like USDC. On mainnet the default is refused and the figure may not be under 10,000 SVR.
   - CHALLENGE_PERIOD: default 7 days.
   - SCORE_CHALLENGE_WINDOW: default 6 hours.
   - UNBONDING_PERIOD: default 21 days.
   - MATURITY_RATE_PER_DAY: default 4 points/day.
+  - On `main` the contracts refuse values outside these bounds in their initializers as well as their setters: challenge period 3 to 30 days, score window 1 hour to 7 days, unbonding period 1 to 90 days, maturity rate above 0 and at most 100 points a day. The mainnet scripts check the same bounds first and name the variable, except the maturity-rate floor, which the contract itself refuses.
 - Oracle and Committee:
-  - ORACLE_ADDRESS: wallet that may call updateReputation().
+  - ORACLE_ADDRESS: wallet granted ORACLE_ROLE on Reputation, which may propose scores.
   - COMMITTEE_ADDRESS: initial SLASHING_COMMITTEE_ROLE holder.
+  - GUARDIAN_ADDRESS: granted GUARDIAN_ROLE on identity, reputation and staking (and on the bond registry). It can pause new inflows for three days at a time and nothing else. Required on mainnet.
 - Oracle Bond:
   - SLASHER_ADDRESS: granted SLASHER_ROLE.
-  - SLASH_BENEFICIARY: destination for slashed bonds.
-  - ORACLE_BOND_AMOUNT: minimum bond.
-  - ORACLE_UNBONDING: unbonding cooldown.
+  - SLASH_BENEFICIARY: destination for slashed bonds. It may not be the slasher.
+  - ORACLE_BOND_AMOUNT: minimum bond (default 1,000 SVR; on mainnet the default is refused and the figure may not be under 2,500,000 SVR).
+  - ORACLE_UNBONDING: unbonding cooldown (default 7 days, between 1 and 90).
 - Epoch Fees:
   - EPOCH_FEE: initial per-epoch fee (default 0 disables gating).
+  - EPOCH_LENGTH: seconds in one epoch, at least 1 hour (default 1 day). An agent is charged once per epoch.
   - REWARD_POOL: validator/oracle reward destination.
 
 **Section sources**
@@ -361,7 +375,7 @@ D --> E["Governed Upgrades"]
 - [script/DeployEpochFees.s.sol:34-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol#L71-L75)
 
 ### Gas Optimization During Deployment
-- foundry.toml enables optimizer with 200 runs and solc version 0.8.24.
+- foundry.toml enables optimizer with 200 runs and solc version 0.8.24, and pins `evm_version = "cancun"` so a Foundry upgrade cannot change what is compiled (Arc runs Osaka, and cancun bytecode runs there).
 - On Arc networks, fee estimation may require --legacy flag for forge script runs.
 - Avoid unnecessary state changes in deployment scripts; rely on deterministic initialization and minimal role grants.
 - Prefer reusing existing tokens (SVR_ADDRESS) on mainnet to reduce deployment cost and complexity.
@@ -430,14 +444,19 @@ OB["SigvaraOracleBond"] --> SVR
 Common issues and resolutions:
 - Role separation warnings:
   - If oracle or committee equals the deployer, the script warns on testnet and refuses on mainnet. Separate these roles before deploying.
+  - `DeployOracleBond.s.sol` refuses one address as both slasher and beneficiary on every chain. Both default to the deployer, so a deploy that states neither stops before anything is sent.
+  - On mainnet a missing `GUARDIAN_ADDRESS`, or one equal to the deployer, the oracle, the committee or the slasher, is refused.
 - Fee estimation failures:
   - Add --legacy to forge script commands on Arc networks.
 - Missing deployment artifact:
   - Ensure you ran with --broadcast; dry runs do not write deployments/{chainId}.json.
+- Artifact names a contract that does not exist:
+  - The file is written when forge runs the script locally, before the transactions confirm, so a failed or interrupted broadcast can leave it naming contracts that were never deployed, and `--resume` rewrites it with addresses that do not exist. Start again instead, and run `node scripts/record-implementations.mjs`, which fails on an address that is not a proxy.
 - Proxy upgrade dependency errors:
   - Upgrade Identity before Reputation or Staking if they depend on newly added functions.
 - Safe/Timelock migration failures:
   - Verify Safe code exists and is reachable; ensure Timelock has proposer role and non-zero delay; execute safe-calldata from the Safe itself.
+  - `renounce` stops with the name of what is missing, for example `DeployerStillAdmin` when the Safe has not removed the deployer's admin role. On a proxy initialised by the older code, which the Arc testnet ones are, `UPGRADER_ROLE` and the slasher, committee and staking-core roles stay the admin's to grant, and `renounce` refuses.
 - Frontend mismatch:
   - Update frontend constants and docs after deployment; verify asset cache busting and CDN cache clearing.
 
@@ -455,9 +474,10 @@ The Sigvara deployment strategy centers on deterministic Foundry scripts, UUPS p
 
 ### Environment Variables Reference
 - DEPLOYER_PRIVATE_KEY: Required for broadcast operations.
-- SVR_ADDRESS: Existing ERC-20 to use as bond token on mainnet; otherwise deploys testnet token.
+- SVR_ADDRESS: Existing ERC-20 to use as bond token. Required on mainnet; otherwise `Deploy.s.sol` deploys the testnet token. `DeployOracleBond.s.sol` and `DeployEpochFees.s.sol` always require it.
 - ORACLE_ADDRESS: Wallet granted ORACLE_ROLE on Reputation and Epoch Fees.
 - COMMITTEE_ADDRESS: Initial SLASHING_COMMITTEE_ROLE holder.
+- GUARDIAN_ADDRESS: Key granted GUARDIAN_ROLE, which pauses new inflows for three days at a time. Required on mainnet.
 - MINIMUM_STAKE: Minimum stake in wei; override for non-18 decimals.
 - CHALLENGE_PERIOD: Slash challenge window in seconds.
 - SCORE_CHALLENGE_WINDOW: Reputation score challenge window in seconds.
@@ -469,12 +489,18 @@ The Sigvara deployment strategy centers on deterministic Foundry scripts, UUPS p
 - ORACLE_UNBONDING: Oracle unbonding cooldown.
 - EPOCH_FEE: Initial per-epoch fee (0 disables gating).
 - REWARD_POOL: Reward destination for validators/oracles.
-- IDENTITY_ADDRESS: Required for Epoch Fees deployment.
+- EPOCH_LENGTH: Seconds in one epoch for Epoch Fees, at least one hour (default one day).
+- OPERATOR_BOND: Oracle Bond proxy for Epoch Fees (default: `oracleBond` in the artifact).
+- IDENTITY_ADDRESS: Required for Epoch Fees deployment, and for the reader.
+- REPUTATION_ADDRESS, STAKING_ADDRESS: Required for the reader deployment.
+- SMOKE_AGENT: Optional registered agent the reader deployment reads back, to prove every registry call works.
+- TARGET: Which proxy `Upgrade.s.sol` upgrades: identity, reputation, staking, oracleBond or epochFees.
 - PROXY: Override proxy address for upgrades.
 - INIT_CALLDATA: Optional abi-encoded initializer call for upgrades.
+- PHASE: Which `SplitAuthority.s.sol` phase to run (plan by default).
 - SAFE: Safe address for SplitAuthority migration.
 - TIMELOCK: TimelockController address for SplitAuthority migration.
-- TIMELOCK_MIN_DELAY: Minimum delay for TimelockController.
+- TIMELOCK_MIN_DELAY: Minimum delay for TimelockController (default 48 hours).
 - CONFIRM: Must be yes-drop-the-deployer for renounce phase.
 
 **Section sources**

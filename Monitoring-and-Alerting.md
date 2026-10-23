@@ -89,7 +89,7 @@ This section maps the monitoring surface to concrete components.
 
 | Area | What to Monitor | Source | Why It Matters |
 |---|---|---|---|
-| Oracle process health | Uptime, last successful epoch, store writability, state persistence | `/health`, `sigvara_oracle_uptime_seconds`, `sigvara_oracle_last_successful_epoch_timestamp_seconds` | Detects stale scoring, volume mount failures, or restart loops. |
+| Oracle process health | Uptime, last successful epoch, store writability, state persistence, where the state was loaded from, the chain the RPC is on | `/health` (`stateSource`, `chainId`, `expectedChainId`), `sigvara_oracle_uptime_seconds`, `sigvara_oracle_last_successful_epoch_timestamp_seconds` | Detects stale scoring (two epoch intervals with no success, counted from process start until the first), volume mount failures, restart loops, a state file that was recovered from its backup, or an RPC on the wrong chain. |
 | Epoch pipeline | Started/succeeded/failed epochs, propose attempts, finalize attempts | `sigvara_oracle_epochs_total`, `sigvara_oracle_propose_attempts_total`, `sigvara_oracle_finalize_attempts_total` | Shows whether the oracle is progressing through its scoring cycle. |
 | Proposal outcomes | Success, error, slot taken, throttled | `sigvara_oracle_propose_total{result}`, `sigvara_oracle_propose_throttled_total` | Distinguishes normal proposal races from RPC/provider issues. |
 | Finalization outcomes | Success, error, throttled | `sigvara_oracle_finalize_total{result}`, `sigvara_oracle_finalize_throttled_total` | Finalize is permissionless; errors may mean another party finalized first. |
@@ -99,6 +99,10 @@ This section maps the monitoring surface to concrete components.
 | External feeds | Flags received/resolved, links created, jobs reads/errors, score RPC errors | `sigvara_oracle_flags_total`, `sigvara_oracle_links_total`, `sigvara_oracle_jobs_reads_total`, `sigvara_oracle_score_rpc_errors_total` | Observes watchdog and ERC-8183 feed health. |
 | Cache performance | Evidence cache hits/misses/evictions, badge requests/hits/RPC errors | `sigvara_oracle_evidence_cache_total`, `sigvara_oracle_badge_requests_total` | High miss rates increase chain load and latency. |
 | Economic activity | Skipped unbonded agents, proposals rejected by committee | `sigvara_oracle_skipped_unbonded_total`, `sigvara_oracle_proposals_rejected_total` | Signals stake changes and committee intervention. |
+| Transaction safety | Transactions refused for their fee, or sent and never seen mined | `sigvara_oracle_tx_refused_total{reason}` (`fee_cap`, `unconfirmed`) | Either one is a reason to look at the RPC. |
+| Epoch fees | Charges taken, skipped, already paid, failed | `sigvara_oracle_fee_charges_total{result}` | `skipped` for long means proposals are being refused: look at the oracle's bond and the agents' status. |
+| Operator authority | Pending proposals whose proposer lost its authority | `sigvara_oracle_proposals_stranded_total` | Nonzero after a key rotation is expected; otherwise an operator was removed with proposals in flight. |
+| HTTP surface | Requests refused before routing, handlers that threw | `sigvara_oracle_http_refused_total{reason}` (`bad_target`, `handler_error`) | The second should stay at zero; either climbing means probing or a route bug. |
 
 **Section sources**
 - [oracle/metrics.js:8-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L96)
@@ -159,7 +163,9 @@ Key metric families include:
 - Payment verification: verified payments, RPC errors, scans, pulled payments, refused credits, canary failures.
 - Checker comparisons: diverged vs agreed.
 - Committee rejection count.
+- Transaction safety: transactions refused for their fee or never seen mined, epoch-fee charges, and proposals stranded behind a proposer that lost its authority.
 - External inputs: flags, links, jobs, score RPC errors.
+- Requests refused before routing, or ended by an unexpected error.
 - Badge and evidence cache performance.
 
 ```mermaid
@@ -177,12 +183,13 @@ FinalizeOK --> |No| CheckPending["Check still pending"]
 CheckPending --> |Still pending| IncFinalizeError["Increment finalizeErrors"]
 CheckPending --> |Already finalized| IncFinalizeSuccess
 DecideAction --> |Propose| IncProposeAttempts["Increment proposeAttempts"]
-IncProposeAttempts --> TryPropose["Call proposeIfEmpty()"]
+IncProposeAttempts --> TryPropose["Call proposeReputation()<br/>(proposeIfEmpty() in checker mode)"]
 TryPropose --> ProposeOK{"Success?"}
 ProposeOK --> |Yes| IncProposeSuccess["Increment proposeSuccesses"]
-ProposeOK --> |No| ClassifyFailure{"Throttled / Slot Taken / Error"}
+ProposeOK --> |No| ClassifyFailure{"Throttled / Slot Taken / Fee Cap or Unconfirmed / Error"}
 ClassifyFailure --> |Throttled| IncProposeThrottled["Increment proposeThrottled"]
 ClassifyFailure --> |Slot Taken| IncSlotTaken["Increment proposeSlotTaken"]
+ClassifyFailure --> |Fee Cap or Unconfirmed| IncTxRefused["Increment txCapped / txUnconfirmed"]
 ClassifyFailure --> |Error| IncProposeError["Increment proposeErrors"]
 ```
 
@@ -208,6 +215,7 @@ Important signals:
 - `proposalsRejected`: committee-rejected proposals.
 - `checkerDivergences`: independent recomputation disagreement.
 - `skippedUnbonded`: agents below minimum stake.
+- `proposalsStranded`: pending proposals whose proposer lost its authority (on `main` the contract will not finalize them); the primary replaces one with a fresh proposal and a checker takes over from it.
 
 Operational guidance:
 - Treat rising `epochsFailed` as immediate investigation.
@@ -238,8 +246,9 @@ stateDiagram-v2
 NoProposal --> Pending : "initiateSlash()"
 Pending --> Disputed : "disputeSlash()"
 Pending --> Executed : "executeSlash() after challenge"
-Disputed --> Executed : "resolveDispute(uphold)"
-Disputed --> Cancelled : "resolveDispute(reject) / expireDispute()"
+Pending --> Cancelled : "cancelSlash() / vetoSlash() / expireSlash()"
+Disputed --> Executed : "resolveDispute(uphold), by the admin, after the challenge deadline"
+Disputed --> Cancelled : "resolveDispute(reject) / expireDispute() / vetoSlash()"
 Executed --> SlashedAgent : "zero reputation"
 SlashedAgent --> [*]
 ```
@@ -248,13 +257,16 @@ SlashedAgent --> [*]
 - [src/SigvaraStaking.sol:326-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L362-L385)
 - [README.md:229-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L267-L297)
 - [test/E2E.t.sol:474-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L474-L509)
-- [test/SlashDrillFork.t.sol:217-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L217-L237)
+- [test/SlashDrillFork.t.sol:217-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L225-L245)
+
+This is the lifecycle on `main`. The admin Safe, not the committee, rules on a dispute and cannot uphold one before the challenge deadline; the admin can also veto a pending or disputed slash, a slash nobody finishes can be lapsed by anyone 14 days after its deadline, and a dispute the admin never rules on can be expired after 14 days. After any dropped proposal the committee waits one challenge period before filing against the agent again. The Arc testnet contracts predate this: there the committee resolves disputes and there is no veto or lapse.
 
 Recommended alert categories:
 | Event | Severity | Condition | Response |
 |---|---|---|---|
 | Slash proposal initiated | Critical | New slash proposal detected | Verify evidence, notify committee, check agent status. |
 | Slash dispute opened | High | Proposal enters disputed state | Preserve evidence, prepare defense or mitigation. |
+| Slash vetoed or lapsed (on `main`) | High | `SlashVetoed` event, or `SlashCancelled` emitted by `expireSlash` or `expireDispute` | Confirm the agent was reinstated if it is still bonded, and note the cooldown before the committee can file again. |
 | Slash executed | Critical | Agent status becomes slashed and reputation is zeroed | Freeze affected integrations, review stake distribution, update dashboards. |
 | Stake withdrawal near minimum | Warning | Active agent approaching `minimumStake` | Notify operator, warn about slash exposure. |
 | Queued withdrawal swept | High | Slash execution removes queued withdrawal amount | Confirm slash correctness, reconcile claimable balances. |
@@ -262,7 +274,7 @@ Recommended alert categories:
 **Section sources**
 - [src/SigvaraStaking.sol:326-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L362-L385)
 - [test/E2E.t.sol:474-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L474-L509)
-- [test/SlashDrillFork.t.sol:217-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L217-L237)
+- [test/SlashDrillFork.t.sol:217-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L225-L245)
 - [README.md:229-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L267-L317)
 
 ### Oracle Failure Detection
@@ -271,6 +283,8 @@ The oracle distinguishes between transient provider failures and protocol-level 
 Critical failure signals:
 - `epochsFailed` increases.
 - `/health` returns 503.
+- `sigvara_oracle_tx_refused_total` rises: a fee cap tripped, or a transaction was sent and never seen mined, even after one replacement.
+- `stateSource` on `/health` reads anything but `file` after a restart.
 - `paymentScanCanaryFailures` increases.
 - `paymentScanRefused` increases.
 - `proposeThrottled` or `finalizeThrottled` rises sharply.
@@ -382,17 +396,19 @@ Incidents fall into several categories:
 | Category | Trigger | Immediate Action | Escalation |
 |---|---|---|---|
 | Oracle down | `/health` 503 or no scrape | Restart container, check volume mount, verify RPC URL. | Page on-call if not recovered within 5 minutes. |
-| Stale scoring | Last successful epoch older than 2× epoch interval | Inspect epoch logs, check RPC rate limits. | Notify operations and checker operator. |
+| Stale scoring | Last successful epoch older than 2× epoch interval (counted from process start if none has completed) | Inspect epoch logs, check RPC rate limits, and whether the RPC is on the expected chain with a clock close to the host's. | Notify operations and checker operator. |
 | RPC provider throttling | Rising `rateLimitHits`, `proposeThrottled`, `finalizeThrottled` | Reduce burst, adjust pacing, switch provider if needed. | Review provider capacity plan. |
 | Payment scan broken | `paymentScanCanaryFailures` > 0 | Validate asset, chain, confirmations, and filter. | Investigate provider indexing or configuration drift. |
 | Checker divergence | `checkerDivergences` increases | Compare evidence roots, check code versions, inspect scoring inputs. | Alert slashing committee if challenge window is open. |
-| Slash proposal | New slash event | Verify evidence, freeze dependent services, preserve logs. | Committee decision required before action. |
+| Checker not checking | Watcher alert: checker unreachable, reporting itself not ok, its divergence list unreadable, not a checker, too slow to see proposals, or no epoch completed within `MAX_SILENCE_MINUTES` | Check the checker's host, RPC and `/health`. Until it clears, an empty divergence list means nothing was looked at. | Notify the checker operator. |
+| Watcher failing | Watcher alert after three polls in a row fail | Check the watcher's own RPC and the checker URL. Until it clears, silence means nothing. | Notify whoever runs the watcher. |
+| Slash proposal | New slash event | Verify evidence, freeze dependent services, preserve logs. | A decision is needed before action: the committee files and can cancel, and on `main` the admin rules on a dispute and can veto. |
 | Slash executed | Reputation zeroed | Stop trusting the agent, reconcile stake distribution, update dashboards. | Post-incident review and stake accounting. |
 
 Escalation workflow:
 1. Automated alert fires based on metrics or health checks.
 2. Watcher classifies divergence as actionable, expired, superseded, or closed.
-3. First notification includes context: agent DID, proposed score, own score, factor deltas, evidence root comparison, and challenge window status.
+3. First notification names the agent (its 32-byte hash), the proposed total, the checker's total, the factors that differ and how long is left to reject it. The evidence roots are in the checker's divergence record, not in the alert.
 4. Final warning fires near the end of the challenge window if no resolution occurred.
 5. Human responders verify evidence, consult committee, and decide whether to reject or accept the proposal.
 
@@ -400,6 +416,7 @@ Communication protocols:
 - Use a dedicated operations channel for automated alerts.
 - Include checker hostname and commit information where available.
 - Avoid sending raw private keys, RPC secrets, or admin tokens in messages.
+- The watcher builds its alert text only from fields it can check (a 32-byte hash, a fixed list of factor names, figures rendered as numbers). Discord alerts switch mentions off and Slack alerts are escaped, so text that arrives from the checker cannot ping a channel.
 - Keep a timeline of actions, including who acted and when.
 
 **Section sources**
@@ -419,7 +436,7 @@ Communication protocols:
 - Run the watcher on a third host, separate from the checker and primary oracle.
 
 False positive reduction:
-- Do not alert on empty `/divergence` responses from a primary; it is expected.
+- Do not alert on the 404 a primary gives for `/divergence`; it is expected. (A watcher pointed at a primary reports it as a misconfiguration, because an empty list there would read as "checked, found nothing".)
 - Treat `unavailable` canary verdicts differently from `failed`.
 - Account for provider rate limits before escalating to protocol incidents.
 - Correlate slash alerts with agent status and stake levels.
@@ -514,8 +531,8 @@ Common symptoms and diagnostics:
 
 | Symptom | Likely Cause | Diagnostic Step | Resolution |
 |---|---|---|---|
-| `/health` returns 503 | State path unwritable, last persist failed, or stale epoch | Check `storeWritable`, `statePersisted`, `lastSuccessfulEpochMs` | Fix volume mount, free disk space, investigate epoch failure. |
-| Epochs failing repeatedly | RPC error or agent fetch failure | Inspect `epochsFailed`, epoch logs, RPC errors | Retry provider, reduce burst, check contract addresses. |
+| `/health` returns 503 | State path unwritable, last persist failed, or stale epoch | Check `storeWritable`, `statePersisted`, `lastSuccessfulEpochMs`, `timeSinceLastEpochMs` | Fix volume mount, free disk space, investigate epoch failure. |
+| Epochs failing repeatedly | RPC error, agent fetch failure, an RPC on a chain other than `EXPECTED_CHAIN_ID`, or a chain clock far from the host's | Inspect `epochsFailed`, epoch logs, RPC errors | Retry provider, reduce burst, check contract addresses, `EXPECTED_CHAIN_ID` and the host's clock. |
 | Payment scan credited nothing | Wrong asset, wrong chain, or broken filter | Check `paymentScanCanaryFailures` and scan config | Correct `PAYMENT_ASSET`, chain, and confirmations. |
 | Checker reports divergences | Different evidence or different scoring inputs | Compare `ownEvidenceRoot` and `proposedEvidenceRoot` | Align operators, fix scanner, or escalate to committee. |
 | Proposals throttled | RPC provider rate limit | Check `proposeThrottled` and `rateLimitHits` | Pace requests or upgrade provider tier. |
@@ -550,6 +567,8 @@ When deployed correctly, this system makes oracle failures, evidence inconsisten
 | Checker integrity | `sigvara_oracle_checker_comparisons_total{verdict="diverged"}` | Escalate if challenge window open. |
 | Committee action | `sigvara_oracle_proposals_rejected_total` | Alert on new rejections. |
 | Economic state | `sigvara_oracle_skipped_unbonded_total` | Monitor stake withdrawals. |
+| Transaction safety | `sigvara_oracle_tx_refused_total{reason}` | Look at the RPC when either reason climbs. |
+| Epoch fees | `sigvara_oracle_fee_charges_total{result="skipped"}` | Proposals are being refused; check the oracle's bond and the agents' status. |
 
 **Section sources**
 - [oracle/metrics.js:8-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L96)

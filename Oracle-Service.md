@@ -8,6 +8,9 @@
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [metrics.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
+- [config.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/config.js)
+- [secrets.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/secrets.js)
+- [state-serialize.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/state-serialize.js)
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md)
 - [package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
@@ -31,6 +34,8 @@ This document describes Sigvara’s off-chain oracle service that computes norma
 
 The oracle is designed so that anyone can audit its outputs: it publishes Merkle roots over the evidence used to compute each score, and serves the underlying events with proofs.
 
+This page describes the oracle as it is on `main`. The testnet oracles clone `main` when their container starts and report that commit in `/health`; as of 23 October 2026 both report commits older than main (the primary `55e4b1c`, from 17 October), so newer behaviour reaches them at their next restart.
+
 **Section sources**
 - [README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
 - [architecture.md:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L10)
@@ -39,11 +44,14 @@ The oracle is designed so that anyone can audit its outputs: it publishes Merkle
 The oracle is a Node.js application built around a single HTTP server entry point and several focused modules:
 
 - `index.js` — HTTP server, configuration, route handlers, epoch scheduler, and orchestration of chain, payments, scoring, store, cache, badge, jobs, and metrics.
-- `http-helpers.js` — JSON helpers, bearer-token authentication, body parsing, rate limiting, client identification, and startup policy checks.
+- `http-helpers.js` — JSON helpers, bearer-token authentication and credential scopes, body parsing, rate limiting, client identification (with `TRUSTED_PROXIES`), canonical request-target parsing, and startup policy checks.
 - `scoring.js` — Pure functions computing the six-factor reputation score.
-- `epoch-policy.js` — Epoch scheduling validation, primary/checker decision logic, divergence comparison, and chunked mapping utilities.
-- `store.js` — Persistent JSON-backed state for attestations, flags, links, cooldowns, payment events, scan checkpoints, and divergences.
+- `epoch-policy.js` — Epoch scheduling validation, primary/checker decision logic, divergence comparison, chunked mapping utilities, and the clock-skew and stale-scoring checks.
+- `store.js` — Persistent JSON-backed state for attestations, flags, links, cooldowns, payment events, scan checkpoints, and divergences, with a `.bak` of the previous save and a recorded `schemaVersion` and `chainId`.
 - `metrics.js` — In-memory Prometheus counters and gauges exposed at `/metrics`.
+- `config.js`: Startup checks on the numeric settings and on `ORACLE_MODE`. A value that is set and unusable stops the process, and a blank value means unset.
+- `secrets.js`: Reads the signing key from the file named by `ORACLE_PRIVATE_KEY_FILE` or from `ORACLE_PRIVATE_KEY`, and refuses a malformed key with a message that never contains the value.
+- `state-serialize.js`: Writes the state file in pieces of about 1 MB that join to exactly what `JSON.stringify` would produce.
 - Supporting modules referenced by the entry point include chain interaction, external ERC-8004 integration, payment scanning, Merkle tree utilities, response caching, badge generation, job registry reading, and payment accounting.
 
 ```mermaid
@@ -76,11 +84,11 @@ HTTP --> PaymentScan["Payment Scanner"]
 - [package.json:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L19)
 
 ## Core Components
-- HTTP server and routing: The entry point configures environment variables, initializes chain and external integrations, loads persistent state, and exposes endpoints such as `/health`, `/metrics`, `/attest`, `/flag`, `/flag/resolve`, `/link`, `/score/:didHash`, `/evidence/:didHash`, `/badge/:address.svg`, `/jobs/:address`, `/epoch`, and `/divergence`.
-- Authentication: Bearer tokens are loaded from `ORACLE_ADMIN_TOKEN` and named `ORACLE_TOKEN_<NAME>` values. Tokens are compared using constant-time comparison, and callers are attributed by name.
-- Rate limiting: A fixed-window limiter protects write endpoints and read endpoints behind a reverse proxy. The limiter key is derived from socket address or the last `X-Forwarded-For` entry when connections arrive via loopback.
-- Persistence: Attestation counts, flag timestamps, agent links, cooldowns, payment events, deduplication keys, divergences, and scan checkpoints are persisted to a mounted volume. Writes use atomic temp-file plus rename plus fsync.
-- Metrics: Prometheus-format exposition includes epoch lifecycle, proposal/finalization outcomes, attestations, flags, links, badges, jobs, payment scans, throttling, and evidence cache statistics.
+- HTTP server and routing: The entry point configures environment variables, initializes chain and external integrations, loads persistent state, and exposes endpoints such as `/health`, `/metrics`, `/attest`, `/flag`, `/flag/resolve`, `/link`, `/score/:didHash`, `/evidence/:didHash`, `/badge/:address.svg`, `/jobs/:address`, `/epoch`, and `/divergence`. Numeric settings and `ORACLE_MODE` are validated before anything else starts, and a request target must be a path in canonical form or the answer is `400 bad request target`. An error a route does not handle itself is logged and answered `500 internal error`.
+- Authentication: Bearer tokens are loaded from `ORACLE_ADMIN_TOKEN` and named `ORACLE_TOKEN_<NAME>` values. Tokens are compared using constant-time comparison, and callers are attributed by name. `ORACLE_SCOPES_<NAME>` can limit a credential to some of `attest`, `flag`, `link` and `epoch`.
+- Rate limiting: A fixed-window limiter (60 requests per caller per minute) protects write endpoints and the expensive read endpoints, with a separate bucket for each kind of route: writes, `/evidence`, `/divergence`, and the other reads. The caller is the socket address, or an address read from the right of `X-Forwarded-For` when the connection arrives from loopback or from a proxy listed in `TRUSTED_PROXIES`.
+- Persistence: Attestation counts, flag timestamps, agent links, cooldowns, payment events, deduplication keys, divergences, and scan checkpoints are persisted to a mounted volume, together with a `schemaVersion` and the `chainId` the state belongs to. Writes go to a temp file in pieces, are flushed with fsync and renamed into place, and the file being replaced is kept as `<state>.bak`.
+- Metrics: Prometheus-format exposition includes epoch lifecycle, proposal/finalization outcomes, attestations, flags, links, badges, jobs, payment scans, throttling, refused or unconfirmed transactions, epoch-fee charges, stranded proposals, refused HTTP requests, and evidence cache statistics.
 
 **Section sources**
 - [index.js:36-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L71-L190)
@@ -88,6 +96,8 @@ HTTP --> PaymentScan["Payment Scanner"]
 - [http-helpers.js:122-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L125-L341)
 - [store.js:271-299](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L480-L516)
 - [metrics.js:8-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L91)
+- [config.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/config.js)
+- [state-serialize.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/state-serialize.js)
 
 ## Architecture Overview
 Sigvara sits on top of ERC-8004 identity and feedback. The oracle consumes multiple signals:
@@ -147,7 +157,7 @@ API --> Metrics
 ### REST API Endpoints
 
 #### Health and Diagnostics
-- `GET /health`: Operational status including epoch timing, uptime, store writability, persistence result, external feed reachability, payment scan progress, and job registry status. Returns 503 when state persistence is failing or epochs are stale.
+- `GET /health`: Operational status including epoch timing, uptime, store writability, persistence result, where the state was loaded from (`stateSource`: `file`, `fresh` or `backup`), the chain the RPC was last seen on beside the one configured (`chainId`, `expectedChainId`), the commit the deployment reports, external feed reachability, payment scan progress, and job registry status. Returns 503 when the state path is not writable, state persistence is failing, or scoring is stale: no successful epoch for two epoch intervals, counted from process start until the first success.
 - `GET /metrics`: Prometheus exposition for monitoring and alerting.
 
 **Section sources**
@@ -155,10 +165,10 @@ API --> Metrics
 - [metrics.js:110-313](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L125-L347)
 
 #### Attestation Submission
-- `POST /attest`: Submits work-outcome attestations. With payment verification required, a positive outcome needs no token because the verified payment is the credential; negative outcomes require a bearer token. The endpoint verifies the settlement against the chain, credits the payer from transfer logs, enforces cooldowns, and returns standardized error codes for rejected payments, already-credited settlements, cooldowns, and RPC failures.
+- `POST /attest`: Submits work-outcome attestations. With payment verification required, a positive attestation needs no token because the verified payment is the credential for the payment, but without a token it is stored with no outcome (`outcomeRecorded: false`); recording an outcome takes a bearer token, and a negative attestation always requires one. The endpoint verifies the settlement against the chain, credits the payer from transfer logs, enforces cooldowns, and returns standardized error codes for rejected payments, already-credited settlements, cooldowns, and RPC failures.
 
 Request/response patterns:
-- Positive verified payment: minimal request with settlement transaction hash; response includes credited payer, amount, and updated tally.
+- Positive verified payment: minimal request with settlement transaction hash; response includes credited payer, amount, updated tally, and whether an outcome was recorded.
 - Negative or unverified: requires auth; returns appropriate rejection code when credentials or payment checks fail.
 
 **Section sources**
@@ -167,7 +177,7 @@ Request/response patterns:
 - [store.js:325-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L542-L641)
 
 #### Reputation Retrieval
-- `GET /score/:didHash`: Computes and returns the current score without writing to chain. Uses chain clock for deterministic time-dependent factors and reads agent info, pending score, fee coverage, flags, external score, and payment-derived factors.
+- `GET /score/:didHash`: Computes and returns the current score without writing to chain. Uses chain clock for deterministic time-dependent factors and reads agent info, counterparty standing, flags, external score, and payment-derived factors, the same inputs the epoch uses. When the node cannot answer, after retries, the route answers `502` with `code: "rpc_error"`; any other failure is a generic `500`, because the route is public and does not echo error text.
 
 **Section sources**
 - [README.md:305-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L348-L384)
@@ -183,9 +193,9 @@ Request/response patterns:
 - `POST /flag`: Raises community flags; each flag costs points in the community factor.
 - `POST /flag/resolve`: Clears flags raised previously; clamps to zero and reports before/after counts.
 - `POST /link`: Links an agent to an ERC-8004 identity for cross-protocol scoring.
-- `POST /epoch`: Manually triggers an epoch run.
+- `POST /epoch`: Manually triggers an epoch run; answers `202`, or `409` if one is already running.
 
-All require bearer tokens unless explicitly exempted.
+All require bearer tokens unless explicitly exempted. A credential restricted with `ORACLE_SCOPES_<NAME>` gets `403` on a write outside its scopes.
 
 **Section sources**
 - [README.md:248-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L291-L346)
@@ -204,7 +214,7 @@ All require bearer tokens unless explicitly exempted.
 - [README.md:428-487](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L522-L581)
 
 #### Divergence Reporting
-- `GET /divergence` and `GET /divergence/:didHash`: Checker-mode only. Reports disagreements between this operator’s recomputation and the pending on-chain proposal, including per-factor deltas and evidence roots.
+- `GET /divergence` and `GET /divergence/:didHash`: Checker-mode only. Reports disagreements between this operator’s recomputation and the pending on-chain proposal, including per-factor deltas and evidence roots. The collection holds the 100 most recent, newest first, with `total` and `truncated`, and reports `seesProposals` so an empty list cannot be mistaken for "checked, found nothing". A primary answers 404.
 
 **Section sources**
 - [README.md:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L586-L629)
@@ -213,7 +223,8 @@ All require bearer tokens unless explicitly exempted.
 ### Authentication Methods
 - Bearer token authentication uses constant-time comparison across all configured tokens.
 - Named credentials allow revocation and attribution without rotating all secrets.
-- Loopback binding without any configured token is refused at startup to prevent exposing write endpoints.
+- `ORACLE_SCOPES_<NAME>` restricts a credential to some of `attest`, `flag`, `link` and `epoch`. An unknown scope, or a restriction naming a credential that does not exist, stops the process at startup, and `admin` is never restricted. A token shorter than 32 characters works but is named in a startup warning.
+- A non-loopback bind with no configured credential is refused at startup to prevent exposing write endpoints. A loopback bind may run without one for local testing.
 
 **Section sources**
 - [http-helpers.js:55-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L56-L93)
@@ -225,16 +236,16 @@ All require bearer tokens unless explicitly exempted.
 |---|---|---|---|---|---|
 | `/health` | GET | None | None | Operational status object | 200, 503 |
 | `/metrics` | GET | None | None | Prometheus text | 200 |
-| `/attest` | POST | Required for negative/unverified; positive verified payment exempt | `didHash`, `success`, optional `payment.txHash`, optional `packetId` | Credited payer, amount, updated tally | 200, 401, 402, 409, 429, 502 |
-| `/flag` | POST | Required | `didHash` | Updated flag count | 200, 401 |
-| `/flag/resolve` | POST | Required | `didHash`, optional `count` | Before/after/resolved counts | 200, 401 |
-| `/link` | POST | Required | `didHash`, `agentId` | Link confirmation | 200, 401 |
-| `/score/:didHash` | GET | None | Path parameter | Computed score object | 200, 502 |
-| `/evidence/:didHash` | GET | None | Path parameter | Root, count, evidence array with proofs | 200, 429 |
+| `/attest` | POST | Required for negative/unverified; positive verified payment exempt (recorded with no outcome unless a token is sent) | `didHash`, `success`, optional `payment.txHash`, optional `packetId` | Credited payer, amount, updated tally | 200, 400, 401, 402, 403, 409, 429, 502 |
+| `/flag` | POST | Required | `didHash` | Updated flag count | 200, 400, 401, 403, 429 |
+| `/flag/resolve` | POST | Required | `didHash`, optional `count` | Before/after/resolved counts | 200, 400, 401, 403, 429 |
+| `/link` | POST | Required | `didHash`, `agentId` | Link confirmation | 200, 400, 401, 403, 429, 502 |
+| `/score/:didHash` | GET | None | Path parameter | Computed score object | 200, 429, 500, 502 |
+| `/evidence/:didHash` | GET | None | Path parameter | Root, count, evidence array with proofs | 200, 400, 429 |
 | `/badge/:address.svg` | GET | None | Address path | SVG image | 200, 404 |
-| `/jobs/:address` | GET | None | Address path | Job registry summary | 200, 501 |
-| `/epoch` | POST | Required | None | Epoch trigger result | 200, 401 |
-| `/divergence` | GET | None | Optional query | Divergence records | 200, 404 |
+| `/jobs/:address` | GET | None | Address path | Job registry summary | 200, 429, 501, 502 |
+| `/epoch` | POST | Required | None | Epoch trigger result | 202, 401, 403, 409, 429 |
+| `/divergence` | GET | None | Optional `:didHash` path parameter | Divergence records | 200, 400, 404, 429 |
 
 **Section sources**
 - [README.md:71-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L86-L629)
@@ -242,8 +253,10 @@ All require bearer tokens unless explicitly exempted.
 ### Error Handling Patterns
 - HTTP helpers enforce maximum body size and return structured errors for invalid JSON.
 - Attestation endpoint distinguishes RPC failures from business rejections (cooldown, self-payment, already credited).
+- A request target that is not a canonical path is refused with `400 bad request target` before routing, and a handler that throws costs one request (`500 internal error`), not the process.
 - Epoch execution wraps chain reads and writes in guards; transient RPC failures increment metrics and skip rather than crash the process.
-- Health endpoint returns 503 when state persistence fails or epochs are stale.
+- A transaction whose fee would exceed `MAX_FEE_GWEI`, or whose worst-case cost would exceed `MAX_TX_COST`, is refused before it is signed. One not mined within `TX_WAIT_SECONDS` is replaced once, at the same nonce and twice the fee, and is counted as unconfirmed if that does not land either.
+- Health endpoint returns 503 when the state path is not writable, state persistence fails, or epochs are stale.
 - Metrics track propose/finalize attempts, successes, errors, throttling, and slot-taken outcomes separately.
 
 **Section sources**
@@ -255,18 +268,19 @@ All require bearer tokens unless explicitly exempted.
 ### Epoch Processing Pipeline
 The epoch pipeline transforms raw attestations and chain observations into normalized reputation scores:
 
-1. Acquire registered agents and scan recent payments if enabled.
+1. Check that the RPC is on the expected chain and that the chain's clock is within `MAX_CLOCK_SKEW_SECONDS` of the host's (an epoch that fails either check does not run), then acquire registered agents and scan recent payments if enabled.
 2. Read agent info, pending score, and fee coverage concurrently in chunks.
 3. Filter slashed and uncovered agents; prepare candidates.
 4. For each candidate, perform guard reads (bonded status, fresh status) and decide whether to finalize, propose, or skip based on challenge window.
 5. Compute measured factors from payment events, flags, external score, activity, and propagation.
 6. Call pure scoring function to produce six factors and total.
-7. In checker mode, compare against pending proposal and record divergences when thresholds exceed tolerance.
-8. Propose or finalize on chain; update metrics and persist state.
+7. In checker mode, re-read the pending slot, score the proposal at its own timestamp, and compare. Record a divergence when the total or a single factor differs by more than the tolerance, finalize an agreed score once its window has elapsed, and propose only into an empty slot (or one whose proposer has lost its authority) through `proposeIfEmpty`.
+8. Propose or finalize on chain, waiting a bounded time for each transaction; update metrics and persist state.
 
 ```mermaid
 flowchart TD
-Start(["Epoch Start"]) --> Agents["Fetch Registered Agents"]
+Start(["Epoch Start"]) --> Checks["Check Chain ID and Clock"]
+Checks --> Agents["Fetch Registered Agents"]
 Agents --> Scan["Optional Payment Scan"]
 Scan --> Phase1["Phase 1: Batch Agent Info, Pending, Coverage"]
 Phase1 --> Filter["Filter Slashed/Uncovered"]
@@ -281,10 +295,12 @@ Score --> Checker{"Checker Mode?"}
 Checker --> |Yes| Compare["Compare Against Pending"]
 Compare --> Record{"Divergence?"}
 Record --> |Yes| Divergence["Record Divergence"]
-Record --> |No| Propose["Propose New Score"]
+Record --> |"No, slot empty"| Propose["Propose New Score"]
+Record --> |"No, proposal pending"| Agreed["Skip, or Finalize After Window"]
 Checker --> |No| Propose
 Propose --> Persist["Persist State"]
 Divergence --> Persist
+Agreed --> Persist
 Persist --> End(["Epoch Complete"])
 ```
 
@@ -347,7 +363,7 @@ Scorer --> Inputs : "reads"
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 
 ### Chain Interaction, Payment Scanning, and External Integrations
-- Chain interaction: Initializes provider, reads agent info, pending scores, challenge windows, latest block timestamp, fee gating, and performs propose/finalize transactions with backoff and throttling detection.
+- Chain interaction: Initializes provider, reads agent info, pending scores, challenge windows, latest block timestamp, fee gating, and performs propose/finalize transactions. Reads are retried with backoff; writes are not resent blindly, and are checked for throttling, signed only under the fee caps, and waited for a bounded time (one same-nonce replacement at twice the fee).
 - Payment scanning: Optionally scans ERC-20 Transfer logs to agent addresses, plans credits, validates with a canary, persists checkpoints, and avoids losing evidence during RPC refusals.
 - External integrations: ERC-8004 external score for linked identities; ERC-8183 job registry observation.
 
@@ -357,7 +373,7 @@ Scorer --> Inputs : "reads"
 - [README.md:648-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L780-L974)
 
 ### Metrics Collection
-Prometheus-style metrics cover epoch lifecycle, proposal/finalization outcomes, attestations, flags, links, badges, jobs, payment scans, throttling, evidence cache, and checker comparisons. They are exposed at `/metrics` and should be scraped by Prometheus or compatible tools.
+Prometheus-style metrics cover epoch lifecycle, proposal/finalization outcomes, attestations, flags, links, badges, jobs, payment scans, throttling, evidence cache, and checker comparisons. Others cover `sigvara_oracle_tx_refused_total{reason}` (a transaction refused for its fee, or sent and never seen mined), `sigvara_oracle_fee_charges_total{result}`, `sigvara_oracle_proposals_stranded_total`, and `sigvara_oracle_http_refused_total{reason}`. All are exposed at `/metrics` and should be scraped by Prometheus or compatible tools.
 
 **Section sources**
 - [metrics.js:8-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L91)
@@ -394,19 +410,21 @@ App --> Metrics["metrics.js"]
 - Guard batching: Pre-write guards are issued in parallel per chunk to reduce round trips.
 - Time determinism: All time-dependent scoring uses chain-provided timestamps to ensure two operators compute identical results.
 - Evidence caching: `/evidence` rebuilds Merkle trees; a response cache reduces expensive recomputation.
+- Merkle caching: Stored payment events are frozen, and `merkle.js` caches each leaf and each agent's root by identity, so an epoch in which an agent's evidence has not changed reuses its root instead of hashing every payment again.
 - Payment scan pacing: Configurable pace between `getLogs` calls prevents provider refusal during long catch-ups.
 - Flag and event pruning: Decay-based pruning keeps state bounded.
+- State saves: The state file is written in pieces, so the memory peak of a save is the live state plus one piece rather than several copies of the whole file.
 ## Troubleshooting Guide
 Common issues and diagnostics:
 
-- Missing environment variables: Startup exits when required variables are absent.
+- Missing or unusable settings: Startup exits when required variables are absent, when a numeric setting is set to something that is not a plain number in range (a blank value counts as unset), or when both `ORACLE_PRIVATE_KEY` and `ORACLE_PRIVATE_KEY_FILE` are set.
 - Bad epoch interval: Validation rejects intervals that would cause continuous epoch runs.
 - Checker misconfiguration: Checker mode refuses fee registry configuration and warns if epoch cadence is too slow relative to the challenge window.
-- State persistence failures: `/health` reports writability and last persist result; investigate volume mounts and disk space.
+- State persistence failures: `/health` reports writability and last persist result; investigate volume mounts and disk space. A state file that exists but cannot be read falls back to the `.bak` of the previous save (the bad file is kept as `<state>.corrupt-<time>`) and `stateSource` reads `backup`; the process stops if there is no usable backup. A file written by a newer version, or saved on another chain than the RPC reports, also stops it.
 - Payment verification disabled: Without verification, fee score proxies HTTP request counts and is not a trustworthy signal.
 - Payment scan empty but broken: Canary detects filter/query failures; monitor `sigvara_oracle_payment_scan_canary_failures_total`.
-- Stale epochs: `/health` returns 503 when no successful epoch occurred within twice the epoch interval.
-- Rate limiting: Requests exceeding 60 per caller per minute receive 429; check reverse proxy header handling.
+- Stale epochs: `/health` returns 503 when no successful epoch occurred within twice the epoch interval, counted from process start until the first success.
+- Rate limiting: Requests exceeding 60 per caller per minute in a route's bucket receive 429; if every visitor behind a proxy is limited together, set `TRUSTED_PROXIES` to the proxy network.
 - Throttled writes: Separate metrics distinguish provider throttling from proposal/finalization errors.
 
 **Section sources**
@@ -422,6 +440,7 @@ Sigvara’s oracle service provides a transparent, auditable reputation system a
 ### Docker Deployment Configuration
 - Service builds from `oracle/Dockerfile`, binds port `3030` on localhost, mounts `oracle_state` volume to `/data`, and joins a shared network.
 - Environment file is expected at `./oracle/.env`.
+- `docker-compose.mainnet.yml` builds the primary, checker and watcher from one pinned commit (`SIGVARA_REF`), reads the signing key from a file secret, and runs the container as an unprivileged user on a read-only root filesystem.
 
 ```mermaid
 graph TB
@@ -436,20 +455,21 @@ Service --> Network["sigvara-mesh"]
 
 **Section sources**
 - [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
 - [README.md:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L32-L45)
 
 ### Environment Variables Summary
-- Required: RPC URL, oracle private key, identity address, reputation address.
-- Recommended: Admin token, state path, attestation cooldown.
-- Optional: Epoch interval, host/port, scan ranges, fee registry, external ERC-8004 settings, payment verification and scanning parameters, job registry settings.
+- Required: RPC URL, oracle private key (or `ORACLE_PRIVATE_KEY_FILE`, naming a file that holds it), identity address, reputation address.
+- Recommended: Admin token, `EXPECTED_CHAIN_ID`, state path, attestation cooldown, and `TRUSTED_PROXIES` behind a reverse proxy.
+- Optional: Epoch interval, host/port, scan ranges, fee registry, external ERC-8004 settings, payment verification and scanning parameters, job registry settings, transaction wait and fee caps (`TX_WAIT_SECONDS`, `MAX_FEE_GWEI`, `MAX_TX_COST`), and the clock-skew limit (`MAX_CLOCK_SKEW_SECONDS`).
 
 **Section sources**
 - [README.md:648-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L780-L974)
 
 ### Decentralization Strategy and Operator Coordination
 - Primary operator proposes and finalizes scores.
-- Checker operator recomputes pending scores, records divergences, and finalizes only when it agrees and the challenge window has elapsed.
-- Watcher monitors checker availability and divergence alerts, re-checking live chain state before escalation.
+- Checker operator recomputes pending scores, records divergences, and finalizes only when it agrees and the challenge window has elapsed. It proposes only into an empty slot, through `proposeIfEmpty`, to cover a silent primary. On `main` that call also replaces a pending proposal whose proposer has lost its authority; the Arc testnet contracts still revert for any pending proposal.
+- Watcher monitors checker availability and divergence alerts, re-checking live chain state before escalation. It also alerts when the checker is unreachable, cannot be read, is not a checker, or has not completed an epoch within `MAX_SILENCE_MINUTES` (counted from its start if it never has), and when its own polls keep failing.
 - Separation of hosts and RPC providers reduces shared failure modes.
 
 **Section sources**

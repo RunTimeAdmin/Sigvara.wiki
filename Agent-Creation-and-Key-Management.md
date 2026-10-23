@@ -7,6 +7,7 @@
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md)
 - [keys.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts)
+- [CHANGELOG.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)
 </cite>
 
 ## Table of Contents
@@ -68,7 +69,8 @@ E["README.md<br/>SDK overview"] --> A
 - `SigvaraAgent`: Encapsulates an Ed25519 key pair, agent address, chain ID, and challenge TTL. It exposes:
   - `generate()`: Factory that creates a new random seed, builds an agent instance, and returns both the agent and the raw private key (seed) for secure storage.
   - `publicKeyBytes32`: Returns the 32-byte public key as a `0x`-prefixed hex string suitable for on-chain registration.
-  - `issueChallenge()` and `signChallenge()`: Challenge-response helpers for agent-to-agent authentication.
+  - `issueChallenge()` and `signChallenge()`: Challenge-response helpers for agent-to-agent authentication. `signChallenge()` signs whatever it is handed.
+  - `signChallengeFor(payload, audience)`: Signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes; anything else throws and nothing is signed. On main, not in the 1.0.0-alpha.9 npm release. Prefer it to `signChallenge()` whenever the payload came from a peer.
 - `keys.ts`: Provides:
   - `seedToKeyPair(seed)`: Derives an Ed25519 key pair from a 32-byte seed or a 64-hex-character string.
   - `pubKeyToBytes32(pubKey)` / `bytes32ToPubKey(bytes32)`: Converts between raw public key bytes and the `bytes32` hex representation.
@@ -113,7 +115,7 @@ Agent-->>App : bytes32 public key
 
 ### SigvaraAgent and Key Lifecycle
 `SigvaraAgent` holds:
-- An internal Ed25519 key pair (`publicKey`, `secretKey`)
+- An internal Ed25519 key pair (`publicKey`, `secretKey`), held in a JavaScript private field (`#keyPair`) on main. `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 it is an ordinary property that all of them include.
 - The canonical `agentAddress`
 - The `chainId` used for DID computation
 - The default challenge TTL in seconds
@@ -127,7 +129,7 @@ Recommended workflow:
 ```mermaid
 classDiagram
 class SigvaraAgent {
--keyPair : { publicKey : Uint8Array; secretKey : Uint8Array }
+-keyPair : KeyPair
 -_agentAddress : string
 -_chainId : number
 -_challengeTtl : number
@@ -139,6 +141,7 @@ class SigvaraAgent {
 +publicKeyBytes32 : string
 +issueChallenge(peerDid, ttlSeconds?)
 +signChallenge(payload)
++signChallengeFor(payload, audience)
 }
 ```
 
@@ -261,6 +264,7 @@ Reference example usage is documented in the SDK README.
   - Validate inputs strictly to avoid silent misdecoding that could produce unexpected keys.
 - Challenge-response security:
   - Always bind challenges to an audience you control to prevent relay attacks.
+  - Check the audience before you sign: `signChallengeFor(payload, audience)` does, and `signChallenge()` does not. `signChallengeFor` is not in the alpha.9 release.
   - Implement nonce tracking to prevent replay attacks across instances.
 
 **Section sources**
@@ -306,6 +310,7 @@ Common issues and resolutions:
   - Public key conversion functions require exactly 32 bytes; otherwise, they throw.
 - Replay and relay risks:
   - Always include an audience in challenges and verify signatures with the same audience.
+  - On alpha.9, `signChallenge()` is the only signer and it signs blind, so check the payload’s audience yourself before you sign.
   - Track nonces to prevent replay attacks, especially in multi-instance deployments.
 
 **Section sources**

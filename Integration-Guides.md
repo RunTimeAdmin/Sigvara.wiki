@@ -37,6 +37,8 @@ This document provides end-to-end integration guides for connecting external sys
 
 The goal is to help you build secure, auditable agent workflows that are tied to on-chain identity and reputation while remaining compatible with common AI frameworks and MCP hosts.
 
+SDK behaviour on this page is that of main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the refusal of a challenge dated in the future, the checks on a gate's `threshold` and `ttlSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
+
 ## Project Structure
 Sigvara exposes integration points through:
 - Documentation describing integration flows and configuration
@@ -90,6 +92,7 @@ CA --> Chain
 - SigvaraAgent: generates Ed25519 keys, derives DID and didHash, signs challenges
 - SigvaraVerifier: reads identity, status, reputation, stake; verifies signatures against on-chain public keys
 - SigvaraGate: issues challenges, enforces nonce replay protection, admits or refuses based on standing and threshold
+- SigvaraReader (Solidity, [`src/SigvaraReader.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)): for contracts that must decide whether to deal with an agent. `isTrusted(agent, minScore)` checks Active status, the bond held now against the current minimum stake, and the spendable score; `isTrustedFresh` adds a limit on the score's age. It is in the repository and deployed nowhere, so a consumer deploys its own (see [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md))
 - CounterAudit integration: enriches sealed audit packets with on-chain identity and frozen reputation score at seal time
 - Oracle: computes six-factor reputation from payment-backed attestations and publishes finalized scores on chain
 
@@ -126,7 +129,7 @@ Chain-->>CA : Identity + frozen score
 CA-->>Client : Sealed packet_id
 Client->>Gate : challenge(did)
 Gate-->>Client : { payload, expiresAt }
-Client->>Gate : admit(did, payload, signature)
+Client->>Gate : admit(did, challenge, signature)
 Gate->>Verifier : verifySignature(...)
 Verifier->>Chain : Read pubkey, status, score
 Chain-->>Verifier : Data
@@ -167,16 +170,17 @@ Seal --> Return["Return packet_id, entry_hash, created_at"]
 Best practices:
 - Always include `agent_did` for tamper-evident reputation snapshots
 - Treat enrichment errors as non-blocking; packets still seal
-- Use verifier methods like `meetsThreshold` before accepting agent actions
+- Use verifier methods like `meetsThreshold` before accepting agent actions. It compares the spendable score alone and ignores status and bond, so also check `isActive` and `hasMinimumStake`, or call `SigvaraReader.isTrusted` (deployed nowhere yet)
 - Validate enriched fields after verification to confirm identity and score at seal time
 
 Outcome reporting:
 - Submit outcomes with settlement transaction hashes
 - Oracle re-reads transfers to determine payer and amount
 - Success rate and fee activity feed into reputation
+- The outcome is recorded because CounterAudit presents an oracle token (`SIGVARA_ORACLE_URL` and `SIGVARA_ORACLE_TOKEN`; without both, CounterAudit still enriches packets and reports nothing). A request without a token credits the payment and records no outcome. `SIGVARA_ORACLE_TIMEOUT_MS` defaults to 4000
 
 Security notes:
-- Settlement hash is required because it is the credential
+- Settlement hash is required: the oracle re-reads the transaction and takes the payer from the transfer log rather than trusting the caller
 - Forged hashes fail at the oracle
 - Enrichment is inside the seal; tampering invalidates integrity
 
@@ -206,7 +210,7 @@ CrewAI (Python):
 
 TypeScript (framework-agnostic):
 - Middleware pattern for fire-and-forget auditing
-- Challenge-response for agent-to-agent authentication
+- Challenge-response for agent-to-agent authentication, answering an inbound challenge with `signChallengeFor(payload, peerDid)` (unreleased: alpha.9 has only `signChallenge`, which signs whatever it is handed)
 
 Important note:
 - Python examples are pseudocode; no published Python SDK exists
@@ -319,6 +323,7 @@ class SigvaraAgent {
 +generate(options)
 +issueChallenge(peerDid, ttlSeconds)
 +signChallenge(payload)
++signChallengeFor(payload, audience)
 +did
 +didHash
 +publicKeyBytes32
@@ -356,7 +361,7 @@ SigvaraAgent --> SigvaraVerifier : "complementary"
 
 ## Performance Considerations
 - Audit calls should be fire-and-forget to avoid blocking user-facing operations
-- Use view calls (`meetsThreshold`, `isActive`) for fast, gas-free checks
+- Use view calls (`meetsThreshold`, `isActive`, `hasMinimumStake`) for fast, gas-free checks; `meetsThreshold` alone ignores status and bond
 - Cache reputation reads where appropriate, but refresh after state changes
 - Rate-limit oracle read endpoints and monitor `/metrics`
 - Prefer total score reads over full factor breakdowns when only thresholds matter

@@ -7,6 +7,11 @@
 - [SigvaraReputation.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol)
 - [index.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js)
 - [chain.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js)
+- [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [0004-operator-custody.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0004-operator-custody.md)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -49,22 +54,25 @@ StakeView["Stake View<br/>Minimum stake check"] --> Identity
 ## Core Components
 - Optimistic scoring model: oracles propose scores that are not immediately live. A time-bound challenge window allows rejection before finalization.
 - Roles:
-  - `ORACLE_ROLE`: authorized to propose scores.
+  - `ORACLE_ROLE`: authorized to propose scores. When `operatorBond` is set, the caller must also be an active operator in it, or the signer of one.
   - `SLASHING_COMMITTEE_ROLE`: can reject a pending proposal during its challenge window.
   - `STAKING_CORE_ROLE`: can zero reputation after a slash.
-  - `UPGRADER_ROLE` and admin roles manage upgrades and configuration.
+  - `UPGRADER_ROLE` and admin roles manage upgrades and configuration. On main `UPGRADER_ROLE` also grants `STAKING_CORE_ROLE` and `SLASHING_COMMITTEE_ROLE`, while `ORACLE_ROLE` stays with the admin.
+  - `GUARDIAN_ROLE` (main): can pause `proposeReputation` and `proposeIfEmpty` for three days at a time, and nothing else.
 - Data structures:
   - `ReputationData`: six-factor score plus last update timestamp.
-  - `PendingScore`: proposed data, proposal timestamp, existence flag, and evidence root.
+  - `PendingScore`: proposed data, proposal timestamp, existence flag, evidence root, the proposer, and `finalizableAt`, the end of the review window fixed at proposal time.
 - Maturity: finalized scores become spendable gradually at a configured rate per day; drops apply immediately.
 
 Key responsibilities:
 - Validate factor caps.
 - Enforce agent registration, non-slashed status, and minimum stake.
-- Open a challenge window on proposal.
+- Open a challenge window on proposal, and fix its end then.
 - Allow committee rejection inside the window.
-- Allow permissionless finalization after the window.
+- Allow permissionless finalization after the window, while the proposer could still make the proposal.
 - Track evidence roots for third-party verification.
+
+The proposer, window and pause behaviour is on main. The Arc testnet proxy still runs the September 2026 implementation, which stores no proposer, reads the live `challengeWindow` at finalization, has no pause, and whose `proposeIfEmpty` reverts for any pending proposal.
 
 **Section sources**
 - [SigvaraReputation.sol:23-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
@@ -96,6 +104,7 @@ end
 alt Window expires without rejection
 Finalizer->>Rep : finalizeReputation(didHash)
 Rep->>Rep : re-check scorability
+Rep->>Rep : check the proposer is still authorized
 Rep->>Rep : write live reputation and evidence root
 Rep-->>Finalizer : ReputationUpdated event
 end
@@ -113,34 +122,39 @@ end
 
 ### Lifecycle: proposeReputation → challenge window → finalizeReputation
 - `proposeReputation`:
-  - Requires `ORACLE_ROLE`.
+  - Requires `ORACLE_ROLE`, and reverts while a guardian pause is running (main).
   - Validates each factor against its maximum.
   - Checks that the agent is registered, not slashed, and bonded via the identity registry’s stake view.
-  - Writes a `PendingScore` with current block timestamp and evidence root.
+  - When `operatorBond` is set, checks that the caller is an active operator in it, or the signer of one.
+  - Writes a `PendingScore` with current block timestamp, evidence root, the proposer’s address and `finalizableAt`.
   - Emits `ScoreProposed`.
 - Challenge window:
-  - Defined by `challengeWindow`; computed as `proposedAt + challengeWindow`.
+  - Defined by `challengeWindow` (held between 1 hour and 7 days), and fixed when the proposal is made: `finalizableAt` is `proposedAt + challengeWindow` as it stood then, so a later change moves no proposal already pending. A proposal written before the field existed reads zero and is judged against the live window.
   - During the window, the committee may call `rejectReputation`.
 - `finalizeReputation`:
   - Permissionless.
   - Re-checks scorability (agent must still be valid).
-  - Ensures no pending proposal exists and the window has elapsed.
+  - Ensures a pending proposal exists and `finalizableAt` has passed.
+  - Ensures the proposer could still make the proposal: it holds `ORACLE_ROLE` and, with an operator set, is still an active operator in it or the signer of one. Otherwise it reverts with `ProposerNotAuthorized`. A proposal written before the proposer was recorded reads `address(0)` and is treated as live.
   - Computes anchor from the previously spendable score, writes live reputation and evidence root, clears pending slot, and sets maturity anchors.
   - Emits `ReputationUpdated`.
 
 ```mermaid
 flowchart TD
 Start(["Start"]) --> Propose["proposeReputation()<br/>Validate role, factors,<br/>agent state, stake"]
-Propose --> Pending["Write PendingScore<br/>Set proposedAt and evidenceRoot"]
+Propose --> Pending["Write PendingScore<br/>Set proposedAt, evidenceRoot,<br/>proposer and finalizableAt"]
 Pending --> Window{"Challenge window active?"}
 Window --> |Yes| RejectPath["rejectReputation() allowed"]
 Window --> |No| FinalizePath["finalizeReputation() allowed"]
 RejectPath --> Rejected["Delete pending proposal<br/>Emit ScoreRejected"]
 Rejected --> End(["End"])
 FinalizePath --> CheckScorable["Re-check agent scorable"]
-CheckScorable --> WriteLive["Write live reputation<br/>Clear pending<br/>Set maturity anchors"]
+CheckScorable --> CheckProposer{"Proposer still authorized?"}
+CheckProposer --> |Yes| WriteLive["Write live reputation<br/>Clear pending<br/>Set maturity anchors"]
+CheckProposer --> |No| Stranded["Revert ProposerNotAuthorized<br/>A new proposal replaces it"]
 WriteLive --> Updated["Emit ReputationUpdated"]
 Updated --> End
+Stranded --> End
 ```
 
 **Diagram sources**
@@ -154,15 +168,15 @@ Updated --> End
 
 ### Backup Operator Flow: proposeIfEmpty and Compare-and-Swap Semantics
 `proposeIfEmpty` is designed for a checking operator covering a silent primary. It performs a compare-and-swap on the pending slot:
-- If a pending proposal already exists, it reverts with `ScoreAlreadyPending`, including the existing `proposedAt` so the loser can identify whose proposal won.
-- If the slot is empty, it proceeds to `_propose`, writing the backup proposal and opening a new window.
+- If a pending proposal already exists and its proposer is still authorized, it reverts with `ScoreAlreadyPending`, including the existing `proposedAt` so the loser can identify whose proposal won.
+- If the slot is empty, or the pending proposal’s proposer has lost its authority, it proceeds to `_propose`, writing the backup proposal and opening a new window. A proposal whose proposer no longer holds `ORACLE_ROLE`, or whose operator was removed or unbonded or whose signer was cleared, cannot be finalized while its proposer lacks that authority, so it holds the slot in name only. Without this a checker covering for a removed primary would be locked out by the very removal meant to stop it. The September contract on the Arc testnet reverts for any pending proposal.
 
 This prevents a checker from accidentally replacing a live primary proposal, which would restart the challenge window and erase divergence evidence.
 
 ```mermaid
 flowchart TD
 Start(["proposeIfEmpty Entry"]) --> ReadSlot["Read pendingScores[didHash]"]
-ReadSlot --> Exists{"exists == true?"}
+ReadSlot --> Exists{"exists and proposer<br/>still authorized?"}
 Exists --> |Yes| RevertRace["Revert ScoreAlreadyPending<br/>Include existing proposedAt"]
 Exists --> |No| Propose["Call _propose()<br/>Validate and write PendingScore"]
 Propose --> Event["Emit ScoreProposed"]
@@ -181,17 +195,17 @@ Event --> End
 ### Slashing Committee Role: rejectReputation
 The slashing committee can reject a pending proposal during its challenge window:
 - Requires `SLASHING_COMMITTEE_ROLE`.
-- Verifies a pending proposal exists and the window is still active.
+- Verifies a pending proposal exists and the window is still active (`block.timestamp < finalizableAt`, the end fixed when the proposal was made).
 - Deletes the pending proposal without altering the agent’s finalized score.
 - Emits `ScoreRejected` with the caller address.
 
-This mirrors slash initiation in staking: the committee’s decision is the ruling, not a separate dispute step.
+A rejection needs no further ruling: the committee’s decision is the ruling, with no separate dispute step. A slash differs on main, where the committee files it and the admin, not the committee, rules if the operator disputes.
 
 ```mermaid
 flowchart TD
 Start(["rejectReputation Entry"]) --> HasPending{"pending.exists?"}
 HasPending --> |No| RevertNoPending["Revert NoScorePending"]
-HasPending --> |Yes| CheckWindow{"block.timestamp < proposedAt + challengeWindow?"}
+HasPending --> |Yes| CheckWindow{"block.timestamp < finalizableAt?"}
 CheckWindow --> |No| RevertExpired["Revert ChallengeWindowExpired"]
 CheckWindow --> |Yes| DeletePending["Delete pendingScores[didHash]"]
 DeletePending --> Emit["Emit ScoreRejected(committee)"]
@@ -211,8 +225,11 @@ RevertExpired --> End
   - Agent must be registered and not slashed.
   - Must hold minimum stake via the identity registry’s stake view.
 - Optional bonded operator requirement:
-  - When `operatorBond` is set, proposers must be active operators in the bonded operator set.
-  - Unset means the check is disabled; this is intentional for single-operator setups.
+  - When `operatorBond` is set, proposers must be active operators in the bonded operator set, or the signer an active operator has named. The signing key of an oracle service need not be the key that owns the bond.
+  - Unset means the check is disabled; this is intentional for single-operator setups. On main, `setOperatorBond` requires `UPGRADER_ROLE`, because passing zero switches the check off.
+- Proposer authority at finalization:
+  - The proposer is stored with the proposal and asked about again when it is finalized, live and not as a snapshot, so revoking a key takes effect at once. Removing an operator, clearing its signer or revoking `ORACLE_ROLE` ends whatever that key has pending, without the committee rejecting each proposal in time.
+  - The price is that a departing operator’s pending proposals are stranded until a successor replaces them. The alternative is a removed or compromised key’s proposals going live unreviewed.
 - Evidence roots:
   - Each proposal commits to a Merkle root of evidence used to compute the score.
   - Third parties can verify individual leaves against the stored root.
@@ -230,6 +247,7 @@ class SigvaraReputation {
 +verifyEvidence(didHash, leaf, proof) bool
 -_requireScorable(didHash)
 -_requireBondedOracle()
+-_proposerStillAuthorized(proposer) bool
 }
 class SigvaraIdentity {
 +getIdentity(didHash) AgentIdentity
@@ -271,12 +289,22 @@ Test references:
 - [SigvaraReputation.t.sol:420-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L420-L443)
 
 #### Finalization After Window Elapses
-- Anyone calls `finalizeReputation` after `proposedAt + challengeWindow`.
+- Anyone calls `finalizeReputation` after `finalizableAt`.
 - Expected outcome: pending cleared, live reputation written, maturity anchors set, `ReputationUpdated` emitted.
 
 Test references:
 - [SigvaraReputation.t.sol:326-339](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L326-L339)
 - [SigvaraReputation.t.sol:341-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L341-L354)
+
+#### Stranded Proposal After an Operator Is Removed
+- The operator that made a pending proposal is removed (or its signer cleared, or its `ORACLE_ROLE` revoked) before the proposal is finalized.
+- Expected outcome: `finalizeReputation` reverts with `ProposerNotAuthorized` and the score is not made live. A checking operator replaces the proposal with `proposeIfEmpty` at once, and a primary or another authorized operator replaces it with `proposeReputation`. The committee did not have to reject it inside its window.
+
+Test references:
+- [SigvaraReputation.t.sol:1429-1445](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1429-L1445)
+- [SigvaraReputation.t.sol:1487-1499](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1487-L1499)
+- [SigvaraReputation.t.sol:1517-1533](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1517-L1533)
+- [SigvaraReputation.t.sol:1569-1590](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1569-L1590)
 
 **Section sources**
 - [SigvaraReputation.t.sol:253-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L253-L276)
@@ -297,8 +325,9 @@ Finalized --> [*]
 ## Dependency Analysis
 The reputation contract depends on:
 - Access control roles for proposing, rejecting, and zeroing.
+- `TimelockedGrants` and `InflowGuard` on main: the first lets the admin revoke upgrader-administered roles at once, the second adds the guardian’s pause on proposals.
 - Identity registry for agent state and stake view.
-- Optional bonded operator registry for proposer eligibility.
+- Optional bonded operator registry for proposer eligibility, asked again at finalization about the proposer.
 - Merkle proof utilities for evidence verification.
 
 ```mermaid
@@ -333,7 +362,7 @@ Common issues and their causes:
   - Action: inspect the returned `proposedAt` to identify the winning proposal; do not retry blindly.
 - `ChallengeWindowActive`:
   - Finalization attempted too early.
-  - Action: wait until `proposedAt + challengeWindow`.
+  - Action: wait until `finalizableAt`, which the error carries.
 - `ChallengeWindowExpired`:
   - Committee tried to reject after the window closed.
   - Action: use finalization instead; rejection is no longer possible.
@@ -344,11 +373,21 @@ Common issues and their causes:
   - Scorability checks failed.
   - Action: confirm agent registration, non-slashed status, and minimum stake.
 - `OracleNotBonded`:
-  - Proposer not an active bonded operator when `operatorBond` is set.
-  - Action: ensure the oracle is admitted and bonded in the operator set.
+  - Proposer not an active bonded operator (or the signer of one) when `operatorBond` is set.
+  - Action: ensure the oracle is admitted and bonded in the operator set, or that its operator has named it with `setSigner`.
+- `ProposerNotAuthorized`:
+  - Finalization was attempted on a proposal whose proposer has lost `ORACLE_ROLE`, or is no longer an active operator or signer.
+  - Action: do not retry; the proposal cannot be finalized while its proposer lacks that authority. A proposal from an authorized proposer replaces it.
+- `InflowsPausedUntil`:
+  - A guardian pause is running (main only).
+  - Action: wait for the time in the error, or for the guardian or admin to lift it. Finalizing and rejecting proposals already made is not paused.
+- `ChallengeWindowTooShort` / `ChallengeWindowTooLong` / `MaturityRateTooHigh`:
+  - The admin set a value outside its bounds: a window between 1 hour and 7 days, a maturity rate above 0 and at most 100 points a day.
+  - Action: pick a value inside the bounds.
 
 Operational notes:
 - Oracle index logs distinguish between losing a race (`isSlotTaken`) and other errors, helping operators avoid false alarms.
+- The primary treats `ProposerNotAuthorized` on finalize as a stranded proposal to replace, not as a failure. A checking operator asks the contract, with a dry run of `proposeIfEmpty`, whether an occupied slot is stranded, and covers for it if so; a question it cannot ask is answered “alive”.
 - Chain helpers expose `getPendingScore` and `getChallengeWindow` for off-chain monitoring.
 
 **Section sources**
@@ -361,4 +400,4 @@ Operational notes:
 - [chain.test.js:196-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L198-L223)
 
 ## Conclusion
-The proposal workflow centers on an optimistic scoring model with a bounded challenge window. Oracles propose scores backed by evidence; the slashing committee can reject bad proposals; and anyone can finalize once the window closes. `proposeIfEmpty` enables backup operators to cover gaps safely using compare-and-swap semantics. Scorability and bonding checks ensure only accountable agents receive reputation, while maturity prevents instant spending of newly earned trust. Together, these mechanisms balance liveness, security, and economic accountability.
+The proposal workflow centers on an optimistic scoring model with a bounded challenge window. Oracles propose scores backed by evidence; the slashing committee can reject bad proposals; and anyone can finalize once the window closes. `proposeIfEmpty` enables backup operators to cover gaps safely using compare-and-swap semantics, and it may replace a proposal whose proposer has lost its authority. Finalization stays permissionless, but a proposal is made live only while its proposer could still make it. Scorability and bonding checks ensure only accountable agents receive reputation, while maturity prevents instant spending of newly earned trust. Together, these mechanisms balance liveness, security, and economic accountability.

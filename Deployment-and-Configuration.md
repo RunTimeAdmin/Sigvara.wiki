@@ -10,6 +10,8 @@
 - [docker-compose.checker.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml)
 - [docker-compose.oracle.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml)
 - [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml)
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
+- [oracle/.env.mainnet.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.example)
 - [oracle/Caddyfile.oracle.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example)
 </cite>
 
@@ -28,7 +30,7 @@
 ## Introduction
 This document describes how to deploy and operate the Sigvara oracle service, including environment configuration, Docker deployment for development and production, required infrastructure, checker mode operation, fee gating, external trust integration, health checks, monitoring, and security considerations. The oracle computes a normalized six-factor reputation score from payment-verified attestations, watchdog flags, tenure, counterparty standing, and optional ERC-8004 feedback, then proposes the result on-chain with a Merkle root over the evidence used.
 
-The repository also includes a second operator running in checker mode that independently recomputes scores, compares them against pending on-chain proposals, and exposes divergence information for the slashing committee. A separate watcher component monitors checker divergence endpoints and alerts when actionable disagreements occur.
+The repository also includes a second operator running in checker mode that independently recomputes scores, compares them against pending on-chain proposals, and exposes divergence information for the slashing committee. A separate watcher component monitors checker divergence endpoints and alerts when actionable disagreements occur, and when the checker itself stops checking.
 
 **Section sources**
 - [README.md:70-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L137)
@@ -124,18 +126,26 @@ Proxy-->>Client : Attestation result
 ## Detailed Component Analysis
 
 ### Environment Variables and Operational Settings
-The oracle validates required variables at startup and exits if they are missing. Recommended production settings include admin tokens, persistent state paths, and attestation cooldowns. Optional settings control epoch cadence, network binding, block scanning, fee gating, external trust feeds, checker mode, divergence tolerance, and payment verification behavior.
+The oracle validates required variables at startup and exits if they are missing. Recommended production settings include admin tokens, persistent state paths, and attestation cooldowns. Optional settings control epoch cadence, network binding, block scanning, fee gating, external trust feeds, checker mode, divergence tolerance, and payment verification behavior. Every numeric setting is also checked before anything starts: a value that is set and is not a plain number in range stops the process with the setting named, and a blank value means unset.
 
 | Variable | Required / Default | Purpose |
 |---|---|---|
 | `RPC_URL` | Required | Ethereum JSON-RPC endpoint for the target chain |
-| `ORACLE_PRIVATE_KEY` | Required | Private key for the oracle wallet |
+| `ORACLE_PRIVATE_KEY` | Required unless `ORACLE_PRIVATE_KEY_FILE` is set | Private key for the oracle wallet |
+| `ORACLE_PRIVATE_KEY_FILE` | Empty | Path to a file holding that key, in place of `ORACLE_PRIVATE_KEY` (setting both stops the process). A file secret keeps the key out of `docker inspect` and the container's environment, and a malformed key is refused with a message that never contains it |
 | `IDENTITY_ADDRESS` | Required | SigvaraIdentity contract address |
 | `REPUTATION_ADDRESS` | Required | SigvaraReputation contract address |
+| `EXPECTED_CHAIN_ID` | Recommended | The chain this oracle is for: `5042` Arc mainnet, `5042002` testnet. With it set, nothing is read for scoring or signed while the RPC reports another chain, and a state file saved on another chain is refused. Unset, the oracle signs for whatever chain `RPC_URL` serves and warns at startup |
 | `EPOCH_HOURS` | Default `24` | Hours between automatic epoch runs |
-| `DIVERGENCE_TOLERANCE` | Checker default | Numeric tolerance used when comparing checker vs pending scores |
+| `DIVERGENCE_TOLERANCE` | Checker default `3` | Numeric tolerance used when comparing checker vs pending scores. In checker mode a non-number, a negative value or one above `10` stops the process; a primary ignores it |
 | `HOST` | Default `127.0.0.1` | HTTP bind address |
 | `PORT` | Default `3030` | HTTP port |
+| `TRUSTED_PROXIES` | Empty | Addresses or CIDR ranges whose `X-Forwarded-For` is believed besides loopback, for example the proxy's Docker network. Without it, behind a proxy, every visitor shares one rate-limit bucket |
+| `ORACLE_SCOPES_<NAME>` | Unrestricted | Limits the token `ORACLE_TOKEN_<NAME>` to some of `attest`, `flag`, `link` and `epoch` |
+| `TX_WAIT_SECONDS` | Default `60` | How long a transaction is waited for before it is replaced once, at the same nonce and twice the fee (`5` to `3600`) |
+| `MAX_FEE_GWEI` | Default `1000` | Highest `maxFeePerGas` the oracle will sign |
+| `MAX_TX_COST` | Default `1` | Most one transaction may cost at its worst, in the native token |
+| `MAX_CLOCK_SKEW_SECONDS` | Default `600` | How far the chain's latest block time may be from the host's clock before the epoch is not run |
 | `FROM_BLOCK` | Default `0` | Block to start scanning AgentRegistered events from |
 | `LOG_CHUNK_SIZE` | Default `2000` | Max blocks per `eth_getLogs` call |
 | `FEE_REGISTRY_ADDRESS` | Empty | Enables fee-gated scoring when set and on-chain fee is non-zero |
@@ -143,12 +153,12 @@ The oracle validates required variables at startup and exits if they are missing
 | `EXTERNAL_IDENTITY_ADDRESS` | Empty | ERC-8004 Identity contract |
 | `EXTERNAL_REPUTATION_ADDRESS` | Empty | ERC-8004 Reputation contract |
 | `ORACLE_MODE` | Not checker by default | Set to `checker` for the second bonded operator |
-| `ORACLE_ADMIN_TOKEN` | Empty | Bearer token for authenticated endpoints |
+| `ORACLE_ADMIN_TOKEN` | Empty | Bearer token for authenticated endpoints. A non-loopback bind with no write credential at all is refused at startup |
 | `ORACLE_STATE_PATH` | Default `/data/oracle-state.json` | Path to persistent state file |
 | `ATTEST_COOLDOWN_MS` | Default `3600000` | Minimum time before same attester can re-attest same agent |
 | `PAYMENT_VERIFICATION` | Default `off` | `off` or `required`; mainnet should use `required` |
 | `PAYMENT_ASSET` | Empty when verification off | ERC-20 asset used for verified payments |
-| `PAYMENT_MIN_AMOUNT` | Default `0` | Smallest payment that counts |
+| `PAYMENT_MIN_AMOUNT` | Default `0` | Smallest payment that counts, per sender, in the asset's base units. Must be above `0` when verification is `required`, or the process refuses to start |
 | `PAYMENT_MIN_CONFIRMATIONS` | Default `1` | Confirmations before settlement is accepted |
 | `PAYMENT_FEE_UNIT` | Default `100000000` | Base units of volume per point of fee score |
 | `PAYMENT_HALF_LIFE_DAYS` | Default `90` | Decay half-life for payment evidence |
@@ -158,16 +168,17 @@ The oracle validates required variables at startup and exits if they are missing
 | `PAYMENT_SCAN_FROM_BLOCK` | Default `FROM_BLOCK` | First block for scan catch-up |
 | `PAYMENT_SCAN_CHUNK` | Default `LOG_CHUNK_SIZE` | Blocks per scan request |
 | `PAYMENT_SCAN_CONFIRMATIONS` | Default `6` | Safety margin behind head for scans |
-| `PAYMENT_SCAN_PACE_MS` | Default `500` | Backoff between scan requests |
+| `PAYMENT_SCAN_PACE_MS` | Default `500` | Milliseconds between scan requests; `0` opts out |
 | `JOBS_REGISTRY_ADDRESS` | Unset | Enables read-only ERC-8183 job observation |
 | `JOBS_RPC` | Default `RPC_URL` | Separate RPC for jobs registry |
 | `JOBS_FROM_BLOCK` | Default `0` | Earliest block for jobs scan |
 | `JOBS_MAX_SPAN` | Default `50000` | Widest range one jobs request may scan |
 
 Checker-specific constraints:
-- Checker mode refuses to run with `FEE_REGISTRY_ADDRESS` set because fee charging is not idempotent across operators.
+- Checker mode refuses to run with `FEE_REGISTRY_ADDRESS` set because a checker does not bill: a registry from before the once-per-epoch charge would debit the agent a second time for one scoring epoch, and a current one would refuse the second charge while the two operators raced for the first.
 - Checker epoch cadence should be below half the on-chain challenge window so proposals are observed before expiring.
 - `DIVERGENCE_TOLERANCE` is validated at startup; an unparseable value would make comparisons silently agree.
+- `ORACLE_MODE` must be unset, `primary` or `checker` exactly; any other value, `Checker` included, stops the process.
 
 **Section sources**
 - [oracle/index.js:40-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L135)
@@ -210,7 +221,7 @@ Production uses a compose file that clones the repository inside the container, 
 
 Key behaviors:
 - Uses `node:20-alpine`.
-- Clones `main` from GitHub into `/src`.
+- Clones `main` from GitHub into `/src`, and exports the commit it cloned as `SIGVARA_COMMIT`, which `/health` reports.
 - Copies `oracle/*.js`, `package.json`, and `package-lock.json` into `/app`.
 - Removes test files.
 - Runs `npm ci --omit=dev --no-audit --no-fund`.
@@ -235,6 +246,25 @@ Run --> State["Persist state to oracle_state volume"]
 **Section sources**
 - [docker-compose.oracle.vps.yml:1-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L71)
 
+#### Mainnet Deployment
+`docker-compose.mainnet.yml` runs the primary, the checker and the watcher from one file. A host runs exactly one of them, chosen by `COMPOSE_PROFILES` in its `.env` (`oracle`, `checker` or `watcher`), and the three belong on three separate hosts. `oracle/.env.mainnet.example` and its checker and watcher siblings are the starting points; one role's file is not copied to another.
+
+Key behaviors:
+- Builds from `SIGVARA_REF`, a full 40-character commit hash, not from `main`. A deploy is a change to that line and `docker compose up -d`; a restart reruns the same image and fetches nothing. The primary and the checker get the same commit unless a change is being rolled out one operator at a time, because differing scoring code shows up as divergence.
+- The build has no key in its environment, and nothing in the running container runs git, a package manager or a download at start.
+- The signing key is a file secret (`secrets/oracle_key`, owner uid 1000, mode 0400) read through `ORACLE_PRIVATE_KEY_FILE`. The checker uses a different key from the primary.
+- Runs as an unprivileged user on a read-only root filesystem with every capability dropped, a limit of 256 processes, 768 MB of memory and one CPU. The only writable places are `/data` and `/tmp`.
+- `HOST`, `PORT`, `ORACLE_STATE_PATH` and `ORACLE_PRIVATE_KEY_FILE` are fixed in the compose file and override `.env`.
+- Publishes `127.0.0.1:${HOST_PORT}` (3030 for the primary, 3031 for the checker). Only the primary joins the external edge network (`EDGE_NETWORK`, default `sigvara-edge`) that it shares with the reverse proxy.
+- The watcher has no key, no volume and no inbound port, and its image health check is switched off.
+- The mainnet examples set `EXPECTED_CHAIN_ID=5042`, `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` and a `TRUSTED_PROXIES` to fill in, and leave the epoch-fee registry, the ERC-8004 feed and the jobs reader unset at launch. The scoring settings must be identical on the primary and the checker.
+
+**Section sources**
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
+- [oracle/.env.mainnet.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.example)
+- [oracle/.env.mainnet.checker.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.checker.example)
+- [oracle/.env.mainnet.watcher.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.watcher.example)
+
 #### Checker Mode Deployment
 The checker is a second bonded operator that does not race the primary. It recomputes scores, records divergences, proposes only into empty slots, and finalizes only when it agrees with the pending proposal.
 
@@ -255,6 +285,7 @@ Important constraints:
 - Do not set `FEE_REGISTRY_ADDRESS` in checker mode.
 - Use a different RPC provider and hardware from the primary.
 - Ensure the checker wallet is bonded and admitted, and has `ORACLE_ROLE`.
+- On `main` the bond can belong to a cold key that names the checker's wallet with `setSigner`, so the host's key never holds it. The Arc testnet contracts predate that, so there the bonded address and the signing address must be the same.
 
 ```mermaid
 flowchart TD
@@ -285,7 +316,7 @@ The example Caddy configuration publishes only the intended public endpoints: `/
 
 Security-relevant proxy behaviors:
 - `/attest` is published but not opened: positive attestations carrying verified payments need no token; negative attestations require a bearer token.
-- Read endpoints are rate-limited by the oracle using socket address or `X-Forwarded-For`.
+- Read endpoints are rate-limited by the oracle using socket address or `X-Forwarded-For`, which it believes only from loopback or from a peer in `TRUSTED_PROXIES`. Behind a proxy in a container, set `TRUSTED_PROXIES` to the proxy network or every visitor shares one bucket.
 - CORS is restricted to the site origin for browser access.
 - Cache headers protect freshness without caching writes.
 - Security headers include HSTS, content-type sniffing prevention, and referrer policy.
@@ -314,7 +345,7 @@ Admin --> Epoch["POST /epoch"]
 - [oracle/README.md:41-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L41-L46)
 
 ### Health Check Endpoints
-`GET /health` returns operational signals suitable for production alerting. It returns 200 when healthy and 503 when critical conditions exist, such as unwritable state path, failed state persistence, or stale scoring.
+`GET /health` returns operational signals suitable for production alerting. It returns 200 when healthy and 503 when critical conditions exist, such as unwritable state path, failed state persistence, or stale scoring. Scoring is stale after two epoch intervals with no successful epoch; before the first success the two intervals are counted from process start, so a primary that has never completed an epoch does not stay green.
 
 Important fields:
 - `ok`: overall health.
@@ -322,9 +353,11 @@ Important fields:
 - `uptimeSeconds`: process uptime.
 - `lastSuccessfulEpochMs` and `timeSinceLastEpochMs`: scoring recency.
 - `storeWritable` and `statePersisted`: storage health.
-- `commit`: reported git revision of the cloned code.
+- `stateSource`: `file`, `fresh` (there was no state file) or `backup` (the state file could not be read and the previous save was used).
+- `chainId` and `expectedChainId`: the chain the RPC was last seen on, and the one `EXPECTED_CHAIN_ID` names (`null` when unset).
+- `commit`: reported git revision of the cloned or built code, or `null` when the deployment does not report one. It catches a box that missed a deploy; it is not a trust anchor.
 - `externalFeed`: status of ERC-8004 external feed.
-- `paymentScan`: status of pull-based payment scanning.
+- `paymentScan` and `paymentScanBlock`: status of pull-based payment scanning, and how far it has got.
 - `jobsFeed`: status of ERC-8183 job feed.
 
 **Section sources**
@@ -341,6 +374,9 @@ Important fields:
 - Proposal rejection count.
 - Evidence cache hit rates.
 - Payment scan canary failures.
+- Transactions refused for their fee or sent and never seen mined (`sigvara_oracle_tx_refused_total`).
+- Epoch-fee charges, including the ones skipped because the contract would have refused the proposal.
+- Pending proposals stranded behind a proposer that lost its authority.
 
 Recommended alerts:
 - `/health` returning 503.
@@ -348,18 +384,22 @@ Recommended alerts:
 - Attestation cooldown abuse spikes.
 - Payment scan canary failures.
 - Checker divergence activity.
+- `sigvara_oracle_tx_refused_total` rising, and `sigvara_oracle_fee_charges_total{result="skipped"}` staying high.
+- `stateSource` on `/health` reading anything but `file` after a restart.
 
 **Section sources**
 - [oracle/README.md:148-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L177-L215)
 - [oracle/README.md:783-796](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L975-L992)
 
 ### Fee Gating Configuration
-When `FEE_REGISTRY_ADDRESS` is set and the on-chain epoch fee is non-zero, the oracle gates scoring on fee coverage. Agents without coverage are skipped during the epoch run. In checker mode, `FEE_REGISTRY_ADDRESS` must be unset to avoid double-charging agents because fee charging is not idempotent across operators.
+When `FEE_REGISTRY_ADDRESS` is set and the on-chain epoch fee is non-zero, the oracle gates scoring on fee coverage. Agents without coverage are skipped during the epoch run. In checker mode, `FEE_REGISTRY_ADDRESS` must be unset: a checker does not bill, and a second operator charging would either debit the agent twice on a registry from before the once-per-epoch charge or race the primary for the single charge a current one allows. `SigvaraEpochFees` has never been deployed and is left out of the mainnet launch, so the mainnet examples leave this unset.
 
 Operational implications:
 - Gating is checked once per epoch.
 - Covered agents proceed to scoring.
 - Uncovered agents are logged and skipped.
+- Before charging, the primary asks the contract whether the proposal would be accepted. If the answer is no, or it cannot be asked, the agent is skipped for the epoch and not charged.
+- An agent the registry has already charged in the same epoch is scored without a second charge.
 - Checker mode enforces no fee registry to prevent duplicate charges.
 
 **Section sources**
@@ -385,7 +425,7 @@ Checker mode provides independent recomputation and divergence detection. It:
 - Recomputes every agent’s score.
 - Compares its result against the pending on-chain proposal.
 - Records divergences when disagreement exceeds tolerance.
-- Proposes only when no pending score exists.
+- Proposes only when no pending score exists, through `proposeIfEmpty`. On `main` a pending proposal whose proposer has lost its authority counts as empty; the Arc testnet contracts revert for any pending proposal.
 - Finalizes only when it agrees and the challenge window has elapsed.
 - Never finalizes a disputed score.
 - Never overwrites a disputed proposal.
@@ -432,7 +472,7 @@ Divergence endpoints:
 #### Production Steps
 1. Prepare a bare VPS with Docker.
 2. Place `docker-compose.oracle.vps.yml` and `.env` in `/docker/sigvara-oracle`.
-3. Configure all required and recommended environment variables.
+3. Configure all required and recommended environment variables, including `EXPECTED_CHAIN_ID` and, behind a reverse proxy, `TRUSTED_PROXIES`.
 4. Mount a persistent volume for `ORACLE_STATE_PATH`.
 5. Set `ORACLE_ADMIN_TOKEN` before exposing the service.
 6. Fund the oracle wallet with native gas.
@@ -470,10 +510,12 @@ Divergence endpoints:
 
 #### Private Key Management
 - `ORACLE_PRIVATE_KEY` controls on-chain writes and must be kept secret.
-- The key is loaded from the environment and used by the chain layer for propose/finalize transactions.
+- The key is loaded from `ORACLE_PRIVATE_KEY_FILE` (preferred in production: a mounted file secret stays out of `docker inspect`, `/proc/<pid>/environ` and child processes) or from `ORACLE_PRIVATE_KEY`, and used by the chain layer for propose/finalize transactions.
+- The chain layer will not sign a transaction whose fee is above `MAX_FEE_GWEI` or whose worst-case cost is above `MAX_TX_COST`.
 - Do not log private keys.
 - Rotate keys through the protocol’s identity rotation process when applicable.
 - Keep checker and primary wallets separate.
+- On `main` an operator can keep its bond on a cold key and name the oracle's signing key with `setSigner`. `clearSigner()` revokes that key in one transaction: it can no longer propose, and what it proposed cannot be finalized. The Arc testnet contracts predate the signer registry.
 
 **Section sources**
 - [oracle/index.js:41-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L87-L90)
@@ -482,7 +524,7 @@ Divergence endpoints:
 #### Network Configuration
 - Bind the oracle to `127.0.0.1` unless explicitly exposed through a reverse proxy.
 - Use a reverse proxy to terminate TLS and restrict public endpoints.
-- Ensure `X-Forwarded-For` is handled correctly so rate limiting works behind proxies.
+- Ensure `X-Forwarded-For` is handled correctly so rate limiting works behind proxies: the oracle reads it from the right and believes it only from loopback or a peer in `TRUSTED_PROXIES`.
 - Keep write endpoints like `/flag`, `/flag/resolve`, `/link`, and `/epoch` loopback-only.
 - Exclude `/metrics` from public proxy exposure if it reveals operator-specific telemetry.
 
@@ -493,9 +535,10 @@ Divergence endpoints:
 
 #### Token and Credential Management
 - Use distinct bearer tokens for different integrations when configuring admin credentials.
-- Revoking a token means removing its environment variable and restarting the service.
-- Positive attestations with verified payments do not require a token; negative attestations do.
+- Revoking a token means deleting its variable from `.env` and recreating the container with `docker compose up -d`. A plain `restart` keeps the old environment, so the token keeps working.
+- Positive attestations with verified payments do not require a token (without one, the payment is recorded and no outcome); negative attestations do.
 - Avoid sharing a single admin token across services when revocation granularity matters.
+- Restrict an integration's token to the writes it needs with `ORACLE_SCOPES_<NAME>`; a token shorter than 32 characters is named in a startup warning.
 
 **Section sources**
 - [oracle/README.md:47-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L47-L83)
@@ -553,13 +596,15 @@ Metrics --> Package
 - Evidence responses are cached to reduce expensive Merkle tree rebuilds.
 - Checker mode recomputation avoids unnecessary writes and focuses on comparison.
 - Health checks distinguish writable probe from actual persisted writes because large state files can fail after small probes pass.
+- The state file is written in pieces of about 1 MB, so the memory peak of a save is the live state plus one piece. Size the container for that peak, not for the size of the file (the mainnet compose file limits it to 768 MB).
 ## Troubleshooting Guide
 
 ### Health Check Returns 503
 Check:
 - Whether the state path is writable.
 - Whether the last state write succeeded.
-- Whether the last successful epoch occurred within two times the epoch interval.
+- Whether the last successful epoch occurred within two times the epoch interval (counted from process start if none has completed).
+- Whether epochs are being refused: an epoch does not run while the RPC reports a chain other than `EXPECTED_CHAIN_ID`, or a clock more than `MAX_CLOCK_SKEW_SECONDS` from the host's.
 - Whether the commit reported by `/health` matches the expected deployment.
 
 **Section sources**
@@ -568,8 +613,11 @@ Check:
 ### Attestation Errors
 Common statuses:
 - 200: accepted.
+- 400: malformed body, unknown agent, or a `success` that is not a boolean.
+- 401: no token, and the attestation is not a positive one backed by a verified payment.
 - 402: payment did not check out.
-- 409: settlement already credited.
+- 403: the token is restricted to other scopes.
+- 409: settlement already credited, or its outcome already recorded.
 - 429: cooldown active.
 - 502: RPC failure; retry.
 

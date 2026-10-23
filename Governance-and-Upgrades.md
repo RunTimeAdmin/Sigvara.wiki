@@ -9,6 +9,9 @@
 - [SplitAuthorityFork.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol)
 - [Upgrade.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol)
 - [5042002.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -24,9 +27,11 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document explains Sigvara’s governance and upgrade model. The system starts with an EOA deployer holding administrative control, then migrates to a Safe multisig for day-to-day administration and an OpenZeppelin TimelockController for upgrades. Contracts use UUPS proxies so implementations can be upgraded without changing proxy addresses. The timelock enforces a public notice period before any code change executes, while the Safe controls role grants and parameter changes.
+This document explains Sigvara’s governance and upgrade model. The system starts with an EOA deployer holding administrative control, then migrates to a Safe multisig for day-to-day administration and an OpenZeppelin TimelockController for upgrades. Contracts use UUPS proxies so implementations can be upgraded without changing proxy addresses. The timelock enforces a public notice period before any code change executes. The roles that move funds or change an agent's standing, and the calls that decide who counts as bonded and where slashed funds go, wait for it too. The Safe controls the oracle and guardian grants, revocations, parameter changes within fixed bounds, and the ruling on and veto of slashes.
 
 The migration is phased and defensive: the deployer never renounces authority until the Safe and timelock are proven to work on-chain. After migration, the deployer cannot upgrade or grant admin roles; only the Safe can propose through the timelock, and anyone can execute after the delay has elapsed.
+
+This page describes the contracts and scripts on `main`. The handover is rehearsed on a fork of the Arc testnet and has not been run on a live deployment. The testnet proxies still run the September 2026 code, where the admin also grants the slasher, committee and staking-core roles and can grant itself `UPGRADER_ROLE`.
 
 ## Project Structure
 The governance and upgrade logic lives primarily in two Forge scripts and four core contracts:
@@ -34,7 +39,8 @@ The governance and upgrade logic lives primarily in two Forge scripts and four c
 - `script/SplitAuthority.s.sol`: Phased migration from deployer EOA to Safe + TimelockController.
 - `script/Upgrade.s.sol`: Safe, auditable UUPS upgrade script that deploys new implementations and verifies slot movement.
 - `src/SigvaraIdentity.sol`, `src/SigvaraStaking.sol`, plus related contracts: UUPS-upgradeable contracts gated by `UPGRADER_ROLE`.
-- `test/SplitAuthorityFork.t.sol` and `test/Upgrade.t.sol`: Fork and unit tests validating migration and upgrade behavior.
+- `src/TimelockedGrants.sol` and `src/InflowGuard.sol`: shared bases that make grants of the fund-moving roles wait for the timelock, while the admin can still revoke at once, and that give a guardian a bounded pause on new inflows.
+- `test/SplitAuthorityFork.t.sol` and `test/Upgrade.t.sol`: Fork and unit tests validating migration and upgrade behavior. `test/SplitAuthority.t.sol` runs every phase offline against fresh registries and a stand-in Safe.
 - `deployments/5042002.json`: Live deployment artifact recording proxy addresses and implementation history.
 
 ```mermaid
@@ -79,14 +85,14 @@ ORB_PROXY --> ORB_IMPL
 - [5042002.json:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L44)
 
 ## Core Components
-- **SplitAuthority**: A five-phase Forge script that moves `DEFAULT_ADMIN_ROLE` to a Safe and `UPGRADER_ROLE` to a TimelockController across all target contracts. It reads deployment artifacts, validates Safe configuration, generates Safe calldata, and performs irreversible renunciation only when checks pass.
-- **Upgrade**: A Forge script that deploys a fresh implementation for a given target, calls `upgradeToAndCall` on the UUPS proxy, and verifies that the ERC-1967 implementation slot changed. It also checks dependency ordering between contracts.
+- **SplitAuthority**: A five-phase Forge script that moves `DEFAULT_ADMIN_ROLE` to a Safe and `UPGRADER_ROLE` to a TimelockController across all target contracts (identity, reputation, staking, oracleBond and epochFees; a name absent from the artifact is skipped). It reads deployment artifacts, validates Safe configuration, generates Safe calldata, and performs irreversible renunciation only when checks pass.
+- **Upgrade**: A Forge script that deploys a fresh implementation for a given target, calls `upgradeToAndCall` on the UUPS proxy, and verifies that the ERC-1967 implementation slot changed. It also checks dependency ordering between contracts, and refuses a proxy that does not answer a getter only the target has (`ProxyIsNotTheTarget`).
 - **UUPS Proxies**: All registry contracts inherit UUPS upgradeability and gate `_authorizeUpgrade` on `UPGRADER_ROLE`.
 - **TimelockController**: Deployed with the Safe as proposer and open executors; it enforces a minimum delay (default 48 hours).
 - **Safe Multisig**: Holds `DEFAULT_ADMIN_ROLE` and proposes upgrades through the timelock.
 
 Key responsibilities:
-- Role management: Admin vs upgrader separation.
+- Role management: Admin vs upgrader separation. `UPGRADER_ROLE` administers itself, and the roles that move funds or change an agent's standing are administered by it, so the admin cannot grant them.
 - Proposal workflow: Safe proposes, timelock delays, anyone executes.
 - Upgrade safety: UUPS, role gating, dependency checks, storage layout discipline.
 - Backward compatibility: Appended storage fields and slot-pinning tests.
@@ -100,8 +106,8 @@ Key responsibilities:
 ## Architecture Overview
 The governance architecture separates immediate administration from code changes:
 
-- **Admin path**: The Safe holds `DEFAULT_ADMIN_ROLE` and can grant/revoke roles and update parameters. These actions do not require a timelock.
-- **Upgrade path**: Only holders of `UPGRADER_ROLE` can call `upgradeToAndCall`. After migration, this role belongs to the TimelockController. The Safe schedules an upgrade, waits for the delay, and anyone can execute it.
+- **Admin path**: The Safe holds `DEFAULT_ADMIN_ROLE`. It can grant `ORACLE_ROLE` and `GUARDIAN_ROLE`, revoke any role except `UPGRADER_ROLE`, set parameters within their floors and ceilings, rule on a disputed slash and veto a pending or disputed one. These actions do not require a timelock. It cannot grant `UPGRADER_ROLE` or the slasher, slashing committee and staking-core roles, and it cannot call `setStakeView` on identity, `setOperatorBond` on reputation or `setSlashBeneficiary` on the bond registry: those need `UPGRADER_ROLE`.
+- **Upgrade path**: Only holders of `UPGRADER_ROLE` can call `upgradeToAndCall`. After migration, this role belongs to the TimelockController. The Safe schedules an upgrade, waits for the delay, and anyone can execute it. The grants and wiring calls listed above take the same path.
 
 ```mermaid
 sequenceDiagram
@@ -115,7 +121,7 @@ Safe->>TL : schedule(upgradeToAndCall(newImpl), delay)
 Note over TL : Public notice period (e.g., 48h)
 Dev->>TL : execute(upgradeToAndCall(newImpl))
 TL->>Proxy : upgradeToAndCall(newImpl)
-Proxy->>Impl : Initialize if needed
+Proxy->>Impl : Point at the new implementation
 Proxy-->>Dev : Upgrade complete
 ```
 
@@ -123,28 +129,30 @@ Proxy-->>Dev : Upgrade complete
 - [SplitAuthority.s.sol:196-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L223-L258)
 - [SplitAuthority.s.sol:320-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L371-L421)
 - [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [SplitAuthorityFork.t.sol:166-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L181-L213)
+- [SplitAuthorityFork.t.sol:166-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L185-L217)
+
+A reinitializer cannot ride along with a timelocked upgrade. Reinitializers are gated on `DEFAULT_ADMIN_ROLE`, `msg.sender` inside `upgradeToAndCall` is still the timelock, and the timelock is not the admin. The upgrade lands with empty data and the Safe calls the reinitializer in a second transaction, so a new reinitializer needs an unset state that fails closed.
 
 ## Detailed Component Analysis
 
 ### SplitAuthority Migration Script
 The migration is intentionally phased to avoid bricking proxies:
 
-1. **Plan**: Read-only report of current role holders and environment validation.
+1. **Plan**: Read-only report of current role holders, environment validation, and whether each contract's `UPGRADER_ROLE` is self-administered and its fund-moving roles are timelocked.
 2. **Deploy Timelock**: Create a TimelockController with Safe as proposer and open executors.
-3. **Grant Admin**: Additive step granting `DEFAULT_ADMIN_ROLE` to the Safe on each target contract.
-4. **Safe Calldata**: Generate exact calls the Safe must make to grant `UPGRADER_ROLE` to the timelock on each target.
-5. **Renounce**: Irreversible phase that drops deployer roles only if all checks pass.
+3. **Grant Admin**: Additive step in which the deployer grants `DEFAULT_ADMIN_ROLE` to the Safe and `UPGRADER_ROLE` to the timelock on each target contract (`PHASE=grant`; `grant-admin` is the old name).
+4. **Safe Calldata**: Generate the exact call the Safe must make on each target: revoke the deployer's `DEFAULT_ADMIN_ROLE`. It can only land if the Safe holds admin and can really execute on this chain, which is what proves the Safe works.
+5. **Renounce**: Irreversible phase in which the deployer drops `UPGRADER_ROLE`, the one role it still holds, only if all checks pass.
 
 ```mermaid
 flowchart TD
 Start(["Start Migration"]) --> Plan["Phase 1: plan<br/>Read-only report"]
 Plan --> DeployTL["Phase 2: deploy-timelock<br/>Create TimelockController"]
-DeployTL --> GrantAdmin["Phase 3: grant-admin<br/>Add DEFAULT_ADMIN_ROLE to Safe"]
-GrantAdmin --> SafeCalldata["Phase 4: safe-calldata<br/>Generate Safe calls to grant UPGRADER_ROLE"]
+DeployTL --> GrantAdmin["Phase 3: grant<br/>Admin to Safe, upgrader to timelock"]
+GrantAdmin --> SafeCalldata["Phase 4: safe-calldata<br/>Safe revokes the deployer's admin"]
 SafeCalldata --> RenounceCheck{"All checks pass?"}
 RenounceCheck --> |No| Stop["Stop. Do not renounce."]
-RenounceCheck --> |Yes| Renounce["Phase 5: renounce<br/>Drop deployer roles"]
+RenounceCheck --> |Yes| Renounce["Phase 5: renounce<br/>Deployer drops UPGRADER_ROLE"]
 Renounce --> End(["Migration Complete"])
 ```
 
@@ -160,9 +168,12 @@ Key safeguards:
 - Phase 3 is additive; the deployer still holds roles if something fails.
 - Phase 4 requires execution from the Safe to prove it works on-chain.
 - Phase 5 refuses unless:
+  - `CONFIRM=yes-drop-the-deployer` is set.
   - Safe is not the deployer and cannot act alone.
   - Timelock has non-zero delay and Safe is a proposer.
   - Every target has granted admin to Safe and upgrader to timelock.
+  - The Safe has already removed the deployer's admin on every target, which is the evidence that it can execute there.
+  - On every target `UPGRADER_ROLE` administers itself, and the admin cannot grant the slasher, slashing committee or staking-core role. A registry initialized by older code fails these two checks.
 
 **Section sources**
 - [SplitAuthority.s.sol:8-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L99)
@@ -180,6 +191,8 @@ The upgrade script performs a controlled, verifiable upgrade:
 - Calls `upgradeToAndCall` with optional initialization data.
 - Verifies the ERC-1967 implementation slot changed.
 - Checks dependencies to prevent upgrading one contract while another remains behind.
+- Refuses a proxy that does not answer a getter only the target has, since an implementation of one kind installs cleanly on a proxy of another and would brick it.
+- Broadcasts with the key it is given and cannot act as the timelock. After the handover, deploy the implementation from any funded key, have the Safe schedule `upgradeToAndCall` on the timelock, and let anyone execute it once the delay has run.
 
 ```mermaid
 sequenceDiagram
@@ -219,6 +232,7 @@ Each registry implements UUPS upgrade authorization gated by `UPGRADER_ROLE`:
 - `SigvaraIdentity._authorizeUpgrade` restricts upgrades to `UPGRADER_ROLE`.
 - `SigvaraStaking` exposes `UPGRADER_ROLE` and uses UUPS upgradeability.
 - Other contracts follow the same pattern.
+- Each registry's `initialize` makes `UPGRADER_ROLE` its own role admin. Otherwise the admin Safe could grant itself the role and upgrade in the next transaction, which would make the timelock a delay on the honest path and nothing on a compromised admin.
 
 ```mermaid
 classDiagram
@@ -253,6 +267,25 @@ SigvaraStaking --|> UUPSUpgradeable
 - [SigvaraIdentity.sol:616-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L646-L647)
 - [SigvaraStaking.sol:44-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L45-L64)
 
+### Role Administration and Emergency Powers
+After the handover the powers divide as follows. The Safe's powers are not delayed, so its owners and threshold matter as much as the timelock does.
+
+| Power | Holder | Delay |
+|---|---|---|
+| UUPS upgrades, grants of `UPGRADER_ROLE`, the slasher role (bond registry), the slashing committee role (staking, reputation) and the staking-core role (identity, reputation), and the calls `setStakeView` (identity), `setOperatorBond` (reputation) and `setSlashBeneficiary` (bond registry) | `UPGRADER_ROLE`, held by the timelock | 48 hours by default |
+| Grants of `ORACLE_ROLE` and `GUARDIAN_ROLE`, revoking any role except `UPGRADER_ROLE`, parameter changes, `resolveDispute`, `vetoSlash` | `DEFAULT_ADMIN_ROLE`, held by the Safe | None |
+| `pauseInflows` | `GUARDIAN_ROLE`, a separate and lighter key | None, and it ends by itself after 3 days |
+
+- `TimelockedGrants` is the other direction. A role's admin would normally be the only party able to revoke it, so a compromised slasher would have to be removed through the same 48 hours it needs to do its damage. The base contract lets `DEFAULT_ADMIN_ROLE` revoke at once any role that `UPGRADER_ROLE` administers, except `UPGRADER_ROLE` itself.
+- The parameters the admin sets have floors and ceilings in the contracts, so a typo or a compromised key cannot move one outside them: the slash challenge period (3 to 30 days), the unbonding periods (1 to 90 days), the reputation challenge window (1 hour to 7 days) and the maturity rate (above 0, at most 100 points a day). The minimum stake and the bond amount only have to be above zero.
+- `InflowGuard` lets the guardian close only the ways something new enters: `registerAgent`, `depositStake`, `proposeReputation` and `proposeIfEmpty`, and `depositBond`. It never covers withdrawals and claims, unbonding, disputes, rulings, slash execution, finalizing or rejecting a score already proposed, operator transfers, or any admin call. A pause lasts 3 days, longer than the 48 hour upgrade delay, so it can bridge an emergency upgrade. The next one cannot begin until a day after the last would have ended, counted from its start even if it was lifted early. The guardian or the admin lifts a pause early, and the admin revokes a guardian at once.
+- A change of stake view, reputation's operator registry or slash beneficiary therefore takes 48 hours of notice, so a redeployed staking contract is a scheduled operation. (`SigvaraEpochFees`, which is not deployed, lets the admin set its own operator registry at once.) Taking a role away is immediate.
+
+**Section sources**
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
+
 ### Storage Layout and Backward Compatibility
 Contracts append new storage fields at the end to preserve live state across upgrades:
 
@@ -262,7 +295,9 @@ Contracts append new storage fields at the end to preserve live state across upg
 
 Examples:
 - Identity appends `slashSuspended`, `stakeView`, transfer tracking, and operator index.
-- Staking appends `unbondingPeriod` and dispute-related fields.
+- Staking appends `unbondingPeriod` and dispute-related fields, then `claimable` and `lastDroppedAt`.
+- Reputation appends `proposer` and `finalizableAt` to the pending score, and the bond registry appends its two signer mappings.
+- `InflowGuard` keeps its state in an ERC-7201 namespaced slot, so adding the pause to a live proxy shifts no existing variable.
 
 **Section sources**
 - [SigvaraIdentity.sol:79-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L81-L123)
@@ -276,17 +311,18 @@ The fork test rehearses the migration against a live-like chain:
 
 - Confirms the deployer loses upgrade and admin powers.
 - Confirms the Safe can still administer roles.
+- Pins that on the live testnet proxies, which were deployed before `UPGRADER_ROLE` administered itself, the Safe can still give itself upgrade rights and skip the timelock.
 - Confirms upgrades require the timelock delay.
 - Confirms other roles remain untouched.
-- Confirms an in-flight slash drill still settles.
+- Confirms an in-flight slash drill still settles. The test skips itself once the drill proposal is no longer Pending, which is the case now that the drill was executed on 3 October 2026.
 
 **Section sources**
-- [SplitAuthorityFork.t.sol:9-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L9-L31)
-- [SplitAuthorityFork.t.sol:122-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L122-L144)
-- [SplitAuthorityFork.t.sol:153-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L153-L164)
-- [SplitAuthorityFork.t.sol:166-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L181-L213)
-- [SplitAuthorityFork.t.sol:202-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L217-L233)
-- [SplitAuthorityFork.t.sol:226-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L241-L272)
+- [SplitAuthorityFork.t.sol:9-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L9-L35)
+- [SplitAuthorityFork.t.sol:122-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L126-L148)
+- [SplitAuthorityFork.t.sol:153-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L157-L168)
+- [SplitAuthorityFork.t.sol:166-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L185-L217)
+- [SplitAuthorityFork.t.sol:202-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L221-L237)
+- [SplitAuthorityFork.t.sol:226-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L246-L277)
 
 ## Dependency Analysis
 The upgrade process must respect inter-contract dependencies:
@@ -294,6 +330,7 @@ The upgrade process must respect inter-contract dependencies:
 - Identity is foundational; it provides DID registration and status.
 - Reputation depends on Identity’s `operatorChangedAt`.
 - Staking depends on Identity’s `stakeView`.
+- Identity's `stakeView` points back at staking, and repointing it is a timelocked call, so replacing the staking contract is a scheduled operation.
 - Oracle Bond and Epoch Fees participate in governance roles but are not central to identity/staking flows.
 
 ```mermaid
@@ -332,12 +369,23 @@ Actions:
 - Re-run `PHASE=plan` to inspect current roles and environment variables.
 - Ensure the Safe address has code and is not the deployer.
 - Execute the generated Safe calldata exactly as instructed.
-- Do not proceed to renounce until all pending grants land.
+- Do not proceed to renounce until the Safe's removal of the deployer's admin has landed on every target.
 
 **Section sources**
 - [SplitAuthority.s.sol:126-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L151-L185)
 - [SplitAuthority.s.sol:269-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L313-L346)
 - [SplitAuthority.s.sol:320-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L371-L421)
+
+### Renounce Refuses on a Role Check
+Symptoms:
+- `PHASE=renounce` reverts `DeployerStillAdmin`, `UpgraderRoleNotSelfAdministered` or `RoleNotTimelocked`.
+
+Actions:
+- `DeployerStillAdmin`: the Safe has not yet executed the revocation that `PHASE=safe-calldata` prints.
+- The other two: the target was initialized by code from before the role split, as the Arc testnet proxies were, so the admin can still grant `UPGRADER_ROLE` or a fund-moving role and skip the timelock. `PHASE=plan` reports which case each contract is. Do not work around the refusal; renouncing cannot be undone.
+
+**Section sources**
+- [SplitAuthority.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol)
 
 ### Upgrade Reverts Due to Dependencies
 Symptoms:
@@ -371,13 +419,15 @@ Actions:
 - If the Safe is misconfigured, do not renounce. Keep the deployer roles and fix the Safe.
 - If the timelock delay is too short or too long, adjust through governance proposals once migrated.
 - If an upgrade breaks functionality, rely on the fact that proxy addresses do not change; roll back by scheduling a previous implementation through the timelock.
+- For a live bug while a fix is built, the guardian pauses new registrations, stake deposits, score proposals and bond deposits for three days, which outlasts the 48 hour upgrade delay. Exits, claims, disputes, rulings and slash execution keep working.
+- To remove a compromised slasher, committee member or staking core, the admin revokes the role at once. Granting a replacement takes the timelock's delay on a registry initialized by the current code.
 
 **Section sources**
 - [SplitAuthority.s.sol:320-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L371-L421)
 - [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
 ## Conclusion
-Sigvara’s governance model separates administration from code changes. The Safe manages roles and parameters, while the TimelockController enforces a public delay for upgrades. The phased migration ensures the deployer never loses control prematurely, and the upgrade script provides auditable, dependency-aware upgrades. Storage layout discipline and tests protect live state across versions. For mainnet operations, treat the timelock as the single most important security boundary: proposals should be reviewed publicly, executed only after the delay, and recorded in the deployment artifact.
+Sigvara’s governance model separates administration from code changes. The Safe manages the oracle and guardian roles, parameters within fixed bounds, and the ruling on and veto of slashes, while the TimelockController enforces a public delay for upgrades and for the grants and wiring that can move funds. The phased migration ensures the deployer never loses control prematurely, and the upgrade script provides auditable, dependency-aware upgrades. Storage layout discipline and tests protect live state across versions. For mainnet operations, treat the timelock as the single most important security boundary: proposals should be reviewed publicly, executed only after the delay, and recorded in the deployment artifact.
 ## Appendices
 
 ### Step-by-Step Upgrade Guide
@@ -385,7 +435,7 @@ Sigvara’s governance model separates administration from code changes. The Saf
 2. Set `TARGET` to the contract being upgraded.
 3. Simulate the upgrade without broadcasting.
 4. Review dependency checks and ensure dependent contracts are current.
-5. Broadcast the upgrade using the governance timelock’s signer.
+5. Before the handover, broadcast with the deployer key. After it, deploy the implementation from any funded key, have the Safe schedule `upgradeToAndCall` on the timelock, and let anyone execute it once the delay has run. If the new code has a reinitializer, the Safe calls it in a second transaction.
 6. Record the new implementation using the repository’s recording script.
 7. Verify the implementation slot changed and state is preserved.
 
@@ -404,5 +454,5 @@ Sigvara’s governance model separates administration from code changes. The Saf
 
 **Section sources**
 - [SplitAuthority.s.sol:196-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L223-L258)
-- [SplitAuthorityFork.t.sol:166-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L181-L213)
+- [SplitAuthorityFork.t.sol:166-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L185-L217)
 - [5042002.json:9-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L42)

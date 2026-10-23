@@ -173,7 +173,8 @@ Resolution steps:
    - Rebuild Merkle proof for each payment leaf.
    - Compare against stored evidenceRoots.
 4. Use chain timestamps for time-sensitive logic to avoid host clock skew.
-5. Adjust maturity rate through governance if necessary; it cannot be set to zero.
+5. Adjust maturity rate through governance if necessary; it cannot be set to zero, and on `main` not above 100 points a day.
+6. On `main`, finalizing also asks whether the proposer could still make the proposal: if it has lost `ORACLE_ROLE` or its operator standing, `finalizeReputation` reverts `ProposerNotAuthorized` and a replacement proposal (the primary's next epoch, or a checker's `proposeIfEmpty`) takes its place. The Arc testnet contracts do not check the proposer.
 
 ```mermaid
 flowchart TD
@@ -205,14 +206,15 @@ Resolution steps:
 1. Initiate slash:
    - Committee calls initiateSlash with victim and evidence hash.
    - Agent becomes Suspended immediately.
+   - On `main` it reverts `SlashCooldownActive` if a proposal for the agent was dropped less than one challenge period ago.
 2. Dispute:
    - Operator calls disputeSlash within the challenge deadline.
    - Proposal moves to Disputed; stake remains frozen.
 3. Resolution:
-   - Committee resolves: uphold executes slash; drop cancels and reinstates if bonded.
-   - If unresolved, anyone may expireDispute after the resolution period.
+   - On `main` the admin resolves, not the committee: uphold executes the slash, but only after the challenge deadline fixed when the slash was filed (`ChallengePeriodActive` before then); drop cancels at any time and reinstates if bonded. The admin can also `vetoSlash` a pending or disputed proposal. The Arc testnet contracts predate this: the committee resolves there and there is no veto.
+   - If unresolved, anyone may expireDispute after the resolution period (14 days).
 4. Execution:
-   - Anyone may executeSlash after the challenge period without dispute.
+   - Anyone may executeSlash after the challenge period without dispute. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly.
    - Distribution: 50% burn, 25% victim, 25% reporter.
    - Identity marked Slashed; reputation zeroed.
 
@@ -229,7 +231,7 @@ S->>I : "updateStatus(Suspended)"
 Note over S : "Challenge period begins"
 alt "Operator disputes"
 Op->>S : "disputeSlash(didHash)"
-C->>S : "resolveDispute(didHash, uphold/drop)"
+Admin->>S : "resolveDispute(didHash, uphold/drop)"
 else "Undisputed"
 Any->>S : "executeSlash(didHash)"
 S->>I : "updateStatus(Slashed)"
@@ -312,7 +314,9 @@ class SigvaraStaking {
 +disputeSlash()
 +resolveDispute()
 +expireDispute()
++expireSlash()
 +cancelSlash()
++vetoSlash()
 +executeSlash()
 }
 class SigvaraReputation {
@@ -414,12 +418,14 @@ Checklist:
 - Ensure agent is scorable (registered, not slashed, bonded).
 - Recompute evidence root and verify leaf proofs.
 - Use chain timestamps for timing checks.
-- Governance-adjust maturity rate if needed; zero is rejected.
+- Governance-adjust maturity rate if needed; zero is rejected, and on `main` so is anything above 100 points a day.
+- On `main`, `finalizeReputation` reverts `ProposerNotAuthorized` for a proposal whose proposer has lost its standing; a replacement proposal supersedes it.
 
 Errors to watch:
 - ScoreOutOfRange
 - NoScorePending
 - ChallengeWindowActive
+- ProposerNotAuthorized (on `main`)
 - IdentityRegistryNotSet
 - StakeViewNotSet
 - AgentNotRegistered
@@ -441,11 +447,15 @@ Checklist:
 - Distinguish slot-taken from real failures using isSlotTaken.
 - Classify rate limiting using isRateLimited; do not retry writes.
 - Check operatorStanding at startup; ensure wallet is admitted and bonded.
-- Use proposeIfEmpty for checker mode to avoid overwriting primary proposals.
+- Use proposeIfEmpty for checker mode to avoid overwriting primary proposals. On `main` it also replaces a pending proposal whose proposer has lost its authority; the Arc testnet contracts revert for any pending proposal.
+- Tell a transaction the oracle would not sign (a fee above `MAX_FEE_GWEI` or a worst-case cost above `MAX_TX_COST`) or never saw mined from the contract refusing it: they are counted in `sigvara_oracle_tx_refused_total{reason}`, and the cause is the RPC.
+- If the oracle will not start, read the first lines of its log. It names every numeric setting it cannot use, a wrong `ORACLE_MODE`, a key that is not 64 hex characters (the value is never printed), a non-loopback bind with no write credential, a state file it cannot use, and an RPC on a chain other than `EXPECTED_CHAIN_ID`.
 
 Errors to watch:
 - ScoreAlreadyPending
 - OracleNotBonded
+- ProposerNotAuthorized (on `main`)
+- AlreadyCharged (the oracle counts it as paid)
 - Provider throttling (-32005, 429)
 
 **Section sources**
@@ -460,8 +470,9 @@ Symptoms:
 
 Checklist:
 - Verify challenge deadline and dispute deadlines.
-- Committee must resolve disputed slashes; otherwise expireDispute after period.
+- The admin must resolve disputed slashes (the committee, on the Arc testnet contracts); otherwise expireDispute after period.
 - ExecuteSlash requires undisputed window to have elapsed.
+- On `main`, a pending slash that nobody executes or cancels can be expired with `expireSlash` once 14 days have passed since its deadline.
 - After execution, identity becomes Slashed and reputation is zeroed.
 
 Errors to watch:
@@ -470,6 +481,8 @@ Errors to watch:
 - SlashAlreadyPending
 - SlashNotDisputed
 - DisputeResolutionActive
+- SlashCooldownActive (on `main`)
+- ExecutionPeriodActive (on `main`)
 
 **Section sources**
 - [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L698)
@@ -481,7 +494,7 @@ Key procedures:
   - Rotate Ed25519 key.
   - Reinstate after rebonding if required.
 - Slash dispute:
-  - Committee upholds or drops; expired disputes can be cleared.
+  - The admin upholds or drops (the committee, on the Arc testnet contracts); expired disputes can be cleared.
 - Emergency:
   - Follow the security policy and report privately.
   - Coordinate disclosure after fix availability.

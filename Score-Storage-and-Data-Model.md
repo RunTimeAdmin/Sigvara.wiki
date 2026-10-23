@@ -12,6 +12,10 @@
 - [whitepaper.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md)
 - [demo.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js)
 - [SigvaraReputation.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol)
+- [SigvaraReader.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [score-caps.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/score-caps.js)
 </cite>
 
 ## Table of Contents
@@ -30,10 +34,12 @@ This document explains the on-chain score storage and data model used by the rep
 
 The key concepts are:
 - `ReputationData`: the six-factor score plus a finalization timestamp.
-- `PendingScore`: the proposal lifecycle wrapper with a timestamp and evidence root.
+- `PendingScore`: the proposal lifecycle wrapper with a timestamp, evidence root, proposer and a finalizable time fixed at proposal.
 - Storage mappings for finalized reputations, pending proposals, matured anchors, and evidence roots.
 - Scoring caps that ensure the total never exceeds 100 points.
 - Maturity mechanics that delay spendable score growth while allowing immediate drops.
+
+This page describes the contract on `main`. The Arc testnet proxy still runs the September 2026 implementation. In it `PendingScore` has no proposer or `finalizableAt`, finalizing reads the live `challengeWindow`, the window has no bounds and the maturity rate is only checked against zero, and after an operator handover a score at or below its anchor is returned whole.
 - Gas optimization strategies embedded in the data layout and read/write paths.
 
 ## Project Structure
@@ -77,9 +83,9 @@ SR --> SI
 - [chain.js:411-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L702-L714)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [epoch-policy.js:65-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L65-L93)
-- [reputation.html:134-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L134-L141)
+- [reputation.html:134-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L134-L144)
 - [whitepaper.md:170-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L173-L190)
-- [demo.js:96-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L96-L111)
+- [demo.js:96-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L106-L121)
 - [SigvaraReputation.t.sol:97-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L97-L111)
 
 **Section sources**
@@ -97,7 +103,7 @@ This section documents the two primary data structures and their mathematical re
 - `externalScore`: up to 25 points, normalized ERC-8004 cross-protocol feedback.
 - `communityScore`: up to 5 points, derived from flags with decay.
 - `propagationScore`: up to 5 points, inherited trust from counterparties that are themselves scored agents.
-- `lastUpdated`: block timestamp of the last finalized write.
+- `lastUpdated`: block timestamp of the last finalized write (a slash also stamps it when it zeroes the score).
 
 Mathematical relationship:
 - Total earned score = sum of all six factors.
@@ -105,15 +111,16 @@ Mathematical relationship:
 
 Storage pattern:
 - Finalized scores are stored per agent identifier (`didHash`) in a mapping keyed by `bytes32`.
-- The struct includes a timestamp to anchor maturity calculations.
+- The struct includes a finalization timestamp. Maturity is anchored separately, in `maturedScore` and `maturedAt`.
+- Nothing on chain ages a score, so `lastUpdated` is the only age signal. `SigvaraReader` reports it as `scoreUpdatedAt`, and its `isTrustedFresh` adds a limit on that age to `isTrusted`.
 
 **Section sources**
 - [SigvaraReputation.sol:118-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L149)
 - [SigvaraReputation.sol:646-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L771-L784)
 - [scoring.js:134-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [reputation.html:134-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L134-L141)
+- [reputation.html:134-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L134-L144)
 - [whitepaper.md:170-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L173-L190)
-- [demo.js:96-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L96-L111)
+- [demo.js:96-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L106-L121)
 
 ### PendingScore
 `PendingScore` wraps a proposed `ReputationData` with lifecycle metadata:
@@ -121,11 +128,13 @@ Storage pattern:
 - `proposedAt`: timestamp when the proposal was created.
 - `exists`: boolean flag indicating whether a proposal slot is occupied.
 - `evidenceRoot`: Merkle root committing to the set of payments used to compute the score.
+- `proposer`: the address that made the proposal. A proposal that was already pending when the field was added reads `address(0)` and is treated as live.
+- `finalizableAt`: when the proposal can first be finalized and the last moment it can still be rejected, fixed at proposal time as `proposedAt` plus the challenge window in force then. A proposal that was already pending when the field was added reads zero and is judged against the live window.
 
 Lifecycle behavior:
-- A proposal opens a challenge window starting at `proposedAt`.
-- If unchallenged, anyone can finalize after the window elapses.
-- A fresh proposal replaces any still-pending one and restarts the window.
+- A proposal opens a challenge window starting at `proposedAt` and ending at `finalizableAt`. Changing `challengeWindow` later moves no proposal already pending.
+- If unchallenged, anyone can finalize after the window elapses, provided its proposer still holds `ORACLE_ROLE` and, when an operator set is configured, is still an active operator in it. Otherwise finalization reverts with `ProposerNotAuthorized`.
+- A fresh `proposeReputation` replaces any still-pending proposal and restarts the window. `proposeIfEmpty` replaces one only when its proposer has lost its authority.
 - Evidence root is held with the proposal and only becomes live upon finalization.
 
 Storage pattern:
@@ -158,7 +167,7 @@ Oracle->>Chain : Build evidence root (merkle)
 Chain->>Contract : proposeReputation(didHash, data, evidenceRoot)
 Contract->>Identity : Validate agent registered, not slashed, bonded
 Contract->>Contract : Validate each factor cap
-Contract->>Contract : Store PendingScore(proposedAt, exists, evidenceRoot)
+Contract->>Contract : Store PendingScore(proposedAt, exists, evidenceRoot, proposer, finalizableAt)
 Note over Contract : Challenge window starts
 Consumer->>Contract : finalizeReputation(didHash) after window
 Contract->>Contract : Write ReputationData + evidenceRoot
@@ -186,10 +195,12 @@ The contract maintains four primary storage areas:
 - `evidenceRoots`: mapping from `didHash` to Merkle root of committed evidence.
 
 Additional configuration:
-- `challengeWindow`: seconds a proposal remains open for challenges.
+- `challengeWindow`: seconds a proposal remains open for challenges. The contract holds it between 1 hour and 7 days, in the initializers as well as the setter.
 - `identityRegistry`: pointer to the identity registry for validation.
-- `maturityRatePerDay`: points per day that matured score climbs toward earned score.
-- `operatorBond`: optional bonded operator registry for oracle checks.
+- `maturityRatePerDay`: points per day that matured score climbs toward earned score. Above 0 and at most 100.
+- `operatorBond`: optional bonded operator registry for oracle checks. On main, `setOperatorBond` requires `UPGRADER_ROLE`.
+
+The guardian’s pause state (`InflowGuard`) is not in the contract’s own layout. It sits in an ERC-7201 namespaced slot, so adding it to a live proxy shifts no existing variable.
 
 ```mermaid
 classDiagram
@@ -218,6 +229,8 @@ class PendingScore {
 +uint256 proposedAt
 +bool exists
 +bytes32 evidenceRoot
++address proposer
++uint256 finalizableAt
 }
 SigvaraReputation --> ReputationData : "stores finalized"
 SigvaraReputation --> PendingScore : "stores proposals"
@@ -244,6 +257,7 @@ Constraints enforced:
 - Each factor is validated against its cap during proposal.
 - Total earned score is asserted to be at most 100.
 - Fuzz tests verify that total never exceeds 100 across valid inputs.
+- The oracle keeps the same six caps in one place, `oracle/score-caps.js`, and a test reads them from `SigvaraReputation.sol`, so a reweight in the contract that is not copied across fails the oracle suite.
 
 ```mermaid
 flowchart TD
@@ -317,10 +331,11 @@ Matured score represents the spendable portion of the earned score:
 - Starts at an anchor value set at finalization.
 - Climbs toward the earned score at `maturityRatePerDay`.
 - Falls are immediate; rises are delayed to prevent farm-and-cash-out patterns.
-- Operator handover resets maturity clock to prevent buying scored identities.
+- Operator handover resets maturity clock to prevent buying scored identities, however mature the score was.
 
 Read path:
 - `getTotalScore` returns matured score.
+- If the operator changed at or after the anchor (`operatorChangedAt` is non-zero and not earlier than `maturedAt`), the anchor restarts at 0 from the change time. This comes first, so a score that had fully matured, or had fallen below its anchor, is not returned whole to the buyer.
 - If earned score ≤ anchor, return earned score.
 - Otherwise, calculate released points based on elapsed time and rate.
 - Cap matured score at earned score.
@@ -328,14 +343,14 @@ Read path:
 ```mermaid
 flowchart TD
 Start([Get Total Score]) --> GetEarned["Compute earned score"]
-GetEarned --> CompareAnchor{"earned <= anchor?"}
-CompareAnchor --> |Yes| ReturnEarned["Return earned score"]
-CompareAnchor --> |No| CheckSince["Check since timestamp"]
-CheckSince --> Handover{"Operator handover?"}
+GetEarned --> CheckSince["Read anchor and its timestamp"]
+CheckSince --> Handover{"Operator changed at or after the anchor?"}
 Handover --> |Yes| ResetAnchor["Reset anchor to 0, use changedAt"]
 Handover --> |No| UseAnchor["Use existing anchor and maturedAt"]
-ResetAnchor --> CalcReleased["Calculate released = anchor + ((now - since) * rate / 1 day)"]
-UseAnchor --> CalcReleased
+ResetAnchor --> CompareAnchor{"earned <= anchor?"}
+UseAnchor --> CompareAnchor
+CompareAnchor --> |Yes| ReturnEarned["Return earned score"]
+CompareAnchor --> |No| CalcReleased["Calculate released = anchor + ((now - since) * rate / 1 day)"]
 CalcReleased --> CapReleased{"released >= earned?"}
 CapReleased --> |Yes| ReturnEarned
 CapReleased --> |No| ReturnReleased["Return released"]
@@ -370,7 +385,7 @@ These examples are validated by tests and oracle scoring logic.
 **Section sources**
 - [SigvaraReputation.t.sol:97-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L97-L111)
 - [scoring.test.js:104-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L104-L151)
-- [demo.js:96-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L96-L111)
+- [demo.js:96-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L106-L121)
 
 ## Dependency Analysis
 The reputation system has clear dependency boundaries:
@@ -379,6 +394,7 @@ The reputation system has clear dependency boundaries:
   - `SigvaraIdentity`: validates agent registration, status, and stake requirements.
   - `IOperatorSet`: optional bonded operator registry for oracle authorization.
   - OpenZeppelin libraries for access control, upgradeability, and Merkle proofs.
+  - `TimelockedGrants` and `InflowGuard`, shared bases on main: admin revocation of upgrader-administered roles, and the guardian’s pause on proposals.
 
 - **Oracle dependencies**:
   - `scoring.js`: computes six factors with clamping to contract caps.
@@ -460,9 +476,9 @@ Common issues and their resolutions:
 - **Resolution**: Verify agent registration, check stake requirements, and ensure agent is active.
 
 ### Proposal Lifecycle Errors
-- **Symptom**: `NoScorePending`, `ChallengeWindowActive`, or `ChallengeWindowExpired`.
-- **Cause**: Incorrect timing or state assumptions in proposal/finalization flow.
-- **Resolution**: Check challenge window timing and proposal existence before calling functions.
+- **Symptom**: `NoScorePending`, `ChallengeWindowActive`, `ChallengeWindowExpired`, `ProposerNotAuthorized`, `ScoreAlreadyPending`, or `InflowsPausedUntil`.
+- **Cause**: Incorrect timing or state assumptions in proposal/finalization flow. `ProposerNotAuthorized` means the proposer lost `ORACLE_ROLE`, or its operator was removed or unbonded or its signer cleared. `ScoreAlreadyPending` comes from `proposeIfEmpty` when a proposal from an authorized proposer is pending. `InflowsPausedUntil` means a guardian pause is running on proposals (main only).
+- **Resolution**: Check challenge window timing (`finalizableAt`) and proposal existence before calling functions. A proposal from an authorized proposer replaces a stranded one, and a pause ends by itself within three days.
 
 ### Evidence Verification Failures
 - **Symptom**: `verifyEvidence` returns false.

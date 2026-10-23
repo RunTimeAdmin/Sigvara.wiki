@@ -28,6 +28,8 @@ The system separates identity management from stake management:
 
 There are no standalone functions named `suspendAgent` or `reactivateAgent`. Suspension and reactivation are performed through the shared `updateStatus` function, with different callers (operator vs staking core) and different preconditions depending on the target state.
 
+This page describes the contracts on `main`. On the Arc testnet proxies, which still run the September 2026 code, the admin (not the timelock) grants the staking-core role and repoints the stake view, there is no veto, lapse or re-file cooldown, and `getOperatorAgentsPaged` still overflows on a maximum limit.
+
 ## Project Structure
 The relevant code lives in two contracts:
 - `SigvaraIdentity`: Agent registry, status transitions, operator control, and slash-suspension locking.
@@ -83,7 +85,7 @@ Active --> Suspended : operator.updateStatus()
 Active --> Suspended : StakingCore.initiateSlash()
 Suspended --> Active : operator.updateStatus() with sufficient collateral
 Suspended --> Active : resolveDispute(false) and bond >= minimumStake
-Suspended --> Active : cancelSlash()/expireDispute() and bond >= minimumStake
+Suspended --> Active : cancelSlash()/vetoSlash()/expireDispute()/expireSlash() and bond >= minimumStake
 Active --> Slashed : StakingCore.executeSlash()
 Suspended --> Slashed : StakingCore.executeSlash()
 Slashed --> [*] : terminal
@@ -108,7 +110,10 @@ Permissions summary:
 - Only the operator can toggle `Active` ↔ `Suspended`.
 - Only the staking core can set `Slashed`.
 - Returning to `Active` always requires sufficient collateral via the stake view oracle.
+- The stake view is repointed only by `UPGRADER_ROLE` (`setStakeView`), the timelock's role and not the admin's, because a contract that answers yes for everyone would switch the collateral gate off.
+- `STAKING_CORE_ROLE` is administered by `UPGRADER_ROLE`: the admin cannot grant it, but can revoke it at once.
 - An operator cannot lift a staking-core-applied suspension until the staking core clears the lock.
+- A guardian pause closes new registrations (`registerAgent`) and nothing else here: `updateStatus` and key rotation keep working while it runs.
 
 **Section sources**
 - [SigvaraIdentity.sol:45-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L64)
@@ -156,6 +161,8 @@ Cooldown periods:
 - Time-based constraints come from the staking flow:
   - Challenge period before slash execution.
   - Dispute resolution period before anyone can expire an unresolved dispute.
+  - Execution period (14 days after the challenge deadline) before anyone can lapse a pending proposal that nobody executed.
+  - Re-file cooldown: after a proposal is dropped, the committee cannot suspend the agent through a new one for one challenge period.
   - Unbonding period before withdrawing queued stakes.
 
 Privilege restoration:
@@ -202,6 +209,7 @@ Privilege restoration:
   - Victim is not the reporter.
   - Total slashable balance is nonzero.
   - No active slash proposal exists.
+  - No proposal against the agent was dropped less than one challenge period ago.
 - Effect:
   - Agent becomes `Suspended`.
   - Slash-suspension lock becomes true.
@@ -289,7 +297,7 @@ Monitoring recommendations:
 - Track `AgentStatusUpdated` to maintain a real-time status map.
 - Use `AgentRegistered` to bootstrap identity indexes.
 - Use `PublicKeyRotated` to refresh verification keys.
-- Combine with staking events (`SlashInitiated`, `SlashDisputed`, `SlashExecuted`, `SlashCancelled`) to correlate slash-related suspensions and terminations.
+- Combine with staking events (`SlashInitiated`, `SlashDisputed`, `SlashExecuted`, `SlashCancelled`, and `SlashVetoed` when the admin dropped the proposal) to correlate slash-related suspensions and terminations.
 
 **Section sources**
 - [SigvaraIdentity.sol:127-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L129-L140)
@@ -316,7 +324,9 @@ class SigvaraStaking {
 +function disputeSlash(...)
 +function executeSlash(...)
 +function cancelSlash(...)
++function vetoSlash(...)
 +function expireDispute(...)
++function expireSlash(...)
 +event SlashInitiated
 +event SlashExecuted
 +event SlashCancelled
@@ -341,7 +351,7 @@ SigvaraIdentity --> IStakeView : "checks collateral"
 ## Performance Considerations
 - Status transitions are constant-time operations except where operator index maintenance is involved.
 - Operator agent lists use swap-and-pop removal with recorded positions to avoid linear scans for most cases.
-- Off-chain consumers should page through `getOperatorAgentsPaged` rather than fetching unbounded lists.
+- Off-chain consumers should page through `getOperatorAgentsPaged` rather than fetching unbounded lists. A limit of the maximum `uint256` asks for the rest of the list; it used to overflow.
 - Collateral checks rely on the external `IStakeView`; performance depends on the underlying staking implementation.
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -367,7 +377,7 @@ Common issues and resolutions:
 
 - Stake view not configured:
   - Error: `StakeViewNotSet`.
-  - Resolution: Admin must call `initializeV2` or `setStakeView` with a valid stake view contract.
+  - Resolution: The admin calls `initializeV2`, or the upgrader (the timelock's role) calls `setStakeView`, with a valid stake view contract.
 
 **Section sources**
 - [SigvaraIdentity.sol:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L146-L160)

@@ -10,6 +10,11 @@
 - [merkle.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js)
 - [index.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js)
 - [SigvaraReputation.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol)
+- [SigvaraReader.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [0004-operator-custody.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0004-operator-custody.md)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -93,12 +98,16 @@ The core on-chain component is `SigvaraReputation`, an upgradeable contract impl
 - Maturity calculation and threshold checks.
 - Evidence root commitment and Merkle proof verification.
 - Integration with identity registry and optional bonded operator set.
+- Proposer memory: each pending proposal records who made it, and its review window is fixed when it is proposed (`finalizableAt`).
+- A guardian pause (`InflowGuard`) that closes `proposeReputation` and `proposeIfEmpty`, and nothing else, for three days at a time.
+
+These proposer, window and pause behaviours are on main, along with role administration by `UPGRADER_ROLE` (it grants `STAKING_CORE_ROLE` and `SLASHING_COMMITTEE_ROLE`, and `setOperatorBond` needs it; `ORACLE_ROLE` stays with the admin) and the bounds described under Troubleshooting. The Arc testnet proxy still runs the September 2026 implementation, which has none of them.
 
 Key responsibilities:
 - Accept oracle proposals only from authorized callers.
 - Validate each factor against its maximum cap.
 - Prevent scoring unregistered, slashed, or unbonded agents.
-- Provide permissionless finalization after the challenge window.
+- Provide permissionless finalization after the challenge window, refusing a proposal whose proposer has since lost its authority.
 - Serve matured scores for consumers.
 - Verify evidence leaves against stored roots.
 
@@ -153,7 +162,7 @@ The `ReputationData` struct contains six capped factor scores plus a timestamp:
 - `externalScore`: max 25
 - `communityScore`: max 5
 - `propagationScore`: max 5
-- `lastUpdated`: block timestamp of last finalized write
+- `lastUpdated`: block timestamp of last finalized write (a slash also stamps it when it zeroes the score)
 
 These caps sum to 100 and are enforced at proposal time. The total score is the sum of all factors.
 
@@ -173,6 +182,8 @@ class PendingScore {
 +uint256 proposedAt
 +bool exists
 +bytes32 evidenceRoot
++address proposer
++uint256 finalizableAt
 }
 class SigvaraReputation {
 +MAX_FEE_SCORE() uint8
@@ -246,13 +257,15 @@ Cap --> |No| Revert["Revert OutOfRange"]
 
 ### Score Proposal Workflow
 The workflow proceeds as follows:
-1. Oracle calls `proposeReputation` with a `ReputationData` object and an evidence root.
-2. The contract validates the agent’s registration, status, and bond requirement.
+1. Oracle calls `proposeReputation` (a backup operator calls `proposeIfEmpty`) with a `ReputationData` object and an evidence root. Both revert while a guardian pause is running.
+2. The contract validates the agent’s registration, status, and bond requirement. When an operator set is configured, the caller must also be an active operator in it, or the signer of one.
 3. Each factor is checked against its maximum cap.
-4. A pending proposal is created with the current timestamp and evidence root.
-5. During the challenge window, the committee may reject the proposal.
-6. After the window elapses, anyone can finalize the proposal.
+4. A pending proposal is created with the current timestamp, the evidence root, the proposer’s address, and `finalizableAt`: the proposal time plus the challenge window in force at that moment.
+5. During the challenge window, the committee may reject the proposal. A later change to `challengeWindow` does not move the end of a proposal that is already pending.
+6. After `finalizableAt`, anyone can finalize the proposal, as long as its proposer still holds `ORACLE_ROLE` and, when an operator set is configured, is still an active operator in it. Otherwise finalization reverts with `ProposerNotAuthorized`, and a proposal from an authorized proposer replaces the stranded one.
 7. Finalization writes the score, clears the pending entry, and sets maturity anchors.
+
+`proposeIfEmpty` is the compare-and-swap for a checking operator. It reverts with `ScoreAlreadyPending` while a proposal from an authorized proposer is pending, and replaces one whose proposer has lost its authority, since that proposal cannot be finalized while its proposer lacks that authority.
 
 ```mermaid
 sequenceDiagram
@@ -324,15 +337,20 @@ Maturity controls how quickly earned reputation becomes spendable:
 - Earned score is available immediately upon finalization.
 - Spendable score climbs toward earned score at a configured rate per day.
 - Falls apply immediately to protect consumers.
-- Operator transfers restart maturity for the new operator.
+- Operator transfers restart maturity for the new operator, however mature the score was. A transfer accepted in the same second as a finalize counts too. On the Arc testnet proxy a score at or below its anchor is still returned whole, and a transfer in the same second as a finalize does not count.
 - Slash events reset both score and maturity anchor.
+
+The diagram shows the order on main, with the handover check before the comparison with the anchor. The Arc testnet proxy compares earned with the anchor first.
 
 ```mermaid
 flowchart TD
 Start(["Finalize Score"]) --> Earned["Set Earned Score"]
 Earned --> Anchor["Set Matured Anchor"]
 Anchor --> Read["Read getTotalScore"]
-Read --> Compare{"Earned ≤ Anchor?"}
+Read --> Handover{"Operator changed at or after the anchor?"}
+Handover --> |Yes| Restart["Anchor 0, clock restarts at the change"]
+Handover --> |No| Compare{"Earned ≤ Anchor?"}
+Restart --> Compare
 Compare --> |Yes| ReturnEarned["Return Earned"]
 Compare --> |No| Accrue["Accrue Points Per Day"]
 Accrue --> Release["Release From Anchor"]
@@ -352,10 +370,11 @@ Cap --> |No| ReturnReleased["Return Released"]
 ### Examples of Queries and Operations
 Examples include:
 - Querying earned and matured scores.
-- Checking whether an agent meets a threshold.
+- Checking whether an agent meets a threshold. `meetsThreshold` compares the spendable score and nothing else, so a suspended agent passes it and so, at a threshold of zero, does an address that was never registered. `SigvaraReader.isTrusted` adds the Active status and the bond held now.
 - Verifying evidence leaves against stored roots.
 - Proposing and finalizing scores.
 - Rejecting proposals during the challenge window.
+- Reading how old a score is. Nothing on chain ages a score, so `lastUpdated` is the only age signal. `SigvaraReader` reports it as `scoreUpdatedAt`, and `isTrustedFresh` adds a limit on that age to `isTrusted`. The reader is not yet deployed anywhere.
 
 These operations are exercised in tests and documented in the model and architecture files.
 
@@ -364,13 +383,15 @@ These operations are exercised in tests and documented in the model and architec
 - [SigvaraReputation.t.sol:127-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L127-L138)
 - [SigvaraReputation.t.sol:449-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L449-L486)
 - [SigvaraReputation.t.sol:857-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1221-L1244)
+- [SigvaraReader.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)
 
 ## Dependency Analysis
 The contract depends on:
 - OpenZeppelin upgradeable primitives for access control and proxy upgrades.
 - OpenZeppelin MerkleProof for on-chain verification.
 - `SigvaraIdentity` for agent state and stake view.
-- Optional `IOperatorSet` for bonded oracle validation.
+- Optional `IOperatorSet` for bonded oracle validation. `isActiveOperator` also answers for the signer an operator has named.
+- `TimelockedGrants` and `InflowGuard`, two small shared bases (main): the first lets the admin revoke at once any role the upgrader administers, the second adds the guardian’s pause on proposals.
 
 ```mermaid
 graph TB
@@ -414,7 +435,11 @@ Common issues and resolutions:
 - **Proposal reverts due to factor caps**: Ensure each factor does not exceed its maximum.
 - **Unregistered or slashed agent**: Confirm the agent exists and is active in the identity registry.
 - **Unbonded agent**: Ensure the agent meets minimum stake requirements.
-- **Challenge window active**: Wait until the window elapses before finalizing.
+- **Challenge window active**: Wait until `finalizableAt`, the end of the window the proposal was made under (the error carries it), before finalizing.
+- **`ProposerNotAuthorized` on finalize**: The proposer no longer holds `ORACLE_ROLE`, or its operator was removed or unbonded, or its signer was cleared. The proposal cannot be finalized while its proposer lacks that authority, and a proposal from an authorized proposer replaces it.
+- **`ScoreAlreadyPending` from `proposeIfEmpty`**: A proposal from an authorized proposer is pending. The error carries its `proposedAt`.
+- **`InflowsPausedUntil`**: A guardian pause is running on proposals. It ends by itself within three days.
+- **`ChallengeWindowTooShort`, `ChallengeWindowTooLong`, `MaturityRateTooHigh`**: A value is outside its bounds, in an initializer or a setter. The challenge window must be between 1 hour and 7 days, and the maturity rate above 0 and at most 100 points a day.
 - **Evidence verification fails**: Check leaf encoding matches the documented format and proof corresponds to the stored root.
 - **Maturity not increasing**: Verify maturity rate is set and wall-clock time advances.
 
@@ -448,6 +473,8 @@ Mitigations:
 - Maturity anchoring on matured value.
 - Deterministic epoch timestamps.
 - Committee rejection and evidence verification.
+- The proposer is recorded and asked about again at finalization, so removing an operator, clearing its signer or revoking its role also ends what that key has pending, without the committee rejecting each proposal in time.
+- The review window is fixed when a score is proposed, so changing `challengeWindow` cannot hurry a pending proposal past the committee or cut the time it has to reject one.
 
 **Section sources**
 - [reputation-model.md:17-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L17-L214)

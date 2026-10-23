@@ -136,14 +136,15 @@ Staking->>Reputation : zeroReputation() on slash
 Optimization implications:
 - Append-only layout reduces upgrade risk and keeps gas costs stable across versions.
 - Avoid inserting new mappings before live mappings; otherwise, slot shifts can silently change semantics or break access control.
+- On `main`, `PendingScore` gained `proposer` and `finalizableAt` at the end of its struct, and the inflow pause (`InflowGuard`) keeps its state in an ERC-7201 namespaced slot, so adding either to a live proxy shifts no existing variable.
 
 **Section sources**
 - [SigvaraIdentity.sol:79-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L81-L123)
 - [SigvaraReputation.sol:159-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L180-L220)
 
 #### Function Call Patterns and Gas-Saving Guards
-- `SigvaraReputation.proposeIfEmpty` prevents overwriting a pending proposal. This is important for the checker operator because overwriting would restart the challenge window and destroy divergence evidence.
-- `finalizeReputation` performs permissionless finalization after the challenge window, reducing dependency on any single party’s liveness.
+- `SigvaraReputation.proposeIfEmpty` prevents overwriting a pending proposal. This is important for the checker operator because overwriting would restart the challenge window and destroy divergence evidence. On `main` it does replace a pending proposal whose proposer has lost its authority, since that one can never be finalized.
+- `finalizeReputation` performs permissionless finalization after the challenge window, reducing dependency on any single party’s liveness. On `main` the end of the window is fixed when the proposal is made (`finalizableAt`, a contract-side value; the oracle decides from `proposedAt` plus the live window), and finalizing also asks whether the proposer could still make the proposal.
 - `getTotalScore` does read-time maturity extrapolation rather than storing matured values per block, saving storage writes while still exposing spendable scores.
 
 Gas-saving patterns:
@@ -173,7 +174,7 @@ Optimization implications:
 #### Upgradeable Contract Efficiency
 - Initialization methods are versioned (`initializeV2`, `initializeV3`, `initializeV4`) so live proxies consume only the needed upgrade logic.
 - Fail-closed wiring ensures missing configuration (e.g., identity registry, stake view) causes safe reverts rather than silent misconfiguration.
-- Admin setters allow post-deployment wiring without requiring full redeployments.
+- Admin setters allow post-deployment wiring without requiring full redeployments. On `main` the wiring setters (`setStakeView`, `setOperatorBond`, `setSlashBeneficiary`) need `UPGRADER_ROLE`, so they go through the timelock, and the setters for the periods, the score window and the maturity rate have floors and ceilings.
 
 Operational performance benefits:
 - Upgrades are targeted and auditable.
@@ -193,9 +194,10 @@ Operational performance benefits:
 - Phase 2 handles writes sequentially because they share the oracle wallet nonce, but it batches guard reads ahead in chunks to reduce round trips.
 
 Tuning recommendations:
-- Keep chunk sizes aligned with provider batch limits and rate limits.
+- Keep `LOG_CHUNK_SIZE` and `PAYMENT_SCAN_CHUNK` aligned with provider batch limits and rate limits; the epoch's own read chunks are fixed at 32.
 - Monitor `epochsStarted`, `epochsSucceeded`, and `epochsFailed` to detect epoch stalls.
 - Ensure the checker’s epoch interval is comfortably shorter than half the challenge window.
+- Each transaction is waited for a bounded time (`TX_WAIT_SECONDS`, then one replacement at the same nonce and twice the fee), so a dropped transaction cannot hold an epoch, and every later tick, for ever.
 
 **Section sources**
 - [index.js:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
@@ -211,6 +213,7 @@ Tuning recommendations:
 - Enable payment scanning when evidence consistency between operators matters.
 - Watch `paymentScans`, `paymentsPulled`, `paymentScanErrors`, and `paymentScanCanaryFailures`.
 - Tune `chunkSize`, `paceMs`, and confirmation depth based on RPC provider capabilities.
+- The Arc testnet endpoints limit with a bucket of about 60 requests. Measured on 3 October 2026, back-to-back `getLogs` calls were refused about 60% of the time, 250 ms between calls failed every call after the first 60, and the default 500 ms sustained 72 of 72. Do not lower `LOG_CHUNK_SIZE` to ease throttling: the limit is on request rate, so a smaller chunk means more calls. A mainnet note in `oracle/.env.mainnet.checker.example` records QuickNode refusing 16 of 60 calls at two a second.
 
 **Section sources**
 - [index.js:266-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L411-L596)
@@ -219,11 +222,12 @@ Tuning recommendations:
 - Payer standing cache avoids repeated RPC calls for the same counterparty within an epoch.
 - Response caching is available through `response-cache.js`, and badge metrics expose cache hits versus RPC errors.
 - Evidence responses can be cached to reduce recomputation and RPC pressure.
+- Stored payment events are frozen, and `merkle.js` caches each leaf and each agent's root by identity. An epoch in which an agent's evidence has not changed reuses its root instead of hashing every payment again.
 
 Tuning recommendations:
 - Use payer standing cache for propagation calculations.
 - Monitor badge cache hit ratio; falling ratios indicate increased RPC load.
-- Size evidence cache according to expected evidence request volume and memory constraints.
+- The evidence response cache is fixed at 32 MiB and the badge cache at 500 entries for 60 seconds; watch memory against the container limit.
 
 **Section sources**
 - [index.js:201-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L286-L324)
@@ -232,9 +236,11 @@ Tuning recommendations:
 #### Database-like Persistence and State Management
 - The oracle persists attestations, flags, links, scan state, payment events, cooldowns, and divergences through `store.js`.
 - State is loaded at startup and persisted after successful operations, ensuring resilience across restarts.
+- The file is written in pieces of about 1 MB rather than as one string, and the file each save replaces is kept as `<state>.bak`. Measured on Node 20, the peak memory of one save fell from 449 MB to 189 MB with 100,000 payments and from 700 MB to 280 MB with 200,000; save time is unchanged at 100,000 payments and 12 to 26 percent lower beyond that.
 
 Tuning recommendations:
 - Mount persistent volumes for state durability.
+- Size the container for the peak of a save, not the size of the file (the mainnet compose file limits it to 768 MB).
 - Prune expired cooldowns and old divergences to bound memory growth.
 - Back up state files alongside chain indices to enable recovery.
 
@@ -247,7 +253,7 @@ Tuning recommendations:
 - Guard reads for multiple candidates are batched to minimize sequential latency.
 
 Tuning recommendations:
-- Profile RPC latency and adjust chunk sizes.
+- Profile RPC latency and adjust `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_CHUNK` and the scan pace.
 - Use separate RPC providers for primary, checker, and watcher roles to reduce contention.
 - Track `httpRequests`, `rateLimitHits`, and provider-specific throttling metrics.
 
@@ -261,7 +267,7 @@ Tuning recommendations:
 The oracle exports Prometheus-style metrics covering:
 - Epoch lifecycle: started, succeeded, failed.
 - Proposal and finalization attempts and outcomes.
-- Fee charges and errors.
+- Fee charges (taken, skipped, already paid) and errors.
 - Attestation acceptance and rejection reasons.
 - Payment verification and RPC errors.
 - Checker comparisons: diverged vs agreed.
@@ -269,11 +275,12 @@ The oracle exports Prometheus-style metrics covering:
 - ERC-8183 job reads and errors.
 - Payment scan counts, pulled payments, errors, canary failures, and refused credits.
 - Provider throttling and rate limit hits.
+- Transactions refused for their fee, or sent and never seen mined.
 - HTTP request volume.
 - Process uptime, last successful epoch timestamp, and active agents.
 
 Operational guidance:
-- Alert on `epochsFailed`, `paymentScanErrors`, `paymentScanCanaryFailures`, and rising `proposeThrottled`/`finalizeThrottled`.
+- Alert on `epochsFailed`, `paymentScanErrors`, `paymentScanCanaryFailures`, `txCapped`, `txUnconfirmed`, and rising `proposeThrottled`/`finalizeThrottled`.
 - Track `checkerDivergences` to detect scoring disagreements.
 - Monitor badge cache hit ratio to detect cache inefficiency.
 - Use `activeAgents` gauge to understand workload scaling.
@@ -304,12 +311,13 @@ Detection strategies:
 ### Profiling, Benchmarking, and Load Testing
 
 #### Existing Test Coverage
-- Contract tests include unit, fuzz, E2E, upgrade, and invariant suites.
-- Oracle tests cover adversarial scenarios, badges, chain interactions, epoch policy, external feeds, HTTP helpers, jobs, merkle proofs, metrics, payments, payments scanning, scoring, store behavior, and policy watchers.
+- Contract tests include unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant suites (654 tests as of 22 October 2026).
+- Oracle tests (751) cover adversarial scenarios, badges, chain interactions and chain safety (fee caps, transaction replacement, wrong chain), epoch policy, external feeds, HTTP helpers, jobs, merkle proofs, metrics, payments, payments scanning, scoring, startup settings and the signing key, store behavior and the streamed state file, policy watchers, and end-to-end runs of the real `index.js` and `watcher.js` against a stubbed chain.
 - SDK tests cover agent, challenge, DID, gate, keys, stake, verifier, and integration paths.
 
 Benchmarking guidance:
 - Use Foundry fuzz profiles to stress edge cases and gas-sensitive paths.
+- Use the harnesses in `scripts/mutation` to measure whether the contract and deploy-script tests would catch a deliberate break.
 - Run oracle tests to validate scoring determinism and error handling.
 - Use integration tests to exercise full lifecycle: registration, staking, reputation proposal/finalization, slashing, and dispute resolution.
 
@@ -329,9 +337,9 @@ Load testing guidance:
 - Checker mode adds auditability without competing for the same proposal slot.
 
 Recommendations:
-- Scale horizontally by running independent operators with separate RPC providers.
-- Tune `PHASE_ONE_CHUNK` and `GUARD_CHUNK` based on provider throughput.
-- Ensure the checker epoch cadence is faster than the challenge window.
+- Scale horizontally by running independent operators with separate RPC providers. A second operator runs as a checker, not as a second proposer.
+- `PHASE_ONE_CHUNK` and `GUARD_CHUNK` are constants (32 each) in `runEpochInner`, not settings; the settings that change provider load are `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_CHUNK` and `PAYMENT_SCAN_PACE_MS`.
+- Ensure the checker epoch cadence is shorter than half the challenge window.
 
 **Section sources**
 - [index.js:511-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
@@ -341,6 +349,7 @@ Recommendations:
 #### Memory Management
 - In-memory caches for payer standings and response data must be sized appropriately.
 - Persistent state should be pruned periodically to avoid unbounded growth.
+- A save of the state file peaks at the live state plus one piece of about 1 MB (395 MB at 400,000 payments, against 1,628 MB before the file was streamed).
 - Evidence cache size and byte usage are exposed via metrics.
 
 Recommendations:
@@ -450,7 +459,7 @@ Sigvara’s performance hinges on careful gas-aware contract design, determinist
 ## Appendices
 
 ### Key Configuration and Environment Variables
-- Oracle environment variables include RPC URL, private key, identity and reputation addresses, epoch interval, host/port, log chunk size, admin tokens, fee registry address, external RPC and registry addresses, checker mode, divergence tolerance, and primary evidence URL.
+- Oracle environment variables include RPC URL, private key (or key file), identity and reputation addresses, expected chain id, epoch interval, host/port, trusted proxies, log chunk size, admin tokens, fee registry address, external RPC and registry addresses, checker mode, divergence tolerance, primary evidence URL, transaction wait and fee caps, and the clock-skew limit.
 - Payment scanning configuration includes asset, confirmations, chunk size, pace, and from block.
 
 **Section sources**

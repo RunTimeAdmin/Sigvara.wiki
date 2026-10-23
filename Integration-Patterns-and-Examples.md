@@ -34,6 +34,8 @@ This document explains how to integrate the Sigvara SDK into web applications, b
 
 The SDK exposes agent identity, challenge-response authentication, reputation reads, stake operations, and a gate that combines proof and standing into a single admission decision. The example MCP server demonstrates a production-style gated tool flow using the SDK’s gate.
 
+SDK behaviour on this page is that of main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the refusal of a challenge dated in the future, the checks on a gate's `threshold` and `ttlSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
+
 ## Project Structure
 At a high level, the repository contains:
 - A TypeScript SDK under packages/sdk with modules for agents, verifiers, gates, challenges, staking, types, and ABIs.
@@ -121,7 +123,7 @@ participant Gate as "SigvaraGate"
 participant Verifier as "SigvaraVerifier"
 participant Chain as "On-chain Contracts"
 Client->>Server : Request gated action
-Server->>Gate : issueChallenge(did)
+Server->>Gate : challenge(did)
 Gate-->>Server : {payload, nonce, timestamp, expiresAt}
 Server-->>Client : Return challenge payload
 Client->>Server : submitSignature(did, payload, signature)
@@ -180,7 +182,7 @@ WaitReg --> |No| ErrorReg["Handle error"]
 WaitReg --> |Yes| Stake["Call depositStake(signer, didHash, amount, stakingAddress)"]
 Stake --> WaitStake{"Deposit receipt?"}
 WaitStake --> |No| ErrorStake["Handle error"]
-WaitStake --> |Yes| Active["Agent becomes Active after oracle detection"]
+WaitStake --> |Yes| Active["Agent becomes Active once the deposit reaches minimumStake"]
 ErrorReg --> End(["End"])
 ErrorStake --> End
 Active --> End
@@ -232,8 +234,14 @@ Security considerations:
 
 ### Smart Contract Interaction Patterns
 - Identity: registerAgent requires a signed digest binding agent address, operator, and public key bytes32.
-- Reputation: use meetsThreshold for on-chain checks; use getTotalScore for local gating decisions.
-- Staking: depositStake handles ERC-20 approval and deposit atomically in one helper.
+- Reputation: `meetsThreshold` compares the spendable score and nothing else, so a Suspended agent passes it, and a threshold of 0 is met by an address that was never registered. Use getTotalScore for local gating decisions and `SigvaraReader.isTrusted` for an on-chain gate (see below).
+- Staking: depositStake handles the ERC-20 approval and the deposit in one helper call. It sends the approval only when the allowance is short, so a call is one or two transactions, not one atomic step.
+
+On-chain consumers: a contract that must decide whether to deal with an agent can call [`SigvaraReader`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol), a stateless, non-upgradeable contract that reads the three registries through the interfaces in [`src/interfaces/ISigvara.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/interfaces/ISigvara.sol).
+- `isTrusted(agent, minScore)` is true when the agent is Active, the bond it holds now meets the staking contract's current minimum, and its spendable score is at least `minScore`. It takes the agent's address, so there is no didHash to derive.
+- `isTrustedFresh(agent, minScore, maxAgeSeconds)` is `isTrusted` plus a limit on how long ago the score was written, because nothing on chain ages a score. `trust(agent)` returns the whole standing as one struct.
+- `SigvaraGate` checks Active status and the spendable score but not the bond against the current minimum, which `isTrusted` does.
+- The Reader is in the repository and is deployed nowhere, so there is no address to call yet. A consumer deploys its own with `script/DeployReader.s.sol`. The worked example is [`examples/gated-marketplace/GatedMarketplace.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/gated-marketplace/GatedMarketplace.sol), and the guide is [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md).
 
 ```mermaid
 classDiagram
@@ -241,6 +249,7 @@ class SigvaraAgent {
 +generate(options)
 +issueChallenge(peerDid, ttlSeconds)
 +signChallenge(payload)
++signChallengeFor(payload, audience)
 +did
 +didHash
 +publicKeyBytes32
@@ -283,6 +292,7 @@ Operational tips:
 - Debounce UI updates to avoid excessive re-renders.
 - Invalidate caches on event receipts.
 - Surface meaningful messages when scores are still building.
+- The matured score also moves with time alone, so no event announces some changes. Poll for the current number and use events (such as `ReputationUpdated` and `AgentStatusUpdated`) to learn when to look again.
 
 **Section sources**
 - [docs/quickstart.md:113-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L113-L138)
@@ -361,7 +371,8 @@ STK --> ABI
   - Use response caching at the oracle layer to reduce repeated heavy computations.
 - Connection pooling:
   - Reuse ethers.JsonRpcProvider instances rather than creating new ones per request.
-  - Configure provider timeouts and retries appropriately for your RPC endpoint.
+  - Configure provider timeouts and retries appropriately for your RPC endpoint. The verifier and the gate abandon a read after 30 seconds by default, and `timeoutMs` changes that (unreleased: alpha.9 waits the five minutes ethers allows).
+  - The gate reads the status and the score together, so an admit costs two round trips and not three (unreleased).
 - Nonce store efficiency:
   - Prefer atomic consume(nonce, expiresAt) for distributed deployments to avoid race conditions.
   - Prune expired nonces opportunistically to keep memory bounded.
@@ -381,7 +392,7 @@ Common issues and resolutions:
 
 - Network connectivity problems:
   - Symptoms: timeouts, failed RPC calls, inability to read identity or reputation.
-  - Actions: verify RPC URL and chainId; add retry/backoff; check node health; confirm correct network.
+  - Actions: verify RPC URL and chainId; add retry/backoff; check node health; confirm correct network. A read that gets no answer fails after 30 seconds on main (unreleased), and after five minutes on alpha.9.
 
 - Signature verification failures:
   - Causes: wrong audience, stale challenge, malformed base58 signature, mismatched DID in payload.
@@ -418,7 +429,8 @@ Sigvara integrates identity, reputation, and accountability into modern applicat
 ### API Reference Summary
 - SigvaraAgent.generate: create agent and private key.
 - SigvaraAgent.issueChallenge: produce a signed challenge payload.
-- SigvaraAgent.signChallenge: sign a received payload.
+- SigvaraAgent.signChallenge: sign a received payload, whatever it says.
+- SigvaraAgent.signChallengeFor: sign a received payload only if it is a v2 challenge naming this agent and the audience you pass (unreleased).
 - SigvaraVerifier.getIdentity: fetch identity and status.
 - SigvaraVerifier.verifySignature: validate challenge signature and audience.
 - SigvaraVerifier.meetsThreshold: on-chain threshold check.

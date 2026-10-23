@@ -37,6 +37,8 @@ The repository is organized by layer and purpose:
 - `src/` — Upgradeable Solidity contracts (UUPS proxies).
 - `test/` — Foundry unit, fuzz, invariant, E2E, and fork tests.
 - `script/` — Foundry deployment and upgrade scripts.
+- `scripts/`: Repository checks and tools, including `fetch-deps.sh` (Solidity dependencies) and the three checks CI runs.
+- `examples/`: Worked examples, the MCP-gated tool and a gated marketplace contract.
 - `oracle/` — Node.js reputation oracle with tests.
 - `packages/sdk/` — TypeScript protocol SDK with Vitest tests.
 - `site/` — Static website and assets.
@@ -240,7 +242,7 @@ Node-->>Dev : Test results
 
 ### Documentation and Site Integrity
 Documentation must stay synchronized with contracts and site configuration. CI enforces:
-- Contract-to-docs/site selector and status enum consistency.
+- Contract-to-docs/site consistency in `scripts/check-docs.mjs`: selectors, status labels, deployed addresses, factor caps and launch amounts. A selector name the script cannot resolve against `src/` is a failure, not a skip.
 - Single source of truth for response headers.
 - Evidence fixture parity between oracle and contract tests.
 
@@ -264,7 +266,7 @@ CI --> |Yes| Proceed["Allow review and merge"]
 
 ## Dependency Analysis
 External dependencies are managed at multiple levels:
-- Solidity dependencies are fetched by CI and pinned to specific versions.
+- Solidity dependencies are fetched by CI with `scripts/fetch-deps.sh` and pinned to specific commits (a tag can be moved and a branch moves on its own, a commit cannot). `lib/` is gitignored and there are no submodules.
 - Node packages are managed per workspace with Dependabot updates.
 - GitHub Actions are updated monthly.
 
@@ -322,7 +324,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 - Create a feature branch from `main`.
 - Implement changes with tests and update documentation if required.
 - Run local checks:
-  - Solidity: `forge build` and `forge test`.
+  - Solidity: `sh scripts/fetch-deps.sh` once, then `forge build` and `forge test`.
   - Oracle: `cd oracle && node --test`.
   - SDK: `cd packages/sdk && npm run build && npm test`.
 - Open a pull request.
@@ -332,6 +334,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
   - Test oracle.
   - Validate docs/site alignment, response headers, and evidence fixtures.
   - Run Slither and block merges on high findings.
+  - Run with read-only repository permissions. A newer push to a pull request replaces the run still going for it, while every push to `main` keeps its own run, so a burst of merges does not cancel the pending ones.
 - Review criteria:
   - All CI jobs pass.
   - No unresolved high-severity static analysis findings.
@@ -349,7 +352,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
   - `main` is the active development target.
   - Feature branches derive from `main`; release branches may be used for coordinated deployments.
 - Versioning:
-  - SDK uses semantic versioning with pre-release tags (e.g., alpha).
+  - SDK uses semantic versioning with pre-release tags (e.g., alpha). npm has 1.0.0-alpha.9 as its latest release, and changes made after it are recorded under Unreleased in `packages/sdk/CHANGELOG.md` until the next publish.
   - Oracle and other Node packages use npm versioning.
   - Contract upgrades are tracked via UUPS proxies and deployment manifests.
 - Releases:

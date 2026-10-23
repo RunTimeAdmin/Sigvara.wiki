@@ -8,6 +8,9 @@
 - [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
 - [SigvaraIdentity.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol)
 - [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -94,11 +97,18 @@ SigvaraIdentity uses OpenZeppelin upgradeable access control:
 - `DEFAULT_ADMIN_ROLE` and `UPGRADER_ROLE` are granted to the admin, intended to be a governance timelock on production.
 - `STAKING_CORE_ROLE` is granted to the staking core so it can initiate slashes, suspend agents during disputes, and reinstate them after dispute resolution.
 - The contract is UUPS-upgradeable, with `_authorizeUpgrade` restricted to the upgrader role.
+- The mainnet target splits the two: an admin Safe holds `DEFAULT_ADMIN_ROLE` and a 48 hour timelock holds `UPGRADER_ROLE`. On main, `initialize` makes `UPGRADER_ROLE` its own role admin and the admin of `STAKING_CORE_ROLE`, so the admin cannot grant either role in the next transaction, and a grant of `STAKING_CORE_ROLE` waits out the timelock’s delay. The admin can still revoke `STAKING_CORE_ROLE` at once (`TimelockedGrants`), but not `UPGRADER_ROLE`.
+- `setStakeView` requires `UPGRADER_ROLE` on main, because the contract it points at decides who counts as bonded.
+- `GUARDIAN_ROLE` (from `InflowGuard`) may call `pauseInflows()`, which makes `registerAgent` revert with `InflowsPausedUntil` for three days. A pause ends by itself, the guardian or the admin can lift it early, and the next one cannot start until a day after the last would have ended. Status changes, key rotation and operator transfers are never paused.
+- The Arc testnet proxy still runs the September implementation, where the admin administers every role, `setStakeView` is an admin call and there is no guardian.
 
 **Section sources**
 - [SigvaraIdentity.sol:35-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L37-L41)
 - [SigvaraIdentity.sol:175-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L195)
 - [SigvaraIdentity.sol:616-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L646-L647)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 
 ### Events
 Important emitted events include:
@@ -107,6 +117,7 @@ Important emitted events include:
 - `AgentStatusUpdated`: emitted for every status transition.
 - `OperatorTransferOffered`, `OperatorTransferCancelled`, `OperatorTransferred`: emitted during operator handover.
 - `StakeViewSet`: emitted when the collateral oracle is configured.
+- `InflowsPaused` and `InflowsResumed` (from `InflowGuard`): emitted when a guardian pause starts or is lifted early.
 
 These events are the primary signal layer for indexers and off-chain monitors tracking agent lifecycle and operator changes.
 
@@ -123,13 +134,15 @@ participant Agent as "Agent Address"
 participant Registry as "SigvaraIdentity"
 participant StakeView as "IStakeView"
 participant StakingCore as "SigvaraStaking"
-Agent->>Registry : registerAgent(agentAddress, ed25519PubKey, signature)
-Registry-->>Agent : didHash
+Agent-->>Operator : signature over registrationDigest
+Operator->>Registry : registerAgent(agentAddress, ed25519PubKey, signature)
+Registry-->>Operator : didHash
 Note over Registry : Status is PendingBond
-Operator->>Registry : updateStatus(didHash, Active)
+Operator->>StakingCore : depositStake(didHash, amount)
+StakingCore->>Registry : updateStatus(didHash, Active), once the stake reaches minimumStake
 Registry->>StakeView : hasMinimumStake(didHash)
 StakeView-->>Registry : true/false
-Registry-->>Operator : success or revert
+Registry-->>StakingCore : success or revert
 StakingCore->>Registry : updateStatus(didHash, Suspended)
 StakingCore->>Registry : updateStatus(didHash, Slashed)
 ```
@@ -192,6 +205,7 @@ Inputs:
 - `signature`: the agent’s signature over `registrationDigest`.
 
 Validation and behavior:
+- Reverts with `InflowsPausedUntil` while a guardian pause is running (main only).
 - Rejects zero agent address and zero public key.
 - Verifies the signature using `SignatureChecker`, supporting both EOAs and ERC-1271 contracts.
 - Computes `didHash` deterministically from chain ID and agent address.
@@ -310,7 +324,7 @@ Constraints:
 - Transfers are blocked while slash suspension is pending.
 - New operator cannot be zero or the same as the current operator.
 - Acceptance requires sufficient collateral through the stake view.
-- On acceptance, the operator index is updated, ownership metadata is recorded, and `OperatorTransferred` is emitted.
+- On acceptance, the operator index is updated, ownership metadata is recorded, and `OperatorTransferred` is emitted. The recorded change time (`operatorChangedAt`) restarts the score’s maturity in `SigvaraReputation`, however mature the score was. On the Arc testnet proxy a score at or below its anchor is still returned whole.
 
 ```mermaid
 sequenceDiagram
@@ -337,7 +351,7 @@ SigvaraIdentity implements a deterministic DID method:
 - Clients can compute `didHash` off-chain via `computeDidHash`.
 - The registry stores the agent’s Ethereum address and Ed25519 public key, enabling verifiers to bind on-chain identity to cryptographic credentials.
 
-The repository’s architecture decision document explains why ERC-8004 is chosen as the identity layer. In practice, SigvaraIdentity provides the on-chain anchor and operator-controlled identity records, while higher layers use DID-based references and verifiable claims.
+The repository’s architecture decision document explains why ERC-8004 is chosen as the identity layer. In practice, SigvaraIdentity provides the on-chain anchor and operator-controlled identity records, while higher layers use DID-based references and verifiable claims. The ADR names ERC-8004 agent ids as the long-term key and calls this contract legacy, as a direction of travel. Its 22 October 2026 update records that the cutover has not happened: every agent is still keyed by its `didHash`, `script/Deploy.s.sol` deploys this contract for mainnet, and it is what the deployed components read and write.
 
 ```mermaid
 graph LR
@@ -360,6 +374,7 @@ Registry --> PublicKey["Ed25519 Public Key"]
 ## Dependency Analysis
 SigvaraIdentity has minimal but critical dependencies:
 - OpenZeppelin upgradeable contracts for access control and proxy upgradeability.
+- `TimelockedGrants` and `InflowGuard`, two small abstract bases in this repository (main): the first lets the admin revoke at once any role the upgrader administers, the second adds the guardian’s pause on registrations.
 - OpenZeppelin cryptography utilities for signature verification.
 - A staking view interface to enforce collateral requirements.
 - Integration with SigvaraStaking through role-based slash and suspension flows.
@@ -385,7 +400,7 @@ SigvaraStaking["SigvaraStaking"] --> Registry
 
 ## Performance Considerations
 - Operator agent indexing was optimized from linear scan to constant-time swap-and-pop removal using a position map. This prevents long operator lists from blocking transfers.
-- Paging helpers exist for large operator lists, but consumers should page carefully because removal order is not stable due to swap-and-pop.
+- Paging helpers exist for large operator lists, but consumers should page carefully because removal order is not stable due to swap-and-pop. `operatorAgentCount` gives the length to page against, and `getOperatorAgentsPaged` works out the remaining length instead of adding `offset` and `limit`, so a limit of the maximum value returns the rest of the list without overflowing. The Arc testnet proxy still adds `offset` and `limit`, which overflows on a maximum limit once `offset` is above zero.
 - Registration is gas-only and leaves agents in `PendingBond`, avoiding expensive activation logic until collateral is posted.
 - View functions like `computeDidHash` and `isActive` are cheap and suitable for off-chain checks before submitting transactions.
 ## Troubleshooting Guide
@@ -397,6 +412,9 @@ Common issues and their causes:
   - Signature lifted by another operator.
   - Public key swapped after signing.
   - Signature replayed against another registry deployment.
+
+- Registration reverts with `InflowsPausedUntil`:
+  - A guardian pause is running (main only). It ends by itself within three days, or sooner if the guardian or admin lifts it.
 
 - Activation fails:
   - Stake view not set.
@@ -440,7 +458,7 @@ SigvaraIdentity provides a secure, deterministic, and economically grounded agen
 3. Operator calls `registerAgent(agentAddress, ed25519PubKey, signature)`.
 4. Registry emits `AgentRegistered` and stores the agent in `PendingBond`.
 5. Operator deposits stake through the staking contract until `hasMinimumStake` returns true.
-6. Operator calls `updateStatus(didHash, Active)`.
+6. The deposit that carries the bond to `minimumStake` activates the agent: `SigvaraStaking` calls `updateStatus(didHash, Active)` itself, so the operator does not have to.
 7. Registry verifies collateral and emits `AgentStatusUpdated`.
 
 **Section sources**

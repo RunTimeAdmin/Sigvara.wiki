@@ -52,8 +52,10 @@ At a high level, the repository is organized by responsibility:
 
 | Directory | Purpose | What you will work with here |
 |---|---|---|
-| `src/` | Solidity contracts | Reputation, staking, identity, oracle bond, token, and epoch fees |
-| `script/` | Foundry deployment and upgrade scripts | Deploy, upgrade, split authority, and other on-chain operations |
+| `src/` | Solidity contracts | Reputation, staking, identity, oracle bond, token, and epoch fees, plus the stateless `SigvaraReader` and the shared `InflowGuard` and `TimelockedGrants` contracts |
+| `script/` | Foundry deployment and upgrade scripts | Deploy, upgrade, split authority, deploy the reader, and other on-chain operations |
+| `scripts/` | Repository checks and tools | `fetch-deps.sh` (Solidity dependencies), `check-docs.mjs`, `check-headers.mjs`, `check-evidence-fixture.mjs`, and the chain and deployment helpers |
+| `examples/` | Worked examples | The MCP-gated tool (`mcp-gated-tool/`) and a gated marketplace contract (`gated-marketplace/`) |
 | `test/` | Foundry-based contract tests | Unit, fuzz, invariant, E2E, and upgrade tests |
 | `oracle/` | Node.js reputation oracle | Epoch scoring, attestations, evidence, metrics, and HTTP endpoints |
 | `packages/sdk/` | TypeScript SDK | Agent identity, reputation, challenge-response authentication, and verifier utilities |
@@ -164,7 +166,7 @@ Key configuration lives in `foundry.toml`:
 - Libraries are resolved from `lib/`
 - Remappings point to OpenZeppelin contracts and Forge std
 - Optimizer is enabled with a configured number of runs
-- Solidity compiler version is pinned
+- Solidity compiler version is pinned, and so is the EVM version (`cancun`)
 - Fuzz profiles define default and CI iteration counts
 - RPC endpoints for Arc testnet and Arc mainnet are defined
 
@@ -193,7 +195,7 @@ The Oracle and SDK are Node.js projects with different responsibilities:
 | Package | Main purpose | Node.js requirement | Key scripts |
 |---|---|---:|---|
 | `oracle/` | Reputation oracle service | 18+ | `start`, `test` |
-| `packages/sdk/` | TypeScript SDK for clients | Not explicitly declared in package; SDK tests use Vitest | `build`, `test`, `typecheck` |
+| `packages/sdk/` | TypeScript SDK for clients | Not declared in `package.json`; the SDK README says Node 18 or newer, and CI runs Node 20 | `build`, `test`, `typecheck` |
 
 The Oracle requires `dotenv` and `ethers`. The SDK depends on `ethers` and `tweetnacl`, and uses TypeScript and Vitest for building and testing.
 
@@ -207,14 +209,17 @@ There are two major configuration surfaces:
 #### Oracle Environment Variables
 The Oracle README documents required, recommended, optional, payment verification, and payment scan pull variables. At minimum, you need:
 - `RPC_URL`
-- `ORACLE_PRIVATE_KEY`
+- `ORACLE_PRIVATE_KEY` (or `ORACLE_PRIVATE_KEY_FILE`, a path to a file holding the key; setting both stops the process)
 - `IDENTITY_ADDRESS`
 - `REPUTATION_ADDRESS`
 
 Production also recommends:
 - `ORACLE_ADMIN_TOKEN`
 - `ORACLE_STATE_PATH`
+- `EXPECTED_CHAIN_ID`
 - `ATTEST_COOLDOWN_MS`
+
+Every numeric setting is checked before anything starts. A value that is set and is not a plain number in range stops the process, with every offending setting named.
 
 Payment verification and scanning add many more variables, including `PAYMENT_VERIFICATION`, `PAYMENT_ASSET`, `PAYMENT_MIN_AMOUNT`, `PAYMENT_SCAN_ENABLED`, and others.
 
@@ -250,13 +255,13 @@ Follow these steps to get a working local development environment.
 Install Foundry so you can use `forge` and `cast`. The repository’s README states that Foundry is required for the contracts.
 
 #### Step 2: Clone and Initialize Dependencies
-Clone the repository and install Foundry dependencies.
+Clone the repository and fetch the Solidity dependencies with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin (v5.6.1) and forge-std, each by commit, into `lib/`, which is gitignored; the repository has no submodules and no `forge install` step.
 
 #### Step 3: Build the Contracts
 Run the Foundry build command. This compiles the Solidity contracts using the settings in `foundry.toml`.
 
 #### Step 4: Run Contract Tests
-Run the full Foundry test suite. For higher-intensity fuzzing, use the CI profile.
+Run the full Foundry test suite. For higher-intensity fuzzing, use the CI profile. Everything runs offline except two fork suites: `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Without a fork URL, 647 of the 654 contract tests run and 7 skip.
 
 #### Step 5: Set Up Node.js
 Use Node.js 18 or newer. The Oracle explicitly requires Node 18+.
@@ -336,7 +341,7 @@ When tuning your workflow:
 
 ### Foundry Installation or Version Issues
 - If `forge` is not recognized, ensure Foundry was installed and added to your system PATH.
-- If tests fail due to compiler or library issues, confirm that `forge install` ran successfully and that `lib/` contains the expected dependencies.
+- If tests fail due to compiler or library issues, confirm that `sh scripts/fetch-deps.sh` ran successfully and that `lib/` contains the expected dependencies. If a directory under `lib/` is at another commit the script stops and says so; it never deletes anything, so remove that directory and run it again.
 - If deployment scripts fail at fee estimation on Arc, the Arc guide mentions retrying with legacy mode.
 
 **Section sources**
@@ -365,7 +370,7 @@ Checklist:
 - [docs/arc.md:231-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L241-L273)
 
 ### Oracle State Persistence
-If the Oracle appears to lose attestations or flags after restarts, check the state path configuration and volume mount. The Oracle README warns that only certain state can be recovered by rescanning, and attestation state may require re-submission.
+If the Oracle appears to lose attestations or flags after restarts, check the state path configuration and volume mount. The Oracle README warns that only certain state can be recovered by rescanning, and attestation state may require re-submission. Before each save the file it replaces is kept as `<state>.bak`. If the state file cannot be read, the oracle starts from the `.bak` and `/health` reports `stateSource: "backup"`; with no usable backup it stops and says why instead of starting empty.
 
 **Section sources**
 - [oracle/README.md:39-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L39-L46)
@@ -413,7 +418,7 @@ Once the environment is verified, you can proceed to local development, testing,
 ### Appendix A: Recommended Development Workflow
 1. Install Foundry and Node.js
 2. Clone the repository
-3. Install Foundry dependencies
+3. Fetch the Solidity dependencies (`sh scripts/fetch-deps.sh`)
 4. Build contracts
 5. Run contract tests
 6. Install Oracle dependencies and configure `.env`

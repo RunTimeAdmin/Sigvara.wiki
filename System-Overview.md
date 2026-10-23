@@ -10,6 +10,10 @@
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 - [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [SigvaraReader.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -84,11 +88,13 @@ CLIENTS --> REP
 ## Core Components
 Sigvara’s core components are:
 - **ERC-8004 identity layer**: Canonical agent identity and raw feedback.
-- **SigvaraIdentity**: Legacy identity extension used for slash status and operator metadata.
+- **SigvaraIdentity**: Identity extension used for slash status and operator metadata. ADR 0001 calls it legacy as a direction of travel; the ERC-8004 cutover has not happened, so every agent is still keyed by its `didHash` here and it is the registry every deployed component reads and writes.
 - **SigvaraReputation**: On-chain anchor for computed scores, maturity, evidence roots, and optimistic proposal/finalize flow.
 - **SigvaraStaking**: Agent stake, unbonding, slash initiation/dispute, and execution with reputation zeroing.
 - **SigvaraOracleBond**: Operator performance bond registry that gates who may propose scores when enabled.
 - **Oracle processes**: Primary oracle, checker, and watcher running on separate hosts and RPC providers.
+- **SigvaraReader**: A stateless, non-upgradeable read helper (`isTrusted`, `isTrustedFresh`, `trust`) for on-chain consumers. The protocol does not call it, and it is not yet deployed anywhere.
+- **Shared bases (main)**: `TimelockedGrants` and `InflowGuard`, inherited by the four registries. Roles that move funds or change an agent’s standing are granted by `UPGRADER_ROLE` (the timelock, on mainnet) and revoked by the admin at once, and a guardian can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time.
 
 Key responsibilities:
 - ERC-8004 supplies identity and external feedback.
@@ -139,7 +145,7 @@ The scoring model is optimistic:
 - The oracle proposes a score with an evidence root.
 - A challenge window opens.
 - During the window, the slashing committee can reject a bad proposal.
-- After the window, anyone can finalize the score.
+- After the window, anyone can finalize the score. The window’s end is fixed when the score is proposed (on main; the Arc testnet proxy reads the live window when finalizing), and on main finalizing refuses a proposal whose proposer has since lost its authority (the operator was removed or unbonded, its signer was cleared, or its role was revoked). A successor’s proposal replaces it.
 - Finalization applies maturity so the score becomes spendable gradually.
 
 This design keeps proposal authority flexible while ensuring finalization cannot be held hostage by any single party.
@@ -195,7 +201,7 @@ WATCHER --> CHECKER
 - [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
 
 ### Bonded Operator System
-When enabled, only admitted and bonded operators may propose scores. The operator bond registry tracks deposits, admission, unbonding, slashing, and active status. If an operator’s bond drops below the required amount, it is demoted out of the active set until it tops up and is re-admitted.
+When enabled, only admitted and bonded operators, or the signer such an operator has named (main only), may propose scores. The operator bond registry tracks deposits, admission, unbonding, slashing, and active status. If an operator’s bond drops below the required amount, it is demoted out of the active set until it tops up and is re-admitted.
 
 ```mermaid
 classDiagram
@@ -228,13 +234,13 @@ SigvaraReputation --> SigvaraOracleBond : "checks isActiveOperator"
 ## Detailed Component Analysis
 
 ### ERC-8004 Integration
-ERC-8004 is the canonical identity layer. Sigvara deprecated its own `did:sigvara` registry as the primary registration path and instead uses ERC-8004 for identity, while retaining SigvaraReputation as the computed-score anchor and SigvaraStaking for staking and slashing.
+ERC-8004 is the canonical identity layer. Sigvara deprecated its own `did:sigvara` registry as the primary registration path and instead uses ERC-8004 for identity, while retaining SigvaraReputation as the computed-score anchor and SigvaraStaking for staking and slashing. This is the intended direction, not yet the state of the deployment: the cutover has not happened (ADR 0001, update of 22 October 2026), and agents registered today are still registered in `SigvaraIdentity` and keyed by their `didHash`. What the oracle takes from ERC-8004 today is feedback for linked agents and an ownership check on the link.
 
 The integration points are:
 - ERC-8004 Identity Registry provides canonical agent identity.
 - ERC-8004 Reputation Registry provides raw signed feedback.
 - Sigvara reads ERC-8004 feedback to compute `externalScore`.
-- CounterAudit publishes outcomes to both the oracle and ERC-8004, but double-counting is prevented by excluding CounterAudit’s tagged feedback from the normalizer.
+- CounterAudit publishes outcomes to both the oracle and ERC-8004, but double-counting is prevented because its ERC-8004 feedback carries its own `counteraudit` tag, which the normalizer does not recognise.
 
 ```mermaid
 graph TB
@@ -318,7 +324,7 @@ PR["Propagation ≤ 5"] --> SUM
 - [reputation-model.md:258-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L266-L311)
 
 ### Maturity and Spendability
-A score is earned immediately upon finalization but becomes spendable over time. The matured score climbs toward the earned score at a fixed daily rate. Falls are immediate. Transfers restart maturity to prevent aged identities from becoming liquid commodities.
+A score is earned immediately upon finalization but becomes spendable over time. The matured score climbs toward the earned score at a fixed daily rate. Falls are immediate. Transfers restart maturity, however mature the score was, to prevent aged identities from becoming liquid commodities. On the Arc testnet proxy a score at or below its anchor is still returned whole.
 
 ```mermaid
 flowchart TD
@@ -343,6 +349,7 @@ Slashing is the mechanism that makes reputation meaningful:
 - The agent is suspended during the challenge period.
 - The operator may dispute.
 - If undisputed, anyone can execute the slash.
+- On main the committee files and cancels but does not rule on disputes: the admin rules on a disputed slash (an upheld ruling waits for the challenge deadline fixed at filing) and can veto a pending or disputed one. A dispute nobody rules on expires after 14 days, and a pending slash nobody executes can be lapsed by anyone 14 days after its deadline, so a bond is never frozen by silence. After any dropped proposal the committee waits one challenge period before it can file against the same agent again.
 - Execution burns part of the stake, rewards the victim and reporter, marks the agent slashed, and zeros reputation.
 
 ```mermaid
@@ -350,8 +357,8 @@ stateDiagram-v2
 [*] --> Active
 Active --> Suspended : "Slash initiated"
 Suspended --> Disputed : "Operator disputes"
-Disputed --> Executed : "Committee upholds"
-Disputed --> Cancelled : "Committee drops"
+Disputed --> Executed : "Admin upholds"
+Disputed --> Cancelled : "Admin drops"
 Executed --> Slashed : "Reputation zeroed"
 Cancelled --> Active : "If still bonded"
 Slashed --> [*]
@@ -372,7 +379,7 @@ The system has clear dependency boundaries:
 - SigvaraReputation depends on SigvaraIdentity and optionally SigvaraOracleBond.
 - SigvaraStaking depends on SigvaraIdentity and SigvaraReputation.
 - The oracle depends on chain RPCs, ERC-8004 endpoints, and contract interfaces.
-- The checker depends on the same contracts but never overwrites live proposals.
+- The checker depends on the same contracts but never overwrites live proposals. A proposal whose proposer has lost its authority is not live: it cannot be finalized while its proposer lacks that authority, and the checker may replace it.
 - The watcher depends on the checker HTTP API and chain state.
 
 ```mermaid

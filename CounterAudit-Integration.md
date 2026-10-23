@@ -27,7 +27,7 @@ This document explains how CounterAudit integrates with the Sigvara protocol to 
 
 The integration provides two complementary directions:
 - Enrichment: CounterAudit reads an agent’s Sigvara identity and reputation at ingest time and seals them inside the AES-GCM-protected packet so the values are frozen at the moment of the action.
-- Outcome reporting: When an ingest includes an outcome and a settlement transaction hash, CounterAudit attests that result to the Sigvara oracle, which feeds the agent’s Success Rate and Fee Activity factors.
+- Outcome reporting: When an ingest includes an outcome and a settlement transaction hash, CounterAudit attests that result to the Sigvara oracle, which feeds the agent’s Success Rate and Fee Activity factors. The outcome is recorded because CounterAudit presents an oracle token; a request without one credits the payment and records no outcome.
 
 ## Project Structure
 The relevant repository content for this integration spans documentation, web documentation, and the core Sigvara Solidity contracts:
@@ -91,7 +91,7 @@ CounterAudit integration revolves around three main parts:
 Key behaviors:
 - Enrichment is non-blocking: if Sigvara queries fail, the packet still seals normally with `agent_identity_verified` set to false and an error reason included.
 - Reputation is frozen at seal time: later slashing or score changes do not rewrite historical sealed records.
-- Outcome reporting requires a valid settlement transaction hash because the oracle independently verifies payment rather than trusting the caller.
+- Outcome reporting requires a valid settlement transaction hash because the oracle independently verifies payment rather than trusting the caller. The outcome itself is recorded only because CounterAudit presents an oracle token (`SIGVARA_ORACLE_URL` and `SIGVARA_ORACLE_TOKEN`).
 
 **Section sources**
 - [counteraudit-integration.md:18-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L20-L40)
@@ -119,7 +119,7 @@ CA->>CA : Merge Sigvara fields into packet body
 CA->>CA : AES-GCM seal + SHA-256 entry hash + RFC 3161 timestamp
 CA-->>App : { packet_id, entry_hash, created_at }
 alt outcome and payment_tx_hash provided
-CA->>ORA : Attest outcome using verified settlement hash
+CA->>ORA : POST /attest with its oracle token, the outcome and the settlement hash
 ORA-->>CA : Oracle acknowledgment
 end
 ```
@@ -177,7 +177,7 @@ Outcome reporting lets audited work feed back into the agent’s live reputation
 - Include `payment_tx_hash` identifying the settlement transaction.
 - Submit the same ingest payload used for enrichment.
 
-CounterAudit reports the outcome to the Sigvara oracle only after the event is successfully sealed and validated. The oracle re-reads the settlement transaction from the chain and derives the payer from the transfer log; CounterAudit relays the hash but does not control the payment credential. Only successfully sealed, non-duplicate events count toward Success Rate and Fee Activity.
+CounterAudit reports the outcome to the Sigvara oracle only after the event is successfully sealed and validated. The oracle re-reads the settlement transaction from the chain and derives the payer from the transfer log; CounterAudit relays the hash but does not control the payment credential. The outcome is recorded because CounterAudit presents an oracle token: a request without one credits the payment and records no outcome. Only successfully sealed, non-duplicate events count toward Success Rate and Fee Activity.
 
 ```mermaid
 sequenceDiagram
@@ -186,10 +186,10 @@ participant CA as "CounterAudit API"
 participant CHAIN as "Blockchain"
 participant ORA as "Sigvara Oracle"
 App->>CA : POST /v1/audit/ingest<br/>agent_did, outcome, payment_tx_hash
-CA->>CHAIN : Verify settlement transaction
-CHAIN-->>CA : Transfer log confirms payer
-CA->>ORA : Attest outcome with verified payment
-ORA-->>CA : Oracle acceptance
+CA->>ORA : POST /attest with its oracle token, the outcome and payment.txHash
+ORA->>CHAIN : Re-read the settlement transaction
+CHAIN-->>ORA : Transfer log confirms payer, amount and block time
+ORA-->>CA : Oracle acceptance (outcomeRecorded)
 CA-->>App : Sealed packet result
 ```
 
@@ -210,6 +210,8 @@ CA-->>App : Sealed packet result
    - `SIGVARA_REPUTATION_ADDRESS`: Deployed `SigvaraReputation` contract address.
    - `SIGVARA_CHAIN_ID`: Target chain ID.
    - Optional: `SIGVARA_ENRICH_TIMEOUT_MS` to control enrichment query timeout.
+   - To report outcomes back, also set `SIGVARA_ORACLE_URL` (the oracle’s base URL) and `SIGVARA_ORACLE_TOKEN` (a write credential the oracle operator issued for CounterAudit). Both are needed; without them CounterAudit still enriches packets and reports nothing. Optional: `SIGVARA_ORACLE_TIMEOUT_MS`, 4000 by default.
+   - On the oracle, the operator issues that credential as an `ORACLE_TOKEN_<NAME>` variable and can limit it with `ORACLE_SCOPES_<NAME>=attest`, so a leaked CounterAudit token records outcomes and can do nothing else.
 
 2. Rebuild and restart the CounterAudit container.
 
@@ -268,7 +270,7 @@ After ingestion, call the verify endpoint with the returned `packet_id`. The dec
 | RPC timeout | Enrichment sets `agent_identity_verified=false` and includes `rpc_timeout`. | Increase timeout or add retry/backoff logic; treat as unverified. |
 | RPC failure | Enrichment sets `agent_identity_verified=false` and includes `rpc_error`. | Log errors, monitor health, and fall back to unverified mode. |
 | Agent slashed after sealing | Historical sealed packets retain the reputation and status at seal time. | Do not assume current status from historical packets; read current state separately if needed. |
-| Duplicate outcome reporting | Only successfully sealed, non-duplicate events count. | Avoid resubmitting identical outcomes; rely on oracle deduplication. |
+| Duplicate outcome reporting | Only successfully sealed, non-duplicate events count. The oracle refuses a settlement already credited with an outcome (409 `outcome_recorded`), and the first outcome is final. | Avoid resubmitting identical outcomes; rely on oracle deduplication. |
 
 **Section sources**
 - [counteraudit-integration.md:186-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L196-L206)
@@ -345,8 +347,8 @@ Key dependencies:
 
 5. **Outcome Not Affecting Reputation**
    - Symptom: Adding `outcome` does not increase Success Rate or Fee Activity.
-   - Cause: Event was rejected, duplicate, or settlement hash could not be verified.
-   - Resolution: Ensure the event is successfully sealed and the `payment_tx_hash` is valid and verifiable on-chain.
+   - Cause: Event was rejected, duplicate, or settlement hash could not be verified. Or `SIGVARA_ORACLE_URL` and `SIGVARA_ORACLE_TOKEN` are not both set, in which case CounterAudit reports nothing to the oracle. Or the oracle does not recognise the token, in which case a positive, payment-verified report still credits the payment and no outcome is recorded (`outcomeRecorded: false`). Or the settlement already carries an outcome, which is final.
+   - Resolution: Ensure the event is successfully sealed, the `payment_tx_hash` is valid and verifiable on-chain, and both oracle variables are set.
 
 6. **Historical Reputation Appears Stale**
    - Symptom: Old packets show a higher reputation than the agent currently has.
@@ -364,7 +366,7 @@ Key dependencies:
 ### Security
 - **Tamper Evidence**: All Sigvara-enriched fields are sealed inside AES-GCM. Modifying any field invalidates the seal.
 - **Deterministic DID Hash**: Anyone can independently verify `agent_did_hash` using the same formula as the contract.
-- **Oracle Trust Model**: Outcome reporting relies on the oracle verifying the settlement transaction from the chain rather than trusting the caller-provided payment details.
+- **Oracle Trust Model**: Outcome reporting relies on the oracle verifying the settlement transaction from the chain rather than trusting the caller-provided payment details. Only a caller holding an oracle token records an outcome, because a settlement hash is public and a stranger who submits one has not shown that they saw the work.
 - **Threshold Gating**: Use view-based reputation checks to prevent low-reputation agents from performing sensitive actions.
 - **Slash Resilience**: Slashed agents cannot be scored back up; historical records remain truthful snapshots.
 

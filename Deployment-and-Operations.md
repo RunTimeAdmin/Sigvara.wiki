@@ -10,6 +10,11 @@
 - [docker-compose.watcher.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml)
 - [Deploy.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
 - [Upgrade.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol)
+- [SplitAuthority.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol)
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
+- [check-mainnet.sh](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-mainnet.sh)
+- [check-role-holders.mjs](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-role-holders.mjs)
+- [record-implementations.mjs](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/record-implementations.mjs)
 </cite>
 
 ## Table of Contents
@@ -32,7 +37,7 @@ This document is the production deployment and operations guide for Sigvara’s 
 - Maintenance tasks such as contract upgrades, parameter tuning, and emergency procedures.
 - Security hardening, backup strategy, disaster recovery, governance processes, and upgrade safety mechanisms.
 
-The repository currently documents a live Arc testnet deployment and an explicit mainnet readiness review; mainnet registries are not yet deployed. The Oracle service is designed for production with token-gated write endpoints, unauthenticated read paths, rate limiting, persistent state, and checker-mode redundancy.
+The repository currently documents a live Arc testnet deployment and an explicit mainnet readiness review; mainnet registries are not yet deployed. The testnet proxies still run the 21 September 2026 implementations, so the contract behaviour described below as being on `main` (timelocked role grants, the guardian pause, admin-ruled disputes, launch floors and ceilings, operator signers) is not on the testnet yet. The Oracle service is designed for production with token-gated write endpoints, unauthenticated read paths, rate limiting, persistent state, and checker-mode redundancy.
 
 **Section sources**
 - [README.md:41-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L65-L100)
@@ -101,12 +106,12 @@ MONITOR --> METRICS
 - **Sigvara Identity**: Agent registration, Ed25519 key management, bond-gated status transitions, and operator transfer.
 - **Sigvara Reputation**: Stores finalized scores, exposes threshold checks, and manages optimistic score proposals with challenge windows.
 - **Sigvara Staking**: Manages agent bonds, slashing lifecycle, suspension, unbonding, and slash distribution.
-- **Sigvara Oracle Bond**: Bonds oracle operators when enabled; only admitted bonded operators may propose scores.
-- **Sigvara Epoch Fees**: Optional fee registry for scoring fees (used by some operational flows).
+- **Sigvara Oracle Bond**: Bonds oracle operators when enabled; only admitted bonded operators (or, on `main`, the signer one has named) may propose scores.
+- **Sigvara Epoch Fees**: Optional fee registry for scoring fees. It has never been deployed and is left out of the mainnet launch.
 - **Oracle Service**: Computes six-factor reputation scores, verifies payment-backed attestations, serves evidence, exposes metrics and health, and supports checker mode.
 
 Key operational properties:
-- Contracts use UUPS proxies controlled by roles; on mainnet, admin and upgrade rights target a timelock or Safe.
+- Contracts use UUPS proxies controlled by roles; on mainnet, admin rights target a Safe and upgrade rights a 48 hour timelock.
 - The Oracle service persists attestation and flag state to a mounted volume.
 - Read endpoints are intentionally unauthenticated and rate-limited; write endpoints require per-integration bearer tokens.
 
@@ -161,10 +166,12 @@ end
 ## Detailed Component Analysis
 
 ### Contract Deployment Strategy: Testnet vs Mainnet
-- **Testnet**: Deployer, oracle, and committee addresses are configurable; role separation is warned but tolerated because testnet assets have no economic value. The script writes chain-specific artifacts to `deployments/{chainId}.json`.
-- **Mainnet**: Role separation is enforced; deployer must not be oracle or committee. Admin and upgrade roles should move to a timelock or Safe before mainnet launch. The SVR token address is supplied rather than deploying the testnet faucet token.
+- **Testnet**: Deployer, oracle, and committee addresses are configurable; role separation is warned but tolerated because testnet assets have no economic value. The script writes chain-specific artifacts to `deployments/{chainId}.json`. A broadcast writes the file when forge runs the script locally, before the transactions confirm, so a failed or interrupted broadcast can leave it naming contracts that were never deployed. Do not use `--resume`; check every proxy against the chain before committing the file.
+- **Mainnet**: Role separation is enforced; deployer must not be oracle or committee, and the two must differ. On `main`, a pause guardian (`GUARDIAN_ADDRESS`) that is none of them is required as well. Admin and upgrade roles should move to a Safe and a timelock before mainnet launch. The SVR token address is supplied (a contract with 18 decimals) rather than deploying the testnet faucet token. The scripts also refuse the testnet default for the minimum stake and the oracle bond amount and anything under the published launch figures (10,000 SVR and 2,500,000 SVR), and a period or window outside the floors and ceilings the contracts enforce, naming the variable. `DeployEpochFees.s.sol` refuses to run on chain 5042 at all.
 
-Deployment steps include simulating the script, broadcasting, recording the deploy block, verifying parameters and role wiring, committing the artifact, and pointing the Oracle service at the new contracts.
+Deployment steps include simulating the script, broadcasting, recording the deploy block, verifying parameters and role wiring, checking each proxy against the chain, committing the artifact, and pointing the Oracle service at the new contracts.
+
+On mainnet the post-deploy assertions are in `scripts/check-mainnet.sh`, which is sourced and then called step by step (`check_core`, `check_bond_and_fees`, `check_authority`, `check_timelock`, `check_safes`, `check_code`, and `check_new_implementation` before the Safe schedules an upgrade). The addresses it expects come from the environment and not from the artifact, so a wrong artifact cannot vouch for itself, and a read that cannot reach the chain counts as a failure. After the handover, `scripts/check-role-holders.mjs` replays every role grant and revocation from the deploy block and fails unless each role is held by exactly the expected addresses. `epochFees` is checked only when the artifact has an entry for it.
 
 ```mermaid
 flowchart TD
@@ -177,7 +184,8 @@ CheckRoles --> |Yes| Broadcast["Broadcast deploy"]
 Broadcast --> RecordBlock["Record deploy block number"]
 RecordBlock --> VerifyParams["Verify minimum stake, challenge periods, maturity rate"]
 VerifyParams --> VerifyRoles["Verify STAKING_CORE_ROLE, ORACLE_ROLE, SLASHING_COMMITTEE_ROLE"]
-VerifyRoles --> CommitArtifact["Commit deployments/{chainId}.json"]
+VerifyRoles --> CheckProxies["Check each proxy on chain:<br/>record-implementations.mjs"]
+CheckProxies --> CommitArtifact["Commit deployments/{chainId}.json"]
 CommitArtifact --> PointOracle["Configure Oracle .env"]
 PointOracle --> End(["Ready for Oracle epochs"])
 ```
@@ -206,8 +214,11 @@ All registries are UUPS proxies. Upgrades are performed via `script/Upgrade.s.so
 - Calls `upgradeToAndCall` with optional initializer calldata.
 - Verifies the implementation slot changed.
 - Checks dependency ordering to avoid calling functions missing on older dependencies.
+- Refuses a `PROXY` override that is not the kind of contract `TARGET` names, since an implementation of one registry installs cleanly on another's proxy and bricks it.
 
-After an upgrade, record the live implementation addresses so the deployment artifact matches the chain.
+The deployer key must hold `UPGRADER_ROLE`. After the handover that role belongs to the timelock, which this script cannot act as: it broadcasts with the key it is given and prints no timelock calldata. The upgrade then goes through the timelock. The implementation is deployed from any funded key, the Safe calls `schedule(proxy, 0, upgradeToAndCall(impl, data), predecessor, salt, delay)`, and once the delay has run anyone calls `execute`. Reinitializers are `DEFAULT_ADMIN_ROLE`-gated and the timelock is not the admin, so `data` cannot be one: the upgrade lands with empty data and the Safe calls the reinitializer in a second transaction, which is why a new reinitializer needs an unset state that fails closed.
+
+After an upgrade, record the live implementation addresses so the deployment artifact matches the chain. `scripts/record-implementations.mjs` reads the Arc testnet artifact by default and `CHAIN_ID=5042` selects the mainnet one; it refuses an endpoint that reports a different chain from the artifact's, and `--check` fails if the file and the chain disagree.
 
 ```mermaid
 sequenceDiagram
@@ -245,8 +256,9 @@ Production deployment essentials:
 - Use `docker compose -f docker-compose.oracle.yml up -d`.
 - Mount a persistent volume at `/data` for attestation and flag state.
 - Bind to localhost by default; expose only selected endpoints through a reverse proxy.
-- Configure `.env` with RPC URL, private key, contract addresses, and `ORACLE_ADMIN_TOKEN`.
+- Configure `.env` with RPC URL, private key (or `ORACLE_PRIVATE_KEY_FILE`), contract addresses, `EXPECTED_CHAIN_ID`, and `ORACLE_ADMIN_TOKEN`; behind a reverse proxy also set `TRUSTED_PROXIES`.
 - Enable `PAYMENT_VERIFICATION=required` and set `PAYMENT_ASSET` for mainnet-grade security.
+- On mainnet use `docker-compose.mainnet.yml`: it builds from a pinned commit (`SIGVARA_REF`), reads the key from a file secret and runs read-only with every capability dropped.
 
 ```mermaid
 flowchart TD
@@ -277,7 +289,7 @@ Epoch --> Propose["proposeReputation on chain"]
 - [docker-compose.oracle.yml:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 
 ### Environment Configuration and Scaling Considerations
-Required Oracle configuration includes RPC URL, private key, and contract addresses. Recommended production settings include admin tokens, persistent state path, attestation cooldown, and payment verification parameters.
+Required Oracle configuration includes RPC URL, private key, and contract addresses. Recommended production settings include admin tokens, `EXPECTED_CHAIN_ID`, persistent state path, attestation cooldown, and payment verification parameters. Numeric settings are checked at startup: a value that is set and unusable stops the process, and a blank value means unset.
 
 Scaling guidance:
 - Keep read endpoints rate-limited; they rebuild Merkle trees and perform multiple RPC calls.
@@ -314,15 +326,16 @@ Watcher --> Checker
 
 ### Monitoring and Alerting Setup
 Monitoring relies on:
-- `/health`: Operational signals including epoch freshness, store writability, persistence status, external feed reachability, and payment scan progress.
+- `/health`: Operational signals including epoch freshness (a primary that has never completed an epoch reports 503 once it has been up two epoch intervals), store writability, persistence status, where the state was loaded from (`stateSource`), the chain the RPC is on, external feed reachability, and payment scan progress.
 - `/metrics`: Prometheus-format counters for epochs, proposals, attestations, flags, links, evidence cache hits, and checker comparisons.
 - Divergence endpoint: Exposes disagreements for checker-mode operators.
-- Watcher: Polls checker divergence, re-verifies against chain, and alerts while proposals remain actionable.
+- Watcher: Polls checker divergence, re-verifies against chain, and alerts while proposals remain actionable. It also alerts when the checker is unreachable, unreadable, not a checker, or has not completed an epoch within `MAX_SILENCE_MINUTES`, and when its own polls fail three times in a row.
 
 Alerting recommendations:
 - Scrape `/metrics` with Prometheus.
 - Alert on `/health` returning 503.
 - Watch failed epochs and rejected attestations due to cooldown.
+- Watch `sigvara_oracle_tx_refused_total` (a fee cap that trips, or a transaction never seen mined) and `stateSource` on `/health` (anything but `file` after a restart).
 - Alert on checker silence or inability to see proposals.
 - Alert on actionable divergences and final warnings near the challenge window close.
 
@@ -353,12 +366,13 @@ Classify --> Alert["Send webhook/alert"]
 - [oracle README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
 
 ### Maintenance Tasks: Contract Upgrades, Parameter Tuning, Emergency Procedures
-- Contract upgrades: Use `script/Upgrade.s.sol` with `TARGET` and optional `INIT_CALLDATA`; verify dependency ordering and implementation slot change; commit live implementations afterward.
-- Parameter tuning: Adjust Oracle environment variables such as epoch interval, payment verification thresholds, half-life decay, max-per-payer caps, and scan pacing.
+- Contract upgrades: Use `script/Upgrade.s.sol` with `TARGET` and optional `INIT_CALLDATA`; verify dependency ordering and implementation slot change; commit live implementations afterward. After the handover the upgrade goes through the timelock instead (see above).
+- Parameter tuning: Adjust Oracle environment variables such as epoch interval, payment verification thresholds, half-life decay, max-per-payer caps, and scan pacing. A container reads its `env_file` when it is created, so apply a change with `docker compose up -d`; a plain `restart` re-runs the start command but keeps the old environment.
 - Emergency procedures:
-  - If a proposal is disputed, the slashing committee can reject it within the challenge window.
+  - If a score proposal looks wrong, the slashing committee can reject it with `rejectReputation` within the challenge window.
   - If an agent key is compromised, suspend the agent, rotate the key, then reinstate.
   - If the Oracle service cannot persist state, stop exposing write endpoints until storage is restored.
+  - On `main`, a slash that is wrong can be vetoed by the admin Safe while it is pending or disputed, and a live bug can be contained by the guardian key, which pauses new registrations, stake deposits, score proposals and bond deposits for three days at a time. A pause never covers withdrawals, disputes, rulings, slash execution or finalization, and the admin can lift it or revoke the guardian at once. The testnet contracts have neither.
 
 ```mermaid
 flowchart TD
@@ -368,7 +382,7 @@ Decide --> |Policy Change| TuneEnv["Update Oracle .env"]
 Decide --> |Security Incident| Suspend["Suspend agent / rotate key"]
 Decide --> |Service Failure| Recover["Restore state / restart service"]
 Upgrade --> VerifyImpl["record-implementations.mjs --check"]
-TuneEnv --> Restart["Restart Oracle container"]
+TuneEnv --> Restart["Recreate Oracle container<br/>(docker compose up -d)"]
 Suspend --> Reinstate["Reinstate after recovery"]
 Recover --> HealthCheck["Validate /health and /metrics"]
 ```
@@ -387,19 +401,20 @@ Recover --> HealthCheck["Validate /health and /metrics"]
 
 ### Security Hardening, Backup Strategy, Disaster Recovery
 Security hardening:
-- Do not bind the Oracle service to all interfaces without a reverse proxy.
+- Do not bind the Oracle service to all interfaces without a reverse proxy. The service refuses a non-loopback bind with no write credential.
 - Set `ORACLE_ADMIN_TOKEN` before exposing any write endpoints.
+- Set `EXPECTED_CHAIN_ID`, and keep the signing key in a file secret (`ORACLE_PRIVATE_KEY_FILE`) rather than in the environment.
 - Require payment verification on mainnet and configure the correct payment asset.
-- Ensure oracle wallet is bonded and admitted when `operatorBond` is enabled.
-- Separate roles: deployer, oracle, and committee should be distinct; mainnet enforces this.
+- Ensure oracle wallet is bonded and admitted (or, on `main`, is the named signer of a bonded operator) when `operatorBond` is enabled.
+- Separate roles: deployer, oracle, committee and guardian should be distinct; mainnet enforces this.
 
 Backup strategy:
 - Persist Oracle state to a dedicated volume (`oracle_state`).
-- Back up the state file regularly; attestations not persisted are lost on restart.
+- Back up the state file regularly; attestations not persisted are lost on restart. Copy it off the host: the `<state>.bak` the oracle keeps is one save behind and on the same disk.
 - Keep deployment artifacts and recorded implementations synchronized with the chain.
 
 Disaster recovery:
-- Restore state from backups before restarting the Oracle service.
+- Restore state from backups before restarting the Oracle service. A state file that exists but cannot be read falls back to the `.bak`, and with no usable backup the process stops rather than start empty.
 - If the checker becomes unreachable, the watcher alerts; ensure the watcher runs on a separate host.
 - If a proposal is missed by the checker, rely on the slashing committee’s reject capability within the challenge window.
 
@@ -413,11 +428,11 @@ Disaster recovery:
 
 ### Operational Runbooks
 Common operational tasks:
-- Deploy to testnet: simulate, broadcast, record block, verify parameters and roles, commit artifact, point Oracle at contracts.
+- Deploy to testnet: simulate, broadcast, record block, verify parameters and roles, check every proxy against the chain, commit artifact, point Oracle at contracts.
 - Run Oracle locally: copy `.env.example`, configure RPC and keys, run `node index.js`, validate epochs.
-- Deploy Oracle via Docker Compose: bring up service, mount state volume, expose through reverse proxy.
+- Deploy Oracle via Docker Compose: bring up service, mount state volume, expose through reverse proxy. On mainnet a deploy is a change to `SIGVARA_REF` followed by `docker compose up -d`.
 - Add a second operator: fund bond, admit operator, grant `ORACLE_ROLE`, set checker mode, separate state and RPC.
-- Monitor divergence: run watcher, configure webhook, watch actionable alerts.
+- Monitor divergence: run watcher, configure webhook (`WEBHOOK_URL`; without it alerts reach the container log only), watch actionable alerts.
 
 **Section sources**
 - [deploy-testnet.md:47-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L47-L157)
@@ -429,7 +444,7 @@ Common operational tasks:
 ### Troubleshooting Guide for Production Issues
 - `/health` returns 503:
   - State path not writable or last state write failed.
-  - No successful epoch in the last two times the epoch interval.
+  - No successful epoch in the last two times the epoch interval (counted from process start until the first success).
 - `/attest` returns 402 or 409:
   - Payment did not check out or settlement already credited.
 - `/attest` returns 429:
@@ -507,16 +522,19 @@ Sigvara’s production model combines UUPS-upgradeable contracts with a robust O
 
 ### Governance Processes and Upgrade Safety Mechanisms
 - Roles:
-  - `DEFAULT_ADMIN_ROLE` and `UPGRADER_ROLE` control upgrades; on mainnet these should belong to a timelock or Safe.
+  - `UPGRADER_ROLE` authorizes upgrades and, on `main`, the wiring of the stake view, reputation's operator bond registry and the slash beneficiary (on the Arc testnet proxies the admin does that); on mainnet it belongs to a 48 hour timelock. On `main` it also administers itself and the roles that move funds or change an agent's standing (the slasher, committee and staking core roles), so granting one takes the delay.
+  - `DEFAULT_ADMIN_ROLE` is the admin Safe on mainnet. On `main` it sets parameters within their floors and ceilings, grants `ORACLE_ROLE` and `GUARDIAN_ROLE`, revokes any role except `UPGRADER_ROLE`, rules on disputed slashes and can veto a pending or disputed one.
   - `STAKING_CORE_ROLE` allows staking actions on identity and reputation.
-  - `ORACLE_ROLE` permits proposing scores; when `operatorBond` is set, the oracle must also be admitted and bonded.
-  - `SLASHING_COMMITTEE_ROLE` initiates slashes and rejects bad scores within the challenge window.
+  - `ORACLE_ROLE` permits proposing scores; when `operatorBond` is set, the oracle must also be admitted and bonded, or be the signer an admitted operator has named (on `main`).
+  - `SLASHING_COMMITTEE_ROLE` initiates and cancels slashes and rejects bad scores within the challenge window. On `main` it does not rule on disputes.
+  - `GUARDIAN_ROLE` (on `main`) pauses new inflows for three days at a time, and nothing else.
+  - The Arc testnet proxies still run the September code, where the admin also grants the slasher, committee and staking core roles, the committee rules on disputes, and there is no guardian, veto or lapse.
 - Upgrade safety:
-  - `Upgrade.s.sol` validates dependency ordering and implementation slot changes.
+  - `Upgrade.s.sol` validates dependency ordering and implementation slot changes, and refuses a proxy that is not the kind its target names.
   - Post-upgrade, record live implementations and verify with `scripts/record-implementations.mjs --check`.
 - Mainnet readiness:
-  - Move admin and upgrade rights to a timelock or Safe.
-  - Ensure one documented end-to-end testnet slash and tier-1 audit before mainnet registries.
+  - Move admin rights to a Safe and upgrade rights to a timelock with `script/SplitAuthority.s.sol` (rehearsed on a fork of the testnet, not yet run on a live deployment).
+  - The documented end-to-end testnet slash is done (executed 3 October 2026). The tier-1 audit is not.
 
 **Section sources**
 - [README.md:559-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L641-L667)

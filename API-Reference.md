@@ -52,10 +52,10 @@ Server --> Cache["Response Cache"]
 - [http-helpers.js:1-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L1-L16)
 
 ## Core Components
-- **Request router**: Centralized HTTP handler dispatches paths such as `/attest`, `/score/:didHash`, `/evidence/:didHash`, `/flag`, `/link`, `/jobs/<address>`, `/badge/<address>.svg`, `/metrics`, `/epoch`, and divergence endpoints.
-- **Authentication**: Bearer tokens loaded from environment variables; supports a legacy admin token and named per-service tokens.
-- **Rate limiting**: In-memory fixed-window limiter keyed by client address (with `X-Forwarded-For` support when proxied through loopback).
-- **Payment verification**: Optional verified-payment path where a transaction hash proves payment to the agent’s operator address.
+- **Request router**: Centralized HTTP handler dispatches paths such as `/health`, `/attest`, `/score/:didHash`, `/evidence/:didHash`, `/flag`, `/flag/resolve`, `/link`, `/jobs/<address>`, `/badge/<address>.svg`, `/metrics`, `/epoch`, and divergence endpoints. A request target must be a path in canonical form: `//evidence/metrics`, `/evidence/../metrics`, absolute-form targets and anything the URL parser would rewrite get `400 bad request target`, and an error a route does not handle itself is logged and answered `500 internal error`.
+- **Authentication**: Bearer tokens loaded from environment variables; supports a legacy admin token and named per-service tokens, optionally restricted to a list of scopes.
+- **Rate limiting**: In-memory fixed-window limiter keyed by client address and by kind of route, with `X-Forwarded-For` believed only from loopback and from the proxies listed in `TRUSTED_PROXIES`.
+- **Payment verification**: Optional verified-payment path where a transaction hash proves payment to the agent’s own address, read from the identity registry.
 - **Scoring inputs**: Attestations, flags, external ERC-8004 feedback, measured fee volume, activity, and propagation factors.
 - **Evidence and Merkle proofs**: Payment events are exposed with a Merkle root and leaf structure suitable for on-chain verification.
 
@@ -67,7 +67,7 @@ Server --> Cache["Response Cache"]
 - [http-helpers.js:122-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L125-L172)
 
 ## Architecture Overview
-The oracle exposes read-only and write endpoints. Read endpoints (`/score`, `/evidence`) are intentionally unauthenticated but rate-limited. Write endpoints require bearer-token authorization and additional validation.
+The oracle exposes read-only and write endpoints. Read endpoints (`/score`, `/evidence`) are intentionally unauthenticated but rate-limited. Write endpoints require bearer-token authorization and additional validation, with one exception: `POST /attest` accepts a positive attestation backed by a verified payment without a token, and then records the payment and no outcome.
 
 ```mermaid
 sequenceDiagram
@@ -76,18 +76,21 @@ participant S as "Server index.js"
 participant H as "Helpers http-helpers.js"
 participant P as "Payments"
 participant CH as "Chain"
-C->>S : POST /attest { didHash, success, packetId }
+C->>S : POST /attest { didHash, success, payment, packetId }
 S->>H : identifyCaller(headers, credentials)
-alt Positive + verified payments enabled
-S->>P : verifyPayment(txHash, agentAddress)
-P-->>S : credited payer, amount, settledAt
-else Negative or payments disabled
+alt Payments required and success is true
+S->>S : no token needed, the payment is the credential for the payment
+else Negative, success omitted, or payments off
 S->>S : require bearer token
 end
-S->>S : check cooldown, update attestations
+alt Payments required
 S->>CH : getAgentInfo(didHash)
 CH-->>S : agent info
-S-->>C : 200 { didHash, attester, totals, payment? }
+S->>P : verifyPayment(txHash, agentAddress)
+P-->>S : credited payer, amount, settledAt
+end
+S->>S : check cooldown, credit the payment, record the outcome for a token holder
+S-->>C : 200 { didHash, attester, totals, payment?, outcomeRecorded? }
 ```
 
 **Diagram sources**
@@ -99,8 +102,8 @@ S-->>C : 200 { didHash, attester, totals, payment? }
 ### Endpoint: POST /attest
 Submits an attestation for a Sigvara agent. The endpoint supports two modes:
 
-- **Verified-payment mode**: A positive attestation can be submitted without a bearer token if it includes a valid payment transaction proving money moved to the agent’s operator address. Negative attestations still require a bearer token.
-- **Token-only mode**: When payment verification is not required, a bearer token is always required, and the caller must provide an `attester` identifier.
+- **Verified-payment mode** (`PAYMENT_VERIFICATION=required`): Every attestation carries `payment.txHash`, the settlement of a real payment to the agent’s own address. A positive attestation (`success: true`) can be submitted without a bearer token: the verified payment is the credential for the *payment*, and the payer is read from the transfer log. Without a token it is recorded with no outcome (the response says `"outcomeRecorded": false`), because a settlement hash is public and does not show that the caller paid or saw the work. With a token the outcome is recorded: `true`, `false`, or left out for none. Negative attestations, and any whose `success` is missing or not a boolean, still require a bearer token.
+- **Token-only mode** (`PAYMENT_VERIFICATION=off`, the default): A bearer token is always required, and the caller must provide an `attester` identifier.
 
 #### Request
 - Method: `POST`
@@ -109,34 +112,37 @@ Submits an attestation for a Sigvara agent. The endpoint supports two modes:
   - `Authorization`: `Bearer <token>` (required unless positive + verified-payment mode)
   - `Content-Type`: `application/json`
 - Body fields:
-  - `didHash` (string, required): 32-byte hex identity hash of the agent.
-  - `success` (boolean, required): Whether the work was successful.
-  - `packetId` (string, optional): An optional UUID-like identifier used as corroboration when payment verification is enabled.
-  - `payment.txHash` (string, optional when payment verification is enabled): Transaction hash used to prove payment to the agent’s operator address.
-  - `attester` (string, optional): Unique ID for the attestation source; required when payment verification is disabled.
+  - `didHash` (string, required): 32-byte hex identity hash of the agent. Any casing is accepted and it is stored in lowercase.
+  - `success` (boolean): Whether the work was successful. Exactly `true` is what lets a caller without a token through. A token holder may send `true`, `false`, or leave it out for no outcome, and any other value is a `400`.
+  - `packetId` (string, optional): An optional UUID-like identifier used as corroboration when payment verification is enabled. It is stored beside the payment and served from `/evidence`, and it is never part of the Merkle leaf. A value that is not 36 hex-or-dash characters is ignored.
+  - `payment.txHash` (string, required when payment verification is enabled): Transaction hash used to prove payment to the agent’s own address. A missing or malformed value is a `402` with code `bad_tx_hash`.
+  - `attester` (string, optional): Unique ID for the attestation source; required when payment verification is disabled, and ignored when it is enabled, because the attester is then the payer taken from the transfer log.
 
 #### Response
 - Success: `200 OK`
-  - Fields include `didHash`, `attester`, updated attestation totals, and optionally `payment.txHash` and `payment.amount`.
+  - Fields include `didHash`, `attester`, updated attestation totals (`successful`, `total`), and, when a payment was credited, `payment.txHash`, `payment.amount` (the total of the qualifying senders, in the asset’s base units) and `outcomeRecorded`.
 - Errors:
-  - `400 Bad Request`: Missing or invalid fields, unknown `didHash`, malformed `packetId`.
+  - `400 Bad Request`: Missing or invalid fields, `success` that is not a boolean for a token holder, an unreadable body, or an unknown `didHash`. A body over 1 MB is not answered with a 400: the oracle drops the connection.
   - `401 Unauthorized`: Missing or invalid bearer token when required.
-  - `402 Payment Required`: Invalid payment, self-payment, or other payment-related failure.
-  - `409 Conflict`: Settlement already credited.
+  - `402 Payment Required`: Invalid payment, self-payment, or other payment-related failure. The `code` field says which (`bad_tx_hash`, `not_found`, `reverted`, `unconfirmed`, `no_transfer`, `below_minimum`, `self_payment`).
+  - `403 Forbidden`: The credential is restricted by `ORACLE_SCOPES_<NAME>` to scopes that do not include `attest`.
+  - `409 Conflict`: Settlement already credited (`replayed`), or the credited payment already has an outcome, which is final (`outcome_recorded`).
   - `429 Too Many Requests`: Rate limited or attestation cooldown active.
-  - `502 Bad Gateway`: Upstream RPC failure while reading agent info or verifying payment.
+  - `502 Bad Gateway`: Upstream RPC failure while reading agent info or verifying payment. The body is `{ error: "could not read the chain", code: "rpc_error" }`, and the provider’s own message is logged and never sent.
 
 #### Authentication Rules
-- If payment verification is enabled and `success === true`, no bearer token is required because the payment itself acts as proof.
-- Negative attestations (`success === false`) always require a bearer token.
+- If payment verification is enabled and `success === true` (exactly `true`, so `"yes"` is not a positive), no bearer token is required because the verified payment is the credential for the payment. Without a token the payment is recorded and the outcome is not.
+- Negative attestations (`success === false`), a missing `success` and any non-boolean value always require a bearer token.
+- A token holder reporting an outcome on a verified payment gets that outcome recorded, and can also give a payment credited without one (by the scan, or by a request with no token) its outcome afterwards, once. An outcome that is already recorded is final.
 - When payment verification is disabled, a bearer token is always required and `attester` must be provided.
+- A credential restricted with `ORACLE_SCOPES_<NAME>` that does not include `attest` is refused with `403` even for a positive, payment-backed attestation, because it presented a token.
 
 #### Input Validation
-- `didHash` must be present.
+- `didHash` must be present and must be a 32-byte hex string.
 - `attester` is required when payment verification is disabled.
-- With payment verification enabled, `txHash` is validated against the chain and linked to the agent’s operator address.
-- Self-payments are rejected.
-- Cooldown prevents repeated attestations from the same `attester` to the same agent within a configured window.
+- With payment verification enabled, `txHash` is validated against the chain and linked to the agent’s own address, which is read from the identity registry. The payer is taken from the transfer log, and each sender is held to `PAYMENT_MIN_AMOUNT` on its own.
+- Self-payments (from the agent’s own operator or agent address) are rejected.
+- Cooldown prevents repeated attestations from the same `attester` to the same agent within a configured window. It applies to every attestation except a token holder's report on a payment the oracle has just verified; with verification off, token holders are throttled too. With verification on the cooldown keys on the verified payer.
 
 #### Practical Example
 - Request:
@@ -164,7 +170,8 @@ Submits an attestation for a Sigvara agent. The endpoint supports two modes:
     "payment": {
       "txHash": "0x...",
       "amount": "1000000000000000000"
-    }
+    },
+    "outcomeRecorded": true
   }
   ```
 
@@ -188,15 +195,17 @@ Returns a preview of the computed score for an agent without writing to chain. T
 - Success: `200 OK`
   - Fields include:
     - `didHash`
-    - `status`
+    - `status`: the identity registry’s `AgentStatus` as a number (0 Active, 1 Suspended, 2 Slashed, 3 PendingBond)
     - `scores`
-    - `attestations`
-    - `weighted` (present only when payment verification is enabled), including weighted attestations, distinct payers, activity, trust weight, half-life days, and max per payer.
-    - `flags` and `flagWeight`
+    - `attestations`: the raw tally
+    - `weighted` (present only when payment verification is enabled), including weighted attestations, distinct payers, activity (an object with the first and last activity time and a recency weight), trust weight, half-life days, and max per payer. It is what the score was computed from.
+    - `flags` (the raw count) and `flagWeight` (the age-weighted one the score charges for)
     - `erc8004AgentId` (when linked)
+- The preview uses the same inputs as the epoch, including counterparty standing and the chain’s clock, so two operators’ answers can be compared by hand.
 - Errors:
+  - `404 Not Found`: The path is not `/score/` followed by a 32-byte hex `didHash`.
   - `429 Too Many Requests`: Rate limited.
-  - `502 Bad Gateway`: Upstream RPC failure reading agent info.
+  - `502 Bad Gateway`: Upstream RPC failure reading agent info, or a node that could not answer for a payer after retries. The body carries `code: "rpc_error"`.
   - `500 Internal Server Error`: Unexpected computation failure.
 
 #### Practical Example
@@ -208,16 +217,16 @@ Returns a preview of the computed score for an agent without writing to chain. T
   ```json
   {
     "didHash": "0x...64-hex...",
-    "status": 1,
+    "status": 0,
     "scores": { ... },
     "attestations": { "successful": 10, "total": 12 },
     "weighted": {
       "attestations": { "successful": 8, "total": 10 },
       "distinctPayers": 5,
-      "activity": 0.95,
-      "trustWeight": 0.6,
-      "halfLifeDays": 30,
-      "maxPerPayer": 100
+      "activity": { "firstActivitySec": 1789734970, "lastActivitySec": 1789944267, "recency": 0.78 },
+      "trustWeight": 1,
+      "halfLifeDays": 90,
+      "maxPerPayer": 4
     },
     "flags": 1,
     "flagWeight": 0.0012,
@@ -241,15 +250,17 @@ Retrieves the payments behind an agent’s score, including Merkle proofs. This 
 
 #### Response
 - Success: `200 OK`
-  - Returns JSON containing the agent’s payment events and Merkle root information.
+  - Returns JSON containing the agent’s payment events (`evidence`, with `count`) and the Merkle root over them (`evidenceRoot`). Each entry carries its `leaf` and `proof`.
 - Errors:
   - `400 Bad Request`: Malformed `didHash`.
   - `429 Too Many Requests`: Rate limited.
 
 #### Merkle Proof Verification
 - The response includes a Merkle root and leaf structure committed to by the oracle.
-- Consumers can independently recompute the root over the payment events and compare it with the value stored on-chain.
+- Consumers can independently recompute the root over the payment events and compare it with the value stored on-chain (`evidenceRoots(didHash)` on `SigvaraReputation`), or check one leaf with `verifyEvidence(didHash, leaf, proof)`. The served `leaf` is a convenience: a verifier should derive it from the payment rather than trust it.
 - The response names the committed fields and leaf order so verifiers do not need to infer them from implementation details.
+- `success` is served as `true`, `false` or `null` and enters the leaf as a uint8: 0 failed, 1 succeeded, 2 not reported. A payment found by the scan, or credited without a token, carries no outcome and so reads `null`.
+- `counterauditPacketId` appears on an event when the attestation carried a `packetId`. It is corroboration, not evidence, and is deliberately not in the leaf.
 
 #### Practical Example
 - Request:
@@ -260,15 +271,18 @@ Retrieves the payments behind an agent’s score, including Merkle proofs. This 
   ```json
   {
     "didHash": "0x...64-hex...",
-    "root": "0x...",
-    "committedFields": ["txHash","amount","payer","settledAt","blockNumber"],
-    "events": [
+    "evidenceRoot": "0x...",
+    "count": 1,
+    "committedFields": ["txHash","payer","amount","settledAt","success"],
+    "evidence": [
       {
         "txHash": "0x...",
-        "amount": "1000000000000000000",
         "payer": "0x...",
+        "amount": "1000000000000000000",
         "settledAt": 1700000000,
-        "blockNumber": 12345678
+        "success": true,
+        "leaf": "0x...",
+        "proof": ["0x..."]
       }
     ]
   }
@@ -281,13 +295,14 @@ Retrieves the payments behind an agent’s score, including Merkle proofs. This 
 ---
 
 ### Additional Endpoints Referenced
-- `/flag` and `/flag/resolve` — Token-gated flag management affecting scores.
-- `/link` — Link a Sigvara agent to an ERC-8004 identity.
-- `/jobs/<address>` — Observation-only ERC-8183 jobs data.
+- `/health`: Health check with operational signals for alerting. It answers `200` when healthy and `503` when not.
+- `/flag` and `/flag/resolve` — Token-gated flag management affecting scores (scope `flag`).
+- `/link` — Link a Sigvara agent to an ERC-8004 identity (token-gated, scope `link`).
+- `/jobs/<address>` — Observation-only ERC-8183 jobs data. It answers `501` with code `jobs_disabled` when no registry is configured.
 - `/badge/<address>.svg` — Embeddable SVG badge showing finalized score state.
 - `/metrics` — Prometheus metrics.
-- `/epoch` — Manual epoch trigger (token-gated).
-- `/divergence` and `/divergence/:didHash` — Checker-mode disagreement records.
+- `/epoch` — Manual epoch trigger (token-gated, scope `epoch`).
+- `/divergence` and `/divergence/:didHash` — Checker-mode disagreement records. A primary answers `404` with the error `not_a_checker`.
 
 These endpoints share the same authentication and rate-limiting patterns described below.
 
@@ -340,24 +355,30 @@ E --> MR["buildEvidenceBody()"]
 ### Authentication Failures
 - `401 Unauthorized` on `/attest` occurs when:
   - A negative attestation is submitted without a bearer token.
+  - `success` is missing or is not exactly `true`, with no bearer token.
   - Payment verification is disabled and no bearer token is provided.
-  - The bearer token does not match any configured credential.
+  - The bearer token does not match any configured credential, and the request needed one.
+
+- `403 Forbidden` on a write route occurs when the credential is restricted by `ORACLE_SCOPES_<NAME>` to scopes that do not include the one the route needs (`attest`, `flag`, `link` or `epoch`).
 
 - Credentials are loaded from:
   - `ORACLE_ADMIN_TOKEN` (legacy admin token).
   - `ORACLE_TOKEN_<NAME>` variables (per-service tokens).
 
-- Tokens are matched using constant-time comparison against `Authorization: Bearer <token>`.
+- `ORACLE_SCOPES_<NAME>` takes a comma-separated list of scopes for the credential `ORACLE_TOKEN_<NAME>`. A credential with no such variable keeps every scope, and `admin` is never restricted. An unknown scope, or a restriction naming a credential that does not exist, stops the process at startup.
+
+- Tokens are matched using constant-time comparison against `Authorization: Bearer <token>`. A token shorter than 32 characters still works but is named in a startup warning.
 
 **Section sources**
 - [index.js:1159-1165](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1420-L1431)
 - [http-helpers.js:40-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L41-L93)
 
 ### Rate Limiting
-- Global fixed-window rate limiter:
+- Fixed-window rate limiter:
   - Window: 60 seconds.
   - Max: 60 requests per key per window.
-  - Key: client IP, with `X-Forwarded-For` trusted only when the connection arrives via loopback.
+  - Key: the caller and the kind of route. Writes, `/evidence`, `/divergence` and the other reads each have their own bucket, so a flood against one cannot use up another’s allowance (the watcher polls `/divergence`). The write routes are metered before they are authorised, so guessing at a token is throttled too. The badge route limits only a cache miss.
+  - Caller: the socket address, or the address in `X-Forwarded-For` when the connection arrives from loopback or from a proxy listed in `TRUSTED_PROXIES`. Behind a reverse proxy the socket address is the proxy’s, so without `TRUSTED_PROXIES` every visitor shares one bucket.
 
 - Responses:
   - `429 Too Many Requests` with `{ error: "Rate limited" }`.
@@ -368,31 +389,36 @@ E --> MR["buildEvidenceBody()"]
 
 ### Attestation-Specific Errors
 - `400 Bad Request`:
-  - Missing `didHash`.
+  - Missing `didHash`, or a `didHash` that is not a 32-byte hex string.
   - Missing `attester` when payment verification is disabled.
   - Unknown `didHash`.
-  - Malformed `packetId`.
+  - `success` that is not `true`, `false` or omitted, from a token holder.
+  - A body that is not valid JSON. (A body over 1 MB gets no response: the oracle drops the connection.)
 
 - `402 Payment Required`:
-  - Invalid payment.
-  - Self-payment detected.
+  - Invalid payment (`code` is `bad_tx_hash`, `not_found`, `reverted`, `unconfirmed`, `no_transfer` or `below_minimum`).
+  - Self-payment detected (`code` is `self_payment`).
+
+- `403 Forbidden`:
+  - The credential is restricted to scopes that do not include `attest`.
 
 - `409 Conflict`:
-  - Settlement already credited.
+  - Settlement already credited (`replayed`).
+  - The credited payment already has an outcome (`outcome_recorded`).
 
 - `429 Too Many Requests`:
   - Rate limited.
-  - Attestation cooldown active (includes `remainingSeconds` and `cooldownMs`).
+  - Attestation cooldown active (includes `remainingSeconds` and `cooldownMs`). It does not apply to a token holder reporting on a verified payment.
 
 - `502 Bad Gateway`:
-  - RPC failure reading agent info or verifying payment.
+  - RPC failure reading agent info or verifying payment. It is counted separately from rejected attestations, because a node having a bad minute must not read as a caller trying it on. Retry.
 
 **Section sources**
 - [index.js:1167-1291](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1459-L1636)
 
 ### Score Endpoint Errors
 - `502 Bad Gateway`:
-  - Upstream RPC failure reading agent info.
+  - Upstream RPC failure reading agent info, or a node that could not answer for a payer after its retries (`code: "rpc_error"`). A payer the node could not answer for is never read as having no standing, because that would serve a lower score than the oracle would propose.
 - `500 Internal Server Error`:
   - Unexpected computation failure; generic message returned to avoid leaking upstream details.
 
@@ -409,25 +435,28 @@ E --> MR["buildEvidenceBody()"]
 - [index.js:1355-1375](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1701-L1721)
 
 ## Conclusion
-Sigvara’s oracle API provides secure attestation submission, transparent reputation scoring, and auditable evidence with Merkle proofs. Authentication is flexible, supporting both legacy admin tokens and per-service bearer tokens. Public read endpoints are intentionally open but rate-limited. Consumers should handle `429`, `401`, `402`, `409`, `502`, and `500` responses appropriately, validate inputs, and use `/evidence` for independent verification of the oracle’s claims.
+Sigvara’s oracle API provides secure attestation submission, transparent reputation scoring, and auditable evidence with Merkle proofs. Authentication is flexible, supporting both legacy admin tokens and per-service bearer tokens. Public read endpoints are intentionally open but rate-limited. Consumers should handle `429`, `401`, `402`, `403`, `409`, `502`, and `500` responses appropriately, validate inputs, and use `/evidence` for independent verification of the oracle’s claims.
 ## Appendices
 
 ### Authentication Methods
 - **Admin token**: `ORACLE_ADMIN_TOKEN` maps to the `admin` credential name.
-- **Named tokens**: `ORACLE_TOKEN_<NAME>` variables define per-service credentials; names are lowercased.
+- **Named tokens**: `ORACLE_TOKEN_<NAME>` variables define per-service credentials; names are lowercased. The name is logged when a flag is raised or cleared, and the startup line lists the credential names, so deleting one variable revokes exactly that caller.
+- **Scopes**: `ORACLE_SCOPES_<NAME>` restricts a credential to some of `attest`, `flag`, `link` and `epoch`. With no variable a credential keeps every scope, and `admin` is never restricted.
 - **Header format**: `Authorization: Bearer <token>`.
 - **Policy enforcement**: Non-loopback binds require at least one configured credential; otherwise startup fails.
 
 **Section sources**
 - [http-helpers.js:40-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L41-L93)
 - [http-helpers.js:198-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L343-L356)
+- [http-helpers.js:293-335](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L293-L335)
 
 ### Rate Limiting Policy
 - Fixed window: 60 seconds.
 - Maximum: 60 requests per key per window.
 - Key derivation:
-  - Direct socket address for non-loopback connections.
-  - Last entry in `X-Forwarded-For` for loopback connections.
+  - Direct socket address for connections that do not come from loopback or a listed proxy.
+  - For loopback connections and for proxies listed in `TRUSTED_PROXIES` (comma-separated addresses or CIDR ranges), `X-Forwarded-For` is read from the right: hops that are trusted proxies are skipped and the first address that is not one is the client, so a client that sends a forged prefix gains nothing. An entry that is not an IP address is never used as a key.
+  - The key also carries the kind of route (writes, `/evidence`, `/divergence`, other reads), so each kind has its own 60 a minute.
 
 **Section sources**
 - [http-helpers.js:122-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L125-L172)
@@ -435,7 +464,8 @@ Sigvara’s oracle API provides secure attestation submission, transparent reput
 
 ### Security Considerations and Best Practices
 - Always set bearer tokens before exposing the oracle publicly.
-- Prefer per-service tokens for better revocation granularity.
+- Prefer per-service tokens for better revocation granularity, and restrict each to the scopes it needs.
+- Do not proxy the whole service. The deployment publishes `/health`, `/score/*`, `/evidence/*`, `/badge/*` and `POST /attest`, and answers 404 for everything else, so `/flag`, `/flag/resolve`, `/link`, `/epoch` and `/metrics` are reachable only from the host.
 - Use `/evidence` to independently verify Merkle roots and payment events.
 - Treat `502` as upstream failures and retry with backoff.
 - Respect `429` responses and implement exponential backoff.

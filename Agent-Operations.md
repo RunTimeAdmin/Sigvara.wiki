@@ -13,6 +13,9 @@
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [agent.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts)
 - [registration-signature.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/registration-signature.test.ts)
+- [CHANGELOG.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)
+- [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
+- [SigvaraReader.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)
 </cite>
 
 ## Table of Contents
@@ -94,7 +97,7 @@ T --> K
 - [index.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
 
 ## Core Components
-- SigvaraAgent: encapsulates an Ed25519 keypair, derives DID and bytes32 public key, issues and signs challenges.
+- SigvaraAgent: encapsulates an Ed25519 keypair, derives DID and bytes32 public key, issues and signs challenges. On main it keeps the secret key in a private field, and `signChallengeFor(payload, audience)` signs only a challenge addressed to the audience the caller passes (neither is in the 1.0.0-alpha.9 npm release).
 - SigvaraVerifier: reads on-chain identity and reputation, verifies signatures against the registered public key, builds DID documents, and registers agents.
 - SigvaraGate: provides admission control with challenge issuance, replay protection, status checks, and score thresholds.
 - Stake helpers: simplify ERC-20 approvals and staking deposits for operators.
@@ -214,12 +217,13 @@ The SDK implements a robust challenge-response protocol:
 - Audience binding prevents relay attacks across verifiers
 - Nonce ensures single-use within TTL window
 - Signature is base58-encoded Ed25519 over UTF-8 payload
+- On main the signer can check the audience before signing with `signChallengeFor(payload, audience)`; `signChallenge` signs whatever it is handed
 
 Verification flow:
 - Parse and validate payload structure
 - Check prover DID matches expected agent
 - Enforce audience binding when required
-- Reject expired challenges
+- Reject expired challenges, and on main ones dated more than 60 seconds ahead of the verifier’s clock (`MAX_FUTURE_SKEW_SECONDS`)
 - Validate signature width and decode safely
 - Fetch on-chain public key and verify signature
 
@@ -253,6 +257,8 @@ SigvaraGate orchestrates admission decisions:
 - Verifies signatures and enforces replay protection via nonces
 - Checks agent activity status and reputation threshold
 - Returns explicit reasons for refusal to aid debugging
+- On main, reads status and score in parallel (standing is still named before score in the answer), and refuses to be built with a threshold that is not a finite number of 0 or more, or a `ttlSeconds` that is not positive
+- Compares the spendable score and checks stored status. It does not check the bond against the current minimum stake, which `SigvaraReader.isTrusted` does for an on-chain consumer
 
 Nonce store:
 - In-memory default for single-process deployments
@@ -319,14 +325,15 @@ Deposit --> Done(["txHash, approveTxHash?"])
 To rotate agent credentials:
 - Generate a new Ed25519 keypair and retain the new private key securely
 - Derive the new bytes32 public key
-- Submit a registration transaction with the updated public key
-- Ensure the old key remains valid until the new registration is confirmed
+- Call `rotatePublicKey(didHash, newEd25519PubKey)` on `SigvaraIdentity` from the operator wallet. The SDK carries the ABI entry but no helper, and `registerAgent` cannot change a key: a `didHash` registers once, so a second registration reverts with `AlreadyRegistered`
+- Keep using the old key until the rotation transaction is confirmed
 - Update any stored references to the agent’s public key and DID
 
 Operational notes:
 - The DID hash is immutable per agent address and chain; only the public key changes
 - Keep the operator signer consistent unless also rotating operator control
 - After rotation, verify on-chain identity reflects the new public key before relying on it
+- Suspended agents may rotate, so after a suspected compromise the operator can suspend the agent first (`updateStatus(didHash, Suspended)`), rotate, and then reinstate it. Verifiers that check status (`isActive`, `SigvaraGate`) refuse the agent meanwhile, and `SigvaraVerifier.verifySignature` alone does not check status. Slashed agents cannot rotate
 
 **Section sources**
 - [agent.ts:41-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
@@ -339,7 +346,7 @@ Agents can become inactive through:
 - Explicit deactivation flows defined by on-chain contracts
 
 Integration guidance:
-- Always check isActive before admitting work
+- Always check isActive before admitting work. It reads the stored status; an on-chain consumer that also wants the bond held now and the score age uses `SigvaraReader` (`isTrusted`, `isTrustedFresh`)
 - Use gate admission results to distinguish bad proofs, replays, not active, and below threshold
 - Monitor stake levels and reputation scores to proactively maintain Active status
 
@@ -386,13 +393,14 @@ Stake["stake.ts"] --> Verifier
 - Reputation total score read is optimized to avoid unnecessary tuple decoding
 - Nonce pruning in MemoryNonceStore runs proportional to expired entries, not live set size
 - Challenge TTLs should be tuned to balance security and latency
+- On main, chain reads give up after 30 seconds by default (`timeoutMs` on `SigvaraVerifier` and `SigvaraGate`, where ethers alone waits five minutes), and `SigvaraGate.admit` reads status and score together, so an admit costs two round trips rather than three
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Invalid hex private key: ensure exactly 64 hex characters; the SDK throws precise errors indicating the offending character and position
 - Double-prefixed registration digest: sign the raw 32-byte digest returned by the contract; do not pre-hash or re-prefix
 - Replay detection: implement nonce tracking at the gate; use a distributed NonceStore for multi-instance deployments
 - Audience mismatch: always include a stable audience in challenges; verifiers will reject payloads without matching audience
-- Expired challenges: enforce TTL checks and prompt clients to request fresh challenges
+- Expired challenges: enforce TTL checks and prompt clients to request fresh challenges. On main a challenge dated more than 60 seconds ahead of the verifier’s clock is refused as not fresh too
 - Base58 signature errors: catch decode exceptions and treat them as failed proofs rather than server errors
 
 **Section sources**

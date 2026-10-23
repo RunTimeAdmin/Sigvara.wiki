@@ -40,6 +40,8 @@ The integration pattern is consistent across frameworks:
 - Audit actions by including the agent DID in audit events
 - Verify signatures and reputation thresholds before trusting or delegating work
 
+The SDK described here is the one on main. npm has 1.0.0-alpha.9 as its latest release, and `SigvaraAgent.signChallengeFor`, the read timeout, the parallel status and score read, and the other items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it. They are marked "unreleased" below.
+
 **Section sources**
 - [ai-frameworks.md:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L20)
 - [ai-frameworks.md:269-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L276-L285)
@@ -101,7 +103,7 @@ AF --> VER
 
 ## Core Components
 The SDK exposes cohesive primitives for building reputation-aware agents:
-- Identity and signing: `SigvaraAgent` generates keys, derives DIDs, and signs challenges
+- Identity and signing: `SigvaraAgent` generates keys, derives DIDs, and signs challenges. `signChallengeFor(payload, audience)` signs only a challenge addressed to the audience the caller names, while `signChallenge(payload)` signs whatever it is handed (unreleased: alpha.9 has only `signChallenge`)
 - Verification: `SigvaraVerifier` reads on-chain identity and reputation, verifies signatures, and checks thresholds
 - Gating: `SigvaraGate` issues nonces, enforces replay protection, validates proofs, and admits/refuses based on status and score
 - Challenge protocol: `generateChallenge`, `signChallenge`, `verifyChallenge`, payload parsing, and expiry checks
@@ -178,6 +180,7 @@ class SigvaraAgent {
 +publicKeyBytes32
 +issueChallenge(peerDid, ttlSeconds)
 +signChallenge(payload)
++signChallengeFor(payload, audience)
 }
 class SigvaraVerifier {
 -provider
@@ -233,12 +236,13 @@ SigvaraAgent --> Challenge : "issues"
 ### LangChain Integration Pattern
 - Wrap tools so every call includes the agent DID and posts an audit event
 - Use a verifier to enforce minimum reputation before executing sensitive tasks
-- The Python examples are illustrative pseudocode; production Python agents should call the oracle HTTP API directly or run the TypeScript SDK in a sidecar
+- The Python examples are illustrative pseudocode; there is no Python SDK, and the `sigvara` package they import does not exist. Production Python agents should call the oracle HTTP API directly or run the TypeScript SDK in a sidecar
+- The oracle's `/score` is a preview, not the finalized score. To gate on a threshold, read `getTotalScore` or `meetsThreshold` from the reputation contract with a plain `eth_call`, which any language can make. Both read the matured score alone and ignore status and bond, so also check `isActive` and `hasMinimumStake`, or call `SigvaraReader.isTrusted` (deployed nowhere yet)
 
 Implementation guidance:
 - Initialize `SigvaraAgent` from environment variables
 - For each tool execution, post an audit event asynchronously
-- Before running sensitive operations, check `meetsThreshold` with a policy-defined minimum score
+- Before running sensitive operations, check `meetsThreshold` with a policy-defined minimum score, together with `isActive` and `hasMinimumStake` (`meetsThreshold` ignores status and bond)
 
 **Section sources**
 - [ai-frameworks.md:21-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L23-L92)
@@ -260,7 +264,7 @@ Implementation guidance:
 
 ### TypeScript / Node.js Integration Pattern
 - Use middleware to wrap async functions and emit audit events without blocking
-- Implement challenge-response for agent-to-agent authentication
+- Implement challenge-response for agent-to-agent authentication: answer an inbound challenge with `signChallengeFor(payload, peerDid)`, where `peerDid` comes from the connection and not from the payload, and verify an inbound agent with `verifySignature(did, payload, signature, 300, myAgent.did)` so that a relayed response fails (`signChallengeFor` is unreleased)
 - Verify signatures and reputation thresholds before trusting peer output
 
 ```mermaid
@@ -400,6 +404,7 @@ MCP --> VER
 ## Performance Considerations
 Optimization strategies for high-frequency reputation checks:
 - Use `getTotalScore` instead of full reputation tuples when only the total matters
+- Let `SigvaraGate` read the status and the score together, and keep the default 30 second read timeout or set `timeoutMs`, so a quiet RPC does not hold every admit for ethers' five minutes (both unreleased)
 - Batch independent RPC calls using ethers’ built-in batching to reduce round trips
 - Cache contract instances and chain IDs to avoid repeated initialization
 - Prefer view calls and read-only operations for reputation checks
@@ -467,7 +472,7 @@ These patterns apply uniformly across LangChain, AutoGen, CrewAI, and custom Typ
 - [ai-frameworks.md:188-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L190-L268)
 
 ### Environment Variables and Deployment Notes
-- Required oracle variables: RPC URL, oracle private key, identity address, reputation address, admin token, optional fee registry and external registry settings
+- Required oracle variables: RPC URL, oracle private key (or `ORACLE_PRIVATE_KEY_FILE`), identity address, reputation address. A write token (`ORACLE_ADMIN_TOKEN` or an `ORACLE_TOKEN_<NAME>`) is required for any bind other than loopback, and the fee registry and external registry settings are optional
 - SDK variables: RPC URL, contract addresses, chain ID, threshold, audience
 - MCP server variables: chain ID, threshold, audience, RPC URL
 

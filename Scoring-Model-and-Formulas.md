@@ -77,13 +77,15 @@ The six factors are pure functions in the oracle and validated by the contract:
 | Factor | Max Points | Purpose | Key Inputs |
 |---|---:|---|---|
 | Fee Activity | 20 | Real settled payment volume to the agent | Decayed volume, fee unit, per-payer cap, trust-weighted counterparty standing |
-| Success Rate | 15 | Outcome reported by the payer | Decayed successful and total attestations, pseudo-observation prior |
+| Success Rate | 15 | Outcome reported by a credentialed service (CounterAudit today) | Decayed successful and total attestations, pseudo-observation prior |
 | Tenure | 30 | Span of verified paid activity, faded by recency | First and last verified payment timestamps, recency weight |
 | External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recognized rating tags, normalization map, ownership verification |
 | Community | 5 | Penalty from unresolved flags | Age-weighted unresolved flag count |
 | Propagation | 5 | Inherited trust from counterparties’ external standing | Distinct counterparties, their matured external scores |
 
 All six are live. Only a bonded agent is scored at all; a newly registered agent is `PendingBond` and cannot be scored until minimum stake is posted.
+
+The caps are kept once, in `oracle/score-caps.js`, which `scoring.js`, `payments.js` and `external.js` all read. A test compares each with the matching `MAX_*_SCORE` constant in `SigvaraReputation.sol`, which reverts any proposal with a factor above its cap.
 
 **Section sources**
 - [reputation-model.md:7-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L19)
@@ -117,7 +119,7 @@ Contract-->>Client : getTotalScore() returns matured value
 ```
 
 **Diagram sources**
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L271)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [external.js:160-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L171-L180)
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
@@ -132,7 +134,7 @@ Fee Activity measures real economic activity rather than request volume. When pa
 Key behavior:
 - One point per configured fee unit of decayed volume.
 - Each payment decays exponentially from its settlement time.
-- Any single counterparty contributes at most a capped number of points.
+- Any single counterparty contributes at most a capped number of points: 4 by default, so five payers with no standing of their own fill the factor.
 - A trusted counterparty’s cap is raised proportionally to its hard external standing.
 
 Formulas and mechanics:
@@ -159,24 +161,25 @@ Clamp --> End(["Return feeScore"])
 ```
 
 **Diagram sources**
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L271)
-- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L281-L302)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L480)
-- [payments.js:498-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L538-L548)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
+- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
+- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [payments.js:498-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L539-L549)
 
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [payments.js:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
-- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L281-L302)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L480)
-- [payments.js:498-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L538-L548)
+- [payments.js:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L104)
+- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
+- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [payments.js:498-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L539-L549)
 - [payments.test.js:242-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L249-L273)
 
 ### Success Rate (15 points)
-Success Rate measures outcome quality reported by the party that paid. It divides decayed successful attestations by decayed total attestations plus a pseudo-observation prior.
+Success Rate measures outcome quality reported by credentialed services, such as CounterAudit, which audits the work. It divides decayed successful attestations by decayed total attestations plus a pseudo-observation prior.
 
 Key behavior:
 - Uses only attestations that carry an explicit success boolean.
+- Only a caller holding an oracle token records an outcome. A stranger's attestation with a verified payment credits the payment and records no outcome, so it counts toward fee volume and tenure but stays out of both sides of the ratio.
 - Both numerator and denominator decay together.
 - A prior of five observations prevents a single lucky job from matching a long perfect record.
 - As decayed weights tend to zero, the score tends toward zero, so silence costs.
@@ -200,21 +203,21 @@ Floor --> End(["Return successScore"])
 ```
 
 **Diagram sources**
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L330-L345)
-- [payments.js:457-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L490-L503)
+- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
+- [payments.js:457-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L491-L504)
 - [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
 
 **Section sources**
 - [reputation-model.md:50-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L80)
 - [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L330-L345)
+- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 - [scoring.test.js:22-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L22-L61)
 
 ### Tenure (30 points)
 Tenure measures the span between an agent’s first and most recent verified payment, multiplied by how recent the last payment is. It is not calendar age since registration.
 
 Key behavior:
-- If no verified payments exist, tenure is zero regardless of registration date.
+- If no verified payments exist and payment verification is on, tenure is zero regardless of registration date.
 - The logarithmic curve grows slowly: full marks require a long span.
 - Recency fades the factor once the agent stops working.
 - Without payment verification, the implementation falls back to calendar age for compatibility.
@@ -230,25 +233,28 @@ Rationale:
 
 ```mermaid
 flowchart TD
-Start(["Tenure Calculation"]) --> HasActivity{"Verified Payments Exist?"}
-HasActivity --> |No| Fallback["Use Calendar Age if Verification Off"]
+Start(["Tenure Calculation"]) --> Mode{"Payment Verification On?"}
+Mode --> |No| Fallback["Calendar Curve on Age Since Registration"]
+Mode --> |Yes| HasActivity{"Verified Payments Exist?"}
+HasActivity --> |No| Zero["Tenure = 0"]
 HasActivity --> |Yes| Span["Compute Span Days From First to Last Payment"]
 Span --> Recency["Compute Recency From Last Payment Decay"]
 Recency --> Curve["Apply Logarithmic Curve"]
 Curve --> Multiply["Multiply By Clamped Recency"]
 Multiply --> Floor["Floor Result"]
-Fallback --> Curve
-Floor --> End(["Return ageScore"])
+Fallback --> End(["Return ageScore"])
+Zero --> End
+Floor --> End
 ```
 
 **Diagram sources**
 - [scoring.js:38-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L98)
-- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L519-L531)
+- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 **Section sources**
 - [reputation-model.md:81-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L82-L131)
 - [scoring.js:38-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L98)
-- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L519-L531)
+- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 - [scoring.test.js:63-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L63-L83)
 - [scoring.test.js:160-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L160-L221)
 
@@ -259,7 +265,7 @@ Key behavior:
 - Ownership of the ERC-8004 identity NFT is verified against the Sigvara operator.
 - Unrecognized tags are excluded rather than guessed.
 - The module is opt-in: without configuration, externalScore is zero.
-- CounterAudit feedback is deliberately excluded here to avoid double counting with the success factor.
+- CounterAudit publishes its feedback under its own `counteraudit` tag, which is not a recognised tag, so it is not counted here as well as in the success factor.
 
 Normalization examples:
 - `quality`, `trustscore`, `reliability`, `accuracy`, `credit`: divide by 100 and clamp to 0–1.
@@ -323,7 +329,7 @@ Key behavior:
 - One point per fully trusted counterparty, scaled by external standing.
 - Each counterparty counts once regardless of payment size.
 - Only the external part of a counterparty’s score is inherited, preventing farmed totals from laundering trust.
-- Unknown or unreachable counterparties read as zero.
+- Unknown counterparties read as zero. A counterparty the node cannot get an answer for (throttled, timed out or dropped) is retried, and if the read still fails the agent is skipped for that epoch rather than scored on a missing standing.
 - Maturity lags earned standing, so reciprocal pairs cannot lift each other in one epoch.
 
 Formula:
@@ -344,13 +350,13 @@ Floor --> End(["Return propagationScore"])
 ```
 
 **Diagram sources**
-- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L407-L429)
-- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L431-L443)
+- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
+- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
 **Section sources**
 - [reputation-model.md:163-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L164-L223)
-- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L407-L429)
-- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L431-L443)
+- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
+- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
 ### Decay Mechanisms, Half-Life, and Normalization
 Decay is central to Fee Activity, Success Rate, Tenure, and Community signals.
@@ -376,18 +382,18 @@ Scale --> End(["Factor Scores"])
 ```
 
 **Diagram sources**
-- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L281-L302)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L330-L345)
-- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L519-L531)
+- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
+- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
+- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 - [external.js:30-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
 
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
 - [reputation-model.md:50-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L80)
 - [reputation-model.md:81-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L82-L131)
-- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L281-L302)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L330-L345)
-- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L519-L531)
+- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
+- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
+- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 - [external.js:30-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
 
 ### Rationale Behind Weight Assignments
@@ -541,7 +547,7 @@ External integration points:
 ## Performance Considerations
 - Decay arithmetic uses scaled integers to preserve precision for 18-decimal tokens.
 - Half-life decay is exponential and applied per event; batching and grouping by payer reduce repeated computation.
-- Operators pass a fixed chain timestamp into scoring to ensure deterministic agreement across hosts.
+- Operators pass a fixed chain timestamp into scoring to ensure deterministic agreement across hosts. An epoch does not run when the chain's latest block time and the host clock differ by more than `MAX_CLOCK_SKEW_SECONDS` (600 by default).
 - Float drift is acknowledged; divergence tolerance exists today, but fixed-point decay is noted as a future improvement.
 - On-chain reads extrapolate maturity with wall-clock time so oracle outages do not pin honest agents below their earned score.
 ## Troubleshooting Guide
@@ -557,7 +563,7 @@ Common issues and diagnostics:
   - Confirm per-payer caps and fee unit settings.
 
 - Success Rate stays low despite good work:
-  - Ensure attestations include an explicit success boolean.
+  - Ensure attestations include an explicit success boolean and reach the oracle with a token. A request without one credits the payment and records no outcome (`outcomeRecorded: false`).
   - Accumulate enough observations; the prior makes small samples weak.
 
 - Tenure is unexpectedly low:
@@ -574,7 +580,7 @@ Common issues and diagnostics:
 
 **Section sources**
 - [reputation-model.md:275-302](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L283-L310)
-- [payments.js:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
+- [payments.js:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L104)
 - [external.js:160-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L171-L180)
 - [SigvaraReputation.sol:583-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 

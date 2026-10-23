@@ -156,6 +156,7 @@ Strategies:
 - WebSocket or Server-Sent Events: Subscribe to events such as ScoreProposed, ScoreRejected, ReputationUpdated, then invalidate caches and re-render UI.
 - Polling: Periodically call getTotalScore or meetsThreshold for active sessions.
 - Event-driven cache invalidation: When a new score finalizes, refresh only affected agent profiles.
+- The matured score also moves with time alone, so no event announces some changes. Poll for the current number and use events (including `AgentStatusUpdated` for a change of status) to learn when to look again.
 
 Implementation notes:
 - Prefer reading the matured total score for threshold decisions.
@@ -170,8 +171,9 @@ Implementation notes:
 ### User Experience Design Patterns
 Displaying reputation:
 - Show a badge or meter reflecting the current total score.
-- Indicate maturity: newly bonded agents may have earned points but not yet fully matured.
+- Indicate maturity: newly bonded agents may have earned points but not yet fully matured. Gate on the spendable score and show the earned score beside it if you want people to see that an agent is rising.
 - Provide context: explain why a feature is gated (e.g., “Requires minimum reputation X”).
+- Show the facts and the date they were read, and avoid wording that claims more than the data does, such as “Trusted by Sigvara”, “Verified safe”, “Audited”, “Insured” or “Guaranteed”. A score is not an audit, insurance or a guarantee.
 
 Loading states:
 - While fetching identity and reputation, show skeleton loaders.
@@ -238,8 +240,10 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Never store private keys in the browser; use secure backends or hardware-backed signers.
 - Require HTTPS for all endpoints and RPC connections.
 - Bind challenges to a stable audience (your origin) to prevent relay attacks.
+- Have the agent sign with `signChallengeFor(payload, audience)`, passing the origin it connected to. It signs only a challenge addressed to that audience, so the binding protects the agent as well as the server. `signChallenge` signs whatever it is handed (unreleased: the npm release, 1.0.0-alpha.9, has only `signChallenge`).
 - Implement robust nonce storage with atomic consume semantics for distributed deployments.
 - Sanitize inputs and validate signature lengths before decoding to avoid DoS.
+- Rate-limit the endpoint that calls `gate.admit`: anyone who can form a well-sized signature for a registered agent makes the gate read that agent's key from chain.
 - Limit exposure of contract addresses and RPC endpoints to necessary scopes.
 
 **Section sources**
@@ -253,6 +257,7 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Batch UI updates and debounce frequent changes.
 - Use optimistic UI for non-critical paths while waiting for on-chain confirmation.
 - Monitor RPC rate limits and implement retries with jitter.
+- The verifier and the gate abandon a chain read after 30 seconds by default; `timeoutMs` changes that (unreleased: alpha.9 waits the five minutes ethers allows).
 
 **Section sources**
 - [packages/sdk/src/verifier.ts:90-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L103-L119)
@@ -271,6 +276,7 @@ class SigvaraAgent {
 +generate(options)
 +issueChallenge(peerDid, ttlSeconds)
 +signChallenge(payload)
++signChallengeFor(payload, audience)
 +did
 +didHash
 +publicKeyBytes32

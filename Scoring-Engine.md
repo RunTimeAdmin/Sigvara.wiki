@@ -52,7 +52,7 @@ OracleIndex --> Contract
 **Diagram sources**
 - [reputation-model.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L20)
 - [index.js:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L130)
-- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L103)
+- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [external.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L17)
 - [SigvaraReputation.sol:22-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
@@ -74,6 +74,7 @@ The scoring engine consists of:
 Key responsibilities:
 
 - `oracle/scoring.js`: Pure functions for each factor and total score composition.
+- `oracle/score-caps.js`: The six factor caps in one frozen table, read by `scoring.js`, `payments.js` and `external.js`. A test compares each with the matching `MAX_*_SCORE` constant in `SigvaraReputation.sol`, so a reweight is one edit plus a failing test if the contract was not changed with it.
 - `oracle/payments.js`: Payment verification, decay, diversification, and propagation helpers.
 - `oracle/external.js`: ERC-8004 feedback normalization and ownership checks.
 - `oracle/index.js`: Epoch orchestration, environment configuration, and evidence handling.
@@ -81,7 +82,7 @@ Key responsibilities:
 
 **Section sources**
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L103)
+- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
 - [external.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L17)
 - [index.js:40-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L130)
 - [SigvaraReputation.sol:98-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L135)
@@ -95,7 +96,7 @@ The end-to-end flow is:
 4. It applies diversity caps and self-payment detection.
 5. It computes the six factors.
 6. It proposes a score on-chain during the oracle epoch.
-7. After the challenge window, anyone can finalize the score.
+7. After the challenge window, anyone can finalize the score; on main the contract refuses a proposal whose proposer has since lost its authority.
 8. Consumers read the matured score for gating decisions.
 
 ```mermaid
@@ -123,9 +124,9 @@ Contract-->>Consumers : "getTotalScore / meetsThreshold"
 **Diagram sources**
 - [index.js:170-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L255-L284)
 - [index.js:650-680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L826-L847)
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L271)
-- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L281-L302)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L480)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
+- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
+- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
 - [external.js:150-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L161-L180)
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:326-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
@@ -140,7 +141,7 @@ The score is composed of six capped factors totaling 100:
 | Factor | Maximum Points | Source | Formula Summary |
 |---|---:|---|---|
 | Fee Activity | 20 | Settled payments verified on-chain | `min(20, decayedVolume / PAYMENT_FEE_UNIT)`, capped per payer |
-| Success Rate | 15 | Outcome reported by the party that paid | `floor(successful / (total + 5) × 15)` on decayed weights |
+| Success Rate | 15 | Outcome reported by a credentialed service (CounterAudit today) | `floor(successful / (total + 5) × 15)` on decayed weights |
 | Tenure | 30 | Span between first and last verified payment, faded by recency | `min(30, floor(log₂(spanDays+1) × 3)) × recency` |
 | External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Mean of recognized rating tags scaled to 25 |
 | Community Signals | 5 | Unresolved flags | `max(0, 5 − flags × 2)` |
@@ -173,8 +174,8 @@ Sum --> Total["Total score ≤ 100"]
 - [scoring.js:88-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
 - [scoring.js:98-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L544-L548)
-- [payments.js:385-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L418-L429)
+- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
+- [payments.js:385-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L430)
 
 **Section sources**
 - [reputation-model.md:7-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L16)
@@ -184,8 +185,8 @@ Sum --> Total["Total score ≤ 100"]
 - [scoring.js:88-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
 - [scoring.js:98-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 - [scoring.js:128-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L544-L548)
-- [payments.js:385-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L418-L429)
+- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
+- [payments.js:385-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L430)
 
 ### Fee Activity
 Fee activity measures real economic activity rather than request counts. When payment verification is enabled, the oracle uses measured settlement volume; otherwise it falls back to an attestation-count proxy.
@@ -195,7 +196,7 @@ Important mechanics:
 - Volume is age-weighted using a configurable half-life.
 - Each counterparty contributes at most `PAYMENT_MAX_PER_PAYER` points of fee score.
 - A trusted counterparty’s cap can be raised proportionally to its external standing.
-- Self-payments are excluded from identity and cooldown logic.
+- Self-payments are refused at intake and never enter the payment log.
 
 ```mermaid
 flowchart TD
@@ -209,18 +210,18 @@ FeePoints --> FeeScore["Clamp to MAX_FEE_SCORE"]
 ```
 
 **Diagram sources**
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L271)
-- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L281-L302)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L480)
-- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L544-L548)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
+- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
+- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
 - [scoring.js:9-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L19)
 
 **Section sources**
-- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L103)
-- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L166-L271)
-- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L281-L302)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L480)
-- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L544-L548)
+- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
+- [payments.js:142-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
+- [payments.js:248-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
+- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
+- [payments.js:504-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
 - [scoring.js:9-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L19)
 
 ### Success Rate
@@ -232,6 +233,7 @@ Key properties:
 - Divides successful outcomes by `total + prior`.
 - Both numerator and denominator are age-weighted so old success streaks cannot mask recent failures.
 - The full 15 points is approached but not reached due to the prior.
+- Only outcomes recorded by a caller holding an oracle token count. A stranger's attestation, like a payment found by the chain scan, credits the payment with no outcome and stays out of both sides of the ratio.
 
 ```mermaid
 flowchart TD
@@ -244,11 +246,11 @@ Scale --> Floor["Floor to Integer"]
 
 **Diagram sources**
 - [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L330-L345)
+- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 
 **Section sources**
 - [scoring.js:19-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L330-L345)
+- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 
 ### Tenure
 Tenure measures sustained paid activity rather than calendar age since registration.
@@ -258,7 +260,7 @@ Key properties:
 - Uses the span between first and last verified payment.
 - Applies a logarithmic curve: `floor(log₂(spanDays+1) × 3)`.
 - Multiplies by recency based on how recently the last payment occurred.
-- If payment verification is disabled, it falls back to calendar age since registration.
+- If payment verification is disabled, it falls back to calendar age since registration. With verification on, an agent with no verified payments scores 0.
 
 ```mermaid
 flowchart TD
@@ -271,12 +273,12 @@ Curve --> Tenure["Tenure = Curve × Recency"]
 **Diagram sources**
 - [scoring.js:38-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L60)
 - [scoring.js:88-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
-- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L519-L531)
+- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 **Section sources**
 - [scoring.js:38-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L60)
 - [scoring.js:88-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L90-L98)
-- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L519-L531)
+- [payments.js:479-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 ### External Trust
 External trust imports cross-protocol reputation from ERC-8004.
@@ -286,7 +288,7 @@ Key properties:
 - Only active when external RPC, identity, and reputation addresses are configured.
 - Verifies that the ERC-8004 NFT owner matches the Sigvara operator.
 - Normalizes recognized tags into a 0–1 rating and scales the mean to 25 points.
-- Excludes CounterAudit feedback to avoid double counting with the success factor.
+- Reads only the nine recognised tags; CounterAudit publishes under its own tag, so its feedback is not counted twice.
 
 ```mermaid
 flowchart TD
@@ -321,7 +323,7 @@ flowchart TD
 Flags["Unresolved Flags"] --> Weight["Age-Weighted Flag Count"]
 Weight --> Penalty["Penalty = flags × 2"]
 Penalty --> Clamp["Clamp to Zero Minimum"]
-Clamp --> Community["Community Score = max(0, 5 - penalty)"]
+Clamp --> Community["Community Score = max(0, floor(5 - penalty))"]
 ```
 
 **Diagram sources**
@@ -338,7 +340,7 @@ Key properties:
 - One point per counterparty that has external standing, pro-rated by that counterparty’s external score.
 - Each counterparty counts once regardless of payment size.
 - Uses matured external standing to prevent reflexivity and bootstrapping.
-- Unknown or unreachable counterparties read as zero.
+- Unknown counterparties read as zero. A counterparty the node cannot get an answer for (throttled, timed out or dropped) is retried, and if the read still fails the agent is skipped for that epoch.
 
 ```mermaid
 flowchart TD
@@ -349,12 +351,12 @@ Sum --> Cap["Cap at MAX_PROPAGATION_SCORE = 5"]
 ```
 
 **Diagram sources**
-- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L407-L429)
-- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L431-L443)
+- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
+- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
 **Section sources**
-- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L407-L429)
-- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L431-L443)
+- [payments.js:374-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
+- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
 ### Decay Mechanisms
 Decay prevents farm-and-cash-out behavior by aging historical data.
@@ -375,14 +377,14 @@ Scale --> Apply["Apply to Volume, Attestations, Flags, Recency"]
 ```
 
 **Diagram sources**
-- [payments.js:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L273-L286)
-- [payments.js:263-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L296-L302)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L330-L345)
+- [payments.js:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
+- [payments.js:263-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L297-L303)
+- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 
 **Section sources**
-- [payments.js:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L273-L286)
-- [payments.js:263-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L296-L302)
-- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L330-L345)
+- [payments.js:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
+- [payments.js:263-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L297-L303)
+- [payments.js:297-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 
 ### Maturity System
 Maturity gradually makes earned scores spendable.
@@ -436,16 +438,16 @@ BondCheck --> |Yes| Score["Include in Score Factors"]
 ```
 
 **Diagram sources**
-- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L347-L360)
-- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L401-L405)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L480)
+- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
+- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
+- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
 - [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 - [SigvaraReputation.sol:457-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
 **Section sources**
-- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L347-L360)
-- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L401-L405)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L480)
+- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
+- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
+- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
 - [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 - [SigvaraReputation.sol:457-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
@@ -493,10 +495,10 @@ This scenario reflects the new-agent ramp-up described in the model documentatio
 This scenario illustrates why wash trading alone cannot reliably reach high scores.
 
 **Section sources**
-- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L347-L360)
-- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L401-L405)
-- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L431-L443)
-- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L471-L480)
+- [payments.js:314-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
+- [payments.js:368-372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
+- [payments.js:398-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
+- [payments.js:438-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
 - [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 - [SigvaraReputation.sol:457-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
@@ -522,14 +524,14 @@ External --> Scoring
 **Diagram sources**
 - [index.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L37)
 - [index.js:170-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L255-L284)
-- [payments.js:510-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L550-L573)
+- [payments.js:510-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
 - [scoring.js:155-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [external.js:171-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L182-L186)
 
 **Section sources**
 - [index.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L37)
 - [index.js:170-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L255-L284)
-- [payments.js:510-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L550-L573)
+- [payments.js:510-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
 - [scoring.js:155-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [external.js:171-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L182-L186)
 
@@ -552,13 +554,13 @@ Trade-offs:
 - [index.js:511-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
 - [index.js:570-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L737-L788)
 - [index.js:682-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L849-L942)
-- [payments.js:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L273-L286)
+- [payments.js:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
 
 ## Troubleshooting Guide
 Common issues and diagnostics:
 
 - **Missing configuration:** Required environment variables such as RPC URL, private key, identity address, and reputation address must be set.
-- **Payment verification disabled:** Without `PAYMENT_ASSET`, fee activity falls back to an attestation proxy and propagation may be zero.
+- **Payment verification disabled:** With `PAYMENT_VERIFICATION` off (the default), fee activity falls back to an attestation-count proxy, tenure to the calendar curve, and propagation is 0. Setting it to `required` without `PAYMENT_ASSET`, or with `PAYMENT_MIN_AMOUNT` at 0, stops the process at startup.
 - **RPC throttling:** Epoch operations may be rate-limited; the oracle retries and logs failures without killing the process.
 - **Divergence between operators:** Checker mode records divergence details, including evidence roots and factor differences.
 - **Unbonded agent:** Scoring skips agents below minimum stake.
@@ -591,21 +593,21 @@ The following parameters influence scoring behavior and security trade-offs:
 | Parameter | Default Behavior | Effect | Trade-off |
 |---|---|---|---|
 | `PAYMENT_VERIFICATION` | Off or required | Enables on-chain payment verification | Required mode is more secure but needs a valid asset and RPC access |
-| `PAYMENT_ASSET` | None unless required | Defines the accepted ERC-20 asset | Must match settlement tokens; misconfiguration disables verification |
-| `PAYMENT_MIN_AMOUNT` | Configurable minimum | Filters out tiny payments | Too high excludes legitimate microtransactions |
+| `PAYMENT_ASSET` | None unless required | Defines the accepted ERC-20 asset | Must match settlement tokens; a missing value with verification required stops the process at startup |
+| `PAYMENT_MIN_AMOUNT` | Configurable minimum, applied to each sender; above 0 when verification is required | Filters out tiny payments; a zero-value transfer never counts | Too high excludes legitimate microtransactions |
 | `PAYMENT_MIN_CONFIRMATIONS` | Configurable confirmation depth | Prevents scoring reorged transactions | Higher values increase latency |
 | `PAYMENT_FEE_UNIT` | Scaled base units per point | Controls fee activity sensitivity | Lower unit saturates faster; higher unit requires more volume |
 | `PAYMENT_HALF_LIFE_DAYS` | 90 days | Controls decay speed | Shorter half-life favors recent activity; longer half-life rewards history |
-| `PAYMENT_MAX_PER_PAYER` | Configurable cap | Limits Sybil concentration | Lower cap increases diversity requirements |
+| `PAYMENT_MAX_PER_PAYER` | 4 points per payer, so five payers with no standing of their own fill the fee factor; 0 disables the cap | Limits Sybil concentration | Lower cap increases diversity requirements |
 | `PAYMENT_TRUST_WEIGHT` | Configurable multiplier | Raises caps for trusted counterparties | Higher weight amplifies external standing but risks collusion if external trust is weak |
 | `EPOCH_HOURS` | 24 hours | Oracle epoch interval | Shorter intervals improve freshness but increase RPC load |
 | `LOG_CHUNK_SIZE` | 2000 blocks | Event scan chunk size | Larger chunks improve throughput but risk RPC limits |
 | `DIVERGENCE_TOLERANCE` | Configurable tolerance | Allows minor float drift between operators | Higher tolerance hides disagreements; lower tolerance demands fixed-point arithmetic |
-| `maturityRatePerDay` | Configurable points per day | Controls maturity ramp | Higher rate reduces farm-and-cash-out window but may feel less responsive |
-| `challengeWindow` | Configurable seconds | Time before proposal finalization | Longer window improves dispute opportunity but delays score updates |
+| `maturityRatePerDay` | Configurable points per day, at most 100 on main | Controls maturity ramp | Higher rate reduces farm-and-cash-out window but may feel less responsive |
+| `challengeWindow` | Configurable seconds, from 1 hour to 7 days on main | Time before proposal finalization | Longer window improves dispute opportunity but delays score updates |
 
 **Section sources**
-- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L103)
+- [payments.js:40-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
 - [index.js:40-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L130)
 - [SigvaraReputation.sol:482-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L566-L577)
 - [SigvaraReputation.sol:556-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L667-L672)

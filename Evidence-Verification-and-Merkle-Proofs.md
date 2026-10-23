@@ -25,8 +25,8 @@
 This document explains the evidence verification system that uses Merkle proofs to make oracle-computed agent scores auditable without requiring trust in the oracle’s internal records. Each finalized score is backed by a Merkle root stored on-chain. The oracle serves the leaves, per-leaf hashes, and sibling paths for each payment behind an agent’s score. Verifiers independently rebuild leaf hashes from on-chain payment data and verify them against the stored root using `verifyEvidence`.
 
 The design ensures:
-- Leaves commit only to fields verifiable on-chain: transaction hash, payer, amount, settlement time, and outcome.
-- Roots are reproducible from chain data; they cannot silently hide omitted or invented payments.
+- Leaves commit to the transaction hash, payer, amount and settlement time, all of which can be read off the chain, and to the outcome. The outcome is a credentialed service’s word: nothing on chain can confirm it, and a payment found by the scan or attested without an oracle token carries none.
+- Roots are reproducible from chain data; a dropped or invented payment changes the root. The root does not show that the oracle counted every payment it should have, so catching an omission takes someone watching the chain independently.
 - Oracle computations can be checked without trusting the oracle’s JSON state file.
 
 ## Project Structure
@@ -105,7 +105,7 @@ participant Oracle as "Oracle index.js"
 participant Merkle as "merkle.js"
 participant Contract as "SigvaraReputation.sol"
 Verifier->>Chain : Read payment receipt and block timestamp
-Verifier->>Verifier : Rebuild leaf from txHash, payer, amount, settledAt, outcome
+Verifier->>Verifier : Rebuild leaf from txHash, payer, amount, settledAt and the outcome the oracle reports
 Verifier->>Oracle : GET /evidence/{didHash}
 Oracle-->>Verifier : { evidenceRoot, count, evidence[i].leaf, proof }
 Verifier->>Contract : verifyEvidence(didHash, leaf, proof)
@@ -152,6 +152,8 @@ A leaf commits to exactly five fields:
 - `outcome`: uint8 (0 failed, 1 succeeded, 2 not reported)
 
 The leaf is double-hashed to prevent a leaf from being mistaken for an internal node. Settlement time is converted from milliseconds to seconds before encoding so verifiers reading block timestamps off-chain compute identical leaves.
+
+`leafFor` writes the five 32-byte words into a buffer by hand and caches the result against each frozen event; `leafByAbi` is the ABI-coder definition it falls back to for anything it does not recognise, and both produce the same bytes. The store freezes every event and replaces the array instead of editing it, which is what makes the leaf cache, and the root cache in `rootFor`, safe.
 
 ```mermaid
 flowchart TD
@@ -211,7 +213,7 @@ EvidenceBody "1" o-- "*" EvidenceItem
 - [index.js:995-1034](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1265)
 
 ### On-chain Storage and Verification
-Each finalized score stores its associated Merkle root in `evidenceRoots`. The contract exposes `verifyEvidence(didHash, leaf, proof)` which returns false if no root exists for the agent and otherwise delegates to OpenZeppelin’s `MerkleProof.verify`.
+Each finalized score stores its associated Merkle root in `evidenceRoots`. The contract exposes `verifyEvidence(didHash, leaf, proof)` which returns false if no root exists for the agent and otherwise delegates to OpenZeppelin’s `MerkleProof.verify`. The root held is the one from the proposal that was last finalized, so a check applies to the payments as they stood then; a payment credited, given an outcome or pruned afterwards changes what `/evidence` serves, not what was committed.
 
 ```mermaid
 sequenceDiagram
@@ -261,16 +263,16 @@ E --> F["Include leaf and proof in /evidence"]
 
 #### Example: Verifying a Payment Against the Stored Root
 1. Read the payment receipt and block timestamp from the chain.
-2. Rebuild the leaf using the documented ABI encoding.
-3. Fetch the `/evidence` response for the agent.
+2. Fetch the `/evidence` response for the agent. The outcome in each leaf (0 failed, 1 succeeded, 2 not reported) is not on the chain, so it comes from here.
+3. Rebuild the leaf using the documented ABI encoding.
 4. Call `verifyEvidence(didHash, leaf, proof)` on-chain or validate locally.
 
 ```mermaid
 flowchart TD
 VStart(["Verifier start"]) --> ReadChain["Read txHash, payer, amount, settledAt"]
-ReadChain --> RebuildLeaf["Rebuild keccak256(keccak256(encode(...)))"]
-RebuildLeaf --> FetchEvidence["GET /evidence/{didHash}"]
-FetchEvidence --> VerifyCall["verifyEvidence(didHash, leaf, proof)"]
+ReadChain --> FetchEvidence["GET /evidence/{didHash}, take the outcome code"]
+FetchEvidence --> RebuildLeaf["Rebuild keccak256(keccak256(encode(...)))"]
+RebuildLeaf --> VerifyCall["verifyEvidence(didHash, leaf, proof)"]
 VerifyCall --> Result{"Verifies?"}
 Result --> |Yes| Trust["Accept payment as part of scored evidence"]
 Result --> |No| Reject["Reject or investigate mismatch"]
@@ -289,7 +291,7 @@ Result --> |No| Reject["Reject or investigate mismatch"]
 ### Security Properties and External Trust Integration
 Security benefits:
 - **Auditable inputs**: The root commits to the exact set of payments used in scoring. Dropping or inventing a payment changes the root.
-- **Chain-verifiable leaves**: Every leaf can be rebuilt from on-chain data; no hidden oracle-only fields enter the commitment.
+- **Chain-verifiable leaves**: The transaction hash, payer, amount and settlement time of every leaf can be rebuilt from on-chain data; no hidden oracle-only fields enter the commitment. The outcome is the one field that cannot be checked against the chain. It is committed, so it cannot change once the root is on chain, but it is a credentialed service’s word.
 - **Settlement-time correctness**: Using seconds prevents self-refuting commitments caused by unit mismatches.
 - **Outcome clarity**: Three-state outcome avoids collisions between unreported and failed outcomes.
 - **Set-based commitment**: Sorted-pair hashing commits to membership, not ordering within pairs.
@@ -335,11 +337,12 @@ Test["test/SigvaraReputation.t.sol"] --> Contract
 ## Performance Considerations
 - Building the tree and generating all proofs is performed once per agent and payment set. The documentation notes this is efficient enough to cache cleanly because it is a pure function of the events.
 - The oracle serves precomputed proofs alongside leaves, reducing client-side computation.
+- Leaves and roots are cached against frozen evidence, so an epoch in which an agent’s payments have not changed reuses its root.
 - On-chain verification uses OpenZeppelin’s `MerkleProof.verify`, which is gas-efficient for typical evidence sizes.
 ## Troubleshooting Guide
 Common issues and resolutions:
 - **Leaf does not verify**: Ensure the leaf was rebuilt using seconds for `settledAt`, not milliseconds. The leaf must match the documented ABI encoding.
-- **Root changed unexpectedly**: Any change in `txHash`, `payer`, `amount`, `settledAt`, or `outcome` changes the root. Also confirm that extra fields like `packetId` or `blockNumber` were not included in the leaf.
+- **Root changed unexpectedly**: Any change in `txHash`, `payer`, `amount`, `settledAt`, or `outcome` changes the root. A payment credited with no outcome (`2`) that a token holder later gives one (`0` or `1`) changes its leaf, so the root served by `/evidence` moves while the one on chain stays at the last finalized proposal’s. Also confirm that extra fields like `packetId` or `blockNumber` were not included in the leaf.
 - **Odd-node behavior**: The implementation promotes odd nodes rather than duplicating them. Do not assume duplication preserves the root.
 - **Outcome mismatch**: Unreported outcomes are encoded as `uint8` value 2, distinct from failed (`0`) and succeeded (`1`).
 - **Fixture drift**: Use the fixture script to regenerate and compare constants between the JavaScript Merkle implementation and the Solidity test fixtures.
@@ -352,4 +355,4 @@ Common issues and resolutions:
 - [check-evidence-fixture.mjs:1-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
 
 ## Conclusion
-The evidence verification system anchors agent scores to on-chain payment attestations through a reproducible Merkle commitment. By committing only to fields verifiable on-chain and exposing `verifyEvidence`, the protocol allows third parties to audit oracle computations without trusting the oracle’s internal state. The combination of careful leaf encoding, sorted-pair hashing, odd-node promotion, and cross-implementation fixtures ensures that the root remains a reliable, tamper-evident summary of the payments counted toward each agent’s score.
+The evidence verification system anchors agent scores to on-chain payment attestations through a reproducible Merkle commitment. By committing to the payment fields a verifier can read from the chain, plus the outcome the oracle reports, and exposing `verifyEvidence`, the protocol allows third parties to audit oracle computations without trusting the oracle’s internal state. The combination of careful leaf encoding, sorted-pair hashing, odd-node promotion, and cross-implementation fixtures ensures that the root remains a reliable, tamper-evident summary of the payments counted toward each agent’s score.

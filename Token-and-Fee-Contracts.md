@@ -12,6 +12,8 @@
 - [TreasuryVesting.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/TreasuryVesting.sol)
 - [FeeOnTransfer.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol)
 - [SigvaraEpochFees.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraEpochFees.t.sol)
+- [DeployEpochFees.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployEpochFees.s.sol)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -28,20 +30,22 @@
 
 ## Introduction
 This document explains the tokenomics and fee management design centered on the SVR token and the SigvaraEpochFees registry. It covers:
-- The role of SVR as a bond and fee asset for agent registration, oracle participation, and epoch coverage.
+- The role of SVR as a bond and fee asset for agent activation, oracle participation, and epoch coverage.
 - How epoch fees are collected, routed, and distributed across protocol stages.
 - The relationship between token holdings and protocol participation rights.
 - Special token behaviors such as fee-on-transfer handling and rebasing restrictions.
 - Legacy launch contracts and migration considerations.
 - Economic modeling of supply dynamics, inflation/deflation pressures, and governance-tunable parameters.
 
+`SigvaraEpochFees` has never been deployed. It is left out of the Arc mainnet launch and of the first audit, `script/DeployEpochFees.s.sol` refuses to run on chain 5042, and its fee would be zero at launch. The fee flow below describes the contract in the repository, not a live deployment.
+
 ## Project Structure
 The relevant code is split between current protocol contracts and legacy token-launch artifacts:
 - Current protocol:
   - `src/SVRToken.sol`: testnet mintable stake token with faucet controls.
   - `src/SigvaraEpochFees.sol`: upgradeable fee registry that gates oracle scoring epochs and distributes collected fees.
-- Legacy token launch:
-  - `archive/token-launch/src/SVR.sol`: fixed-supply mainnet token contract.
+- Archived token launch (never deployed):
+  - `archive/token-launch/src/SVR.sol`: the archived fixed-supply token design. The mainnet token is Tolly's `TollyToken` (`docs/token.md`).
   - `archive/token-launch/src/SigvaraPublicSale.sol`, `TeamVesting.sol`, `TreasuryVesting.sol`: public sale and vesting infrastructure.
 - Documentation:
   - `docs/token.md`: canonical token description, mainnet parameters, and utility rules.
@@ -53,8 +57,8 @@ subgraph "Current Protocol"
 SVRToken["SVRToken.sol<br/>Testnet stake token"]
 EpochFees["SigvaraEpochFees.sol<br/>Fee registry + distribution"]
 end
-subgraph "Legacy Launch"
-SVRMain["SVR.sol<br/>Fixed-supply mainnet token"]
+subgraph "Shelved Launch Design"
+SVRMain["SVR.sol<br/>Archived fixed-supply design, never deployed"]
 PublicSale["SigvaraPublicSale.sol<br/>Fixed-price sale"]
 TeamVest["TeamVesting.sol<br/>20% team vest"]
 TreasuryVest["TreasuryVesting.sol<br/>40% treasury vest"]
@@ -66,7 +70,6 @@ EpochFees --> SVRMain
 PublicSale --> SVRMain
 TeamVest --> SVRMain
 TreasuryVest --> SVRMain
-Docs --> SVRMain
 Econ --> SVRMain
 ```
 
@@ -92,14 +95,14 @@ Econ --> SVRMain
   - Mintable by owner; includes a permissionless faucet with per-call cap and cooldown to prevent unbounded inflation during testing.
 - SigvaraEpochFees (fee registry):
   - Stores prepaid balances per agent identity hash.
-  - Oracle charges one epoch fee per agent included in scoring runs.
+  - Oracle charges one epoch fee per agent included in scoring runs, at most once per agent per epoch.
   - Distributes collected fees according to a three-stage model: Bootstrap (100% reward pool), Transition (80% reward pool, 20% burn), Mature (50% reward pool, 50% burn).
-  - Governance can set epoch fee, stage, and reward pool address.
-- SVR (mainnet legacy token):
+  - Governance can set epoch fee, stage, reward pool address, epoch length and the operator registry.
+- SVR.sol (archived, never deployed):
   - Fixed total supply of 1 billion tokens.
   - No mint, no owner, no upgrade path.
-  - Allocations at TGE: treasury, team, ecosystem, public sale, liquidity.
-- Legacy launch contracts:
+  - Allocations at TGE in this design: treasury, team, ecosystem, public sale, liquidity. The current plan has none of these: SVR launches as Tolly's `TollyToken` with no team or treasury allocation, vesting or sale (`docs/token.md`).
+- Shelved launch contracts (never deployed):
   - Public sale: fixed-price purchase with hard/soft caps, claim/refund flows, unsold tokens burned.
   - Vesting: team (4-year linear, 1-year cliff) and treasury (5-year linear) release schedules.
 
@@ -129,6 +132,8 @@ Fees-->>Oracle : "charged = true"
 Fees->>Fees : "collected += epochFee"
 else Agent uncovered
 Fees-->>Oracle : "revert InsufficientBalance"
+else Already charged this epoch
+Fees-->>Oracle : "revert AlreadyCharged"
 end
 Fees->>Fees : "distributeFees()"
 alt Stage Bootstrap
@@ -186,7 +191,7 @@ Responsibilities:
 Key behaviors:
 - Funding: anyone can deposit for any registered agent; balances reflect actual tokens received (supports fee-on-transfer tokens).
 - Withdrawals: only the agent’s operator can withdraw unspent prepaid fees.
-- Charging: oracle-only; reverts if insufficient balance; returns true when charged.
+- Charging: oracle-only; reverts if insufficient balance; returns true when charged. A second charge for the same agent in the same epoch reverts `AlreadyCharged`, and a caller treats that as paid. An epoch is `block.timestamp / epochLength`, with `epochLength` at least one hour; until it is set, charging refuses once a fee is set. When an operator registry is configured the caller must also be an active operator in it, or its signer. With a fee of 0 the call is a no-op that returns true.
 - Distribution: sweep collected fees to reward pool and/or burn address based on stage.
 
 ```mermaid
@@ -223,7 +228,9 @@ SigvaraEpochFees --> Stage : "uses"
 **Section sources**
 - [SigvaraEpochFees.sol:1-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
 
-### SVR Mainnet Token (Legacy Launch Contract)
+### SVR.sol (Archived Launch Contract, Never Deployed)
+Shelved and never deployed. SVR launches as Tolly's `TollyToken` with no team or treasury allocation, vesting or sale; see `docs/token.md`. What follows describes the archived design.
+
 Responsibilities:
 - Define fixed total supply and immutable allocation constants.
 - Mint allocations to treasury, team, ecosystem, public sale, and liquidity at deployment.
@@ -246,7 +253,7 @@ AssertSupply --> Live["Live: no mint/admin/upgrade"]
 **Section sources**
 - [SVR.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L1-L76)
 
-### Legacy Launch Contracts
+### Archived Launch Contracts (Never Deployed)
 - SigvaraPublicSale:
   - Fixed-price purchase with hard/soft caps and per-wallet limits.
   - Finalization routes proceeds to treasury and burns unsold SVR on success; refunds buyers on failure.
@@ -288,10 +295,11 @@ end
 - SigvaraEpochFees depends on:
   - IERC20 (SVR token address provided at initialization).
   - SigvaraIdentity (to validate agent registration and ownership).
-  - AccessControlUpgradeable/UUPSUpgradeable for role-based admin and upgradeability.
+  - AccessControlUpgradeable/UUPSUpgradeable for role-based admin and upgradeability. `UPGRADER_ROLE` administers itself here too, so the admin cannot grant it.
+  - The operator bond registry (through `IOperatorSet`), when one is configured.
 - SVRToken and SVR are both ERC-20 implementations but serve different environments:
   - SVRToken: testnet, mintable, faucet-enabled.
-  - SVR: mainnet, fixed supply, no privileges.
+  - SVR: the mainnet token, launched through Tolly with a fixed supply and no privileges (the archived `SVR.sol` is not what ships).
 
 ```mermaid
 graph LR
@@ -333,7 +341,9 @@ Common issues and resolutions:
 - Insufficient balance for epoch charging:
   - Prepay more SVR for the agent or adjust epoch fee via governance.
 - Unauthorized oracle charge attempts:
-  - Only addresses with ORACLE_ROLE can call chargeEpoch.
+  - Only addresses with ORACLE_ROLE can call chargeEpoch, and with an operator registry configured only an active operator or its signer (`OracleNotBonded` otherwise).
+- Charging reverts with `AlreadyCharged` or `EpochLengthNotSet`:
+  - The agent was already charged in this epoch, which counts as paid; or the epoch length has not been set with `initializeV2` or `setEpochLength`.
 - Zero-amount deposits/withdrawals:
   - Revert with specific error; ensure non-zero amounts.
 - Unregistered agent funding:
@@ -350,15 +360,15 @@ Operational tips:
 - [SigvaraEpochFees.t.sol:81-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraEpochFees.t.sol#L94-L284)
 
 ## Conclusion
-SVR serves as the core bond and fee asset enabling agent registration, oracle participation, and epoch coverage. The fee registry provides a robust mechanism to collect, route, and distribute fees across evolving protocol stages while remaining compatible with fee-on-transfer tokens and upgrade-safe. Legacy launch contracts define the fixed-supply token distribution and vesting schedules, ensuring predictable economic dynamics and governance-controlled parameter evolution.
+SVR serves as the core bond and fee asset enabling agent activation, oracle participation, and epoch coverage. The fee registry provides a robust mechanism to collect, route, and distribute fees across evolving protocol stages while remaining compatible with fee-on-transfer tokens and upgrade-safe. The archived launch contracts describe an earlier fixed-supply, vesting and sale design that was never deployed; the current token plan is in `docs/token.md`.
 
 ## Appendices
 
 ### Token Utility and Participation Rights
 - Bonding:
-  - Operators must stake SVR to register agents and participate in the protocol.
+  - Operators must stake SVR to activate agents (registration itself costs only gas) and to participate in the protocol.
 - Fees:
-  - Epoch fees gate inclusion in the oracle’s scoring run; reads remain free.
+  - Epoch fees gate inclusion in the oracle’s scoring run once the fee module is deployed; reads remain free.
 - Governance:
   - Parameters like minimum stake and epoch fee are tunable by governance; burn activation follows staged thresholds.
 
@@ -386,6 +396,7 @@ SVR serves as the core bond and fee asset enabling agent registration, oracle pa
   - No mint function on mainnet; testnet has controlled minting via faucet and owner.
 - Parameter sensitivity:
   - Minimum stake and epoch fee denominated in SVR scale with network value; governance reviews thresholds based on usage and price volatility.
+  - At launch the registries are initialized with a minimum stake of 10,000 SVR and an operator bond of 2,500,000 SVR (`docs/token.md`), and the mainnet deploy scripts refuse less than either figure. The epoch fee is not part of the launch.
 
 **Section sources**
 - [SVR.sol:30-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L30-L74)

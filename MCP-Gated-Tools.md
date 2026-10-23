@@ -127,6 +127,7 @@ Gate->>Verifier : "verifySignature(did, payload, signature, ttl, audience)"
 Verifier->>Identity : "getIdentity(did)"
 Identity-->>Verifier : "ed25519PubKey, status"
 Verifier-->>Gate : "signature valid?"
+Note over Gate,Verifier : isActive and getTotalScore are sent together
 Gate->>Verifier : "isActive(did)"
 Verifier->>Identity : "isActive(didHash)"
 Identity-->>Verifier : "active?"
@@ -203,8 +204,10 @@ Responsibilities:
 
 Important behaviors:
 - Nonce consumption prefers atomic `consume` when available; otherwise uses in-process lock to avoid double-spend within a process.
-- Signature verification order prevents unauthenticated callers from triggering chain reads.
+- Signature verification order keeps unauthenticated callers from triggering the status and score reads. Checking the proof itself costs one identity read, because the key it is checked against lives on chain, so rate-limit callers where the server is exposed.
 - Uses matured total score to match on-chain `meetsThreshold` semantics.
+- Reads the status and the score together once the proof and the nonce have passed, and abandons any chain read after 30 seconds by default (`timeoutMs`). Both are unreleased: alpha.9 reads one after the other and waits as long as ethers does, which is five minutes.
+- Refuses to be constructed with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` that is not a positive number (unreleased). The example takes its threshold from `Number(process.env.SIGVARA_THRESHOLD || 35)`, so a setting that is not a number now stops the server at start-up. On alpha.9 it becomes `NaN`, which admits every active agent that can prove its key.
 
 ```mermaid
 classDiagram
@@ -312,6 +315,7 @@ Detect --> |No| Fallback["Parse v1 format"]
 Use the SDK’s agent helper to:
 - Generate an Ed25519 keypair and derive DID values.
 - Issue challenges to peers or sign challenges received from servers.
+- Sign a challenge received from a server with `signChallengeFor(payload, audience)`, passing an audience you already know for that server (pinned in your own configuration, or the origin you connected to), never the `audience` field in the server's own reply. It signs only a v2 challenge that names this agent as the prover and exactly that audience, so a server cannot hand an agent a payload meant for a different verifier and collect a signature it can use there. `signChallenge` signs whatever it is handed. `signChallengeFor` is unreleased: alpha.9 has only `signChallenge`, so check the payload's audience yourself before you sign.
 - Integrate with MCP clients by calling the server’s `sigvara_challenge` tool first, then submitting the signed response to the gated tool.
 
 ```mermaid
@@ -396,7 +400,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 
 ### Step-by-Step: Creating a Custom MCP Server
 1. Initialize your MCP server with JSON-RPC over stdio.
-2. Import `SigvaraGate` from the SDK.
+2. Import `SigvaraGate` from the SDK. It ships in `@sigvara/protocol-sdk` from 1.0.0-alpha.9; earlier versions do not contain it, so an older install fails on the import.
 3. Configure:
    - `rpcUrl`, `chainId`, and contract addresses for identity, reputation, and staking.
    - `threshold` from environment.
@@ -418,7 +422,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 - [README.md:39-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L39-L48)
 
 ### Security Considerations
-- Always bind challenges to an audience to prevent relay attacks.
+- Always bind challenges to an audience to prevent relay attacks. The binding protects an agent only if the agent checks the audience before it signs, which `signChallengeFor` does (unreleased).
 - Never trust wrapper fields for nonce or expiry; parse and validate the signed payload.
 - Enforce signature length bounds before decoding.
 - Reject legacy v1 payloads when audience is required.

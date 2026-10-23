@@ -12,6 +12,10 @@
 - [test/SecurityFixes.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol)
 - [test/StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
 - [oracle/adversarial.test.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js)
+- [src/TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [src/InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [docs/adr/0004-operator-custody.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0004-operator-custody.md)
+- [docs/adr/0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -37,6 +41,8 @@ Sigvara is a computed reputation and staked slashing layer built on top of ERC-8
 - Optional operator performance bonding for oracle participants.
 
 The repository includes a published security policy, site-specific security guidance, and a detailed mainnet readiness review that identifies critical gaps such as missing external audits, centralized oracle operation, and governance hardening requirements.
+
+This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, which do not yet have the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, timelocked grants of the fund-moving roles, the operator signer registry or the guardian pause, and every privileged role on testnet is a single EOA.
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:81-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L89-L107)
@@ -106,6 +112,10 @@ Security properties include:
 - Bond enforcement to ensure slashability before scoring or activation.
 - Challenge windows and dispute mechanisms to prevent unilateral score changes.
 - Maturity gating to prevent farm-and-cash-out attacks.
+- Grants of the roles that move funds or change an agent's standing wait for the timelock, while the admin can still revoke them at once.
+- A second key (the admin) rules on disputed slashes and can veto a slash, so the committee that files is not also the judge.
+- A guardian can pause new inflows for three days at a time and nothing else.
+- Floors and ceilings on the parameters the admin can change at once.
 
 **Section sources**
 - [src/SigvaraIdentity.sol:20-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L64)
@@ -124,6 +134,7 @@ participant Reputation as "SigvaraReputation"
 participant Identity as "SigvaraIdentity"
 participant Staking as "SigvaraStaking"
 participant Committee as "Slashing Committee"
+participant Admin as "Admin"
 Agent->>Identity : registerAgent()
 Agent->>Staking : depositStake(didHash, amount)
 Oracle->>Reputation : proposeReputation(didHash, data, evidenceRoot)
@@ -139,7 +150,7 @@ Staking->>Identity : updateStatus(Suspended)
 Staking-->>Committee : SlashInitiated event
 Agent->>Staking : disputeSlash(didHash)
 Staking-->>Agent : SlashDisputed event
-Committee->>Staking : resolveDispute(didHash, uphold)
+Admin->>Staking : resolveDispute(didHash, uphold)
 Staking->>Identity : updateStatus(Slashed)
 Staking->>Reputation : zeroReputation(didHash)
 ```
@@ -168,6 +179,9 @@ Key security features:
 - Minimum stake requirement enforced via stake view prevents unslashable reputation farming.
 - Evidence root commitment enables third-party verification of payment-backed scoring.
 - Maturity rate per day controls how quickly earned scores become spendable.
+- A proposal remembers who made it, and finalization (still permissionless) refuses one whose proposer has since lost ORACLE_ROLE or, when an operator registry is configured, its standing as an active operator or signer, so removing a key also ends what it has pending.
+- The review window is fixed when a score is proposed (`finalizableAt`), so changing the window later does not move the end of a pending proposal.
+- The challenge window (1 hour to 7 days) and the maturity rate (above 0, at most 100 points a day) have floors and ceilings.
 
 ```mermaid
 flowchart TD
@@ -178,7 +192,7 @@ ValidateCaps --> StorePending["Store PendingScore + evidenceRoot"]
 StorePending --> EmitEvent["Emit ScoreProposed"]
 EmitEvent --> End(["Exit"])
 subgraph "Finalize Flow"
-FinalizeStart["finalizeReputation Entry"] --> CheckWindow["Check challenge window"]
+FinalizeStart["finalizeReputation Entry"] --> CheckWindow["Check challenge window<br/>and that the proposer is still authorized"]
 CheckWindow --> AnchorScore["Anchor matured score"]
 AnchorScore --> WriteReputation["Write finalized ReputationData"]
 WriteReputation --> ResetMaturity["Reset maturity anchor"]
@@ -207,6 +221,10 @@ Critical security properties:
 - Challenge period floor prevents instant slashes.
 - Proceeds are credited, not pushed, to avoid recipient failures blocking settlement.
 - Burn address accumulation invariant ensures slashed value cannot be recovered.
+- The committee files and the admin rules, so no single key is accuser, judge and payee. An upheld ruling waits for the challenge deadline, so a dispute never brings a slash forward, and the admin can veto a pending or disputed proposal.
+- A proposal nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before filing against the same agent again.
+- The challenge period (3 to 30 days) and the unbonding period (1 to 90 days) have floors and ceilings, in the initializer as well as the setters, and the minimum stake cannot be zero.
+- A guardian pause closes new stake deposits and nothing else: withdrawals, claims, disputes, rulings and slash execution are never covered.
 
 ```mermaid
 stateDiagram-v2
@@ -214,8 +232,9 @@ stateDiagram-v2
 Active --> Suspended : "initiateSlash()"
 Suspended --> Disputed : "disputeSlash()"
 Disputed --> Executed : "resolveDispute(uphold=true)"
-Disputed --> Cancelled : "resolveDispute(uphold=false)"
+Disputed --> Cancelled : "resolveDispute(uphold=false) or vetoSlash()"
 Disputed --> Expired : "expireDispute()"
+Suspended --> Cancelled : "vetoSlash() or expireSlash()"
 Executed --> [*]
 Cancelled --> Active : "_dropProposal()"
 Expired --> Cancelled : "_dropProposal()"
@@ -241,6 +260,7 @@ Security highlights:
 - Registration requires agent-signed digest bound to chain and registry.
 - Status transitions enforce collateral via stake view.
 - Slash suspension lock prevents operator self-reinstatement mid-challenge.
+- The stake view that decides who counts as bonded can only be repointed through the timelock (`setStakeView` needs `UPGRADER_ROLE`), and the staking-core role is granted through it too, since a contract that answers yes for everyone would switch the collateral gate off.
 - Operator transfer requires recipient acceptance and collateral check.
 - Handover tracking restarts maturity to prevent liquid reputation trading.
 
@@ -296,6 +316,9 @@ Key security mechanisms:
 - Active operators must maintain minimum bond; slashing below threshold triggers demotion.
 - Unbonding period keeps bonds slashable during exit cooldown.
 - Zero-bond operators are cleared to allow re-registration.
+- The key an oracle service signs with can be separated from the key that holds the bond: an operator names a signer, which answers for it in `isActiveOperator` but cannot start an unbond or withdraw the bond, and the operator clears it in one transaction.
+- The slasher role is granted through the timelock, and the registry never lets one address be both the slasher and the slash beneficiary. Changing the beneficiary is a timelocked call.
+- The unbonding period is held between 1 and 90 days, and a guardian pause closes only new bond deposits.
 
 ```mermaid
 flowchart TD
@@ -375,14 +398,18 @@ Common security issues and their mitigations:
 - **Slashing Dodge**: Fixed by including unbonding amounts in slashable balance.
 - **Self-Victimization**: Prevented by rejecting reporter=victim in slash initiation.
 - **Zero-Bond Operators**: Cleared to allow re-registration after full slash.
+- **Compromised or conflicted committee**: A slash pays a quarter of the bond to whoever filed it, so the admin rules on disputes and can veto, an upheld ruling waits for the challenge deadline, and a dropped proposal starts a one-period re-file cooldown.
+- **Stolen oracle signing key**: The signer cannot move the bond, and the operator clears it at once; finalization refuses what a removed or cleared key proposed.
+- **Admin key compromise**: A compromised admin Safe can still grant itself `ORACLE_ROLE` or `GUARDIAN_ROLE` and move a parameter within its bounds at once (the minimum stake and the bond amount have a floor of one and no ceiling). It cannot upgrade, install a slasher or committee member, or repoint the stake view, reputation's operator registry or the slash beneficiary without 48 hours of public notice. ADR 0005 records the first part as a stated trust assumption.
+- **Live bug while a fix is built**: The guardian pauses new registrations, deposits, score proposals and bond deposits for three days, which outlasts the 48 hour upgrade delay.
 
 **Section sources**
-- [oracle/adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L149)
+- [oracle/adversarial.test.js:96-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
 - [test/SecurityFixes.t.sol:98-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L98-L128)
 - [test/SecurityFixes.t.sol:155-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L155-L183)
 
 ### Formal Verification Approaches
-- **Invariant Testing**: Solvency, conservation, and collateralization invariants.
+- **Invariant Testing**: Solvency, conservation, and collateralization invariants. There are 11 invariant tests: six on staking and five on the operator bond registry's signer mappings and accounting.
 - **Fuzzing**: 1000/5000 runs for contract tests.
 - **Adversarial Scoring Tests**: Measure attack costs against scoring caps.
 - **Regression Tests**: Pin specific security fixes.
@@ -413,14 +440,17 @@ Based on the security review, the following items must be addressed before mainn
 | Security | All Critical/High findings resolved | ❌ Multiple open |
 | Deployment | Governance timelock configured | ❌ Not deployed |
 | Deployment | Committee multisig deployed | ❌ Not deployed |
-| Operations | Oracle monitoring/alerting | ❌ Missing |
+| Operations | Oracle monitoring/alerting | ⚠️ Partial |
 | Operations | Incident response plan | ❌ Not documented |
+
+The table follows the 17 September review. Since then ADR 0005 has recorded the split of upgrade and admin authority, the guardian pause and the launch floors and ceilings, ADR 0004 has recorded the operator signer registry, and a public challenge watcher has run since 20 September, which makes monitoring partial: the watcher alerts when the checker disagrees with the primary, while the primary's own epoch failures show only on `/health` and `/metrics`, which an operator has to scrape and alert on. The governance timelock and the committee multisig are still not deployed on a live network (the handover is rehearsed on a fork of the testnet), and no external audit has been completed.
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:604-657](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L612-L665)
 
 ### Cryptographic and Key Management Best Practices
 - Use HSM-backed key management for oracle private keys.
+- Keep the bond off the signing key: have the operator name the key on the host as its signer (`setSigner`), so a stolen server key can speak but cannot start an unbond or withdraw the bond.
 - Implement threshold signatures for critical operations.
 - Rotate keys without service interruption.
 - Validate RPC endpoints and consider running own nodes.

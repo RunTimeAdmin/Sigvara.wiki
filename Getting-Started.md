@@ -37,6 +37,8 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
+The testnet proxies still run the 21 September 2026 implementations. This page describes the code on main, and where it mentions something that is on main only, such as the admin ruling on disputes, it says so. The SDK on npm is 1.0.0-alpha.9, and the changes under Unreleased in its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it.
+
 **Section sources**
 - [README.md:3-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L19)
 - [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
@@ -46,11 +48,13 @@ At a high level, this repository contains:
 
 | Area | Purpose |
 |---|---|
-| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond |
+| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (in the repository, deployed nowhere) |
 | `oracle/` | Reference oracle implementation that computes scores and serves evidence |
 | `packages/sdk/` | TypeScript SDK for registration, verification, challenges, and reputation queries |
 | `script/` | Foundry deployment and upgrade scripts |
-| `test/` | Foundry unit, fuzz, invariant, and E2E tests |
+| `scripts/` | Repository checks and tools, including `fetch-deps.sh`, which fetches the Solidity dependencies |
+| `examples/` | An MCP tool gated on reputation and a gated marketplace contract |
+| `test/` | Foundry unit, fuzz, invariant, E2E, upgrade, deploy-script, and fork tests |
 | `docs/` | Architecture, quickstart, reputation model, Arc deployment, and ecosystem guides |
 | `deployments/` | Live contract addresses for Arc testnet |
 | `foundry.toml` | Foundry build, fuzz, and RPC configuration |
@@ -89,7 +93,7 @@ ST --> ID
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ## Core Components
-The protocol centers on four main concepts:
+The protocol centers on five main concepts:
 
 | Concept | Meaning in Sigvara | Why it matters |
 |---|---|---|
@@ -111,6 +115,8 @@ Active --> Slashed : executeSlash()
 Suspended --> Slashed : executeSlash()
 Slashed --> [*] : terminal
 ```
+
+Any move into `Active` requires the agent to hold `minimumStake`, including the ones the staking core makes when a slash is dropped. On main a slash is also dropped when the committee cancels it, when the admin vetoes it, and when anyone lapses it 14 days after its challenge deadline; the veto and the lapse are not on the testnet.
 
 **Diagram sources**
 - [README.md:170-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L208-L233)
@@ -140,7 +146,7 @@ end
 CONS["SDK · consumers · on-chain readers"]
 CA --> |"success / fail"| OR
 WD --> |"flags"| OR
-EID --> |"identity + age"| OR
+EID --> |"ownership check"| OR
 EREP --> |"feedback to externalScore"| OR
 OR --> |"propose / finalize"| REP
 ST --> |"slash · zero score"| REP
@@ -172,17 +178,19 @@ To develop against Sigvara, install the tools required by the repository:
 1. Install Node.js 18+.
 2. Install Foundry (`forge`, `cast`).
 3. Clone the repository.
-4. Install dependencies and build:
+4. Fetch the Solidity dependencies, build and test:
 
 ```bash
 git clone https://github.com/RunTimeAdmin/sigvara
 cd sigvara
-forge install
+sh scripts/fetch-deps.sh   # OpenZeppelin and forge-std, each fetched by commit into lib/ (gitignored, no submodules)
 forge build
 forge test
 ```
 
-Foundry configuration lives in `foundry.toml`. It sets the source directory, output directory, library remappings, optimizer settings, Solidity version, fuzz runs, CI fuzz profile, and RPC endpoints for Arc testnet and Arc mainnet.
+`forge test` runs offline except for two fork suites: `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 654 tests, and 647 of them run without a fork URL.
+
+Foundry configuration lives in `foundry.toml`. It sets the source directory, output directory, library remappings, optimizer settings, Solidity version, EVM version (`cancun`), fuzz runs, CI fuzz profile, and RPC endpoints for Arc testnet and Arc mainnet.
 
 Arc-specific notes:
 
@@ -232,7 +240,7 @@ The testnet SVRToken supports a public faucet that mints up to 10,000 SVR per ca
 Your agent needs an Ed25519 cryptographic identity. Store the private key securely because it cannot be recovered. The agent address can be the same as the operator address on testnet.
 
 #### Step 5: Register On-Chain, Then Post the Bond
-Registration alone leaves the agent in `PendingBond`. It is not active, not scoreable, and not slashable until a deposit carries it over `minimumStake`. That first qualifying deposit activates the agent.
+Registration alone leaves the agent in `PendingBond`. It is not active and not scoreable until a deposit carries it over `minimumStake`. That first qualifying deposit activates the agent.
 
 The registration requires a signature from the agent address itself. This proves control of the agent address and prevents someone from registering an address they do not own and choosing the Ed25519 key verifiers will check.
 
@@ -248,7 +256,7 @@ Use the SDK verifier to read the agent’s identity status and reputation. Initi
 A freshly bonded agent with no verified work starts at the community baseline and grows only as verified, paid activity accrues.
 
 #### Step 7: Sign a Challenge (Agent-to-Agent Authentication)
-Agents authenticate each other using Ed25519 signatures bound to their DID. A verifier issues a challenge, the prover signs it, and the verifier checks both the signature and the agent’s reputation threshold.
+Agents authenticate each other using Ed25519 signatures bound to their DID. A verifier issues a challenge, the prover signs it, and the verifier checks both the signature and the agent’s reputation threshold. The prover should sign with `signChallengeFor(payload, audience)`, which signs only a challenge addressed to the verifier it means to prove itself to, and the verifier should pass its own audience to `verifySignature`. `signChallengeFor` is in the repository but not in 1.0.0-alpha.9, the version on npm. On alpha.9 call `signChallenge`, after checking yourself that the payload names the verifier you mean to prove yourself to.
 
 #### Step 8: Wire Up CounterAudit (Optional)
 If you audit agent actions with CounterAudit, pass the agent DID into ingest calls. CounterAudit enriches sealed packets with the agent’s on-chain identity and reputation score frozen at the moment of the action.
@@ -260,7 +268,7 @@ If you audit agent actions with CounterAudit, pass the agent DID into ingest cal
 ### Testnet Deployment Walkthrough
 The full deployment flow is documented under Arc deployment. The practical steps are:
 
-1. Prepare Foundry, OpenZeppelin libraries, and forge-std.
+1. Prepare Foundry and fetch OpenZeppelin and forge-std with `sh scripts/fetch-deps.sh`.
 2. Confirm the chain and fund the deployer with Arc testnet USDC.
 3. Simulate deployment:
 
@@ -322,6 +330,7 @@ ST-->>Op : bond recorded, agent Active
 sequenceDiagram
 participant V as "Victim"
 participant CM as "Slashing Committee"
+participant AD as "Admin Safe"
 participant ST as "SigvaraStaking"
 participant ID as "SigvaraIdentity"
 participant REP as "SigvaraReputation"
@@ -332,8 +341,8 @@ Note over ST : 7-day challenge period begins
 alt Operator disputes within window
 Op->>ST : disputeSlash(didHash)
 Note over ST : Proposal → Disputed. Bond stays frozen,<br/>agent stays Suspended
-CM->>ST : resolveDispute(didHash, uphold)
-Note over ST : Upheld slashes; rejected cancels and reinstates.<br/>Unresolved after 14 days, anyone may expireDispute()
+AD->>ST : resolveDispute(didHash, uphold)
+Note over ST : Upheld slashes, but not before the 7-day deadline. Rejected cancels and reinstates at once while the bond still meets `minimumStake`.<br/>Unruled after 14 days, anyone may expireDispute()
 else Challenge period elapses undisputed
 Anyone->>ST : executeSlash(didHash)
 ST->>ID : updateStatus(didHash, Slashed)
@@ -341,8 +350,11 @@ ST->>REP : zeroReputation(didHash)
 ST-->>0xdead : 50% burned
 ST-->>V : 25% to victim
 ST-->>CM : 25% to reporter
+Note over ST : Not executed within 14 days of the deadline, anyone may expireSlash()
 end
 ```
+
+This is the flow on main. The 21 September implementations that the testnet still runs differ: the committee rules on a dispute, and there is no admin veto, no `expireSlash` and no re-file cooldown. On main the admin can also `vetoSlash` a pending or disputed proposal, and after any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
 
 **Diagram sources**
 - [README.md:229-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L267-L297)
@@ -455,7 +467,7 @@ From a developer perspective, performance and reliability matter in three places
 
 Practical implications:
 
-- Consumers should read `getTotalScore` and `meetsThreshold`, not just the raw earned score.
+- Consumers should read `getTotalScore` and `meetsThreshold`, not just the raw earned score. `meetsThreshold` compares the score alone, so a suspended agent passes it. A contract that needs standing as well should call `SigvaraReader.isTrusted`, which also checks that the agent is Active and that the bond it holds now meets the current minimum stake. The reader is in the repository and deployed nowhere.
 - Thresholds should account for the reachable ceiling when ERC-8004 external trust is low.
 - Operators should monitor oracle health, payment scanning progress, and divergence endpoints.
 
@@ -477,7 +489,7 @@ Common issues and how to diagnose them:
 
 Key diagnostics:
 
-- Use `forge test` for offline contract testing.
+- Use `forge test` for contract testing. It is offline apart from the two fork suites described under installation.
 - Use `npx vitest run` in `packages/sdk` for SDK tests.
 - Use `pwsh scripts/check-arc.ps1` to verify Arc setup.
 - Check `/health`, `/score/:didHash`, and `/evidence/:didHash` for oracle status.

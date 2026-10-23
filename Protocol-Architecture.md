@@ -14,6 +14,11 @@
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
 - [index.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js)
 - [index.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts)
+- [SigvaraReader.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)
+- [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
+- [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
+- [0004-operator-custody.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0004-operator-custody.md)
+- [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 </cite>
 
 ## Table of Contents
@@ -87,6 +92,7 @@ SDK --> |"Read Scores + Verify Evidence"| REP
 - **SigvaraOracleBond**: Manages oracle operator performance bonds, admission, exit cooldowns, partial slashing, and active-operator checks used by reputation to gate proposers.
 - **Oracle Service**: Computes epochs, scans payments, aggregates factors, builds Merkle evidence roots, proposes or finalizes scores, and runs checker mode for divergence detection.
 - **SDK**: Provides agent registration, challenge-response flows, stake deposit helpers, reputation gating, DID parsing/formatting, and cryptographic key utilities.
+- **Shared bases and the reader (main)**: all four registries inherit `TimelockedGrants` and `InflowGuard`. With the timelock holding `UPGRADER_ROLE` (the mainnet plan), granting a role that moves funds or changes an agent’s standing takes its delay, while revoking one is instant, and a guardian can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time. `SigvaraReader` is a separate stateless contract that answers `isTrusted`, `isTrustedFresh` and `trust` for on-chain consumers; the protocol itself never calls it.
 
 **Section sources**
 - [SigvaraIdentity.sol:20-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L106)
@@ -117,7 +123,7 @@ end
 CONS["SDK · Consumers · On-chain Readers"]
 CA --> |"success / fail"| ORA
 WD --> |"flags"| ORA
-EID --> |"identity + age"| ORA
+EID --> |"ownership check"| ORA
 EREP --> |"feedback to externalScore"| ORA
 ORA --> |"propose / finalize"| REP
 STK --> |"slash · zero score"| REP
@@ -163,7 +169,7 @@ DID format: `did:sigvara:<chainId>:<agentAddress>`. The hash is derived trustles
 - [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 
 ### Reputation Scoring and Optimistic Model
-SigvaraReputation stores six capped factors summing to 100: fee activity, success rate, tenure, external trust, community, and propagation. The oracle proposes a score with an evidence Merkle root; a challenge window allows committee rejection. Finalization is permissionless and applies maturity so earned scores climb toward spendability over time. Falls apply immediately. Slash execution zeroes all factors and clears pending proposals.
+SigvaraReputation stores six capped factors summing to 100: fee activity, success rate, tenure, external trust, community, and propagation. The oracle proposes a score with an evidence Merkle root; a challenge window allows committee rejection. Finalization is permissionless and applies maturity so earned scores climb toward spendability over time. Falls apply immediately. Slash execution zeroes all factors and clears pending proposals. On main each proposal records its proposer and a finalizable time fixed when it is made, and finalizing refuses a proposal whose proposer has since lost its authority (the operator was removed or unbonded, its signer was cleared, or its role was revoked).
 
 ```mermaid
 sequenceDiagram
@@ -190,14 +196,14 @@ end
 - [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L375-L414)
 - [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
-Maturity prevents farm-and-cash-out: a new score becomes spendable gradually, while drops are immediate. Transferring an agent restarts maturity. Threshold checks use the matured score.
+Maturity prevents farm-and-cash-out: a new score becomes spendable gradually, while drops are immediate. Transferring an agent restarts maturity, however mature the score was (on the Arc testnet proxy a score at or below its anchor is still returned whole). Threshold checks use the matured score.
 
 **Section sources**
 - [reputation-model.md:222-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L224-L265)
 - [SigvaraReputation.sol:573-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L686-L752)
 
 ### Payment-Backed Attestations and Evidence Roots
-Attestations must cite a settled payment transaction when verification is required. The oracle reads the payer from the transfer log, refuses self-payments, caps per-payer contributions, and records settlement timestamps from blocks. Each proposal commits to a Merkle root over the evidence leaves; the oracle serves leaves publicly so verifiers can rebuild the root and compare it against the contract.
+Attestations must cite a settled payment transaction when verification is required. The oracle reads the payer from the transfer log, refuses self-payments, caps per-payer contributions, and records settlement timestamps from blocks. Only a credentialed caller, such as CounterAudit, can attach an outcome: a payment reported by anyone else, or found by the on-chain scan, still counts toward fee activity and tenure and is kept out of the success ratio. Each proposal commits to a Merkle root over the evidence leaves; the oracle serves leaves publicly so verifiers can rebuild the root and compare it against the contract.
 
 ```mermaid
 flowchart TD
@@ -224,7 +230,7 @@ Root --> Propose["Propose score + evidenceRoot"]
 - [payment-backed-attestations.md:183-240](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L250)
 
 ### Staking, Slashing, and Economic Incentives
-SigvaraStaking holds agent collateral, enforces unbonding periods, and manages slash lifecycle: initiation, suspension, dispute freezing, resolution, and execution. Execution burns 50% of the bond, distributes 25% to the victim and 25% to the reporter, marks the agent `Slashed`, and zeros reputation. Disputes freeze the bond; unresolved disputes expire after a fixed period. Withdrawals remain slashable until claimed.
+SigvaraStaking holds agent collateral, enforces unbonding periods, and manages slash lifecycle: initiation, suspension, dispute freezing, resolution, and execution. Execution burns 50% of the bond, distributes 25% to the victim and 25% to the reporter, marks the agent `Slashed`, and zeros reputation. Disputes freeze the bond; unresolved disputes expire after a fixed period. Withdrawals remain slashable until claimed. On main the committee files and cancels slashes but no longer rules on disputes: the admin does, and an upheld ruling waits for the challenge deadline fixed when the slash was filed. The admin can also veto a pending or disputed slash, a pending slash that nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before it can file against the same agent again.
 
 ```mermaid
 sequenceDiagram
@@ -240,7 +246,7 @@ Note over ST : "7-day challenge begins"
 alt "Operator disputes within window"
 Op->>ST : "disputeSlash(didHash)"
 Note over ST : "Proposal → Disputed. Bond frozen."
-CM->>ST : "resolveDispute(didHash, uphold)"
+Admin->>ST : "resolveDispute(didHash, uphold)"
 else "Challenge elapses undisputed"
 Anyone->>ST : "executeSlash(didHash)"
 ST->>ID : "updateStatus(Slashed)"
@@ -260,7 +266,7 @@ end
 - [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L698)
 
 ### Bonded Oracle Operators and Checker Mode
-SigvaraOracleBond tracks operator performance bonds, admission, exit cooldowns, and partial slashing. When configured in SigvaraReputation, only admitted, bonded operators may propose scores. A second operator runs in checker mode: it recomputes scores independently, compares against the primary’s pending proposal, records divergences, proposes only into empty slots, and finalizes only when it agrees and the window has elapsed.
+SigvaraOracleBond tracks operator performance bonds, admission, exit cooldowns, and partial slashing. When configured in SigvaraReputation, only admitted, bonded operators, or the signer such an operator has named, may propose scores (the signer registry is on main; the testnet registry has none). A second operator runs in checker mode: it recomputes scores independently, compares against the primary’s pending proposal, records divergences, proposes only into empty slots, and finalizes only when it agrees and the window has elapsed. On main a slot held by a proposal whose proposer has lost its authority counts as empty, since that proposal cannot be finalized while its proposer lacks that authority: the checker asks the contract with a dry run of `proposeIfEmpty` and covers for it at once, and the primary replaces it once `proposedAt` plus the current challenge window has passed, which is when it next looks at the agent.
 
 ```mermaid
 classDiagram
@@ -293,7 +299,7 @@ SigvaraReputation --> SigvaraOracleBond : "checks isActiveOperator"
 - [index.js:682-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L849-L942)
 
 ### ERC-8004 Integration and External Trust
-Sigvara adopted ERC-8004 as the canonical identity layer. The `did:sigvara` method is deprecated in favor of ERC-8004 agent IDs, while Sigvara retains computed reputation and staking. The oracle reads ERC-8004 feedback for linked agents to compute `externalScore`, excluding CounterAudit tags to avoid double counting. Until counterparties hold ERC-8004 standing, propagation remains zero network-wide, capping reachable scores accordingly.
+Sigvara adopted ERC-8004 as the canonical identity layer. The `did:sigvara` method is deprecated in favor of ERC-8004 agent IDs, while Sigvara retains computed reputation and staking. That is the direction of travel, not the present state: the cutover has not happened (ADR 0001, update of 22 October 2026). Every agent registered today still gets a `did:sigvara` and is keyed by its `didHash`, and `SigvaraIdentity` is the registry every deployed component reads and writes. The oracle reads ERC-8004 feedback for linked agents to compute `externalScore`, ignoring CounterAudit's own tag, which it does not recognise, to avoid double counting. Until counterparties hold ERC-8004 standing, propagation remains zero network-wide, capping reachable scores accordingly.
 
 **Section sources**
 - [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
@@ -390,10 +396,11 @@ Potential circularities are avoided by using minimal interfaces (e.g., `IStakeVi
 Common operational issues and mitigations:
 
 - **RPC failures during attestations**: Treated as transient errors; not counted as rejected attestations. Retries are handled by backoff utilities.
-- **Payment scan canary failures**: If a known settlement is not found by the same filter, the range is marked unverified rather than quiet, prompting investigation.
+- **Payment scan canary failures**: If a known settlement is not found by the same filter, the range is marked unverified rather than quiet, prompting investigation. The scan’s checkpoint stays where it was, so the range is read again next epoch.
 - **Checker divergence**: Divergences are recorded with factor-level details, evidence roots, and comparison URLs; the watcher escalates while the challenge window remains open.
-- **Finalization race conditions**: If another party finalizes first, the oracle detects the slot is gone and continues proposing fresh scores.
-- **Slash dispute freezes**: Disputes freeze bonds; if the committee does not resolve, anyone may expire the dispute after the fixed period to unfreeze.
+- **Finalization race conditions**: If another party finalizes first, the oracle detects the slot is gone and continues proposing fresh scores. A finalize that reverts with `ProposerNotAuthorized` is a stranded proposal, not a failure: the oracle counts it and replaces it.
+- **Paused inflows**: On main, `proposeReputation` and `proposeIfEmpty` revert with `InflowsPausedUntil` while a guardian pause runs, so no new scores are proposed until it ends (three days at most) or is lifted. Finalizing and rejecting proposals already made carry on.
+- **Slash dispute freezes**: Disputes freeze bonds; if the admin does not rule, anyone may expire the dispute after the fixed period (14 days) to unfreeze. A pending slash that nobody executes can be lapsed the same way, by anyone 14 days after its deadline.
 - **Operator bond demotion**: If slashing drops an active operator below `bondAmount`, it is demoted and must top up and be re-admitted.
 
 **Section sources**
