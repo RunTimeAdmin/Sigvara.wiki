@@ -62,11 +62,11 @@ ORB --> REP
 ```
 
 **Diagram sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
 - [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L40)
 
 **Section sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
 - [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L40)
 
 ## Core Components
@@ -115,12 +115,12 @@ Staking->>Reputation : zeroReputation() on slash
 ```
 
 **Diagram sources**
-- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L375-L414)
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L376-L415)
 - [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
 **Section sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
-- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L375-L414)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L376-L415)
 - [architecture.md:42-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L93)
 
 ## Detailed Component Analysis
@@ -327,7 +327,7 @@ Load testing guidance:
 - Stress RPC providers with controlled bursts to validate chunking and backoff behavior.
 
 **Section sources**
-- [README.md:486-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L639)
+- [README.md:486-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L640)
 
 ### Scalability Considerations
 

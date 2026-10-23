@@ -51,12 +51,12 @@ A --> I["archive/token-launch/ (Legacy token contracts)"]
 ```
 
 **Diagram sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
-- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L560)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L561)
 
 **Section sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
-- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L560)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
+- [README.md:486-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L561)
 
 ## Core Components
 Sigvara’s core on-chain components are:
@@ -68,7 +68,7 @@ Sigvara’s core on-chain components are:
 These contracts use UUPS proxies and role-based access control. The README documents their roles and interactions, while the build document provides historical context and interface summaries.
 
 **Section sources**
-- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L141-L155)
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L142-L156)
 - [Sigvara_Build_Document.md:69-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara_Build_Document.md#L72-L102)
 
 ## Architecture Overview
@@ -104,7 +104,7 @@ REP --> CONS
 ```
 
 **Diagram sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
 
 ## Detailed Component Analysis
 
@@ -159,7 +159,7 @@ The README enumerates these commands and counts, while package manifests define 
 The Solidity dependencies are fetched into `lib/` before the first build with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin and forge-std each by commit, because `lib/` is gitignored and there are no submodules.
 
 **Section sources**
-- [README.md:509-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L573)
+- [README.md:509-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L563-L574)
 - [oracle/package.json:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
 
@@ -171,7 +171,7 @@ Unit tests validate individual contract functions in isolation using Foundry’s
 These tests cover identity operations, reputation proposals, staking flows, and edge cases.
 
 **Section sources**
-- [README.md:519-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L582)
+- [README.md:519-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L575-L583)
 
 ### Integration Tests (E2E)
 The E2E suite covers the full agent lifecycle: registration, staking, reputation proposal/finalization, slashing, and zero-reputation enforcement. It deploys mock tokens and proxy implementations, wires roles, and asserts state transitions and distributions.
@@ -218,7 +218,7 @@ Fuzz testing drives randomized inputs against contract functions to uncover edge
 The README documents running fuzz at higher intensity.
 
 **Section sources**
-- [README.md:503-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L556-L560)
+- [README.md:503-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L557-L561)
 - [foundry.toml:16-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L19-L23)
 
 ### Invariant Testing
@@ -336,7 +336,7 @@ Sigvara’s development and testing infrastructure combines robust Foundry confi
 - Slashing fairness: Ensure dispute windows and frozen bonds prevent escape.
 
 **Section sources**
-- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L641-L668)
+- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L642-L669)
 
 ### Audit Preparation Checklist
 - Complete unit, integration, fuzz, and invariant tests.
@@ -346,5 +346,5 @@ Sigvara’s development and testing infrastructure combines robust Foundry confi
 - Document known weaknesses and mitigation strategies.
 
 **Section sources**
-- [README.md:509-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L573)
+- [README.md:509-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L563-L574)
 - [test/StakingInvariant.t.sol:262-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L364)

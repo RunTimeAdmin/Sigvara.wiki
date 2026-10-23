@@ -65,7 +65,7 @@ REP --> CON
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
 
 **Section sources**
-- [README.md:70-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L161)
+- [README.md:70-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L162)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ## Core Components
@@ -231,7 +231,7 @@ ORASRC --> SRC
 ORADST --> DST
 ```
 **Section sources**
-- [README.md:631-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L724-L737)
+- [README.md:631-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L725-L738)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ### Governance and Upgrade Mechanisms
@@ -260,7 +260,7 @@ Script-->>Gov : Record live implementation
 - [SigvaraStaking.sol:664-665](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L797-L798)
 
 **Section sources**
-- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L641-L668)
+- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L642-L669)
 - [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:70-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [Upgrade.s.sol:110-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L143)
@@ -335,7 +335,7 @@ Key mitigations:
 - The strength of the contract tests is measured with the mutation harnesses in `scripts/mutation`.
 
 **Section sources**
-- [README.md:509-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L639)
+- [README.md:509-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L563-L640)
 - [SECURITY.md:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 - [SigvaraReputation.sol:517-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 - [SigvaraStaking.sol:545-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L652-L698)
@@ -418,7 +418,7 @@ Operational steps:
 - Monitor slash disputes and ensure the admin rules within the 14-day dispute window (`DISPUTE_RESOLUTION_PERIOD`); after that anyone can call `expireDispute`.
 
 **Section sources**
-- [README.md:42-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L74)
+- [README.md:42-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L75)
 - [architecture.md:92-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
 - [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 

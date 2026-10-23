@@ -61,10 +61,10 @@ FEES --> ID
 
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
-- [README.md:76-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L109-L137)
+- [README.md:76-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L138)
 
 **Section sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ## Core Components
@@ -103,10 +103,10 @@ Script-->>Gov : Verify implementation slot changed
 
 **Diagram sources**
 - [Upgrade.s.sol:60-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L71-L108)
-- [README.md:41-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L65-L74)
+- [README.md:41-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L75)
 
 **Section sources**
-- [README.md:41-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L65-L74)
+- [README.md:41-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L75)
 - [Upgrade.s.sol:12-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
 ## Detailed Component Analysis
@@ -246,7 +246,7 @@ Maintenance gates:
 - Upgrade tests must confirm storage layout and state preservation.
 
 **Section sources**
-- [README.md:486-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L639)
+- [README.md:486-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L640)
 - [Upgrade.t.sol:21-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Governance Approval Workflows
@@ -261,7 +261,7 @@ Operational guidance:
 - After execution, record changes and notify stakeholders.
 
 **Section sources**
-- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L641-L668)
+- [README.md:559-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L642-L669)
 - [SigvaraIdentity.sol:175-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L195)
 - [SigvaraReputation.sol:251-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L279-L314)
 - [SigvaraStaking.sol:203-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L215-L255)
@@ -310,7 +310,7 @@ Operational safeguards:
 - Avoid exposing sensitive management endpoints publicly.
 
 **Section sources**
-- [README.md:368-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L418-L427)
+- [README.md:368-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L419-L428)
 - [oracle README.md:47-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L47-L82)
 - [oracle README.md:305-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L348-L421)
 - [oracle README.md:405-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L499-L521)
@@ -380,7 +380,7 @@ Operational practices:
 **Section sources**
 - [SigvaraReputation.sol:178-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
 - [SigvaraStaking.sol:84-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L86-L98)
-- [README.md:585-614](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L675-L704)
+- [README.md:585-614](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L676-L705)
 
 ### Maintenance Schedules, Automation Tools, Operational Runbooks
 - Daily:
@@ -475,5 +475,5 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 - The Arc testnet proxies still run the implementations of 21 September 2026, and `--check` confirmed the artifact matches them on 23 October 2026. The changes merged since are on `main` and are not deployed there.
 
 **Section sources**
-- [README.md:41-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L65-L74)
+- [README.md:41-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L75)
 - [5042002.json:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L44)

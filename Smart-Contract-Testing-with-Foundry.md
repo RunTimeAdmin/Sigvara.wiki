@@ -353,4 +353,4 @@ Sigvara’s Foundry test suite provides comprehensive coverage across unit, inte
 - Fork suites: `forge test --match-contract SlashDrillFork -vv` forks the testnet, and `forge test --match-path test/SplitAuthorityFork.t.sol --fork-url https://rpc.testnet.arc.io -vv` runs the seven tests that are skipped without a fork URL
 
 **Section sources**
-- [README.md:509-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L562-L640)
+- [README.md:509-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L563-L641)

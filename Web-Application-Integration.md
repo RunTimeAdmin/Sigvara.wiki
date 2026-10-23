@@ -164,7 +164,7 @@ Implementation notes:
 - Debounce frequent UI updates to avoid layout thrashing.
 
 **Section sources**
-- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L375-L414)
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L376-L415)
 - [docs/reputation-model.md:343-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L379)
 - [packages/sdk/src/verifier.ts:72-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L119)
 

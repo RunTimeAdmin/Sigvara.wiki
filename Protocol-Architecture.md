@@ -82,7 +82,7 @@ SDK --> |"Read Scores + Verify Evidence"| REP
 - [index.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L37)
 
 **Section sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ## Core Components
@@ -133,13 +133,13 @@ REP --> |"getTotalScore · meetsThreshold"| CONS
 
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
-- [README.md:76-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L109-L137)
+- [README.md:76-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L138)
 
 The oracle recomputes every factor each epoch from observable data: payment-backed attestations, on-chain payment scans, watchdog flags, ERC-8004 feedback, counterparty standing, and tenure. Proposed scores carry a Merkle root over the evidence set; after a challenge window, anyone may finalize. Slashing zeroes reputation and marks the agent terminal.
 
 **Section sources**
 - [architecture.md:42-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L93)
-- [README.md:198-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L236-L257)
+- [README.md:198-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L237-L258)
 
 ## Detailed Component Analysis
 
@@ -158,13 +158,13 @@ Slashed --> [*] : "terminal"
 ```
 
 **Diagram sources**
-- [README.md:170-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L208-L233)
+- [README.md:170-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L209-L234)
 - [SigvaraIdentity.sol:45-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L64)
 
 DID format: `did:sigvara:<chainId>:<agentAddress>`. The hash is derived trustlessly on-chain at registration, enabling off-chain reconstruction without querying contract state. A W3C-compliant DID Document can be resolved off-chain, including Ed25519 verification methods and controller bindings.
 
 **Section sources**
-- [README.md:125-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L205)
+- [README.md:125-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L164-L206)
 - [SigvaraIdentity.sol:229-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
 - [0001-erc8004-as-identity-layer.md:22-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 
@@ -193,7 +193,7 @@ end
 ```
 
 **Diagram sources**
-- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L375-L414)
+- [README.md:325-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L376-L415)
 - [SigvaraReputation.sol:317-450](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
 Maturity prevents farm-and-cash-out: a new score becomes spendable gradually, while drops are immediate. Transferring an agent restarts maturity, however mature the score was (on the Arc testnet proxy a score at or below its anchor is still returned whole). Threshold checks use the matured score.
@@ -258,7 +258,7 @@ end
 ```
 
 **Diagram sources**
-- [README.md:229-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L267-L297)
+- [README.md:229-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L268-L298)
 - [SigvaraStaking.sol:405-591](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L441-L698)
 
 **Section sources**
@@ -332,12 +332,12 @@ end
 ```
 
 **Diagram sources**
-- [README.md:300-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L350-L373)
+- [README.md:300-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L351-L374)
 - [SigvaraIdentity.sol:547-554](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L564-L571)
 - [SigvaraReputation.sol:661-663](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L786-L788)
 
 **Section sources**
-- [README.md:300-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L350-L373)
+- [README.md:300-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L351-L374)
 
 ## Dependency Analysis
 Contract dependencies form a directed graph where identity and reputation are central, staking interacts with both, and oracle bonds gate proposers:

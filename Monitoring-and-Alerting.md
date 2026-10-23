@@ -39,7 +39,7 @@ The repository exposes:
 - On-chain staking and slashing logic that zeroes reputation and distributes slashed stake.
 
 **Section sources**
-- [README.md:70-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L154)
+- [README.md:70-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L155)
 - [oracle/README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
 
 ## Project Structure
@@ -255,7 +255,7 @@ SlashedAgent --> [*]
 
 **Diagram sources**
 - [src/SigvaraStaking.sol:326-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L362-L385)
-- [README.md:229-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L267-L297)
+- [README.md:229-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L268-L298)
 - [test/E2E.t.sol:474-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L474-L509)
 - [test/SlashDrillFork.t.sol:217-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L225-L245)
 
@@ -275,7 +275,7 @@ Recommended alert categories:
 - [src/SigvaraStaking.sol:326-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L362-L385)
 - [test/E2E.t.sol:474-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L474-L509)
 - [test/SlashDrillFork.t.sol:217-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L225-L245)
-- [README.md:229-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L267-L317)
+- [README.md:229-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L268-L318)
 
 ### Oracle Failure Detection
 The oracle distinguishes between transient provider failures and protocol-level failures.
@@ -423,7 +423,7 @@ Communication protocols:
 - [oracle/README.md:597-646](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L719-L778)
 - [oracle/watcher.js:59-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L65-L86)
 - [oracle/watcher-policy.js:114-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L143-L172)
-- [README.md:229-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L267-L317)
+- [README.md:229-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L268-L318)
 
 ### Best Practices for Monitoring
 - Prefer labeled Prometheus metrics over ad-hoc log parsing for alerting.

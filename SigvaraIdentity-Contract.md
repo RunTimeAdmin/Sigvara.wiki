@@ -179,7 +179,7 @@ Slashed --> [*] : "terminal"
 ```
 
 **Diagram sources**
-- [README.md:170-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L208-L235)
+- [README.md:170-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L209-L236)
 - [SigvaraIdentity.sol:54-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L56-L64)
 - [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 
@@ -192,7 +192,7 @@ Key invariants:
 - Suspended agents may rotate their Ed25519 key for compromise recovery.
 
 **Section sources**
-- [README.md:170-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L208-L235)
+- [README.md:170-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L209-L236)
 - [SigvaraIdentity.sol:332-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 - [SigvaraIdentity.t.sol:747-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L865-L891)
 

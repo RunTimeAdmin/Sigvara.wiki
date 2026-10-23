@@ -61,12 +61,12 @@ A --> J["Configuration<br/>foundry.toml"]
 ```
 
 **Diagram sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
 - [.github/workflows/ci.yml:1-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
 - [foundry.toml:1-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 **Section sources**
-- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L155)
+- [README.md:70-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
 - [.github/workflows/ci.yml:1-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
 
 ## Core Components
@@ -87,9 +87,9 @@ This section summarizes the core components relevant to code quality and contrib
   - Response headers and evidence fixtures are validated.
 
 **Section sources**
-- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L141-L155)
-- [README.md:486-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L539-L639)
-- [README.md:581-629](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L671-L722)
+- [README.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L142-L156)
+- [README.md:486-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L640)
+- [README.md:581-629](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L672-L723)
 - [.github/workflows/ci.yml:36-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L44-L97)
 
 ## Architecture Overview
@@ -125,7 +125,7 @@ REP --> CONS
 ```
 
 **Diagram sources**
-- [README.md:70-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L103-L137)
+- [README.md:70-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L138)
 
 ## Detailed Component Analysis
 
@@ -362,7 +362,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 **Section sources**
 - [SECURITY.md:21-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 - [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
-- [README.md:41-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L65-L74)
+- [README.md:41-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L75)
 
 ### Documentation Requirements
 - Inline comments:
@@ -379,7 +379,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
   - Ensure selectors, status enums, and published addresses match reality.
 
 **Section sources**
-- [README.md:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L21-L62)
+- [README.md:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L21-L63)
 - [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
 - [.github/workflows/ci.yml:65-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L75-L97)
 
