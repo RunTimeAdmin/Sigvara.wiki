@@ -67,14 +67,14 @@ Docker --> Oracle
 
 **Diagram sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [README.md:540-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L659)
+- [README.md:540-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L549-L668)
 - [index.js:1-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L196)
 - [metrics.js:1-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L97)
 - [Dockerfile:1-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L35)
 
 **Section sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [README.md:540-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L659)
+- [README.md:540-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L549-L668)
 
 ## Core Components
 This section maps the key debugging and profiling entry points:
@@ -122,7 +122,7 @@ Metrics-->>Dev : Prometheus text exposition
 ```
 
 **Diagram sources**
-- [README.md:540-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L659)
+- [README.md:540-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L549-L668)
 - [Deploy.s.sol:360-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L360-L379)
 - [index.js:348-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
 - [metrics.js:125-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L125-L162)
@@ -156,7 +156,7 @@ Recommended commands and references:
 
 **Section sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [README.md:540-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L659)
+- [README.md:540-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L549-L668)
 - [E2E.t.sol:13-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L17)
 - [Deploy.s.sol:360-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L360-L379)
 
@@ -178,7 +178,7 @@ Use these patterns to:
 - [E2E.t.sol:163-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L163-L169)
 - [E2E.t.sol:325-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L325-L331)
 - [SigvaraStaking.t.sol:689-757](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L689-L757)
-- [SigvaraStaking.t.sol:783-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L783-L789)
+- [SigvaraStaking.t.sol:783-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L807-L813)
 
 ### Gas Analysis and Optimization
 Gas optimization opportunities visible in the codebase:
@@ -381,4 +381,4 @@ Sigvara’s debugging and profiling stack combines Foundry-based on-chain verifi
 - Oracle tests: `cd oracle && node --test`
 
 **Section sources**
-- [README.md:540-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L540-L659)
+- [README.md:540-659](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L549-L668)

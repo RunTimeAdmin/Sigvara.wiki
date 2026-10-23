@@ -40,10 +40,10 @@ This document is the production deployment and operations guide for Sigvara’s 
 The repository currently documents a live Arc testnet deployment and an explicit mainnet readiness review; mainnet registries are not yet deployed. The testnet proxies still run the 21 September 2026 implementations, so the contract behaviour described below as being on `main` (timelocked role grants, the guardian pause, admin-ruled disputes, launch floors and ceilings, operator signers) is not on the testnet yet. The Oracle service is designed for production with token-gated write endpoints, unauthenticated read paths, rate limiting, persistent state, and checker-mode redundancy.
 
 **Section sources**
-- [README.md:66-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L101)
-- [README.md:156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L156-L156)
-- [README.md:660-686](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L660-L686)
-- [README.md:743-756](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L743-L756)
+- [README.md:66-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L103)
+- [README.md:156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L158-L158)
+- [README.md:660-686](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L669-L695)
+- [README.md:743-756](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L752-L765)
 
 ## Project Structure
 At a high level, production concerns are split between:
@@ -97,7 +97,7 @@ MONITOR --> METRICS
 - [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
 
 **Section sources**
-- [README.md:104-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L104-L156)
+- [README.md:104-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 - [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
 - [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
@@ -116,11 +116,11 @@ Key operational properties:
 - Read endpoints are intentionally unauthenticated and rate-limited; write endpoints require per-integration bearer tokens.
 
 **Section sources**
-- [README.md:142-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L142-L156)
-- [README.md:209-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L209-L234)
-- [README.md:237-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L237-L258)
-- [README.md:262-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L262-L318)
-- [README.md:660-686](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L660-L686)
+- [README.md:142-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L144-L158)
+- [README.md:209-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L211-L236)
+- [README.md:237-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L239-L260)
+- [README.md:262-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L264-L327)
+- [README.md:660-686](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L669-L695)
 - [oracle README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)
 - [oracle README.md:781-976](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L781-L976)
 
@@ -157,7 +157,7 @@ end
 ```
 
 **Diagram sources**
-- [README.md:376-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L376-L415)
+- [README.md:376-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
 - [oracle README.md:217-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L217-L290)
 - [oracle README.md:583-630](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L583-L630)
 - [oracle README.md:632-719](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L632-L719)
@@ -390,13 +390,13 @@ Recover --> HealthCheck["Validate /health and /metrics"]
 **Diagram sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [README.md:419-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L419-L428)
+- [README.md:419-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L428-L437)
 - [oracle README.md:781-976](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L781-L976)
 
 **Section sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [README.md:419-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L419-L428)
+- [README.md:419-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L428-L437)
 - [oracle README.md:781-976](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L781-L976)
 
 ### Security Hardening, Backup Strategy, Disaster Recovery
@@ -424,7 +424,7 @@ Disaster recovery:
 - [oracle README.md:86-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L86-L176)
 - [oracle README.md:781-976](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L781-L976)
 - [Deploy.s.sol:213-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L213-L231)
-- [README.md:660-686](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L660-L686)
+- [README.md:660-686](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L669-L695)
 
 ### Operational Runbooks
 Common operational tasks:
@@ -537,7 +537,7 @@ Sigvara’s production model combines UUPS-upgradeable contracts with a robust O
   - The documented end-to-end testnet slash is done (executed 3 October 2026). The tier-1 audit is not.
 
 **Section sources**
-- [README.md:660-686](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L660-L686)
-- [README.md:743-756](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L743-L756)
+- [README.md:660-686](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L669-L695)
+- [README.md:743-756](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L752-L765)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L143)

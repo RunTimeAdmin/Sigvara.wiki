@@ -83,7 +83,7 @@ DT --> D
 - [script/SplitAuthority.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol)
 - [src/SigvaraIdentity.sol:1-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L1-L211)
 - [src/SigvaraReputation.sol:1-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L221)
-- [src/SigvaraStaking.sol:1-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L1-L212)
+- [src/SigvaraStaking.sol:1-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L1-L233)
 - [docs/deploy-testnet.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 
 **Section sources**
@@ -165,7 +165,7 @@ COM --> |SLASHER_ROLE| P_OB
 - [script/SplitAuthority.s.sol:20-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L20-L24)
 - [src/SigvaraIdentity.sol:37-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L37-L42)
 - [src/SigvaraReputation.sol:81-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L81-L92)
-- [src/SigvaraStaking.sol:58-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L58-L64)
+- [src/SigvaraStaking.sol:58-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L59-L65)
 
 ## Detailed Component Analysis
 

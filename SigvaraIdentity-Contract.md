@@ -45,11 +45,11 @@ Registry --> StakingCore["SigvaraStaking<br/>(STAKING_CORE_ROLE)"]
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 - [SigvaraIdentity.sol:37-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L37-L41)
 - [SigvaraIdentity.sol:177-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L195)
-- [SigvaraStaking.sol:286-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L286-L303)
+- [SigvaraStaking.sol:286-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L307-L324)
 
 **Section sources**
 - [SigvaraIdentity.sol:1-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L1-L32)
-- [SigvaraStaking.sol:286-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L286-L303)
+- [SigvaraStaking.sol:286-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L307-L324)
 
 ## Core Components
 This section documents the data model, roles, events, and primary write functions that define the agent registry.
@@ -179,7 +179,7 @@ Slashed --> [*] : "terminal"
 ```
 
 **Diagram sources**
-- [README.md:209-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L209-L236)
+- [README.md:209-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L211-L238)
 - [SigvaraIdentity.sol:56-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L56-L64)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 
@@ -192,7 +192,7 @@ Key invariants:
 - Suspended agents may rotate their Ed25519 key for compromise recovery.
 
 **Section sources**
-- [README.md:209-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L209-L236)
+- [README.md:209-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L211-L238)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 - [SigvaraIdentity.t.sol:865-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L865-L891)
 
