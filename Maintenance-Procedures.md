@@ -61,10 +61,10 @@ FEES --> ID
 
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
-- [README.md:112-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L116-L144)
+- [README.md:116-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L116-L144)
 
 **Section sources**
-- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L162)
+- [README.md:110-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L162)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ## Core Components
@@ -84,7 +84,7 @@ Key maintenance responsibilities:
 - [SigvaraReputation.sol:76-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L220)
 - [SigvaraStaking.sol:46-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L143)
 - [SigvaraEpochFees.sol:49-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L49-L115)
-- [oracle README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
+- [oracle README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 
 ## Architecture Overview
 The protocol uses UUPS proxies behind stable addresses. Upgrades are gated by `UPGRADER_ROLE`, held by a 48 hour governance timelock on mainnet. The Oracle proposes scores; the committee can reject during a challenge window; anyone can finalize after the window, though on `main` a proposal whose proposer has lost its authority cannot be finalized. Slashing zeroes reputation and marks identities terminal.
@@ -103,10 +103,10 @@ Script-->>Gov : Verify implementation slot changed
 
 **Diagram sources**
 - [Upgrade.s.sol:71-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L71-L108)
-- [README.md:66-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L76)
+- [README.md:67-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L76)
 
 **Section sources**
-- [README.md:66-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L76)
+- [README.md:67-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L76)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
 ## Detailed Component Analysis
@@ -246,7 +246,7 @@ Maintenance gates:
 - Upgrade tests must confirm storage layout and state preservation.
 
 **Section sources**
-- [README.md:549-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L675)
+- [README.md:553-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L675)
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Governance Approval Workflows
@@ -261,7 +261,7 @@ Operational guidance:
 - After execution, record changes and notify stakeholders.
 
 **Section sources**
-- [README.md:669-696](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L704)
+- [README.md:677-704](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L704)
 - [SigvaraIdentity.sol:177-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L195)
 - [SigvaraReputation.sol:279-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L279-L314)
 - [SigvaraStaking.sol:236-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L236-L276)
@@ -287,11 +287,11 @@ Health and monitoring:
 - Watch evidence cache hit rates and RPC refusal counts.
 
 **Section sources**
-- [oracle README.md:32-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L47)
-- [oracle README.md:86-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L178)
-- [oracle README.md:177-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L179-L218)
-- [oracle README.md:781-898](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L900)
-- [oracle README.md:976-994](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L978-L996)
+- [oracle README.md:33-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L47)
+- [oracle README.md:87-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L178)
+- [oracle README.md:179-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L179-L218)
+- [oracle README.md:783-900](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L900)
+- [oracle README.md:978-996](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L978-L996)
 
 ### Security Maintenance
 - Key rotation:
@@ -310,10 +310,10 @@ Operational safeguards:
 - Avoid exposing sensitive management endpoints publicly.
 
 **Section sources**
-- [README.md:428-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L432-L441)
-- [oracle README.md:47-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
-- [oracle README.md:349-422](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L351-L424)
-- [oracle README.md:500-522](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L502-L524)
+- [README.md:432-441](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L432-L441)
+- [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
+- [oracle README.md:351-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L351-L424)
+- [oracle README.md:502-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L502-L524)
 
 ### Emergency Maintenance Procedures
 Critical incident response:
@@ -380,7 +380,7 @@ Operational practices:
 **Section sources**
 - [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
 - [SigvaraStaking.sol:87-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L87-L99)
-- [README.md:703-732](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L711-L740)
+- [README.md:711-740](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L711-L740)
 
 ### Maintenance Schedules, Automation Tools, Operational Runbooks
 - Daily:
@@ -408,9 +408,9 @@ Runbooks:
 - Payment scan tuning and canary interpretation.
 
 **Section sources**
-- [oracle README.md:976-994](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L978-L996)
-- [oracle README.md:632-717](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L634-L719)
-- [oracle README.md:720-779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L722-L781)
+- [oracle README.md:978-996](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L978-L996)
+- [oracle README.md:634-719](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L634-L719)
+- [oracle README.md:722-781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L722-L781)
 
 ## Dependency Analysis
 Contract dependencies and interactions:
@@ -460,9 +460,9 @@ Common issues and resolutions:
   - Validate storage layout and run slot-pinning tests.
 
 **Section sources**
-- [oracle README.md:86-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L178)
-- [oracle README.md:177-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L179-L218)
-- [oracle README.md:632-717](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L634-L719)
+- [oracle README.md:87-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L178)
+- [oracle README.md:179-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L179-L218)
+- [oracle README.md:634-719](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L634-L719)
 - [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
 
 ## Conclusion
@@ -475,5 +475,5 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 - The four Arc testnet proxies were upgraded in place on 26 October 2026, and `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`.
 
 **Section sources**
-- [README.md:66-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L76)
-- [5042002.json:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L66)
+- [README.md:67-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L76)
+- [5042002.json:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L66)

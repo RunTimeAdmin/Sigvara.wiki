@@ -181,7 +181,7 @@ CapCheck --> |No| ReturnReleased["Return Released"]
 - [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
 
 **Section sources**
-- [reputation-model.md:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L256)
+- [reputation-model.md:226-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L256)
 - [SigvaraReputation.sol:560-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L560-L577)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 - [scoring.js:57-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L57-L98)

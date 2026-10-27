@@ -36,7 +36,7 @@ The repository also documents the broader protocol: ERC-8004-based agent identit
 This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the refusal of a challenge dated in the future, the checks on a gate's `threshold` and `ttlSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
 
 **Section sources**
-- [README.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L22)
+- [README.md:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L22)
 - [SDK README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
 
 ## Project Structure
@@ -104,7 +104,7 @@ SDK --> Staking
 
 **Diagram sources**
 - [verifier.ts:22-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L61)
-- [README.md:106-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L161)
+- [README.md:110-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L161)
 
 ## Detailed Component Analysis
 
@@ -186,7 +186,7 @@ Stake --> Active["Agent becomes Active"]
 **Diagram sources**
 - [agent.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L68)
 - [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
-- [README.md:331-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L335-L355)
+- [README.md:335-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L335-L355)
 
 **Section sources**
 - [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
@@ -224,7 +224,7 @@ R-->>V : Boolean
 **Diagram sources**
 - [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
 - [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
-- [README.md:360-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L364-L387)
+- [README.md:364-387](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L364-L387)
 
 **Section sources**
 - [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
@@ -327,7 +327,7 @@ Note: The package metadata does not declare a CDN entry point; treat it as a nor
 
 **Section sources**
 - [gate.ts:55-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L55-L72)
-- [SDK README.md:103-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L104-L172)
+- [SDK README.md:104-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L104-L172)
 
 ### Gas Optimization Settings
 The SDK does not expose gas-specific configuration options. Gas behavior is controlled by:

@@ -45,7 +45,7 @@ The repository includes a published security policy, site-specific security guid
 This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026. They keep the role administrators written by the September initialisation, so the timelocked grants of the fund-moving roles do not apply there, and every privileged role on testnet is a single EOA.
 
 **Section sources**
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:89-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L96-L114)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:96-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L96-L114)
 - [SECURITY.md:3-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md#L3-L15)
 - [site/SECURITY.md:3-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/SECURITY.md#L3-L15)
 
@@ -94,8 +94,8 @@ Fixes --> OracleBond
 - [test/SecurityFixes.t.sol:21-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L21-L28)
 
 **Section sources**
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:109-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L116-L145)
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:708-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L715-L759)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:116-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L116-L145)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:715-759](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L715-L759)
 
 ## Core Components
 Sigvara’s security model relies on clear separation between identity, reputation, staking, and optional operator bonding. Each component has specific roles, state transitions, and attack surfaces.
@@ -165,8 +165,8 @@ Staking->>Reputation : zeroReputation(didHash)
 - [src/SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
 
 **Section sources**
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:109-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L116-L145)
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:213-240](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L220-L247)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:116-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L116-L145)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:220-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L220-L247)
 
 ## Detailed Component Analysis
 
@@ -416,7 +416,7 @@ Common security issues and their mitigations:
 
 **Section sources**
 - [test/StakingInvariant.t.sol:271-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L363)
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:144-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L151-L156)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:151-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L151-L156)
 - [oracle/adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
 
 ## Conclusion
@@ -446,7 +446,7 @@ Based on the security review, the following items must be addressed before mainn
 The table follows the 17 September review. Since then ADR 0005 has recorded the split of upgrade and admin authority, the guardian pause and the launch floors and ceilings, ADR 0004 has recorded the operator signer registry, and a public challenge watcher has run since 20 September, which makes monitoring partial: the watcher alerts when the checker disagrees with the primary, while the primary's own epoch failures show only on `/health` and `/metrics`, which an operator has to scrape and alert on. The governance timelock and the committee multisig are still not deployed on a live network (the handover is rehearsed on a fork of the testnet), and no external audit has been completed.
 
 **Section sources**
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:612-665](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L619-L672)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:619-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L619-L672)
 
 ### Cryptographic and Key Management Best Practices
 - Use HSM-backed key management for oracle private keys.
@@ -457,6 +457,6 @@ The table follows the 17 September review. Since then ADR 0005 has recorded the 
 - Secure API authentication with per-client keys and request signing.
 
 **Section sources**
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:340-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L347-L363)
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:382-402](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L389-L409)
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:405-420](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L412-L427)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:347-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L347-L363)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:389-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L389-L409)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:412-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L412-L427)

@@ -43,8 +43,8 @@ The integration pattern is consistent across frameworks:
 The SDK described here is the one on main. npm has 1.0.0-alpha.9 as its latest release, and `SigvaraAgent.signChallengeFor`, the read timeout, the parallel status and score read, and the other items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it. They are marked "unreleased" below.
 
 **Section sources**
-- [ai-frameworks.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L21)
-- [ai-frameworks.md:276-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L277-L286)
+- [ai-frameworks.md:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L21)
+- [ai-frameworks.md:277-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L277-L286)
 
 ## Project Structure
 At a high level, the repository provides:
@@ -245,7 +245,7 @@ Implementation guidance:
 - Before running sensitive operations, check `meetsThreshold` with a policy-defined minimum score, together with `isActive` and `hasMinimumStake` (`meetsThreshold` ignores status and bond)
 
 **Section sources**
-- [ai-frameworks.md:23-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L24-L93)
+- [ai-frameworks.md:24-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L24-L93)
 
 ### AutoGen Integration Pattern
 - Extend the assistant to attach Sigvara identity and audit every reply
@@ -253,14 +253,14 @@ Implementation guidance:
 - Keep auditing fire-and-forget to avoid blocking LLM generation
 
 **Section sources**
-- [ai-frameworks.md:96-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L97-L142)
+- [ai-frameworks.md:97-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L97-L142)
 
 ### CrewAI Integration Pattern
 - Attach Sigvara identity to crew members and audit task results via callbacks
 - Ensure the callback posts audit events with task name and result preview
 
 **Section sources**
-- [ai-frameworks.md:144-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L145-L187)
+- [ai-frameworks.md:145-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L145-L187)
 
 ### TypeScript / Node.js Integration Pattern
 - Use middleware to wrap async functions and emit audit events without blocking
@@ -277,10 +277,10 @@ Audit --> Return(["Return result"])
 ```
 
 **Diagram sources**
-- [ai-frameworks.md:190-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L236)
+- [ai-frameworks.md:191-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L236)
 
 **Section sources**
-- [ai-frameworks.md:190-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L269)
+- [ai-frameworks.md:191-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L269)
 
 ### Reputation-Gated Toolchain (MCP Example)
 The MCP example demonstrates a two-step handshake:
@@ -468,8 +468,8 @@ These patterns apply uniformly across LangChain, AutoGen, CrewAI, and custom Typ
 - TypeScript/Node.js: initialize `SigvaraAgent` with private key, agent address, and chain ID; configure `SigvaraVerifier` and `SigvaraGate` with RPC URL, contract addresses, threshold, and audience
 
 **Section sources**
-- [ai-frameworks.md:23-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L24-L187)
-- [ai-frameworks.md:190-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L269)
+- [ai-frameworks.md:24-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L24-L187)
+- [ai-frameworks.md:191-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L269)
 
 ### Environment Variables and Deployment Notes
 - Required oracle variables: RPC URL, oracle private key (or `ORACLE_PRIVATE_KEY_FILE`), identity address, reputation address. A write token (`ORACLE_ADMIN_TOKEN` or an `ORACLE_TOKEN_<NAME>`) is required for any bind other than loopback, and the fee registry and external registry settings are optional

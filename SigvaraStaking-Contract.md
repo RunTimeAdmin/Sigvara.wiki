@@ -42,7 +42,7 @@ This page describes the contract on `main`. The Arc testnet proxy has run it sin
 **Section sources**
 - [SigvaraStaking.sol:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L32-L45)
 - [whitepaper.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L108-L121)
-- [README.md:211-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L215-L242)
+- [README.md:215-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L215-L242)
 
 ## Project Structure
 The staking logic lives in one main Solidity contract and integrates with identity and reputation contracts through explicit roles and interfaces. Tests cover unit behavior, storage layout safety, and fuzzed invariants. The SDK exposes a helper for client-side stake deposits.
@@ -550,4 +550,4 @@ Slashed --> [*] : terminal
 ```
 
 **Section sources**
-- [README.md:211-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L215-L242)
+- [README.md:215-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L215-L242)

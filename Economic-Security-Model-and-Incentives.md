@@ -351,7 +351,7 @@ The admin tunes these values within fixed bounds: the slash challenge period bet
 - [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
 - [SigvaraStaking.sol:793-827](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L793-L827)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
-- [whitepaper.md:123-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L123-L137)
+- [whitepaper.md:123-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L123-L137)
 
 ### Attack Vectors and Built-in Countermeasures
 | Attack Vector | Countermeasure |

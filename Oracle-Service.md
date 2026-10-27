@@ -37,7 +37,7 @@ The oracle is designed so that anyone can audit its outputs: it publishes Merkle
 This page describes the oracle as it is on `main`. The testnet oracles each run one pinned commit (`SIGVARA_COMMIT` in the environment file) and report it in `/health`. As of 27 October 2026 both run `fdce1a7`, so a change merged to main reaches them only when someone changes the pin and recreates the container.
 
 **Section sources**
-- [README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
+- [README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 - [architecture.md:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L10)
 
 ## Project Structure
@@ -161,7 +161,7 @@ API --> Metrics
 - `GET /metrics`: Prometheus exposition for monitoring and alerting.
 
 **Section sources**
-- [README.md:86-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L178)
+- [README.md:87-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L178)
 - [metrics.js:125-347](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L125-L347)
 
 #### Attestation Submission
@@ -172,7 +172,7 @@ Request/response patterns:
 - Negative or unverified: requires auth; returns appropriate rejection code when credentials or payment checks fail.
 
 **Section sources**
-- [README.md:217-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L219-L292)
+- [README.md:219-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L219-L292)
 - [http-helpers.js:115-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L115-L135)
 - [store.js:542-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L542-L641)
 
@@ -180,14 +180,14 @@ Request/response patterns:
 - `GET /score/:didHash`: Computes and returns the current score without writing to chain. Uses chain clock for deterministic time-dependent factors and reads agent info, counterparty standing, flags, external score, and payment-derived factors, the same inputs the epoch uses. When the node cannot answer, after retries, the route answers `502` with `code: "rpc_error"`; any other failure is a generic `500`, because the route is public and does not echo error text.
 
 **Section sources**
-- [README.md:349-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L351-L387)
+- [README.md:351-387](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L351-L387)
 - [index.js:826-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L826-L847)
 
 #### Evidence Access
 - `GET /evidence/:didHash`: Serves the Merkle root, count, and evidence entries with leaf hashes and Merkle proofs. Unauthenticated and rate-limited. Includes committed fields so verifiers know exactly what is covered.
 
 **Section sources**
-- [README.md:382-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L384-L464)
+- [README.md:384-464](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L384-L464)
 
 #### Operator Controls
 - `POST /flag`: Raises community flags; each flag costs points in the community factor.
@@ -198,26 +198,26 @@ Request/response patterns:
 All require bearer tokens unless explicitly exempted. A credential restricted with `ORACLE_SCOPES_<NAME>` gets `403` on a write outside its scopes.
 
 **Section sources**
-- [README.md:292-347](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L294-L349)
+- [README.md:294-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L294-L349)
 - [http-helpers.js:76-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L76-L113)
 
 #### Badge Endpoint
 - `GET /badge/:address.svg`: Embeddable SVG badge showing finalized on-chain score bands. Caches responses and sets CORS headers for embedding.
 
 **Section sources**
-- [README.md:463-522](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L465-L524)
+- [README.md:465-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L465-L524)
 
 #### Job Registry Observation
 - `GET /jobs/:address`: Reads ERC-8183 job registry data observationally. Disabled unless configured; returns 501 when disabled.
 
 **Section sources**
-- [README.md:523-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L525-L584)
+- [README.md:525-584](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L525-L584)
 
 #### Divergence Reporting
 - `GET /divergence` and `GET /divergence/:didHash`: Checker-mode only. Reports disagreements between this operator’s recomputation and the pending on-chain proposal, including per-factor deltas and evidence roots. The collection holds the 100 most recent, newest first, with `total` and `truncated`, and reports `seesProposals` so an empty list cannot be mistaken for "checked, found nothing". A primary answers 404.
 
 **Section sources**
-- [README.md:587-630](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L589-L632)
+- [README.md:589-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L589-L632)
 - [store.js:704-758](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L704-L758)
 
 ### Authentication Methods
@@ -248,7 +248,7 @@ All require bearer tokens unless explicitly exempted. A credential restricted wi
 | `/divergence` | GET | None | Optional `:didHash` path parameter | Divergence records | 200, 400, 404, 429 |
 
 **Section sources**
-- [README.md:86-630](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L632)
+- [README.md:87-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L632)
 
 ### Error Handling Patterns
 - HTTP helpers enforce maximum body size and return structured errors for invalid JSON.
@@ -370,7 +370,7 @@ Scorer --> Inputs : "reads"
 **Section sources**
 - [index.js:190-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L190-L195)
 - [index.js:477-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L477-L595)
-- [README.md:781-975](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L977)
+- [README.md:783-977](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L977)
 
 ### Metrics Collection
 Prometheus-style metrics cover epoch lifecycle, proposal/finalization outcomes, attestations, flags, links, badges, jobs, payment scans, throttling, evidence cache, and checker comparisons. Others cover `sigvara_oracle_tx_refused_total{reason}` (a transaction refused for its fee, or sent and never seen mined), `sigvara_oracle_fee_charges_total{result}`, `sigvara_oracle_proposals_stranded_total`, and `sigvara_oracle_http_refused_total{reason}`. All are exposed at `/metrics` and should be scraped by Prometheus or compatible tools.
@@ -378,7 +378,7 @@ Prometheus-style metrics cover epoch lifecycle, proposal/finalization outcomes, 
 **Section sources**
 - [metrics.js:8-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L91)
 - [metrics.js:125-347](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L125-L347)
-- [README.md:177-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L179-L217)
+- [README.md:179-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L179-L217)
 
 ## Dependency Analysis
 The oracle’s runtime dependencies are minimal:
@@ -429,8 +429,8 @@ Common issues and diagnostics:
 
 **Section sources**
 - [index.js:132-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L132-L167)
-- [README.md:118-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L119-L152)
-- [README.md:840-975](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L842-L977)
+- [README.md:119-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L119-L152)
+- [README.md:842-977](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L842-L977)
 - [metrics.js:189-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L189-L212)
 
 ## Conclusion
@@ -456,7 +456,7 @@ Service --> Network["sigvara-mesh"]
 **Section sources**
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 - [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
-- [README.md:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
+- [README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 
 ### Environment Variables Summary
 - Required: RPC URL, oracle private key (or `ORACLE_PRIVATE_KEY_FILE`, naming a file that holds it), identity address, reputation address.
@@ -464,7 +464,7 @@ Service --> Network["sigvara-mesh"]
 - Optional: Epoch interval, host/port, scan ranges, fee registry, external ERC-8004 settings, payment verification and scanning parameters, job registry settings, transaction wait and fee caps (`TX_WAIT_SECONDS`, `MAX_FEE_GWEI`, `MAX_TX_COST`), and the clock-skew limit (`MAX_CLOCK_SKEW_SECONDS`).
 
 **Section sources**
-- [README.md:781-975](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L977)
+- [README.md:783-977](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L977)
 
 ### Decentralization Strategy and Operator Coordination
 - Primary operator proposes and finalizes scores.
@@ -473,5 +473,5 @@ Service --> Network["sigvara-mesh"]
 - Separation of hosts and RPC providers reduces shared failure modes.
 
 **Section sources**
-- [README.md:632-719](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L634-L721)
+- [README.md:634-721](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L634-L721)
 - [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)

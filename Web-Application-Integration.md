@@ -31,7 +31,7 @@ This document explains how to integrate Sigvara into web applications using the 
 The Sigvara protocol provides computed reputation and staked accountability on top of ERC-8004 identity. The TypeScript SDK exposes agent identity, challenge-response authentication, on-chain reads, stake helpers, and a gate that turns reputation checks into actionable decisions.
 
 **Section sources**
-- [README.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L22)
+- [README.md:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L22)
 - [packages/sdk/README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
 
 ## Project Structure
@@ -164,8 +164,8 @@ Implementation notes:
 - Debounce frequent UI updates to avoid layout thrashing.
 
 **Section sources**
-- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L428)
-- [docs/reputation-model.md:358-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L362-L383)
+- [README.md:389-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L428)
+- [docs/reputation-model.md:362-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L362-L383)
 - [packages/sdk/src/verifier.ts:85-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L119)
 
 ### User Experience Design Patterns
@@ -363,5 +363,5 @@ Integrating Sigvara into web applications involves setting up the SDK, initializ
 
 **Section sources**
 - [docs/reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [docs/reputation-model.md:224-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L267)
-- [docs/reputation-model.md:314-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L316-L327)
+- [docs/reputation-model.md:226-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L267)
+- [docs/reputation-model.md:316-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L316-L327)

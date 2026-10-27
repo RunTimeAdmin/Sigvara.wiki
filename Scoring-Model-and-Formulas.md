@@ -318,7 +318,7 @@ Rationale:
 - The formula floors fractional age-weighted flags so penalties persist until the flag genuinely decays.
 
 **Section sources**
-- [reputation-model.md:151-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L164)
+- [reputation-model.md:151-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L164)
 - [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 - [scoring.test.js:85-102](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L85-L102)
 
@@ -354,7 +354,7 @@ Floor --> End(["Return propagationScore"])
 - [payments.js:432-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
 **Section sources**
-- [reputation-model.md:164-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L166-L225)
+- [reputation-model.md:166-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L166-L225)
 - [payments.js:408-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
 - [payments.js:432-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
@@ -434,7 +434,7 @@ Maturity:
 - Spendable score starts below the earned score and climbs at the configured maturity rate per day.
 
 **Section sources**
-- [reputation-model.md:283-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L285-L312)
+- [reputation-model.md:285-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L285-L312)
 - [scoring.test.js:104-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L104-L116)
 
 #### Example 2: Active Agent With Diverse Payers
@@ -457,7 +457,7 @@ Expected behavior:
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
 - [reputation-model.md:50-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L80)
 - [reputation-model.md:82-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L82-L131)
-- [reputation-model.md:164-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L166-L225)
+- [reputation-model.md:166-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L166-L225)
 - [scoring.test.js:118-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L118-L151)
 
 #### Example 3: Stale Agent That Stopped Working
@@ -503,12 +503,12 @@ Slashed --> [*]
 ```
 
 **Diagram sources**
-- [reputation-model.md:266-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L283)
+- [reputation-model.md:268-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L283)
 - [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
 **Section sources**
-- [reputation-model.md:224-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L267)
-- [reputation-model.md:283-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L285-L312)
+- [reputation-model.md:226-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L267)
+- [reputation-model.md:285-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L285-L312)
 - [SigvaraReputation.sol:560-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L560-L577)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 
@@ -579,7 +579,7 @@ Common issues and diagnostics:
   - Remember rises are gradual; falls are immediate.
 
 **Section sources**
-- [reputation-model.md:283-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L285-L312)
+- [reputation-model.md:285-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L285-L312)
 - [payments.js:46-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L104)
 - [external.js:171-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L171-L180)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)

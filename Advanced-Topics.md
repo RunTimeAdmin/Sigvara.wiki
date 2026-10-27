@@ -65,7 +65,7 @@ REP --> CON
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
 
 **Section sources**
-- [README.md:106-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L168)
+- [README.md:110-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L168)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ## Core Components
@@ -231,7 +231,7 @@ ORASRC --> SRC
 ORADST --> DST
 ```
 **Section sources**
-- [README.md:752-765](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L760-L773)
+- [README.md:760-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L760-L773)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ### Governance and Upgrade Mechanisms
@@ -260,7 +260,7 @@ Script-->>Gov : Record live implementation
 - [SigvaraStaking.sol:874-875](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L874-L875)
 
 **Section sources**
-- [README.md:669-696](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L704)
+- [README.md:677-704](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L704)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [Upgrade.s.sol:123-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L143)
@@ -335,7 +335,7 @@ Key mitigations:
 - The strength of the contract tests is measured with the mutation harnesses in `scripts/mutation`.
 
 **Section sources**
-- [README.md:572-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L675)
+- [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L675)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 - [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 - [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
@@ -402,7 +402,7 @@ Recommendations:
 
 **Section sources**
 - [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
-- [reputation-model.md:358-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L362-L422)
+- [reputation-model.md:362-422](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L362-L422)
 - [scoring.js:116-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L116-L129)
 
 ## Troubleshooting Guide
@@ -418,7 +418,7 @@ Operational steps:
 - Monitor slash disputes and ensure the admin rules within the 14-day dispute window (`DISPUTE_RESOLUTION_PERIOD`); after that anyone can call `expireDispute`.
 
 **Section sources**
-- [README.md:67-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L68-L76)
+- [README.md:68-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L68-L76)
 - [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
