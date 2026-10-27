@@ -201,7 +201,7 @@ WATCHER --> CHECKER
 - [oracle README.md:720-779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L720-L779)
 
 ### Bonded Operator System
-When enabled, only admitted and bonded operators, or the signer such an operator has named (main only), may propose scores. The operator bond registry tracks deposits, admission, unbonding, slashing, and active status. If an operator’s bond drops below the required amount, it is demoted out of the active set until it tops up and is re-admitted.
+When enabled, only admitted and bonded operators, or the signer such an operator has named, may propose scores. The operator bond registry tracks deposits, admission, unbonding, slashing, and active status. If an operator’s bond drops below the required amount, it is demoted out of the active set until it tops up and is re-admitted.
 
 ```mermaid
 classDiagram

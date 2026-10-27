@@ -236,8 +236,8 @@ Forge-->>Dev : Log old/new impl, success/failure
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Testing Requirements
-- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (654 as of 22 October 2026, 11 of them invariants; 647 run without a fork URL and 7 skip).
-- Oracle: Node.js test suite (751 tests).
+- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (693 as of 27 October 2026, 19 of them invariants; 686 run without a fork URL and 7 skip).
+- Oracle: Node.js test suite (760 tests).
 - SDK: Vitest suite (168 tests, 8 of which skip without a live deployment).
 
 Maintenance gates:
@@ -296,7 +296,7 @@ Health and monitoring:
 ### Security Maintenance
 - Key rotation:
   - If an Ed25519 private key is compromised, suspend the agent immediately, rotate the public key, then reinstate.
-  - On `main`, an operator whose bond sits behind another key can replace the oracle's signing key with `setSigner` or remove it with `clearSigner()`, effective in the same block. What the old key proposed can no longer be finalized and a successor replaces it. Grant `ORACLE_ROLE` to the new key and keep it in a file secret (`ORACLE_PRIVATE_KEY_FILE`). The Arc testnet contracts predate the signer registry.
+  - On `main`, an operator whose bond sits behind another key can replace the oracle's signing key with `setSigner` or remove it with `clearSigner()`, effective in the same block. What the old key proposed can no longer be finalized and a successor replaces it. Grant `ORACLE_ROLE` to the new key and keep it in a file secret (`ORACLE_PRIVATE_KEY_FILE`). The Arc testnet contracts have had the signer registry since 26 October 2026, and neither operator uses it yet.
 - Certificate renewal:
   - Renew TLS certificates for reverse proxies serving Oracle endpoints.
   - Validate CORS headers and CSP policies for badge endpoints.
@@ -472,7 +472,7 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 ### Deployed Contract Addresses and Implementation Records
 - Proxy addresses are stable; implementations are recorded in the deployment artifact.
 - Use the recording script to synchronize artifact with chain state.
-- The Arc testnet proxies still run the implementations of 21 September 2026, and `--check` confirmed the artifact matches them on 23 October 2026. The changes merged since are on `main` and are not deployed there.
+- The four Arc testnet proxies were upgraded in place on 26 October 2026, and `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`.
 
 **Section sources**
 - [README.md:66-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L75)

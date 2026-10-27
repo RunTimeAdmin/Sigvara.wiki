@@ -39,7 +39,7 @@ The key concepts are:
 - Scoring caps that ensure the total never exceeds 100 points.
 - Maturity mechanics that delay spendable score growth while allowing immediate drops.
 
-This page describes the contract on `main`. The Arc testnet proxy still runs the September 2026 implementation. In it `PendingScore` has no proposer or `finalizableAt`, finalizing reads the live `challengeWindow`, the window has no bounds and the maturity rate is only checked against zero, and after an operator handover a score at or below its anchor is returned whole.
+This page describes the contract on `main`. The Arc testnet proxy has run it since 26 October 2026. The September implementation it replaced had no proposer or `finalizableAt` in `PendingScore`, read the live `challengeWindow` at finalization, put no bounds on the window, checked the maturity rate only against zero, and returned a score at or below its anchor whole after an operator handover. A proposal made before the upgrade reads zero in the two new fields and is judged against the live window.
 - Gas optimization strategies embedded in the data layout and read/write paths.
 
 ## Project Structure
@@ -477,7 +477,7 @@ Common issues and their resolutions:
 
 ### Proposal Lifecycle Errors
 - **Symptom**: `NoScorePending`, `ChallengeWindowActive`, `ChallengeWindowExpired`, `ProposerNotAuthorized`, `ScoreAlreadyPending`, or `InflowsPausedUntil`.
-- **Cause**: Incorrect timing or state assumptions in proposal/finalization flow. `ProposerNotAuthorized` means the proposer lost `ORACLE_ROLE`, or its operator was removed or unbonded or its signer cleared. `ScoreAlreadyPending` comes from `proposeIfEmpty` when a proposal from an authorized proposer is pending. `InflowsPausedUntil` means a guardian pause is running on proposals (main only).
+- **Cause**: Incorrect timing or state assumptions in proposal/finalization flow. `ProposerNotAuthorized` means the proposer lost `ORACLE_ROLE`, or its operator was removed or unbonded or its signer cleared. `ScoreAlreadyPending` comes from `proposeIfEmpty` when a proposal from an authorized proposer is pending. `InflowsPausedUntil` means a guardian pause is running on proposals.
 - **Resolution**: Check challenge window timing (`finalizableAt`) and proposal existence before calling functions. A proposal from an authorized proposer replaces a stranded one, and a pause ends by itself within three days.
 
 ### Evidence Verification Failures

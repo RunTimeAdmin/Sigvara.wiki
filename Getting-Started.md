@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies still run the 21 September 2026 implementations. This page describes the code on main, and where it mentions something that is on main only, such as the admin ruling on disputes, it says so. The SDK on npm is 1.0.0-alpha.9, and the changes under Unreleased in its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it.
+The testnet proxies have run the code on main since 26 October 2026, with the older role administrators described on the Governance and Upgrades page. This page describes that code. The SDK on npm is 1.0.0-alpha.9, and the changes under Unreleased in its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it.
 
 **Section sources**
 - [README.md:3-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L19)
@@ -188,7 +188,7 @@ forge build
 forge test
 ```
 
-`forge test` runs offline except for two fork suites: `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 654 tests, and 647 of them run without a fork URL.
+`forge test` runs offline except for two fork suites: `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 693 tests, and 686 of them run without a fork URL.
 
 Foundry configuration lives in `foundry.toml`. It sets the source directory, output directory, library remappings, optimizer settings, Solidity version, EVM version (`cancun`), fuzz runs, CI fuzz profile, and RPC endpoints for Arc testnet and Arc mainnet.
 
@@ -354,7 +354,7 @@ Note over ST : Not executed within 14 days of the deadline, anyone may expireSla
 end
 ```
 
-This is the flow on main. The 21 September implementations that the testnet still runs differ: the committee rules on a dispute, and there is no admin veto, no `expireSlash` and no re-file cooldown. On main the admin can also `vetoSlash` a pending or disputed proposal, and after any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
+This is the flow on main, which the testnet has run since 26 October 2026. The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
 
 **Diagram sources**
 - [README.md:270-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)

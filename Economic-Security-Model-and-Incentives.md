@@ -31,7 +31,7 @@ This document explains the economic security model that makes Sigvara agent oper
 
 The design ensures that an agent cannot become Active without collateral, that slashing remains possible even during withdrawal, that victims and reporters are rewarded, and that reputation is only meaningful when backed by at-risk capital.
 
-This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, where the committee rules on disputes and there is no veto, no lapse of an unexecuted proposal, no re-file cooldown, no signer registry, no period ceilings, no inflow pause, no timelocked grants and no check that the slasher is not the slash beneficiary, no reporter check when a slash is executed, no fixed claim time for a queued withdrawal and no rule against filing rejected evidence again.
+This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
 
 ## Project Structure
 The economic security logic lives primarily in four contracts and one invariant test suite:

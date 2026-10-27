@@ -40,7 +40,7 @@ standing, so both read zero until linked agents exist.
 ## What is actually proven
 
 The protocol has taken a bond on a live deployment. On 3 October 2026 a scheduled drill
-slashed an agent's 1,000 SVR stake and zeroed a score of 15: 500 burned, 250 to the victim,
+slashed an agent's stake of 1,000 testnet faucet tokens and zeroed a score of 15: 500 burned, 250 to the victim,
 250 to the reporter, summing to the stake to the wei, executed permissionlessly after the
 challenge window closed. The [drill log](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md)
 records what it proves and what it does not, including that every one of those 15 points was
@@ -70,9 +70,11 @@ links were repointed at the repository so you can check any claim against the co
 from, and generator placeholders were removed. Generated at commit
 [`f852051`](https://github.com/RunTimeAdmin/Sigvara/commit/f852051).
 
-The pages describe the code on main, which is ahead of the contracts on the testnet. Those
-proxies still run the 21 September 2026 implementations, so changes merged since, such as
-timelocked role grants, the guardian pause and admin-ruled disputes, are not live there yet.
+The pages describe the code on main. The Arc testnet proxies were upgraded in place to the
+contracts on main on 26 October 2026, so the guardian pause, admin-ruled disputes and the
+rest are live there. An upgrade does not rewrite role administrators, so the testnet keeps
+the older arrangement: its admin still grants the slasher, committee and staking-core roles,
+and the timelocked grants apply to a fresh deployment only.
 
 Treat the code and the repository docs as authoritative where they disagree with a page
 here. In particular, `docs/` carries the material that is maintained by hand rather than

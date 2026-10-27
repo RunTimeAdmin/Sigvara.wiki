@@ -266,7 +266,7 @@ The reputation contract integrates Merkle proofs into the scoring lifecycle.
 #### Verification Interface
 Consumers call `verifyEvidence(didHash, leaf, proof)`. Internally, this reads the stored root and delegates to OpenZeppelin’s `MerkleProof.verify`.
 
-On main, `PendingScore` also records the `proposer` and its `finalizableAt`; the Arc testnet proxies run the September implementations, which have neither.
+`PendingScore` also records the `proposer` and its `finalizableAt`. The Arc testnet proxy has recorded both since 26 October 2026; a proposal made before then reads zero in both.
 
 ```mermaid
 classDiagram

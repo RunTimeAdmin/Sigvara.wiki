@@ -25,7 +25,7 @@
 ## Introduction
 This document explains the unbonding period mechanics and withdrawal security model in the Sigvara staking system. It focuses on how the `unbondingPeriod` parameter prevents instant withdrawals, keeps queued stakes slashable during a discovery window, and interacts with slash proposals and challenge periods. It also covers the minimum and maximum unbonding constraints, edge cases such as slashing during unbonding, the sweep behavior that captures both active and unbonding stake, and the upgrade path for adding unbonding to existing deployments.
 
-This page describes the contracts on `main`. The Arc testnet proxies still run the September 2026 implementations, which have no maximum for the unbonding or challenge period, no admin ruling on disputes, no lapse of an unexecuted proposal and no re-file cooldown. They also read a queued withdrawal's claim time from the live `unbondingPeriod` at claim, instead of fixing it when the withdrawal is queued.
+This page describes the contracts on `main`. The Arc testnet proxies have run them since 26 October 2026. A withdrawal queued before that upgrade still reads its claim time from the live `unbondingPeriod` at claim; one queued after it has its claim time fixed when it is queued.
 
 ## Project Structure
 The unbonding and withdrawal logic lives primarily in the staking contract, while deployment scripts configure the default unbonding duration. Tests provide invariant coverage over deposit, withdrawal, slash, dispute, and claim flows. A related unbonding mechanism exists for oracle bonds, which provides a useful parallel for understanding cooldown-based exit safety.

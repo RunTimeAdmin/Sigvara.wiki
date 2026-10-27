@@ -259,7 +259,7 @@ SlashedAgent --> [*]
 - [test/E2E.t.sol:474-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L474-L509)
 - [test/SlashDrillFork.t.sol:225-245](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L225-L245)
 
-This is the lifecycle on `main`. The admin Safe, not the committee, rules on a dispute and cannot uphold one before the challenge deadline; the admin can also veto a pending or disputed slash, a slash nobody finishes can be lapsed by anyone 14 days after its deadline, and a dispute the admin never rules on can be expired after 14 days. After any dropped proposal the committee waits one challenge period before filing against the agent again. The Arc testnet contracts predate this: there the committee resolves disputes and there is no veto or lapse.
+This is the lifecycle on `main`. The admin Safe, not the committee, rules on a dispute and cannot uphold one before the challenge deadline; the admin can also veto a pending or disputed slash, a slash nobody finishes can be lapsed by anyone 14 days after its deadline, and a dispute the admin never rules on can be expired after 14 days. After any dropped proposal the committee waits one challenge period before filing against the agent again. The Arc testnet contracts have followed this lifecycle since 26 October 2026, with the admin a single EOA rather than a Safe.
 
 Recommended alert categories:
 | Event | Severity | Condition | Response |

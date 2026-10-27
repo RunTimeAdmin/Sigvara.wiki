@@ -192,7 +192,7 @@ When a slash is initiated:
 - The operator may dispute, moving the proposal to a disputed state without releasing the bond.
 - On main the admin rules on the dispute, upholding or dropping it. An upheld ruling waits for the challenge deadline fixed when the slash was filed, so a dispute never brings a slash forward, and dropping is open at any time.
 - If unresolved, anyone can expire the dispute after a fixed period (14 days) so the freeze does not last forever.
-- On main, the admin can also veto a pending or disputed slash, and a pending slash that nobody executed lapses: anyone can expire it 14 days after its challenge deadline. A dropped proposal of any kind (cancelled, vetoed, expired or resolved in the agent’s favour) keeps the committee from filing against the same agent again for one challenge period. The Arc testnet proxies still run the September 2026 implementation, where the committee rules on disputes and there is no veto, no lapse of an unexecuted proposal and no re-file cooldown.
+- The admin can also veto a pending or disputed slash, and a pending slash that nobody executed lapses: anyone can expire it 14 days after its challenge deadline. A dropped proposal of any kind (cancelled, vetoed, expired or resolved in the agent’s favour) keeps the committee from filing against the same agent again for one challenge period. The Arc testnet proxies have run this code since 26 October 2026.
 
 ```mermaid
 stateDiagram-v2
@@ -350,7 +350,7 @@ Recommendations:
 Common issues and resolutions:
 
 - **Committee cannot reject a score**: Verify the proposal is still within the challenge window. Once expired, the committee loses the ability to reject.
-- **Dispute freeze persists**: Check whether the dispute was ruled on (by the admin on main, by the committee on the Arc testnet proxies) or whether the dispute resolution period has elapsed. Anyone can expire an unresolved dispute after the period.
+- **Dispute freeze persists**: Check whether the dispute was ruled on (by the admin) or whether the dispute resolution period has elapsed. Anyone can expire an unresolved dispute after the period.
 - **Slash cannot be filed**: On main `initiateSlash` reverts with `SlashCooldownActive` for one challenge period after a proposal against the agent was dropped.
 - **Slash execution fails early**: Ensure the challenge window has fully elapsed before calling executeSlash.
 - **Proceeds not received**: Slash proceeds are credited, not pushed. Victims and reporters must claim their shares.

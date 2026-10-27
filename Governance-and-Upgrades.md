@@ -31,7 +31,7 @@ This document explains Sigvara’s governance and upgrade model. The system star
 
 The migration is phased and defensive: the deployer never renounces authority until the Safe and timelock are proven to work on-chain. After migration, the deployer cannot upgrade or grant admin roles; only the Safe can propose through the timelock, and anyone can execute after the delay has elapsed.
 
-This page describes the contracts and scripts on `main`. The handover is rehearsed on a fork of the Arc testnet and has not been run on a live deployment. The testnet proxies still run the September 2026 code, where the admin also grants the slasher, committee and staking-core roles and can grant itself `UPGRADER_ROLE`.
+This page describes the contracts and scripts on `main`. The handover is rehearsed on a fork of the Arc testnet and has not been run on a live deployment. The testnet proxies have run this code since 26 October 2026, but they were initialised by the September code, so there the admin also grants the slasher, committee and staking-core roles and can grant itself `UPGRADER_ROLE`.
 
 ## Project Structure
 The governance and upgrade logic lives primarily in two Forge scripts and four core contracts:

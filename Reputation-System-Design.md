@@ -360,7 +360,7 @@ Proposals open a challenge window during which:
 - A fresh proposal replaces a still-pending one and restarts the window.
 
 Finalization:
-- Permissionless execution. On main, it refuses a proposal whose proposer has since lost its authority (operator removed, signer cleared or `ORACLE_ROLE` revoked), and its successor replaces that proposal; the Arc testnet proxies predate this check.
+- Permissionless execution. It refuses a proposal whose proposer has since lost its authority (operator removed, signer cleared or `ORACLE_ROLE` revoked), and its successor replaces that proposal. The Arc testnet proxies have had this check since 26 October 2026, and it covers proposals made after that date.
 - On main, the end of the window is fixed when the score is proposed, and the window itself is held between 1 hour and 7 days.
 - Re-checks agent scorable status.
 - Stores finalized score and evidence root.

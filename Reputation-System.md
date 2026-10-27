@@ -399,7 +399,7 @@ MerkleModule --> LeafEncoding : "encodes"
 ### Challenge-Response Mechanism for Score Disputes
 The challenge mechanism has two layers:
 
-1. **On-chain proposal and rejection**: Oracles propose scores; a slashing committee can reject proposals during the challenge window. Finalization is permissionless after the window closes. On main, a proposal remembers its proposer and the end of its window is fixed when it is proposed, so finalization refuses a proposal whose proposer has since lost its authority (operator removed, signer cleared or `ORACLE_ROLE` revoked) and a later change to the window moves no proposal already pending. The Arc testnet proxies predate both.
+1. **On-chain proposal and rejection**: Oracles propose scores; a slashing committee can reject proposals during the challenge window. Finalization is permissionless after the window closes. A proposal remembers its proposer and the end of its window is fixed when it is proposed, so finalization refuses a proposal whose proposer has since lost its authority (operator removed, signer cleared or `ORACLE_ROLE` revoked) and a later change to the window moves no proposal already pending. This has been live on the Arc testnet proxies since 26 October 2026; a proposal made before then records neither.
 2. **Operator divergence**: A checker recomputes scores independently and records disagreements without overwriting live proposals. A watcher escalates divergences before the challenge window expires.
 
 Additionally, the SDK provides challenge-response authentication for consumers gating access based on reputation. Challenges bind a DID, audience, nonce, and timestamp; responses are Ed25519 signatures over the payload.

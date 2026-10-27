@@ -36,7 +36,7 @@ The contract defines a four-state lifecycle for operators: None, Bonded, Active,
 
 The broader system uses this registry as an optional gate on score proposals: when configured, only an admitted, bonded operator, or the signer it has named, that holds ORACLE_ROLE may propose reputation updates. Oracle scoring itself is off-chain; the on-chain layer stores proposed and finalized scores, evidence roots, maturity, and committee challenges.
 
-This page describes the contract on `main`. The Arc testnet proxy still runs the 21 September 2026 implementation, which does not yet have the signer registry, the timelocked slasher grant and slash-beneficiary change, the check that keeps the slasher from being the beneficiary, the unbonding period bounds or the inflow pause.
+This page describes the contract on `main`. The Arc testnet proxy has run it since 26 October 2026, so its signer registry is live, though neither operator has named a signer. Its role administrators were written by the September initialisation, so the slasher grant and the slash-beneficiary change are not timelocked there.
 
 **Section sources**
 - [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)

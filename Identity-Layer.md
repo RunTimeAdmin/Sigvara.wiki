@@ -242,7 +242,7 @@ Transitions:
 - Operator ↔ `Suspended` toggle allowed; returning to `Active` requires collateral.
 - Staking core sets `Slashed`; no further transitions.
 - Slash suspension lock prevents operator from clearing staking-applied suspension mid-slash.
-- When a slash proposal is dropped (committee cancel, admin veto or ruling, `expireDispute`, `expireSlash`; the veto and `expireSlash` are on main only, and on the Arc testnet the committee rules), the staking core returns the agent to `Active` if its bond is still at least `minimumStake`. Otherwise the agent stays `Suspended` with the lock cleared, and its operator re-bonds and reactivates it.
+- When a slash proposal is dropped (committee cancel, admin veto or ruling, `expireDispute`, `expireSlash`), the staking core returns the agent to `Active` if its bond is still at least `minimumStake`. Otherwise the agent stays `Suspended` with the lock cleared, and its operator re-bonds and reactivates it.
 
 ```mermaid
 stateDiagram-v2
@@ -404,16 +404,16 @@ Common issues and resolutions:
 - Cannot return to Active after suspension:
   - Ensure minimum stake is posted; activation checks collateral.
 - Slash suspension lock prevents reactivation:
-  - Only staking core can clear the lock, and it does so when the proposal is dropped: a committee cancel, an admin veto or ruling, `expireDispute` 14 days after a dispute, or `expireSlash` 14 days after the challenge deadline of an undisputed proposal. An executed slash leaves the agent Slashed, which is terminal. The veto, the ruling and `expireSlash` are on main only; on the Arc testnet the committee rules.
+  - Only staking core can clear the lock, and it does so when the proposal is dropped: a committee cancel, an admin veto or ruling, `expireDispute` 14 days after a dispute, or `expireSlash` 14 days after the challenge deadline of an undisputed proposal. An executed slash leaves the agent Slashed, which is terminal.
 - Operator transfer blocked:
   - Slash pending transfers are disallowed; ensure no active slash proposal.
   - Agent must be bonded at handover.
 - Reputation not scoring:
   - Agent must be registered, not slashed, and bonded.
   - Identity registry and stake view must be configured.
-  - Proposals are closed while a guardian pause is running (main only).
+  - Proposals are closed while a guardian pause is running.
 - Registration reverts with `InflowsPausedUntil`:
-  - A guardian pause is running (main only). It ends by itself within three days.
+  - A guardian pause is running. It ends by itself within three days.
 
 **Section sources**
 - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)

@@ -69,7 +69,7 @@ Key data structures:
 ## Architecture Overview
 The staking flow integrates three main parties:
 - **Operator**: Agent controller who deposits stake, queues withdrawals, and claims them after unbonding.
-- **Committee**: Authorized role that initiates slashes. It does not rule on disputes; the admin does. (On main only: the testnet proxies still let the committee rule.)
+- **Committee**: Authorized role that initiates slashes. It does not rule on disputes; the admin does.
 - **Token**: ERC-20 bond token (SVR), treated as a plain ERC-20 with explicit fee-on-transfer safety notes.
 
 ```mermaid
@@ -102,7 +102,7 @@ Purpose:
 - Reject unregistered or slashed agents; allow suspended agents so they can top up.
 - Transfer tokens and credit the actual received amount using pre/post balance checks.
 - Auto-transition from PendingBond to Active when total stake reaches the minimum.
-- Refuse deposits while a guardian pause is running (`InflowsPausedUntil`). On `main` only: the testnet proxies have no pause. The pause covers deposits and nothing else, so `initiateWithdrawal` and `claimWithdrawal` are never held up by it.
+- Refuse deposits while a guardian pause is running (`InflowsPausedUntil`). The pause covers deposits and nothing else, so `initiateWithdrawal` and `claimWithdrawal` are never held up by it.
 
 Validation and state handling:
 - Agent must be registered and not Slashed.

@@ -168,7 +168,7 @@ AgentIdentity --> AgentStatus : "uses"
   - ed25519PubKey: Raw 32-byte Ed25519 public key. Must not be zero.
   - signature: Signature over registrationDigest() produced by agentAddress. Supports EOA and ERC-1271 contracts.
 - Validation:
-  - Reverts with `InflowsPausedUntil` while a guardian pause is running (main only).
+  - Reverts with `InflowsPausedUntil` while a guardian pause is running.
   - Zero-address and zero-key checks.
   - Signature verification via SignatureChecker against MessageHashUtils-prefixed digest.
   - Digest binds chainId, registry address, agentAddress, operator, and ed25519PubKey to prevent replay and interception.
@@ -230,7 +230,7 @@ Note: Do not copy code here; use the referenced lines as implementation guidance
 - Suspension and exit:
   - Operators can suspend without collateral.
   - Withdrawing stake below minimumStake while Active is disallowed unless fully exiting via suspension first.
-- Guardian pause (main only):
+- Guardian pause:
   - `depositStake` reverts with `InflowsPausedUntil` while a pause runs, as `registerAgent` does. Withdrawals, claims, disputes and slash proceedings are never paused.
 
 ```mermaid
@@ -263,7 +263,7 @@ Allowed transitions and constraints:
 - Suspended → Active:
   - Allowed by operator or staking core. Requires sufficient collateral.
   - If staking core applied a slash suspension lock, operator cannot lift it; only staking core can clear the lock or reinstate.
-  - When a slash proposal is dropped (committee cancel, admin veto or ruling, `expireDispute`, `expireSlash`; the veto and `expireSlash` are on main only, and on the Arc testnet the committee rules), the staking core reinstates the agent only if its bond is still at least `minimumStake`. Otherwise the agent stays Suspended with the lock cleared, and its operator re-bonds and reactivates it.
+  - When a slash proposal is dropped (committee cancel, admin veto or ruling, `expireDispute`, `expireSlash`), the staking core reinstates the agent only if its bond is still at least `minimumStake`. Otherwise the agent stays Suspended with the lock cleared, and its operator re-bonds and reactivates it.
 - Any → Slashed:
   - Only STAKING_CORE_ROLE can set Slashed.
   - Slashed is terminal: no further status updates, public key rotation, or transfers allowed.
@@ -368,7 +368,7 @@ Common errors and resolutions:
 - InsufficientCollateral:
   - Before updating to Active, ensure stake >= minimumStake via depositStake.
 - SlashSuspensionLocked:
-  - If staking core initiated a slash, operators cannot lift suspension. The lock clears when the proposal is dropped: a committee cancel, an admin veto or ruling, `expireDispute` 14 days after a dispute, or `expireSlash` 14 days after the challenge deadline of an undisputed proposal. An executed slash leaves the agent Slashed, which is terminal. The veto, the ruling and `expireSlash` are on main only; on the Arc testnet the committee rules. `clearSlashSuspension` is called by the staking contract itself, when a dropped proposal leaves an under-bonded agent Suspended.
+  - If staking core initiated a slash, operators cannot lift suspension. The lock clears when the proposal is dropped: a committee cancel, an admin veto or ruling, `expireDispute` 14 days after a dispute, or `expireSlash` 14 days after the challenge deadline of an undisputed proposal. An executed slash leaves the agent Slashed, which is terminal. `clearSlashSuspension` is called by the staking contract itself, when a dropped proposal leaves an under-bonded agent Suspended.
 - NotOperator:
   - Only the recorded operator can perform privileged actions like rotatePublicKey or offerOperatorTransfer.
 

@@ -34,7 +34,7 @@ This document describes Sigvara’s off-chain oracle service that computes norma
 
 The oracle is designed so that anyone can audit its outputs: it publishes Merkle roots over the evidence used to compute each score, and serves the underlying events with proofs.
 
-This page describes the oracle as it is on `main`. The testnet oracles clone `main` when their container starts and report that commit in `/health`; as of 23 October 2026 both report commits older than main (the primary `55e4b1c`, from 17 October), so newer behaviour reaches them at their next restart.
+This page describes the oracle as it is on `main`. The testnet oracles each run one pinned commit (`SIGVARA_COMMIT` in the environment file) and report it in `/health`. As of 27 October 2026 both run `fdce1a7`, so a change merged to main reaches them only when someone changes the pin and recreates the container.
 
 **Section sources**
 - [README.md:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L13)

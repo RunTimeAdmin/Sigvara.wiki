@@ -89,7 +89,7 @@ Reputation --> OracleBond
 - **Identity registry**: Anchors agent identities, enforces “bond before trust,” tracks status, and gates operator transfers.
 - **Staking contract**: Manages collateral, unbonding, slash initiation/dispute/execution, and prevents self-payment in slash reporting.
 - **Reputation contract**: Stores six-factor scores, applies maturity, and exposes a challenge window with committee rejection.
-- **Operator bond registry**: Requires bonded operators to propose scores; supports slashing and demotion if bonds fall below thresholds. On main a bonded operator can name a signer key to propose for it, so the host’s key need not hold the bond; the Arc testnet registry has no signers.
+- **Operator bond registry**: Requires bonded operators to propose scores; supports slashing and demotion if bonds fall below thresholds. A bonded operator can name a signer key to propose for it, so the host’s key need not hold the bond. The Arc testnet registry has supported this since 26 October 2026, but neither operator there has named a signer.
 - **Oracle scoring pipeline**: Verifies payments, applies decay, diversity caps, and computes factors used by the on-chain reputation system.
 
 Key anti-manipulation properties:
@@ -109,7 +109,7 @@ Key anti-manipulation properties:
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 
 ## Architecture Overview
-The security model spans multiple layers. In the flow below, the admin Safe rules on a dispute and the committee only files and withdraws a slash; that split is on main and is not yet on the Arc testnet proxies.
+The security model spans multiple layers. In the flow below, the admin Safe rules on a dispute and the committee only files and withdraws a slash; that split is live on the Arc testnet proxies since 26 October 2026, where the admin is a single EOA rather than a Safe.
 
 ```mermaid
 sequenceDiagram

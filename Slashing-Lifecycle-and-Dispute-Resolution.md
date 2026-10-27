@@ -26,7 +26,7 @@
 ## Introduction
 This document explains the slashing lifecycle and dispute resolution system implemented by the staking contract. It covers how a committee member initiates a slash, how the challenge period protects operators, how an operator disputes and freezes stake, how the admin rules on disputes and can veto a slash, how timeouts and lapses are handled, and how undisputed slashes are executed with token distribution. It also documents the SlashState state machine, security considerations around stake freezing, and complete workflow examples from initiation through execution or cancellation.
 
-This page describes the contract on `main`. The Arc testnet proxies still run the September 2026 implementation, where the committee rules on disputes and there is no veto, no lapse of an unexecuted proposal and no re-file cooldown. It also lacks three later changes: `executeSlash` does not check that the reporter is still on the committee, a queued withdrawal's claim time is read from the live `unbondingPeriod`, and evidence the admin rejected can be filed again. `test/SlashDrillFork.t.sol` rehearses that deployed behaviour.
+This page describes the contract on `main`. The Arc testnet proxies have run it since 26 October 2026, so the admin rules on disputes there too, with the veto, the lapse and the re-file cooldown. `test/SlashDrillFork.t.sol` rehearses the deployed behaviour.
 
 ## Project Structure
 The slashing logic is centralized in the staking contract and interacts with identity and reputation contracts. Tests and documentation provide end-to-end workflows and regression coverage for dispute-related edge cases.
@@ -330,7 +330,7 @@ Verification points:
 
 #### Example 2: Dispute Upheld by the Admin
 - Committee files slash; operator disputes within challenge window; proposal becomes Disputed; stake remains frozen.
-- Admin resolves with uphold once the challenge deadline has passed; settlement occurs identically to undisputed execution. (On the testnet proxies the committee rules and there is no wait for the deadline.)
+- Admin resolves with uphold once the challenge deadline has passed; settlement occurs identically to undisputed execution.
 
 Verification points:
 - Stake becomes zero.
@@ -472,7 +472,7 @@ The slashing lifecycle enforces accountability through a structured process: com
 - [DisputeFreeze.t.sol:252-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L252-L275)
 
 ### Demo Interface Behavior
-The site demo illustrates the slash lifecycle with a simulated chain that follows the bond and slash rules on main. It leaves out score maturity, the per-payer fee cap and the PendingBond step, and it does not model the September code on the Arc testnet, where the committee rules on a dispute. It files a slash without evidence and never rotates the committee or changes a parameter, so it does not exercise the rule that refuses evidence the admin rejected, the reporter check at execution, or the fixed claim time of a queued withdrawal.
+The site demo illustrates the slash lifecycle with a simulated chain that follows the bond and slash rules on main. It leaves out score maturity, the per-payer fee cap and the PendingBond step. It files a slash without evidence and never rotates the committee or changes a parameter, so it does not exercise the rule that refuses evidence the admin rejected, the reporter check at execution, or the fixed claim time of a queued withdrawal.
 - Initiating a slash shows Suspended status and the challenge deadline.
 - Disputing keeps the bond frozen and the agent Suspended.
 - The admin upholds or rejects. Upholding is refused until the challenge deadline, so the clock has to be advanced first; the upheld slash then burns and credits the shares. Rejecting reinstates the agent and releases the stake.

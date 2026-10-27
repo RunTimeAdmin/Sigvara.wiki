@@ -217,11 +217,11 @@ Volume --> Store["State survives restarts"]
 - [oracle/README.md:32-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L32-L46)
 
 #### Production Deployment on Bare VPS
-Production uses a compose file that clones the repository inside the container, copies only the oracle source files, installs dependencies with `npm ci`, and runs `node index.js`. This ensures the running artifact matches the reviewed branch rather than relying on a host-side checkout.
+Production uses a compose file that fetches one pinned commit of the repository inside the container, copies only the oracle source files, installs dependencies with `npm ci`, and runs `node index.js`. This ensures the running artifact matches a reviewed commit rather than a host-side checkout, and a restart runs the same commit again.
 
 Key behaviors:
 - Uses `node:20-alpine`.
-- Clones `main` from GitHub into `/src`, and exports the commit it cloned as `SIGVARA_COMMIT`, which `/health` reports.
+- Fetches the one commit named by `SIGVARA_COMMIT` in the environment file into `/src` and refuses to start unless the checkout equals it. `/health` reports that commit.
 - Copies `oracle/*.js`, `package.json`, and `package-lock.json` into `/app`.
 - Removes test files.
 - Runs `npm ci --omit=dev --no-audit --no-fund`.
@@ -275,7 +275,7 @@ Development compose:
 - Mounts `checker_state:/data`.
 
 Production compose:
-- Clones `main` inside the container.
+- Fetches the pinned commit inside the container.
 - Uses `npm ci`.
 - Exposes `127.0.0.1:3031:3030`.
 - Mounts `checker_state:/data` and `checker_app:/app`.
@@ -285,7 +285,7 @@ Important constraints:
 - Do not set `FEE_REGISTRY_ADDRESS` in checker mode.
 - Use a different RPC provider and hardware from the primary.
 - Ensure the checker wallet is bonded and admitted, and has `ORACLE_ROLE`.
-- On `main` the bond can belong to a cold key that names the checker's wallet with `setSigner`, so the host's key never holds it. The Arc testnet contracts predate that, so there the bonded address and the signing address must be the same.
+- On `main` the bond can belong to a cold key that names the checker's wallet with `setSigner`, so the host's key never holds it. The Arc testnet contracts have supported this since 26 October 2026, but both operators there still sign with the key that holds the bond.
 
 ```mermaid
 flowchart TD
@@ -515,7 +515,7 @@ Divergence endpoints:
 - Do not log private keys.
 - Rotate keys through the protocol’s identity rotation process when applicable.
 - Keep checker and primary wallets separate.
-- On `main` an operator can keep its bond on a cold key and name the oracle's signing key with `setSigner`. `clearSigner()` revokes that key in one transaction: it can no longer propose, and what it proposed cannot be finalized. The Arc testnet contracts predate the signer registry.
+- On `main` an operator can keep its bond on a cold key and name the oracle's signing key with `setSigner`. `clearSigner()` revokes that key in one transaction: it can no longer propose, and what it proposed cannot be finalized. The Arc testnet contracts have had the signer registry since 26 October 2026, and neither operator uses it yet.
 
 **Section sources**
 - [oracle/index.js:87-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L87-L90)

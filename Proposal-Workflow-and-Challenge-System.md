@@ -72,7 +72,7 @@ Key responsibilities:
 - Allow permissionless finalization after the window, while the proposer could still make the proposal.
 - Track evidence roots for third-party verification.
 
-The proposer, window and pause behaviour is on main. The Arc testnet proxy still runs the September 2026 implementation, which stores no proposer, reads the live `challengeWindow` at finalization, has no pause, and whose `proposeIfEmpty` reverts for any pending proposal.
+The proposer, window and pause behaviour is live on the Arc testnet proxy since 26 October 2026. A proposal made before then stores no proposer and no `finalizableAt` and is judged against the live `challengeWindow`; the two that were pending at the upgrade have finalized.
 
 **Section sources**
 - [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
@@ -169,7 +169,7 @@ Stranded --> End
 ### Backup Operator Flow: proposeIfEmpty and Compare-and-Swap Semantics
 `proposeIfEmpty` is designed for a checking operator covering a silent primary. It performs a compare-and-swap on the pending slot:
 - If a pending proposal already exists and its proposer is still authorized, it reverts with `ScoreAlreadyPending`, including the existing `proposedAt` so the loser can identify whose proposal won.
-- If the slot is empty, or the pending proposal’s proposer has lost its authority, it proceeds to `_propose`, writing the backup proposal and opening a new window. A proposal whose proposer no longer holds `ORACLE_ROLE`, or whose operator was removed or unbonded or whose signer was cleared, cannot be finalized while its proposer lacks that authority, so it holds the slot in name only. Without this a checker covering for a removed primary would be locked out by the very removal meant to stop it. The September contract on the Arc testnet reverts for any pending proposal.
+- If the slot is empty, or the pending proposal’s proposer has lost its authority, it proceeds to `_propose`, writing the backup proposal and opening a new window. A proposal whose proposer no longer holds `ORACLE_ROLE`, or whose operator was removed or unbonded or whose signer was cleared, cannot be finalized while its proposer lacks that authority, so it holds the slot in name only. Without this a checker covering for a removed primary would be locked out by the very removal meant to stop it. The September contract that ran on the Arc testnet until 26 October 2026 reverted for any pending proposal.
 
 This prevents a checker from accidentally replacing a live primary proposal, which would restart the challenge window and erase divergence evidence.
 
@@ -379,7 +379,7 @@ Common issues and their causes:
   - Finalization was attempted on a proposal whose proposer has lost `ORACLE_ROLE`, or is no longer an active operator or signer.
   - Action: do not retry; the proposal cannot be finalized while its proposer lacks that authority. A proposal from an authorized proposer replaces it.
 - `InflowsPausedUntil`:
-  - A guardian pause is running (main only).
+  - A guardian pause is running.
   - Action: wait for the time in the error, or for the guardian or admin to lift it. Finalizing and rejecting proposals already made is not paused.
 - `ChallengeWindowTooShort` / `ChallengeWindowTooLong` / `MaturityRateTooHigh`:
   - The admin set a value outside its bounds: a window between 1 hour and 7 days, a maturity rate above 0 and at most 100 points a day.

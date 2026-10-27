@@ -206,7 +206,7 @@ Verifier->>Contract : registerAgent(agentAddress, ed25519PubKey, signature)
 - [verifier.ts:237-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L259)
 
 ### On-chain Registration: registerAgent()
-- Reverts with `InflowsPausedUntil` while a guardian pause is running (main only; the Arc testnet registry has no pause).
+- Reverts with `InflowsPausedUntil` while a guardian pause is running.
 - Validates inputs: non-zero agent address and non-zero public key.
 - Verifies the signature using `verifyRegistration()`, which applies EIP-191 prefixing and supports EOA and ERC-1271 contracts.
 - Computes `didHash` via `computeDidHash(agentAddress)`.
@@ -365,7 +365,7 @@ Common registration failures and resolutions:
   - References:
     - [SigvaraIdentity.sol:300-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L300-L301)
 - Registration paused:
-  - Cause: A guardian pause is running and `registerAgent()` reverts with `InflowsPausedUntil` (main only). A pause ends by itself within three days.
+  - Cause: A guardian pause is running and `registerAgent()` reverts with `InflowsPausedUntil`. A pause ends by itself within three days.
   - Resolution: Retry after the time in the error, or once the guardian or admin lifts the pause.
 - Stake requirements:
   - Cause: Agent remains `PendingBond` until sufficient stake is deposited.

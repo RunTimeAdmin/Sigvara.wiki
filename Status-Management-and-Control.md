@@ -28,7 +28,7 @@ The system separates identity management from stake management:
 
 There are no standalone functions named `suspendAgent` or `reactivateAgent`. Suspension and reactivation are performed through the shared `updateStatus` function, with different callers (operator vs staking core) and different preconditions depending on the target state.
 
-This page describes the contracts on `main`. On the Arc testnet proxies, which still run the September 2026 code, the admin (not the timelock) grants the staking-core role and repoints the stake view, there is no veto, lapse or re-file cooldown, and `getOperatorAgentsPaged` still overflows on a maximum limit.
+This page describes the contracts on `main`. The Arc testnet proxies have run this code since 26 October 2026, but their role administrators were written by the September initialisation, so there the admin (not the timelock) grants the staking-core role and repoints the stake view.
 
 ## Project Structure
 The relevant code lives in two contracts:

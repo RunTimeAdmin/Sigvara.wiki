@@ -101,7 +101,7 @@ The core on-chain component is `SigvaraReputation`, an upgradeable contract impl
 - Proposer memory: each pending proposal records who made it, and its review window is fixed when it is proposed (`finalizableAt`).
 - A guardian pause (`InflowGuard`) that closes `proposeReputation` and `proposeIfEmpty`, and nothing else, for three days at a time.
 
-These proposer, window and pause behaviours are on main, along with role administration by `UPGRADER_ROLE` (it grants `STAKING_CORE_ROLE` and `SLASHING_COMMITTEE_ROLE`, and `setOperatorBond` needs it; `ORACLE_ROLE` stays with the admin) and the bounds described under Troubleshooting. The Arc testnet proxy still runs the September 2026 implementation, which has none of them.
+These proposer, window and pause behaviours and the bounds described under Troubleshooting are live on the Arc testnet proxy since 26 October 2026. Role administration by `UPGRADER_ROLE` (it grants `STAKING_CORE_ROLE` and `SLASHING_COMMITTEE_ROLE`, and `setOperatorBond` needs it; `ORACLE_ROLE` stays with the admin) is how a fresh deployment is set up. The testnet proxy was initialised by the September code, so its admin still grants those roles.
 
 Key responsibilities:
 - Accept oracle proposals only from authorized callers.
@@ -340,7 +340,7 @@ Maturity controls how quickly earned reputation becomes spendable:
 - Operator transfers restart maturity for the new operator, however mature the score was. A transfer accepted in the same second as a finalize counts too. On the Arc testnet proxy a score at or below its anchor is still returned whole, and a transfer in the same second as a finalize does not count.
 - Slash events reset both score and maturity anchor.
 
-The diagram shows the order on main, with the handover check before the comparison with the anchor. The Arc testnet proxy compares earned with the anchor first.
+The diagram shows the order, with the handover check before the comparison with the anchor. The Arc testnet proxy has used it since 26 October 2026; the September code compared earned with the anchor first.
 
 ```mermaid
 flowchart TD

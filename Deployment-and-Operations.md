@@ -37,7 +37,7 @@ This document is the production deployment and operations guide for Sigvara’s 
 - Maintenance tasks such as contract upgrades, parameter tuning, and emergency procedures.
 - Security hardening, backup strategy, disaster recovery, governance processes, and upgrade safety mechanisms.
 
-The repository currently documents a live Arc testnet deployment and an explicit mainnet readiness review; mainnet registries are not yet deployed. The testnet proxies still run the 21 September 2026 implementations, so the contract behaviour described below as being on `main` (timelocked role grants, the guardian pause, admin-ruled disputes, launch floors and ceilings, operator signers) is not on the testnet yet. The Oracle service is designed for production with token-gated write endpoints, unauthenticated read paths, rate limiting, persistent state, and checker-mode redundancy.
+The repository currently documents a live Arc testnet deployment and an explicit mainnet readiness review; mainnet registries are not yet deployed. The testnet proxies were upgraded in place to the contracts on `main` on 26 October 2026, so the contract behaviour described below (the guardian pause, admin-ruled disputes, launch floors and ceilings, operator signers) is live there. The timelocked role grants are the exception: they come from role administrators written when a registry is initialised, and the testnet's were written by the 21 September code. The Oracle service is designed for production with token-gated write endpoints, unauthenticated read paths, rate limiting, persistent state, and checker-mode redundancy.
 
 **Section sources**
 - [README.md:66-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L103)
@@ -528,7 +528,7 @@ Sigvara’s production model combines UUPS-upgradeable contracts with a robust O
   - `ORACLE_ROLE` permits proposing scores; when `operatorBond` is set, the oracle must also be admitted and bonded, or be the signer an admitted operator has named (on `main`).
   - `SLASHING_COMMITTEE_ROLE` initiates and cancels slashes and rejects bad scores within the challenge window. On `main` it does not rule on disputes.
   - `GUARDIAN_ROLE` (on `main`) pauses new inflows for three days at a time, and nothing else.
-  - The Arc testnet proxies still run the September code, where the admin also grants the slasher, committee and staking core roles, the committee rules on disputes, and there is no guardian, veto, lapse or reporter check at slash execution.
+  - The Arc testnet proxies have run this code since 26 October 2026, but their role administrators were written by the September code, so the admin also grants the slasher, committee and staking core roles there.
 - Upgrade safety:
   - `Upgrade.s.sol` validates dependency ordering and implementation slot changes, and refuses a proxy that is not the kind its target names.
   - Post-upgrade, record live implementations and verify with `scripts/record-implementations.mjs --check`.

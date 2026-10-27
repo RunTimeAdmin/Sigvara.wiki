@@ -39,7 +39,7 @@ Sigvara organizes tests by layer and runtime:
 - TypeScript SDK tests under packages/sdk/test/ using Vitest
 - Oracle service tests under oracle/ using Node’s built-in test runner
 
-As of 22 October 2026 the contract suite has 654 tests (each of the 11 invariants counts once), the oracle suite 751 and the SDK suite 168. Without a fork URL, 647 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
+As of 27 October 2026 the contract suite has 693 tests (each of the 19 invariants counts once), the oracle suite 760 and the SDK suite 168. Without a fork URL, 686 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
 
 ```mermaid
 graph TB
@@ -137,7 +137,7 @@ Node-->>Node : Validate caps, decay, community impact
 - Fuzz and invariants:
   - A handler contract exposes every externally reachable transition with bounded random inputs.
   - The fuzzer targets the handler and asserts invariants such as custody matching obligations, token conservation, slashed agents fully zeroed, burn address monotonicity, disputed agents staying bonded, and active agents being collateralized. The handler rules on disputes as the admin and also drives `expireSlash`, so the lapse path is reachable.
-  - `OracleBondInvariantTest` is a second campaign over the operator bond registry. Its five invariants say that signer mappings stay symmetric, a signer is never also an operator, standing comes only through a bonded Active operator, nobody is left signing for nobody, and the active count and custody still add up. Together the two campaigns hold the 11 invariants.
+  - `OracleBondInvariantTest` is a second campaign over the operator bond registry. Its five invariants say that signer mappings stay symmetric, a signer is never also an operator, standing comes only through a bonded Active operator, nobody is left signing for nobody, and the active count and custody still add up. Together the staking and operator bond campaigns hold 11 of the 19 invariants; the score store, the fee registry and the identity registry have campaigns of their own.
 
 ```mermaid
 flowchart TD
