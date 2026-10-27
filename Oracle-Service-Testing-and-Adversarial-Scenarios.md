@@ -46,8 +46,8 @@ The repository includes:
 - Documentation describing protocol architecture, reputation model, and deployment status.
 
 **Section sources**
-- [README.md:21-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L21-L63)
-- [README.md:572-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L572-L582)
+- [README.md:21-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L23-L64)
+- [README.md:572-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L586)
 
 ## Project Structure
 The oracle test suite is organized by feature:
@@ -87,7 +87,7 @@ SCAN --> PAYMENTS
 - [payment-scan.test.js:1-7](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L1-L7)
 
 **Section sources**
-- [README.md:572-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L572-L582)
+- [README.md:572-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L586)
 
 ## Core Components
 This section maps the core components exercised by the tests and their responsibilities.
@@ -133,12 +133,12 @@ Checker->>Reputation : finalize only if agreed
 ```
 
 **Diagram sources**
-- [README.md:389-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L414)
+- [README.md:389-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L393-L418)
 - [epoch-policy.js:121-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L121-L158)
 
 **Section sources**
-- [README.md:106-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L140)
-- [README.md:389-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L414)
+- [README.md:106-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L144)
+- [README.md:389-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L393-L418)
 
 ## Detailed Component Analysis
 
@@ -494,7 +494,7 @@ The oracle test suite rigorously validates scoring economics, payment integrity,
 - Validate decentralization by running primary and checker modes with separate hosts and RPC providers.
 
 **Section sources**
-- [README.md:66-102](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L102)
-- [README.md:572-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L572-L582)
+- [README.md:66-102](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L106)
+- [README.md:572-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L586)
 - [epoch-policy.test.js:75-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.test.js#L75-L130)
 - [payment-scan.test.js:242-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L242-L285)

@@ -237,7 +237,7 @@ Reference example usage is documented in the SDK README.
 
 **Section sources**
 - [agent.ts:43-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
-- [README.md:60-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L76)
+- [README.md:60-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L77)
 
 #### Securely Store the Private Key
 - Treat the returned `privateKey` as the master secret.

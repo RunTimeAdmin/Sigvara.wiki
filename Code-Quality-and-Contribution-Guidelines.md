@@ -61,12 +61,12 @@ A --> J["Configuration<br/>foundry.toml"]
 ```
 
 **Diagram sources**
-- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
+- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L162)
 - [.github/workflows/ci.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 **Section sources**
-- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
+- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L162)
 - [.github/workflows/ci.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
 
 ## Core Components
@@ -87,10 +87,10 @@ This section summarizes the core components relevant to code quality and contrib
   - Response headers and evidence fixtures are validated.
 
 **Section sources**
-- [README.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L144-L158)
-- [README.md:549-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L549-L667)
-- [README.md:699-750](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L699-L750)
-- [.github/workflows/ci.yml:44-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L44-L101)
+- [README.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L148-L162)
+- [README.md:549-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L675)
+- [README.md:699-750](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L707-L758)
+- [.github/workflows/ci.yml:44-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L46-L107)
 
 ## Architecture Overview
 The system integrates ERC-8004 identity, off-chain reputation computation, and on-chain slashing enforcement. Contributors should understand how changes propagate across contracts, the oracle, the SDK, and the documentation.
@@ -125,7 +125,7 @@ REP --> CONS
 ```
 
 **Diagram sources**
-- [README.md:106-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L140)
+- [README.md:106-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L144)
 
 ## Detailed Component Analysis
 
@@ -163,12 +163,12 @@ Merge --> |No| Iterate["Address feedback"]
 
 **Diagram sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [.github/workflows/ci.yml:20-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L20-L42)
+- [.github/workflows/ci.yml:20-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L20-L44)
 - [.github/workflows/ci.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
 
 **Section sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [.github/workflows/ci.yml:20-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L20-L42)
+- [.github/workflows/ci.yml:20-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L20-L44)
 - [.github/workflows/ci.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
 - [src/SigvaraIdentity.sol:1-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L1-L211)
 
@@ -259,10 +259,10 @@ CI --> |Yes| Proceed["Allow review and merge"]
 ```
 
 **Diagram sources**
-- [.github/workflows/ci.yml:79-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L79-L101)
+- [.github/workflows/ci.yml:79-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L85-L107)
 
 **Section sources**
-- [.github/workflows/ci.yml:79-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L79-L101)
+- [.github/workflows/ci.yml:79-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L85-L107)
 
 ## Dependency Analysis
 External dependencies are managed at multiple levels:
@@ -281,14 +281,14 @@ E --> H["GitHub Actions"]
 ```
 
 **Diagram sources**
-- [.github/workflows/ci.yml:30-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L30-L34)
-- [.github/workflows/ci.yml:110-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L110-L111)
-- [.github/dependabot.yml:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/dependabot.yml#L1-L18)
+- [.github/workflows/ci.yml:30-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L32-L36)
+- [.github/workflows/ci.yml:110-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L125-L126)
+- [.github/dependabot.yml:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/dependabot.yml#L6-L36)
 
 **Section sources**
-- [.github/workflows/ci.yml:30-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L30-L34)
-- [.github/workflows/ci.yml:110-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L110-L111)
-- [.github/dependabot.yml:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/dependabot.yml#L1-L18)
+- [.github/workflows/ci.yml:30-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L32-L36)
+- [.github/workflows/ci.yml:110-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L125-L126)
+- [.github/dependabot.yml:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/dependabot.yml#L6-L36)
 
 ## Performance Considerations
 - Solidity:
@@ -313,7 +313,7 @@ Common issues and resolutions:
 
 **Section sources**
 - [.gitattributes:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/.gitattributes#L1-L22)
-- [.github/workflows/ci.yml:79-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L79-L101)
+- [.github/workflows/ci.yml:79-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L85-L107)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 
 ## Conclusion
@@ -362,7 +362,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 **Section sources**
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 - [packages/sdk/package.json:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
-- [README.md:66-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L66-L75)
+- [README.md:66-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L76)
 
 ### Documentation Requirements
 - Inline comments:
@@ -379,9 +379,9 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
   - Ensure selectors, status enums, and published addresses match reality.
 
 **Section sources**
-- [README.md:21-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L21-L63)
+- [README.md:21-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L23-L64)
 - [packages/sdk/package.json:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
-- [.github/workflows/ci.yml:79-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L79-L101)
+- [.github/workflows/ci.yml:79-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L85-L107)
 
 ### Security Considerations in Code Reviews
 - Vulnerability scanning:
@@ -413,4 +413,4 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 
 **Section sources**
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
-- [README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L11)
+- [README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L13)

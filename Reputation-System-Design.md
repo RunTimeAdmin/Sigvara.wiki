@@ -149,7 +149,7 @@ Anti-sybil measures:
 
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [payment-backed-attestations.md:125-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L125-L181)
+- [payment-backed-attestations.md:125-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L127-L183)
 - [payments.js:274-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L303)
 - [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
 - [payments.js:539-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L539-L549)
@@ -251,7 +251,7 @@ Evidence sources:
 - Token holders raise flags with `POST /flag` and clear them with `POST /flag/resolve`; a flag decays on a 30-day half-life by default.
 
 **Section sources**
-- [reputation-model.md:151-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L162)
+- [reputation-model.md:151-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L164)
 - [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 - [architecture.md:61-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L61-L62)
 
@@ -279,7 +279,7 @@ Anti-sybil measures:
 - A counterparty the node cannot get an answer for (throttled, timed out or dropped) is retried; if the read still fails the agent is skipped for that epoch, because a failed read says nothing about the counterparty.
 
 **Section sources**
-- [reputation-model.md:164-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L164-L223)
+- [reputation-model.md:164-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L166-L225)
 - [payments.js:408-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
 - [payments.js:432-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
@@ -298,14 +298,14 @@ Maturity mechanics:
 - Agent transfers restart maturity for the buyer.
 
 **Section sources**
-- [reputation-model.md:224-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L224-L265)
+- [reputation-model.md:224-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L267)
 - [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L686-L752)
 
 #### Self-Payment Detection
 Self-payments are refused when the payer equals the agent’s operator or agent address. This raises the cost of fake activity from gas-only to deliberate funding of separate wallets.
 
 **Section sources**
-- [payment-backed-attestations.md:163-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L163-L171)
+- [payment-backed-attestations.md:163-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L165-L173)
 - [payments.js:348-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
 
 #### Diversity Caps
@@ -313,7 +313,7 @@ Per-payer caps limit how much any single counterparty can contribute to fee acti
 
 **Section sources**
 - [reputation-model.md:42-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L42-L45)
-- [payment-backed-attestations.md:173-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L173-L181)
+- [payment-backed-attestations.md:173-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L175-L183)
 - [payments.js:80-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L80-L103)
 
 ### Maturity Mechanism and Decay Algorithms
@@ -330,7 +330,7 @@ Applied to:
 - Tenure recency.
 
 **Section sources**
-- [payment-backed-attestations.md:125-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L125-L161)
+- [payment-backed-attestations.md:125-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L127-L163)
 - [payments.js:274-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L303)
 
 #### Maturity Curve
@@ -341,7 +341,7 @@ Maturity controls spendability:
 - Transfers restart maturity to prevent buying aged scored identities.
 
 **Section sources**
-- [reputation-model.md:224-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L224-L265)
+- [reputation-model.md:224-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L267)
 - [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L686-L752)
 
 ### Oracle Role, Challenge Windows, and Finalization
@@ -350,7 +350,7 @@ Maturity controls spendability:
 The oracle recomputes every factor each epoch, scans agent registrations, and proposes a score plus a Merkle root over evidence. Two bonded operators run: one proposes, another checks independently without overwriting live proposals.
 
 **Section sources**
-- [reputation-model.md:358-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L379)
+- [reputation-model.md:358-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L362-L383)
 - [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
 
 #### Proposal and Challenge Window
@@ -378,7 +378,7 @@ Leaf encoding:
 - Sorted pairing matches OpenZeppelin’s Merkle proof.
 
 **Section sources**
-- [payment-backed-attestations.md:190-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L190-L244)
+- [payment-backed-attestations.md:190-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L192-L246)
 - [SigvaraReputation.sol:755-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L755-L769)
 
 ### Concrete Score Calculation Examples
@@ -395,7 +395,7 @@ A brand-new bonded agent has:
 Starting earned score: 5. Matured score climbs toward 5 at the configured maturity rate.
 
 **Section sources**
-- [reputation-model.md:283-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L283-L311)
+- [reputation-model.md:283-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L285-L313)
 
 #### Example 2: Diverse Active Agent
 An agent with:
@@ -409,7 +409,7 @@ An agent with:
 Earned score is 91 of 100. Consumers should gate on matured score, not just earned score.
 
 **Section sources**
-- [reputation-model.md:21-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L171)
+- [reputation-model.md:21-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L173)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 
 #### Example 3: Threshold Validation
@@ -420,7 +420,7 @@ A consumer contract gates access using:
 This ensures thresholds reflect spendable reputation, not instantly claimable peaks. `meetsThreshold` does not check the agent's status or bond, so a suspended agent passes it; on main, `SigvaraReader.isTrusted` (not deployed on any chain yet) adds both checks.
 
 **Section sources**
-- [reputation-model.md:327-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L355)
+- [reputation-model.md:327-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L331-L359)
 - [SigvaraReputation.sol:786-788](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L786-L788)
 
 ## Dependency Analysis
@@ -474,7 +474,7 @@ Key dependencies:
 **Section sources**
 - [SigvaraReputation.sol:239-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L239-L255)
 - [external.js:123-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L123-L127)
-- [payment-backed-attestations.md:206-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L206-L224)
+- [payment-backed-attestations.md:206-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L208-L226)
 
 ### Slashing Behavior
 When an agent is slashed:
@@ -484,7 +484,7 @@ When an agent is slashed:
 4. The DID cannot be reactivated; a new agent must be registered.
 
 **Section sources**
-- [reputation-model.md:314-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L314-L324)
+- [reputation-model.md:314-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L316-L328)
 - [SigvaraReputation.sol:536-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L536-L557)
 
 ## Conclusion

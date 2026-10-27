@@ -56,11 +56,11 @@ OR --> CACHE
 ```
 
 **Diagram sources**
-- [README.md:106-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L157)
+- [README.md:106-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L161)
 - [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L40)
 
 **Section sources**
-- [README.md:106-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L157)
+- [README.md:106-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L161)
 - [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L40)
 
 ## Core Components
@@ -105,11 +105,11 @@ end
 ```
 
 **Diagram sources**
-- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
+- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L428)
 - [SigvaraReputation.sol:369-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
 **Section sources**
-- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
+- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L428)
 - [SigvaraReputation.sol:369-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
 ## Detailed Component Analysis
@@ -148,12 +148,12 @@ Error --> End
 ```
 
 **Diagram sources**
-- [README.md:331-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L358)
+- [README.md:331-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L335-L362)
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
 - [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
 
 **Section sources**
-- [README.md:331-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L331-L358)
+- [README.md:331-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L335-L362)
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
 - [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
 
@@ -240,11 +240,11 @@ end
 ```
 
 **Diagram sources**
-- [README.md:270-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)
+- [README.md:270-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L274-L304)
 - [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L767)
 
 **Section sources**
-- [README.md:270-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L270-L300)
+- [README.md:270-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L274-L304)
 - [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L767)
 
 ### Integration Scenarios
@@ -286,10 +286,10 @@ end
 ```
 
 **Diagram sources**
-- [README.md:360-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L360-L383)
+- [README.md:360-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L364-L387)
 
 **Section sources**
-- [README.md:360-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L360-L383)
+- [README.md:360-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L364-L387)
 
 ## Dependency Analysis
 Key dependencies:
@@ -500,7 +500,7 @@ Key procedures:
   - Coordinate disclosure after fix availability.
 
 **Section sources**
-- [README.md:428-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L428-L437)
+- [README.md:428-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L432-L441)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 
 ## Conclusion
@@ -527,6 +527,6 @@ Operational questions:
   - Suspend, rotate key, reinstate after rebonding.
 
 **Section sources**
-- [README.md:239-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L239-L260)
-- [README.md:264-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L264-L327)
-- [README.md:441-538](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L441-L538)
+- [README.md:239-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L243-L264)
+- [README.md:264-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L268-L331)
+- [README.md:441-538](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L445-L542)

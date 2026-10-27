@@ -95,7 +95,7 @@ TS_SDK --> STK
 - [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L17)
 
 **Section sources**
-- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L106-L158)
+- [README.md:106-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L162)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ## Core Components
@@ -113,7 +113,7 @@ For multi-chain deployment, the following components must be understood and repl
 | `SigvaraReader` | Stateless read helper for on-chain consumers: `isTrusted`, `isTrustedFresh` (adds a limit on the score’s age) and `trust`. The protocol never calls it, and it is not yet deployed on any chain. | Deploy one per chain, pointed at that chain’s identity, reputation and staking proxies. |
 
 **Section sources**
-- [README.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L144-L158)
+- [README.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L148-L162)
 - [quickstart.md:25-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L25-L32)
 - [arc.md:20-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L37)
 
@@ -148,11 +148,11 @@ Note["Cross-chain state mirroring is planned for Q2 2027.<br/>No bridge implemen
 ```
 
 **Diagram sources**
-- [README.md:752-765](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L752-L765)
+- [README.md:752-765](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L760-L773)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 **Section sources**
-- [README.md:752-765](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L752-L765)
+- [README.md:752-765](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L760-L773)
 
 ## Detailed Component Analysis
 
@@ -175,11 +175,11 @@ NewDID --> LocalUse
 ```
 
 **Diagram sources**
-- [README.md:166-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L166-L186)
+- [README.md:166-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L170-L190)
 - [whitepaper.md:69-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L69-L85)
 
 **Section sources**
-- [README.md:166-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L166-L186)
+- [README.md:166-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L170-L190)
 - [whitepaper.md:69-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L69-L85)
 
 ### Reputation Anchoring and State Synchronization
@@ -211,11 +211,11 @@ REP_DST-->>SRC : Destination score is independent
 ```
 
 **Diagram sources**
-- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
+- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L428)
 - [architecture.md:77-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L77-L93)
 
 **Section sources**
-- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L385-L424)
+- [README.md:385-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L428)
 - [architecture.md:77-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L77-L93)
 
 ### Multi-Chain Deployment Patterns
@@ -346,9 +346,9 @@ Operational safeguards:
 - Monitor bridge liveness, message delivery, and disagreement rates.
 
 **Section sources**
-- [README.md:211-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L211-L236)
-- [README.md:264-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L264-L327)
-- [README.md:669-695](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L669-L695)
+- [README.md:211-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L215-L240)
+- [README.md:264-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L268-L331)
+- [README.md:669-695](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L703)
 
 ### Practical Examples: Oracle Nodes Across Networks
 The oracle service is the operational heart of multi-chain deployment. For each network:
@@ -371,12 +371,12 @@ Finalize --> Health["Publish health and metrics"]
 
 **Diagram sources**
 - [arc.md:90-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L90-L117)
-- [arc.md:170-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L170-L198)
+- [arc.md:170-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L171-L199)
 - [chain.test.js:67-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L67-L186)
 
 **Section sources**
 - [arc.md:90-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L90-L117)
-- [arc.md:170-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L170-L198)
+- [arc.md:170-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L171-L199)
 - [chain.test.js:67-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L67-L186)
 
 ### Handling Network Latency
@@ -398,11 +398,11 @@ Cache --> Health["Report health status"]
 
 **Diagram sources**
 - [external.js:82-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L82-L116)
-- [arc.md:119-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L167)
+- [arc.md:119-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L168)
 
 **Section sources**
 - [external.js:82-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L82-L116)
-- [arc.md:119-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L167)
+- [arc.md:119-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L168)
 
 ### Managing Gas Optimization Across Networks
 Gas optimization differs by chain:
@@ -423,12 +423,12 @@ Broadcast --> Verify["Verify deployed addresses and roles"]
 
 **Diagram sources**
 - [arc.md:36-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L42)
-- [arc.md:744-756](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L744-L756)
+- [arc.md:744-756](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L751-L763)
 - [Deploy.s.sol:184-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L184-L211)
 
 **Section sources**
 - [arc.md:36-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L42)
-- [arc.md:744-756](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L744-L756)
+- [arc.md:744-756](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L751-L763)
 - [Deploy.s.sol:184-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L184-L211)
 
 ### Monitoring and Alerting Strategies for Multi-Chain Deployments
@@ -463,12 +463,12 @@ Metrics --> UpgradeMismatch
 ```
 
 **Diagram sources**
-- [arc.md:119-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L167)
-- [README.md:669-695](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L669-L695)
+- [arc.md:119-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L168)
+- [README.md:669-695](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L703)
 
 **Section sources**
-- [arc.md:119-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L167)
-- [README.md:669-695](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L669-L695)
+- [arc.md:119-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L168)
+- [README.md:669-695](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L703)
 
 ## Dependency Analysis
 The core dependency relationships relevant to multi-chain deployment are:
@@ -509,8 +509,8 @@ Multi-chain performance depends on oracle scalability, RPC reliability, and chai
 
 **Section sources**
 - [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
-- [arc.md:119-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L167)
-- [arc.md:170-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L170-L198)
+- [arc.md:119-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L168)
+- [arc.md:170-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L171-L199)
 
 ## Troubleshooting Guide
 Common multi-chain and cross-chain readiness issues:
@@ -526,9 +526,9 @@ Common multi-chain and cross-chain readiness issues:
 | Cross-chain score mismatch | Attempting to copy source score to destination | Recompute destination score from destination-chain evidence. |
 
 **Section sources**
-- [arc.md:306-387](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L306-L387)
-- [arc.md:445-552](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L445-L552)
-- [arc.md:156-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L156-L198)
+- [arc.md:306-387](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L307-L388)
+- [arc.md:445-552](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L446-L553)
+- [arc.md:156-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L157-L199)
 
 ## Conclusion
 Sigvara’s current codebase is a single-chain computed-reputation and staked-slashing layer. Cross-chain support is planned for Solana and Base via LayerZero, but no bridge contracts or cross-chain protocols exist in this repository. For multi-chain deployments today, the correct pattern is to deploy independent Sigvara instances per chain, configure per-chain oracle nodes, and enforce strict separation of identity, reputation, staking, and governance.
@@ -541,7 +541,7 @@ Any future cross-chain bridge must treat identity as chain-bound, reputation as 
 The repository’s roadmap identifies cross-chain as a future phase. Until then, treat every chain as an isolated trust domain.
 
 **Section sources**
-- [README.md:752-765](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L752-L765)
+- [README.md:752-765](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L760-L773)
 
 ### Testnet Deployment Reference
 The Arc testnet runbook provides a concrete example of role assignment, deployment commands, and pre-deployment security considerations.

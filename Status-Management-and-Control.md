@@ -92,7 +92,7 @@ Slashed --> [*] : terminal
 ```
 
 **Diagram sources**
-- [README.md:211-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L211-L237)
+- [README.md:211-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L215-L241)
 - [SigvaraIdentity.sol:338-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L338-L397)
 - [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
 - [SigvaraStaking.sol:674-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L674-L692)

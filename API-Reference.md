@@ -291,7 +291,7 @@ Retrieves the payments behind an agent’s score, including Merkle proofs. This 
 
 **Section sources**
 - [index.js:1694-1721](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1694-L1721)
-- [README.md:349-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L349-L388)
+- [README.md:349-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L351-L390)
 
 ---
 

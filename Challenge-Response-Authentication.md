@@ -49,13 +49,13 @@ D --> B
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [challenge.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
-- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
+- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L172)
 
 **Section sources**
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [challenge.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
-- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
+- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L172)
 
 ## Core Components
 - SigvaraAgent: Provides a high-level interface for agents to issue challenges and sign challenge payloads. It encapsulates key management, DID derivation, and default TTL configuration.
@@ -97,7 +97,7 @@ Note over V,P : Audience binding prevents relay attacks
 **Diagram sources**
 - [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
 - [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
-- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
+- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L172)
 
 ## Detailed Component Analysis
 
@@ -297,10 +297,10 @@ B->>B : Verify A's signature + optional reputation check
 ```
 
 **Diagram sources**
-- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
+- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L172)
 
 **Section sources**
-- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
+- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L172)
 
 ## Dependency Analysis
 The challenge-response system has clear dependencies:
@@ -322,13 +322,13 @@ Docs --> Challenge
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [challenge.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
-- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
+- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L172)
 
 **Section sources**
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [challenge.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
-- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L171)
+- [quickstart.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L172)
 
 ## Performance Considerations
 - Challenge generation is lightweight: random nonce creation, timestamp capture, and string assembly.

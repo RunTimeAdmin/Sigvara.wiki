@@ -181,11 +181,11 @@ Cap --> Propagation["Add up to 5 propagation points"]
 
 **Diagram sources**
 - [chain.js:462-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L462-L471)
-- [reputation-model.md:164-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L164-L222)
+- [reputation-model.md:164-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L166-L224)
 
 **Section sources**
 - [chain.js:462-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L462-L471)
-- [reputation-model.md:164-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L164-L222)
+- [reputation-model.md:164-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L166-L224)
 
 ### Configuration Options for External Providers
 - Environment variables:

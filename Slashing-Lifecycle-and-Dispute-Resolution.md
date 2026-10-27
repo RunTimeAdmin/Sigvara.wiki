@@ -325,7 +325,7 @@ Verification points:
 - Claimable balances reflect victim and reporter shares.
 
 **Section sources**
-- [SlashDrillFork.t.sol:90-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L90-L161)
+- [SlashDrillFork.t.sol:90-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L88-L159)
 - [slash-drill.md:203-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L293)
 
 #### Example 2: Dispute Upheld by the Admin
@@ -339,7 +339,7 @@ Verification points:
 - Agent becomes Slashed.
 
 **Section sources**
-- [SlashDrillFork.t.sol:183-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L183-L195)
+- [SlashDrillFork.t.sol:183-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L181-L205)
 - [DisputeFreeze.t.sol:133-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L133-L153)
 
 #### Example 3: Dispute Rejected by the Admin
@@ -353,7 +353,7 @@ Verification points:
 
 **Section sources**
 - [DisputeFreeze.t.sol:155-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L155-L170)
-- [SlashDrillFork.t.sol:197-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L197-L213)
+- [SlashDrillFork.t.sol:197-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L207-L241)
 
 #### Example 4: Expired Dispute Timeout
 - Committee files slash; operator disputes; the admin never rules.
@@ -377,7 +377,7 @@ Verification points:
 - Queued withdrawal amount becomes zero.
 
 **Section sources**
-- [SlashDrillFork.t.sol:215-245](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L215-L245)
+- [SlashDrillFork.t.sol:215-245](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L243-L273)
 
 ## Dependency Analysis
 The staking contract depends on:
@@ -482,4 +482,4 @@ The site demo illustrates the slash lifecycle with a simulated chain that follow
 
 **Section sources**
 - [demo-page.js:154-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js#L154-L169)
-- [demo.js:273-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L273-L392)
+- [demo.js:273-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L276-L395)
