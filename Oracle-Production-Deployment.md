@@ -372,7 +372,7 @@ Tuning guidelines:
 Common issues and resolutions:
 - Missing required environment variables: The process exits immediately with an error message.
 - Stalled epochs: Check /health timeSinceLastEpochMs and metrics epochsFailed; verify RPC connectivity and fee gating configuration. An epoch does not run while the RPC reports a chain other than `EXPECTED_CHAIN_ID`, or a clock more than `MAX_CLOCK_SKEW_SECONDS` from the host's; the log says which.
-- State persistence failures: Inspect storeWritable and statePersistError in /health; ensure the volume is mounted and has sufficient space.
+- State persistence failures: Inspect storeWritable and statePersistError in /health; ensure the volume is mounted and has sufficient space. While a save is failing, `/attest` answers 202 with `durable: false` and `sigvara_oracle_attest_total{result="accepted_not_durable"}` counts it.
 - Rate limiting: High rateLimitHits indicate excessive requests; adjust client behavior; the oracle's limit is a constant in `http-helpers.js` (60 requests per caller per minute in each route's bucket), not a setting. If every visitor behind a proxy is limited at once, `TRUSTED_PROXIES` is missing.
 - Checker divergence: Review /divergence endpoints and compare evidence roots to identify discrepancies.
 

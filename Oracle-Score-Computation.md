@@ -33,7 +33,7 @@ The oracle implementation lives under `oracle/`. The most relevant files for sco
 
 - `index.js` — HTTP server entry point, epoch scheduler, payment scanning, operator mode control, and orchestration of chain reads, scoring, and proposals/finalizations.
 - `scoring.js` — Pure reputation factors and total score computation.
-- `epoch-policy.js` — Epoch scheduling validation, action decisions, checker decision logic, and concurrency helpers.
+- `epoch-policy.js` — Epoch scheduling validation, action decisions, checker decision logic, the deadline of a pending proposal (`finalizableAtOf`), and concurrency helpers.
 - `store.js` — Durable state for attestations, flags, links, payment events, divergences, and scan checkpoints.
 - `response-cache.js` — Byte-bounded LRU cache for serialized responses such as evidence proofs.
 - `metrics.js` — Prometheus-style counters and gauges for monitoring.

@@ -85,7 +85,7 @@ ORB_PROXY --> ORB_IMPL
 - [5042002.json:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L66)
 
 ## Core Components
-- **SplitAuthority**: A five-phase Forge script that moves `DEFAULT_ADMIN_ROLE` to a Safe and `UPGRADER_ROLE` to a TimelockController across all target contracts (identity, reputation, staking, oracleBond and epochFees; a name absent from the artifact is skipped). It reads deployment artifacts, validates Safe configuration, generates Safe calldata, and performs irreversible renunciation only when checks pass.
+- **SplitAuthority**: A five-phase Forge script that moves `DEFAULT_ADMIN_ROLE` to a Safe and `UPGRADER_ROLE` to a TimelockController across all target contracts (identity, reputation, staking and oracleBond, which are required, and epochFees, which is optional and skipped when it is absent from the artifact). It reads deployment artifacts, validates Safe configuration, generates Safe calldata, and performs irreversible renunciation only when checks pass.
 - **Upgrade**: A Forge script that deploys a fresh implementation for a given target, calls `upgradeToAndCall` on the UUPS proxy, and verifies that the ERC-1967 implementation slot changed. It also checks dependency ordering between contracts, and refuses a proxy that does not answer a getter only the target has (`ProxyIsNotTheTarget`).
 - **UUPS Proxies**: All registry contracts inherit UUPS upgradeability and gate `_authorizeUpgrade` on `UPGRADER_ROLE`.
 - **TimelockController**: Deployed with the Safe as proposer and open executors; it enforces a minimum delay (default 48 hours).
@@ -138,11 +138,13 @@ A reinitializer cannot ride along with a timelocked upgrade. Reinitializers are 
 ### SplitAuthority Migration Script
 The migration is intentionally phased to avoid bricking proxies:
 
-1. **Plan**: Read-only report of current role holders, environment validation, and whether each contract's `UPGRADER_ROLE` is self-administered and its fund-moving roles are timelocked.
+1. **Plan**: Read-only report of current role holders, environment validation, and whether each contract's `UPGRADER_ROLE` is self-administered and its fund-moving roles are timelocked. The four launch registries (`identity`, `reputation`, `staking`, `oracleBond`) must be in the artifact in every phase: the script stops with `MissingTarget` at one that is missing, zero or without code, because a skipped proxy would keep the deployer's rights while the last phase still printed "done". `epochFees` is optional.
 2. **Deploy Timelock**: Create a TimelockController with Safe as proposer and open executors.
 3. **Grant Admin**: Additive step in which the deployer grants `DEFAULT_ADMIN_ROLE` to the Safe and `UPGRADER_ROLE` to the timelock on each target contract (`PHASE=grant`; `grant-admin` is the old name).
 4. **Safe Calldata**: Generate the exact call the Safe must make on each target: revoke the deployer's `DEFAULT_ADMIN_ROLE`. It can only land if the Safe holds admin and can really execute on this chain, which is what proves the Safe works.
 5. **Renounce**: Irreversible phase in which the deployer drops `UPGRADER_ROLE`, the one role it still holds, only if all checks pass.
+
+Between phases 4 and 5, check the grant history with `BEFORE_RENOUNCE=1 SAFE=.. TIMELOCK=.. COMMITTEE=.. ORACLE=.. GUARDIAN=.. node scripts/check-role-holders.mjs`, and go on only if it passes. The script's own checks read the contracts it is shown, and AccessControl cannot list holders, so only the history shows a holder nobody expected. Once the deployer is gone the upgrader role answers only to the timelock, so an extra holder is cheap to remove before phase 5 and slow to remove after it. In this mode the deployer is expected to hold `UPGRADER_ROLE` beside the timelock. Run the same command without `BEFORE_RENOUNCE` after phase 5, when the timelock alone should hold it.
 
 ```mermaid
 flowchart TD
@@ -150,7 +152,7 @@ Start(["Start Migration"]) --> Plan["Phase 1: plan<br/>Read-only report"]
 Plan --> DeployTL["Phase 2: deploy-timelock<br/>Create TimelockController"]
 DeployTL --> GrantAdmin["Phase 3: grant<br/>Admin to Safe, upgrader to timelock"]
 GrantAdmin --> SafeCalldata["Phase 4: safe-calldata<br/>Safe revokes the deployer's admin"]
-SafeCalldata --> RenounceCheck{"All checks pass?"}
+SafeCalldata --> RenounceCheck{"All checks pass, including check-role-holders with BEFORE_RENOUNCE=1?"}
 RenounceCheck --> |No| Stop["Stop. Do not renounce."]
 RenounceCheck --> |Yes| Renounce["Phase 5: renounce<br/>Deployer drops UPGRADER_ROLE"]
 Renounce --> End(["Migration Complete"])

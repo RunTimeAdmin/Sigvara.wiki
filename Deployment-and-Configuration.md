@@ -345,7 +345,7 @@ Admin --> Epoch["POST /epoch"]
 - [oracle/README.md:42-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L42-L47)
 
 ### Health Check Endpoints
-`GET /health` returns operational signals suitable for production alerting. It returns 200 when healthy and 503 when critical conditions exist, such as unwritable state path, failed state persistence, or stale scoring. Scoring is stale after two epoch intervals with no successful epoch; before the first success the two intervals are counted from process start, so a primary that has never completed an epoch does not stay green.
+`GET /health` returns operational signals suitable for production alerting. It returns 200 when healthy and 503 when critical conditions exist, such as unwritable state path, failed state persistence (while it lasts `/attest` answers 202 with `durable: false` instead of 200), or stale scoring. Scoring is stale after two epoch intervals with no successful epoch; before the first success the two intervals are counted from process start, so a primary that has never completed an epoch does not stay green.
 
 Important fields:
 - `ok`: overall health.
@@ -612,7 +612,8 @@ Check:
 
 ### Attestation Errors
 Common statuses:
-- 200: accepted.
+- 200: accepted and saved.
+- 202: accepted, but the oracle could not write its state file (`durable: false`). Do not resend; `/health` is 503 until a save works.
 - 400: malformed body, unknown agent, or a `success` that is not a boolean.
 - 401: no token, and the attestation is not a positive one backed by a verified payment.
 - 402: payment did not check out.

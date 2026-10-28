@@ -144,7 +144,7 @@ Optimization implications:
 
 #### Function Call Patterns and Gas-Saving Guards
 - `SigvaraReputation.proposeIfEmpty` prevents overwriting a pending proposal. This is important for the checker operator because overwriting would restart the challenge window and destroy divergence evidence. On `main` it does replace a pending proposal whose proposer has lost its authority, since that one can never be finalized.
-- `finalizeReputation` performs permissionless finalization after the challenge window, reducing dependency on any single party’s liveness. On `main` the end of the window is fixed when the proposal is made (`finalizableAt`, a contract-side value; the oracle decides from `proposedAt` plus the live window), and finalizing also asks whether the proposer could still make the proposal.
+- `finalizeReputation` performs permissionless finalization after the challenge window, reducing dependency on any single party’s liveness. On `main` the end of the window is fixed when the proposal is made (`finalizableAt`, a contract-side value that the oracle reads with the rest of the pending proposal and decides from, judging a proposal that predates the field against the live window, as the contract does), and finalizing also asks whether the proposer could still make the proposal.
 - `getTotalScore` does read-time maturity extrapolation rather than storing matured values per block, saving storage writes while still exposing spendable scores.
 
 Gas-saving patterns:

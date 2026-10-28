@@ -88,6 +88,7 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
   - Pure functions for deciding whether to propose, finalize, skip, or flag divergence.
   - Validates epoch interval and divergence tolerance to prevent misconfiguration from silently breaking checks.
   - Holds the clock-skew check that stops an epoch when the chain's clock and the host's disagree, and the rule `/health` uses to call scoring stale.
+  - Decides when a pending proposal can be finalized in one place, `finalizableAtOf`: the contract's stored `finalizableAt`, or `proposedAt` plus the live window for a proposal made before that field existed (it reads zero), as the contract judges it. The primary, the checker, the divergence log and the watcher all use it, so a window changed after a proposal neither delays its finalization nor makes the oracle send a transaction the contract refuses with `ChallengeWindowActive`.
 - Chain layer (`chain.js`)
   - Wraps RPC calls with exponential backoff and transient error detection.
   - Manages proposal finalization, pending score inspection, fee gating, and operator standing.
@@ -279,7 +280,7 @@ L --> M["Report metrics and summary"]
 
 ### Challenge Window Coordination Between Primary and Checker
 - Primary behavior
-  - If a proposal exists and the challenge window has elapsed, it finalizes the existing proposal and proposes a new one.
+  - If a proposal exists and its review window has ended (`finalizableAt`), it finalizes the existing proposal and proposes a new one.
   - If finalizing is refused because the proposer has lost its authority (on main), it counts the proposal as stranded and proposes a fresh one in its place.
   - Otherwise, it skips until the window closes.
 - Checker behavior
@@ -296,7 +297,7 @@ participant Store as "store.js"
 participant Policy as "epoch-policy.js"
 participant Contract as "SigvaraReputation"
 Checker->>Chain : getPendingScore(didHash)
-Chain-->>Checker : {exists, proposedAt, data, evidenceRoot}
+Chain-->>Checker : {exists, proposedAt, finalizableAt, data, evidenceRoot}
 Checker->>Policy : decideCheckerAction(pending, own, window, now, tolerance)
 alt Agrees and window open
 Policy-->>Checker : skip

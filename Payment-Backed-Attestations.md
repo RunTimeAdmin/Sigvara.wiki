@@ -101,7 +101,7 @@ Payments->>Provider : getBlock(blockNumber)
 Provider-->>Block : block with timestamp
 Block-->>Payments : settledAt (seconds → milliseconds)
 Payments-->>Oracle : { payer, amount, legs, blockNumber, settledAt, txHash }
-Oracle-->>Client : 200 verified payer and amount
+Oracle-->>Client : 200 verified payer and amount, or 202 with durable false if the state could not be saved
 end
 end
 ```
@@ -401,6 +401,7 @@ Common verification errors and their meanings:
 | `already_credited` | Same settlement already counted for this agent | Duplicate submission | Do not resubmit the same `txHash` for the same agent. |
 | `replayed` | HTTP 409 from `/attest`: this settlement was already credited for this agent and payer | Duplicate submission | Do not resubmit it. A token holder can still add an outcome if the first credit carried none. |
 | `outcome_recorded` | HTTP 409 from `/attest`: an outcome is already recorded for this settlement | A second outcome report | None; the first outcome is final. |
+| `durable: false` | HTTP 202 from `/attest`: accepted, but the oracle could not save its state file, so a restart before its next good save loses it | A failing disk, a full volume or an unwritable state path | Do not resend: the payment is credited and the next save that works keeps it, and a resend is refused (409 for a settlement already credited, 429 inside the cooldown). Fix the volume; `/health` is 503 until a save works. |
 | `zero_value` | The scan skipped a log whose value is zero | Anyone can emit a zero-value `Transfer` naming any sender | None; it never counts as a payment. |
 
 **Section sources**

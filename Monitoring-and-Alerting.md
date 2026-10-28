@@ -93,7 +93,7 @@ This section maps the monitoring surface to concrete components.
 | Epoch pipeline | Started/succeeded/failed epochs, propose attempts, finalize attempts | `sigvara_oracle_epochs_total`, `sigvara_oracle_propose_attempts_total`, `sigvara_oracle_finalize_attempts_total` | Shows whether the oracle is progressing through its scoring cycle. |
 | Proposal outcomes | Success, error, slot taken, throttled | `sigvara_oracle_propose_total{result}`, `sigvara_oracle_propose_throttled_total` | Distinguishes normal proposal races from RPC/provider issues. |
 | Finalization outcomes | Success, error, throttled | `sigvara_oracle_finalize_total{result}`, `sigvara_oracle_finalize_throttled_total` | Finalize is permissionless; errors may mean another party finalized first. |
-| Attestation intake | Accepted, rejected cooldown, rejected payment, other rejections | `sigvara_oracle_attest_total{result}` | Tracks abuse patterns and verification failures. |
+| Attestation intake | Accepted, accepted but not saved (`accepted_not_durable`), rejected cooldown, rejected payment, other rejections | `sigvara_oracle_attest_total{result}` | Tracks abuse patterns and verification failures. A count of `accepted_not_durable` means the state file could not be written. |
 | Payment evidence | Verified payments, RPC errors, scan counts, pulled payments, canary failures | `sigvara_oracle_payments_verified_total`, `sigvara_oracle_payment_rpc_errors_total`, `sigvara_oracle_payment_scans_total`, `sigvara_oracle_payments_pulled_total`, `sigvara_oracle_payment_scan_canary_failures_total` | Ensures the pull scanner is working and not silently missing settlements. |
 | Checker agreement | Divergences vs agreements | `sigvara_oracle_checker_comparisons_total{verdict}` | Independent recomputation disagreement is a critical integrity signal. |
 | External feeds | Flags received/resolved, links created, jobs reads/errors, score RPC errors | `sigvara_oracle_flags_total`, `sigvara_oracle_links_total`, `sigvara_oracle_jobs_reads_total`, `sigvara_oracle_score_rpc_errors_total` | Observes watchdog and ERC-8183 feed health. |
@@ -159,7 +159,7 @@ Key metric families include:
 - Epoch lifecycle: started, succeeded, failed.
 - Proposal lifecycle: attempts, successes, errors, slot taken, throttled.
 - Finalization lifecycle: attempts, successes, errors, throttled.
-- Attestation intake: accepted, rejected cooldown, rejected payment, rejected other.
+- Attestation intake: accepted, accepted but not saved (`accepted_not_durable`), rejected cooldown, rejected payment, rejected other.
 - Payment verification: verified payments, RPC errors, scans, pulled payments, refused credits, canary failures.
 - Checker comparisons: diverged vs agreed.
 - Committee rejection count.
@@ -408,7 +408,7 @@ Incidents fall into several categories:
 Escalation workflow:
 1. Automated alert fires based on metrics or health checks.
 2. Watcher classifies divergence as actionable, expired, superseded, or closed.
-3. First notification names the agent (its 32-byte hash), the proposed total, the checker's total, the factors that differ and how long is left to reject it. The evidence roots are in the checker's divergence record, not in the alert.
+3. First notification names the agent (its 32-byte hash), the proposed total, the checker's total, the factors that differ and how long is left to reject it, counted to the proposal's own deadline (`finalizableAt`). The evidence roots are in the checker's divergence record, not in the alert.
 4. Final warning fires near the end of the challenge window if no resolution occurred.
 5. Human responders verify evidence, consult committee, and decide whether to reject or accept the proposal.
 
@@ -563,6 +563,7 @@ When deployed correctly, this system makes oracle failures, evidence inconsisten
 | Proposal lifecycle | `sigvara_oracle_propose_total{result="error"}` | Investigate RPC and contract interaction. |
 | Finalization lifecycle | `sigvara_oracle_finalize_total{result="error"}` | Check whether another party finalized first. |
 | Attestation intake | `sigvara_oracle_attest_total{result="rejected_cooldown"}` | Monitor abuse patterns. |
+| Attestation durability | `sigvara_oracle_attest_total{result="accepted_not_durable"}` | Alert on any increase: the state file cannot be written. Fix the volume or free disk space; `/health` is 503 meanwhile. |
 | Payment evidence | `sigvara_oracle_payment_scan_canary_failures_total` | Alert immediately. |
 | Checker integrity | `sigvara_oracle_checker_comparisons_total{verdict="diverged"}` | Escalate if challenge window open. |
 | Committee action | `sigvara_oracle_proposals_rejected_total` | Alert on new rejections. |

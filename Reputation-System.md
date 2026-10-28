@@ -416,7 +416,7 @@ Primary->>Contract : proposeReputation(didHash, data, evidenceRoot)
 Contract-->>Primary : ScoreProposed event
 Note over Contract : Challenge window open
 Checker->>Contract : getPendingScore(didHash)
-Contract-->>Checker : Pending score and proposedAt
+Contract-->>Checker : Pending score, proposedAt and finalizableAt
 Note over Checker : A disagreement is recorded off chain, never overwritten
 Watcher->>Contract : Check proposal still live
 Contract-->>Watcher : Pending score status

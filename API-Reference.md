@@ -90,7 +90,7 @@ S->>P : verifyPayment(txHash, agentAddress)
 P-->>S : credited payer, amount, settledAt
 end
 S->>S : check cooldown, credit the payment, record the outcome for a token holder
-S-->>C : 200 { didHash, attester, totals, payment?, outcomeRecorded? }
+S-->>C : 200 { didHash, attester, totals, payment?, outcomeRecorded? }, or 202 with durable false when the state could not be saved
 ```
 
 **Diagram sources**
@@ -119,8 +119,9 @@ Submits an attestation for a Sigvara agent. The endpoint supports two modes:
   - `attester` (string, optional): Unique ID for the attestation source; required when payment verification is disabled, and ignored when it is enabled, because the attester is then the payer taken from the transfer log.
 
 #### Response
-- Success: `200 OK`
+- Success: `200 OK`, the attestation was accepted and saved
   - Fields include `didHash`, `attester`, updated attestation totals (`successful`, `total`), and, when a payment was credited, `payment.txHash`, `payment.amount` (the total of the qualifying senders, in the asset’s base units) and `outcomeRecorded`.
+- Accepted but not saved: `202 Accepted`, with the same fields and `durable: false`. The oracle could not write its state file, so a restart before its next good save would lose what it just recorded, and `/health` answers 503 until a save works. Do not resend: the attestation is recorded in memory and the next save that works keeps it, and a resend is refused (`409` for a settlement already credited, `429` inside the cooldown). The count is `sigvara_oracle_attest_total{result="accepted_not_durable"}`.
 - Errors:
   - `400 Bad Request`: Missing or invalid fields, `success` that is not a boolean for a token holder, an unreadable body, or an unknown `didHash`.
   - `401 Unauthorized`: Missing or invalid bearer token when required.

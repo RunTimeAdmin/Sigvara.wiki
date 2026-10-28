@@ -236,7 +236,7 @@ All require bearer tokens unless explicitly exempted. A credential restricted wi
 |---|---|---|---|---|---|
 | `/health` | GET | None | None | Operational status object | 200, 503 |
 | `/metrics` | GET | None | None | Prometheus text | 200 |
-| `/attest` | POST | Required for negative/unverified; positive verified payment exempt (recorded with no outcome unless a token is sent) | `didHash`, `success`, optional `payment.txHash`, optional `packetId` | Credited payer, amount, updated tally | 200, 400, 401, 402, 403, 409, 429, 502 |
+| `/attest` | POST | Required for negative/unverified; positive verified payment exempt (recorded with no outcome unless a token is sent) | `didHash`, `success`, optional `payment.txHash`, optional `packetId` | Credited payer, amount, updated tally | 200, 202, 400, 401, 402, 403, 409, 429, 502 |
 | `/flag` | POST | Required | `didHash` | Updated flag count | 200, 400, 401, 403, 429 |
 | `/flag/resolve` | POST | Required | `didHash`, optional `count` | Before/after/resolved counts | 200, 400, 401, 403, 429 |
 | `/link` | POST | Required | `didHash`, `agentId` | Link confirmation | 200, 400, 401, 403, 429, 502 |
