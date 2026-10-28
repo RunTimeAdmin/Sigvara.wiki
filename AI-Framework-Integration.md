@@ -103,7 +103,7 @@ AF --> VER
 
 ## Core Components
 The SDK exposes cohesive primitives for building reputation-aware agents:
-- Identity and signing: `SigvaraAgent` generates keys, derives DIDs, and signs challenges. `signChallengeFor(payload, audience)` signs only a challenge addressed to the audience the caller names, while `signChallenge(payload)` signs whatever it is handed (unreleased: alpha.9 has only `signChallenge`)
+- Identity and signing: `SigvaraAgent` generates keys, derives DIDs, and signs challenges. `signChallengeFor(payload, audience)` signs only a challenge addressed to the audience the caller names, while `signChallenge(payload)` signs whatever it is handed (alpha.9 has only `signChallenge`)
 - Verification: `SigvaraVerifier` reads on-chain identity and reputation, verifies signatures, and checks thresholds
 - Gating: `SigvaraGate` issues nonces, enforces replay protection, validates proofs, and admits/refuses based on status and score
 - Challenge protocol: `generateChallenge`, `signChallenge`, `verifyChallenge`, payload parsing, and expiry checks
@@ -147,7 +147,7 @@ Service->>Gate : "admit(did, challenge, signature)"
 Gate->>Verifier : "verifySignature(...)"
 Verifier->>Chain : "read identity + signature verify"
 Verifier-->>Gate : "verified?"
-Note over Gate,Verifier : status, bond and score are read together, unreleased
+Note over Gate,Verifier : status, bond and score are read together
 Gate->>Verifier : "isActive(did) and hasMinimumStake(did)"
 Verifier->>Chain : "read status and bond"
 Verifier-->>Gate : "active and bonded?"
@@ -266,7 +266,7 @@ Implementation guidance:
 
 ### TypeScript / Node.js Integration Pattern
 - Use middleware to wrap async functions and emit audit events without blocking
-- Implement challenge-response for agent-to-agent authentication: answer an inbound challenge with `signChallengeFor(payload, peerDid)`, where `peerDid` comes from the connection and not from the payload, and verify an inbound agent with `verifySignature(did, payload, signature, 300, myAgent.did)` so that a relayed response fails (`signChallengeFor` is unreleased)
+- Implement challenge-response for agent-to-agent authentication: answer an inbound challenge with `signChallengeFor(payload, peerDid)`, where `peerDid` comes from the connection and not from the payload, and verify an inbound agent with `verifySignature(did, payload, signature, 300, myAgent.did)` so that a relayed response fails (`signChallengeFor` is in 1.0.0-alpha.10 and later)
 - Verify signatures and reputation thresholds before trusting peer output
 
 ```mermaid
@@ -314,7 +314,7 @@ Server->>Gate : "admit(did, challenge, signature)"
 Gate->>Verifier : "verifySignature(...)"
 Verifier->>Chain : "read identity + verify"
 Verifier-->>Gate : "verified?"
-Note over Gate,Verifier : status, bond and score are read together, unreleased
+Note over Gate,Verifier : status, bond and score are read together
 Gate->>Verifier : "isActive(did) and hasMinimumStake(did)"
 Verifier->>Chain : "read status and bond"
 Verifier-->>Gate : "active and bonded?"
@@ -409,7 +409,7 @@ MCP --> VER
 ## Performance Considerations
 Optimization strategies for high-frequency reputation checks:
 - Use `getTotalScore` instead of full reputation tuples when only the total matters
-- Let `SigvaraGate` read the status, the bond and the score together, and keep the default 30 second read timeout or set `timeoutMs`, so a quiet RPC does not hold every admit for ethers' five minutes (both unreleased)
+- Let `SigvaraGate` read the status, the bond and the score together, and keep the default 30 second read timeout or set `timeoutMs`, so a quiet RPC does not hold every admit for ethers' five minutes
 - Batch independent RPC calls using ethers’ built-in batching to reduce round trips
 - Cache contract instances and chain IDs to avoid repeated initialization
 - Prefer view calls and read-only operations for reputation checks
@@ -434,8 +434,8 @@ Oracle-side optimizations include:
 Common issues and diagnostics:
 - Bad proof: signature does not verify, wrong audience, or malformed payload
 - Replayed: valid signature but nonce already consumed
-- Not active: agent is unbonded, suspended, or slashed (unreleased: also bonded below the minimum stake in force now)
-- Stale score: only with `maxScoreAgeSeconds` (unreleased): the score was written longer ago than the limit, or never
+- Not active: agent is unbonded (or bonded below the minimum stake in force now), suspended, or slashed
+- Stale score: only with `maxScoreAgeSeconds`: the score was written longer ago than the limit, or never
 - Below threshold: agent proved itself but matured score is insufficient
 
 Debugging steps:

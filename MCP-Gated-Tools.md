@@ -206,8 +206,8 @@ Important behaviors:
 - Nonce consumption prefers atomic `consume` when available; otherwise uses in-process lock to avoid double-spend within a process.
 - Signature verification order keeps unauthenticated callers from triggering the status and score reads. Checking the proof itself costs one identity read, because the key it is checked against lives on chain, so rate-limit callers where the server is exposed.
 - Uses matured total score to match on-chain `meetsThreshold` semantics.
-- Reads the status, the bond held now and the score together once the proof and the nonce have passed, and abandons any chain read after 30 seconds by default (`timeoutMs`). Both are unreleased: alpha.9 reads the status and the score one after the other, does not read the bond, and waits as long as ethers does, which is five minutes.
-- Refuses to be constructed with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number (unreleased). The example takes its threshold from `Number(process.env.SIGVARA_THRESHOLD || 35)`, so a setting that is not a number now stops the server at start-up. On alpha.9 it becomes `NaN`, which admits every active agent that can prove its key.
+- Reads the status, the bond held now and the score together once the proof and the nonce have passed, and abandons any chain read after 30 seconds by default (`timeoutMs`). Both are new in 1.0.0-alpha.10: alpha.9 reads the status and the score one after the other, does not read the bond, and waits as long as ethers does, which is five minutes.
+- Refuses to be constructed with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number. The example takes its threshold from `Number(process.env.SIGVARA_THRESHOLD || 35)`, so a setting that is not a number now stops the server at start-up. On alpha.9 it becomes `NaN`, which admits every active agent that can prove its key.
 
 ```mermaid
 classDiagram
@@ -315,7 +315,7 @@ Detect --> |No| Fallback["Parse v1 format"]
 Use the SDK’s agent helper to:
 - Generate an Ed25519 keypair and derive DID values.
 - Issue challenges to peers or sign challenges received from servers.
-- Sign a challenge received from a server with `signChallengeFor(payload, audience)`, passing an audience you already know for that server (pinned in your own configuration, or the origin you connected to), never the `audience` field in the server's own reply. It signs only a v2 challenge that names this agent as the prover and exactly that audience, so a server cannot hand an agent a payload meant for a different verifier and collect a signature it can use there. `signChallenge` signs whatever it is handed. `signChallengeFor` is unreleased: alpha.9 has only `signChallenge`, so check the payload's audience yourself before you sign.
+- Sign a challenge received from a server with `signChallengeFor(payload, audience)`, passing an audience you already know for that server (pinned in your own configuration, or the origin you connected to), never the `audience` field in the server's own reply. It signs only a v2 challenge that names this agent as the prover and exactly that audience, so a server cannot hand an agent a payload meant for a different verifier and collect a signature it can use there. `signChallenge` signs whatever it is handed. `signChallengeFor` is in 1.0.0-alpha.10 and later; alpha.9 has only `signChallenge`, so check the payload's audience yourself before you sign.
 - Integrate with MCP clients by calling the server’s `sigvara_challenge` tool first, then submitting the signed response to the gated tool.
 
 ```mermaid
@@ -381,8 +381,8 @@ Client["agent.ts"] --> Challenge
 Common refusal reasons and remediation:
 - `bad_proof`: Signature does not verify against the registered Ed25519 key, or was issued for a different agent, audience, or challenge. Ensure the client signs the exact payload returned by `sigvara_challenge` and that the server’s audience matches the configuration.
 - `replayed`: The same challenge has already been consumed. Request a fresh challenge.
-- `not_active`: The agent is not Active (unbonded, suspended, or slashed; unreleased: also bonded below the current minimum stake). Deposit minimum stake or address slashing status.
-- `stale_score`: Only if the server sets `maxScoreAgeSeconds` (unreleased). The score was written longer ago than the limit, or never; the oracle may have stopped writing.
+- `not_active`: The agent is not Active (unbonded, bonded below the current minimum stake, suspended, or slashed). Deposit minimum stake or address slashing status.
+- `stale_score`: Only if the server sets `maxScoreAgeSeconds`. The score was written longer ago than the limit, or never; the oracle may have stopped writing.
 - `below_threshold`: The agent is active and authenticated but its matured score is below the configured threshold. Increase reputation by earning payments and attestations.
 
 Operational tips:
@@ -423,7 +423,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 - [README.md:39-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L39-L48)
 
 ### Security Considerations
-- Always bind challenges to an audience to prevent relay attacks. The binding protects an agent only if the agent checks the audience before it signs, which `signChallengeFor` does (unreleased).
+- Always bind challenges to an audience to prevent relay attacks. The binding protects an agent only if the agent checks the audience before it signs, which `signChallengeFor` does.
 - Never trust wrapper fields for nonce or expiry; parse and validate the signed payload.
 - Enforce signature length bounds before decoding.
 - Reject legacy v1 payloads when audience is required.

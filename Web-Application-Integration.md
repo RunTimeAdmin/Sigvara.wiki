@@ -182,8 +182,8 @@ Loading states:
 Error conditions:
 - bad_proof: Ask the user to retry the authentication flow.
 - replayed: Prompt for a fresh challenge.
-- not_active: Explain that the agent is unbonded (unreleased: also bonded below the current minimum stake), suspended, or slashed.
-- stale_score: Only if you set `maxScoreAgeSeconds` (unreleased). Say the score has not been refreshed recently, and tell your operators, because the oracle may have stopped writing.
+- not_active: Explain that the agent is unbonded (or bonded below the current minimum stake), suspended, or slashed.
+- stale_score: Only if you set `maxScoreAgeSeconds`. Say the score has not been refreshed recently, and tell your operators, because the oracle may have stopped writing.
 - below_threshold: Show the current score and required threshold; optionally link to guidance on improving reputation.
 
 **Section sources**
@@ -195,7 +195,7 @@ Use SigvaraGate to make consistent admission decisions:
 - Issue a challenge bound to your service origin.
 - Validate the returned signature.
 - Enforce nonce uniqueness to prevent replays.
-- Check agent activity and the bond held now (unreleased: alpha.9 checks the stored status only), and compare the matured score to your threshold.
+- Check agent activity and the bond held now (alpha.9 checks the stored status only), and compare the matured score to your threshold.
 
 UI rendering:
 - Conditionally render features based on AdmitResult.ok.
@@ -243,7 +243,7 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Never store private keys in the browser; use secure backends or hardware-backed signers.
 - Require HTTPS for all endpoints and RPC connections.
 - Bind challenges to a stable audience (your origin) to prevent relay attacks.
-- Have the agent sign with `signChallengeFor(payload, audience)`, passing the origin it connected to. It signs only a challenge addressed to that audience, so the binding protects the agent as well as the server. `signChallenge` signs whatever it is handed (unreleased: the npm release, 1.0.0-alpha.9, has only `signChallenge`).
+- Have the agent sign with `signChallengeFor(payload, audience)`, passing the origin it connected to. It signs only a challenge addressed to that audience, so the binding protects the agent as well as the server. `signChallenge` signs whatever it is handed (1.0.0-alpha.9 has only `signChallenge`).
 - Implement robust nonce storage with atomic consume semantics for distributed deployments.
 - Sanitize inputs and validate signature lengths before decoding to avoid DoS.
 - Rate-limit the endpoint that calls `gate.admit`: anyone who can form a well-sized signature for a registered agent makes the gate read that agent's key from chain.
@@ -260,7 +260,7 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Batch UI updates and debounce frequent changes.
 - Use optimistic UI for non-critical paths while waiting for on-chain confirmation.
 - Monitor RPC rate limits and implement retries with jitter.
-- The verifier and the gate abandon a chain read after 30 seconds by default; `timeoutMs` changes that (unreleased: alpha.9 waits the five minutes ethers allows).
+- The verifier and the gate abandon a chain read after 30 seconds by default; `timeoutMs` changes that (alpha.9 waits the five minutes ethers allows).
 
 **Section sources**
 - [packages/sdk/src/verifier.ts:103-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L103-L132)
@@ -334,8 +334,8 @@ SigvaraVerifier --> Types : "exports types"
 Common issues and resolutions:
 - bad_proof: Verify the challenge payload, signature format, and audience binding.
 - replayed: Ensure unique nonces and implement atomic consume semantics.
-- not_active: Confirm the agent is bonded and active; check staking and slashing status, and that its bond still meets the current minimum stake (unreleased: alpha.9 does not check the bond).
-- stale_score: Check that the oracle is running and finalizing scores (only with `maxScoreAgeSeconds`, unreleased).
+- not_active: Confirm the agent is bonded and active; check staking and slashing status, and that its bond still meets the current minimum stake (alpha.9 does not check the bond).
+- stale_score: Check that the oracle is running and finalizing scores (only with `maxScoreAgeSeconds`).
 - below_threshold: Compare the matured total score to the configured threshold; consider adjusting UI messaging.
 
 Operational tips:

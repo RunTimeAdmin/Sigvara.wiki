@@ -63,7 +63,7 @@ D --> B
 
 Key responsibilities:
 - Generate time-bound challenges with unique nonces and explicit audience binding.
-- Sign challenge payloads using the agent’s private key, and (with `signChallengeFor`) only when the challenge is addressed to the verifier the agent means to prove itself to (unreleased).
+- Sign challenge payloads using the agent’s private key, and (with `signChallengeFor`) only when the challenge is addressed to the verifier the agent means to prove itself to.
 - Verify signatures and parse payloads safely.
 - Enforce expiration and reject malformed, unparseable or far-future-dated payloads.
 
@@ -116,7 +116,7 @@ The challenge module constructs v2 payloads that bind both the prover’s DID an
   - expiresAt: Computed expiration based on timestamp plus ttlSeconds.
 
 Security properties:
-- Audience binding ensures a signature created for one verifier cannot authenticate to another, provided the signer checks the audience before it signs. `signChallenge` signs whatever it is handed, so a verifier could give an agent a payload naming a different verifier, collect the signature, and present it there as the agent. `signChallengeFor` makes the check (unreleased: alpha.9 has only `signChallenge`, so check the payload's audience yourself).
+- Audience binding ensures a signature created for one verifier cannot authenticate to another, provided the signer checks the audience before it signs. `signChallenge` signs whatever it is handed, so a verifier could give an agent a payload naming a different verifier, collect the signature, and present it there as the agent. `signChallengeFor` makes the check (alpha.9 has only `signChallenge`, so check the payload's audience yourself).
 - Nonce uniqueness prevents replay within the same session context.
 - Strict field validation rejects newline injection and empty audiences.
 
@@ -150,7 +150,7 @@ Agents sign challenge payloads using their Ed25519 private keys. The resulting s
 
 Verification requires the corresponding public key and the original payload.
 
-`signChallenge` does not look at what it signs. `SigvaraAgent.signChallengeFor(payload, audience)` parses the payload first and signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes (the origin it connected to, or the peer's DID). Any other payload makes it throw and sign nothing (unreleased).
+`signChallenge` does not look at what it signs. `SigvaraAgent.signChallengeFor(payload, audience)` parses the payload first and signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes (the origin it connected to, or the peer's DID). Any other payload makes it throw and sign nothing.
 
 ```mermaid
 flowchart TD
@@ -209,7 +209,7 @@ Challenges include a timestamp and TTL. Expired or malformed payloads are treate
 - Expiration check:
   - Parses payload to extract timestamp.
   - Compares current time minus timestamp against maxAgeSeconds.
-  - Treats a payload dated more than 60 seconds (`MAX_FUTURE_SKEW_SECONDS`) ahead of the verifier's clock as expired. Before this fix a payload dated ahead counted as fresh for as long as its date stayed ahead, so a signature over one dated ten years out worked for ten years (unreleased).
+  - Treats a payload dated more than 60 seconds (`MAX_FUTURE_SKEW_SECONDS`) ahead of the verifier's clock as expired. Before 1.0.0-alpha.10 a payload dated ahead counted as fresh for as long as its date stayed ahead, so a signature over one dated ten years out worked for ten years.
   - Treats unparseable payloads as expired.
 
 - Replay prevention:
@@ -240,9 +240,9 @@ Expired --> |No| ReturnFalse["Return false"]
 The agent class wraps challenge functionality:
 - issueChallenge(peerDid, ttlSeconds?): Generates a challenge targeting the peer’s DID and binding this agent’s DID as the audience. Uses default TTL if not specified.
 - signChallenge(payload): Signs the received challenge payload with the agent’s private key, whatever the payload says.
-- signChallengeFor(payload, audience): Signs the payload only if it is a v2 challenge naming this agent as the prover and exactly `audience` as the verifier, and otherwise throws and signs nothing. Prefer it for a challenge received from a peer; `signChallenge` is for code that built the payload itself (unreleased).
+- signChallengeFor(payload, audience): Signs the payload only if it is a v2 challenge naming this agent as the prover and exactly `audience` as the verifier, and otherwise throws and signs nothing. Prefer it for a challenge received from a peer; `signChallenge` is for code that built the payload itself.
 
-These methods provide a simple interface for real-time authentication scenarios. The agent holds its secret key in a true private field, so `JSON.stringify(agent)` and a logged agent do not carry it (unreleased: on alpha.9 the key is an ordinary property and they do).
+These methods provide a simple interface for real-time authentication scenarios. The agent holds its secret key in a true private field, so `JSON.stringify(agent)` and a logged agent do not carry it (on alpha.9 the key is an ordinary property and they do).
 
 ```mermaid
 classDiagram
@@ -276,7 +276,7 @@ SigvaraAgent --> ChallengeModule : "uses"
 ### Bidirectional Authentication Flows
 Two agents can authenticate each other by exchanging challenges and signatures:
 - Agent A issues a challenge to Agent B, binding A as the audience.
-- Agent B signs the challenge and returns the signature to A. B should sign with `signChallengeFor(payload, A.did)`, which refuses a payload not addressed to A (unreleased).
+- Agent B signs the challenge and returns the signature to A. B should sign with `signChallengeFor(payload, A.did)`, which refuses a payload not addressed to A.
 - A verifies B’s signature, passing its own DID as the expected audience, and optionally checks reputation thresholds.
 - Then Agent B issues a challenge to Agent A, binding B as the audience.
 - Agent A signs and returns the signature to B.
@@ -341,8 +341,8 @@ Common issues and resolutions:
 - Expired challenges: Ensure clients synchronize clocks and respect TTL. If payloads are malformed, they are treated as expired.
 - Invalid signatures: Verify that the correct public key is used and that the payload was not altered during transit.
 - Relay attack failures: Confirm that the audience in the challenge matches the verifier’s DID; mismatched audiences will cause verification to fail.
-- `signChallengeFor` throws: the payload is not a v2 Sigvara challenge, names a different prover, or is addressed to a different audience than the one you passed. Nothing was signed (unreleased).
-- A challenge is refused as expired although it is fresh: check the clocks. A payload dated more than 60 seconds ahead of the verifier's clock is refused (unreleased).
+- `signChallengeFor` throws: the payload is not a v2 Sigvara challenge, names a different prover, or is addressed to a different audience than the one you passed. Nothing was signed.
+- A challenge is refused as expired although it is fresh: check the clocks. A payload dated more than 60 seconds ahead of the verifier's clock is refused.
 - Nonce collisions: Each challenge should have a unique nonce; ensure proper randomness sources are available.
 
 Error handling patterns:

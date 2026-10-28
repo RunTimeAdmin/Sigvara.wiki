@@ -25,7 +25,7 @@ This document explains the gate-based access control implementation in the Sigva
 
 The gate separates authentication from authorization:
 - Authentication proves that the caller controls the claimed agent identity for this specific request.
-- Authorization checks whether that agent is active, holds at least the minimum stake in force now (unreleased: alpha.9 trusts the stored status), and has sufficient matured reputation.
+- Authorization checks whether that agent is active, holds at least the minimum stake in force now (alpha.9 trusts the stored status), and has sufficient matured reputation.
 
 Gates are intended for off-chain services such as web applications, APIs, or tooling that need reputation-based access control without sending an on-chain transaction for every decision. Each admit does make read calls to the chain: one for the agent's registered key, then the status, the bond held now and the score, and the time the score was last written if you set `maxScoreAgeSeconds`.
 
@@ -59,17 +59,17 @@ Verifier --> Chain["On-chain Reputation Data"]
 - `SigvaraGate`: the main authorization component. It issues challenges, verifies signatures, tracks nonces, checks agent activity, reads matured reputation, and returns structured admission results.
 - `NonceStore`: an interface for tracking spent nonces. It supports per-process memory storage by default and can be replaced with a distributed store for multi-instance deployments.
 - `AdmitResult` and `AdmitReason`: typed responses describing whether access was granted and why it was refused.
-- `GateConfig`: configuration for RPC connection, contract addresses, chain ID, reputation threshold, audience binding, challenge TTL, optional nonce store, the read timeout `timeoutMs`, and the optional score-age limit `maxScoreAgeSeconds` (both unreleased).
+- `GateConfig`: configuration for RPC connection, contract addresses, chain ID, reputation threshold, audience binding, challenge TTL, optional nonce store, the read timeout `timeoutMs`, and the optional score-age limit `maxScoreAgeSeconds`.
 
 Key responsibilities:
 - Issue a signed challenge containing a nonce, timestamp, audience, and DID.
 - Verify the signature against the on-chain verifier.
 - Prevent replay using a nonce store.
-- Check whether the agent is active and still holds the minimum stake in force now (unreleased: alpha.9 reads the stored status only).
-- If `maxScoreAgeSeconds` is set, refuse a score written longer ago than that, or never (unreleased).
+- Check whether the agent is active and still holds the minimum stake in force now (alpha.9 reads the stored status only).
+- If `maxScoreAgeSeconds` is set, refuse a score written longer ago than that, or never.
 - Compare the matured score against the configured threshold.
 - Return a clear reason for every refusal.
-- Refuse to be built with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number (unreleased).
+- Refuse to be built with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number.
 
 **Section sources**
 - [gate.ts:51-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L51-L79)
@@ -132,7 +132,7 @@ end
 ## Detailed Component Analysis
 
 ### Gate Evaluation Flow
-The gate evaluates requests in a strict order designed to avoid unnecessary chain reads and to provide actionable refusal reasons. The proof is checked first, the nonce is spent second, and the status, the bond held now and the score are read last, so a caller who cannot prove an identity cannot make the gate read any of them. Those reads do not depend on each other and are sent together, and the answer still names standing before score (unreleased: alpha.9 reads the status, then the score, and does not read the bond). If you set `maxScoreAgeSeconds`, the time the score was last written is read in the same batch, and a score older than the limit, or never written, is refused as `stale_score` after standing and before the number (unreleased).
+The gate evaluates requests in a strict order designed to avoid unnecessary chain reads and to provide actionable refusal reasons. The proof is checked first, the nonce is spent second, and the status, the bond held now and the score are read last, so a caller who cannot prove an identity cannot make the gate read any of them. Those reads do not depend on each other and are sent together, and the answer still names standing before score (alpha.9 reads the status, then the score, and does not read the bond). If you set `maxScoreAgeSeconds`, the time the score was last written is read in the same batch, and a score older than the limit, or never written, is refused as `stale_score` after standing and before the number.
 
 ```mermaid
 flowchart TD
@@ -216,14 +216,14 @@ MemoryNonceStore ..|> NonceStore : "implements"
 - [README.md:164-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L165-L189)
 
 ### Refusal Reasons and Their Meaning
-The gate distinguishes five refusal reasons so callers can respond appropriately. `stale_score` appears only when you set `maxScoreAgeSeconds` (unreleased).
+The gate distinguishes five refusal reasons so callers can respond appropriately. `stale_score` appears only when you set `maxScoreAgeSeconds`.
 
 | Reason | Meaning | Recommended Caller Action |
 |---|---|---|
 | `bad_proof` | Signature verification failed, wrong agent, wrong audience, or malformed payload. | Reject the request; do not treat it as a reputation problem. |
 | `replayed` | Valid signature but nonce already spent. | Ask for a fresh challenge; investigate possible replay attempts. |
-| `not_active` | Agent proved itself but is not bonded, suspended, or slashed. "Bonded" is the bond held now against the minimum stake in force now, not the status stored when the agent was admitted (unreleased: alpha.9 checks the stored status only). | Do not suggest earning points; address standing instead. |
-| `stale_score` | Only with `maxScoreAgeSeconds`: the score was written longer ago than the limit, or never (unreleased). | Tell the operator the oracle has stopped writing, not that the score is low. |
+| `not_active` | Agent proved itself but is not bonded, suspended, or slashed. "Bonded" is the bond held now against the minimum stake in force now, not the status stored when the agent was admitted (alpha.9 checks the stored status only). | Do not suggest earning points; address standing instead. |
+| `stale_score` | Only with `maxScoreAgeSeconds`: the score was written longer ago than the limit, or never. | Tell the operator the oracle has stopped writing, not that the score is low. |
 | `below_threshold` | Agent is active and proved itself, but matured score is below threshold. | Inform the agent they need more reputation; include the current score. |
 
 Only `below_threshold` is about reputation. Collapsing all failures into a single boolean makes debugging impossible.
@@ -233,7 +233,7 @@ Only `below_threshold` is about reputation. Collapsing all failures into a singl
 - [gate.test.ts:56-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L56-L81)
 
 ### Reputation Thresholds and Maturity
-The gate compares the agent’s matured total score against the configured threshold. It uses the same value the reputation contract uses for threshold checks, avoiding disagreement with on-chain policies built on `meetsThreshold`. The gate also checks the bond held now against the minimum stake in force now, as `SigvaraReader.isTrusted` does, so the two agree for an Active agent whose bond is below the current minimum (unreleased: alpha.9 checks the stored status and the score only, and admits such an agent).
+The gate compares the agent’s matured total score against the configured threshold. It uses the same value the reputation contract uses for threshold checks, avoiding disagreement with on-chain policies built on `meetsThreshold`. The gate also checks the bond held now against the minimum stake in force now, as `SigvaraReader.isTrusted` does, so the two agree for an Active agent whose bond is below the current minimum (alpha.9 checks the stored status and the score only, and admits such an agent).
 
 Key points:
 - The gate reads the matured total score, not the raw sum of factors.
@@ -264,9 +264,9 @@ Matured --> ThresholdCheck["Gate compares matured score to threshold"]
 
 #### Implementing a Custom Gate
 To integrate reputation-based access control:
-1. Create a `SigvaraGate` with your RPC URL, contract addresses, chain ID, threshold, and a stable audience. The constructor throws if the audience is missing, and (unreleased) if the threshold is not a finite number of 0 or more or `ttlSeconds` is not a positive number. A threshold taken from `Number(process.env.X)` with `X` unset is `NaN`: on alpha.9 that admits every active agent that can prove its key, whatever its score, and on main the constructor throws. To refuse a score nobody has refreshed, also set `maxScoreAgeSeconds`, a few times your oracle's epoch and measured against your host's clock (unreleased, off by default, one more read per admit).
+1. Create a `SigvaraGate` with your RPC URL, contract addresses, chain ID, threshold, and a stable audience. The constructor throws if the audience is missing, the threshold is not a finite number of 0 or more, or `ttlSeconds` is not a positive number. A threshold taken from `Number(process.env.X)` with `X` unset is `NaN`: on alpha.9 that admits every active agent that can prove its key, whatever its score, and from 1.0.0-alpha.10 the constructor throws. To refuse a score nobody has refreshed, also set `maxScoreAgeSeconds`, a few times your oracle's epoch and measured against your host's clock (off by default, one more read per admit).
 2. When a user wants to perform a protected action, call `challenge(did)` and return the challenge object to the client.
-3. Have the agent sign `challenge.payload`. The agent should use `signChallengeFor(payload, audience)`, which signs only a challenge addressed to the audience it passes (unreleased: alpha.9 has only `signChallenge`, which signs whatever it is handed).
+3. Have the agent sign `challenge.payload`. The agent should use `signChallengeFor(payload, audience)`, which signs only a challenge addressed to the audience it passes (alpha.9 has only `signChallenge`, which signs whatever it is handed).
 4. Call `admit(did, challenge, signature)` and inspect the result.
 5. If `ok` is false, handle the specific `reason`.
 
@@ -292,7 +292,7 @@ Use the gate as an authorization middleware:
 - `bad_proof`: reject immediately; ask the client to retry with a fresh challenge if needed.
 - `replayed`: reject and warn about replay attempts; require a new challenge.
 - `not_active`: inform the operator that the agent is not active; do not direct them to earn points.
-- `stale_score` (only with `maxScoreAgeSeconds`, unreleased): tell the operator the oracle has stopped writing this score, or never wrote it; do not tell the agent to earn points.
+- `stale_score` (only with `maxScoreAgeSeconds`): tell the operator the oracle has stopped writing this score, or never wrote it; do not tell the agent to earn points.
 - `below_threshold`: inform the agent that their reputation is too low; include the current score and threshold.
 
 **Section sources**
@@ -317,7 +317,7 @@ Use the gate as an authorization middleware:
 - Using matured score prevents short-lived farms from passing gates before maturity catches up.
 - Threshold selection should account for the reachable ceiling when external trust and propagation are limited.
 - A caller who can form a well-sized signature for a registered agent makes the gate do one identity read, because the key the signature is checked against lives on chain. Nothing else is read until the proof and the nonce pass, so rate-limit callers where the gate is exposed.
-- A challenge dated more than 60 seconds ahead of the gate's clock is refused as not fresh, so a proof over a far-future timestamp cannot stay valid, and its nonce cannot sit in the store until a far-off expiry. Challenges the gate issues itself are dated by its own clock (unreleased).
+- A challenge dated more than 60 seconds ahead of the gate's clock is refused as not fresh, so a proof over a far-future timestamp cannot stay valid, and its nonce cannot sit in the store until a far-off expiry. Challenges the gate issues itself are dated by its own clock.
 
 **Section sources**
 - [gate.ts:14-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L14-L26)
@@ -370,7 +370,7 @@ Gate --> Config["GateConfig"]
 ## Performance Considerations
 - The gate reads none of the status, the bond and the score until the signature and the nonce have passed. Checking the signature costs one identity read, so a caller who can form a well-sized signature for a registered agent still makes the gate do that one read.
 - It reads the matured total score directly rather than fetching the full reputation breakdown, minimizing contract calls.
-- It reads the status, the bond and the score together (and the score's write time if `maxScoreAgeSeconds` is set), so an admit costs two round trips and not three, and each read gives up after 30 seconds by default (both unreleased).
+- It reads the status, the bond and the score together (and the score's write time if `maxScoreAgeSeconds` is set), so an admit costs two round trips and not three, and each read gives up after 30 seconds by default.
 - Nonce pruning runs opportunistically and stops at the first live entry in the default store, keeping admission cost proportional to recent activity rather than total lifetime state.
 - Use a shared nonce store with atomic `consume` in production fleets to avoid race conditions and reduce round trips.
 
@@ -387,8 +387,8 @@ Gate --> Config["GateConfig"]
 - **Unexpected `replayed`**: Ensure the client requests a fresh challenge for each attempt. If using multiple server instances, configure a shared nonce store with atomic `consume`.
 - **Agents stuck at `not_active`**: Investigate bonding, suspension, or slashing status. Do not advise earning points as the fix.
 - **Agents failing at `below_threshold`**: Review the current score and threshold. Consider adjusting the threshold relative to the reachable reputation ceiling.
-- **The constructor throws**: The audience is missing, the `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number. The last three checks are unreleased.
-- **`admit` waits a long time**: The RPC has gone quiet. A read is abandoned after 30 seconds on main, and `timeoutMs` changes that. On alpha.9 ethers waits five minutes.
+- **The constructor throws**: The audience is missing, the `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number. On alpha.9 only the audience is checked.
+- **`admit` waits a long time**: The RPC has gone quiet. A read is abandoned after 30 seconds, and `timeoutMs` changes that. On alpha.9 ethers waits five minutes.
 
 ### Debugging Tips
 - Inspect the `reason` field in `AdmitResult`; it tells you exactly which layer failed.
@@ -418,12 +418,12 @@ When deploying in production, prioritize:
 | `rpcUrl` | Ethereum RPC endpoint | Used by the verifier to read on-chain data |
 | `addresses` | Contract addresses | Identity, reputation, and staking addresses |
 | `chainId` | Optional chain identifier | Passed to the verifier, which uses it only when it builds a DID Document; the gate's own checks do not depend on it, and the DID in a challenge already carries its chain |
-| `threshold` | Minimum matured score required | Choose against the reachable ceiling. Must be a finite number, 0 or more (unreleased check) |
+| `threshold` | Minimum matured score required | Choose against the reachable ceiling. Must be a finite number, 0 or more |
 | `audience` | Stable service identifier | Signed into every challenge to prevent relays |
-| `ttlSeconds` | Challenge validity duration | Default 300 seconds if omitted. Must be a positive number (unreleased check) |
+| `ttlSeconds` | Challenge validity duration | Default 300 seconds if omitted. Must be a positive number |
 | `nonceStore` | Optional custom nonce store | Required for multi-instance safety |
-| `timeoutMs` | How long one chain read may take, in milliseconds | Default 30000 (unreleased; alpha.9 uses ethers' five minutes) |
-| `maxScoreAgeSeconds` | Refuse a score written longer ago than this many seconds, or never, with `stale_score` | Optional and off by default (unreleased). A positive number; choose a few times your oracle's epoch. Measured against the gate host's clock. Costs one more read per admit |
+| `timeoutMs` | How long one chain read may take, in milliseconds | Default 30000 (alpha.9 uses ethers' five minutes) |
+| `maxScoreAgeSeconds` | Refuse a score written longer ago than this many seconds, or never, with `stale_score` | Optional and off by default. A positive number; choose a few times your oracle's epoch. Measured against the gate host's clock. Costs one more read per admit |
 
 **Section sources**
 - [gate.ts:118-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L141)

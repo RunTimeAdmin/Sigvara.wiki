@@ -92,7 +92,7 @@ A --> T
 ## Core Components
 The core verifier component is `SigvaraVerifier`. It encapsulates:
 
-- An Ethereum JSON-RPC provider. Each read gives up after 30 seconds (`DEFAULT_RPC_TIMEOUT_MS`) unless `timeoutMs` in the config says otherwise, and the constructor throws if `timeoutMs` is not a positive number (unreleased: alpha.9 uses ethers' own five minute default).
+- An Ethereum JSON-RPC provider. Each read gives up after 30 seconds (`DEFAULT_RPC_TIMEOUT_MS`) unless `timeoutMs` in the config says otherwise, and the constructor throws if `timeoutMs` is not a positive number (alpha.9 uses ethers' own five minute default).
 - Contract addresses for identity, reputation, and staking.
 - Lazily initialized contract instances.
 - Chain ID caching.
@@ -111,7 +111,7 @@ Key responsibilities by method:
 | `isActive(did)` | Checks whether the agent is active on-chain |
 | `getReputation(did)` | Reads six-factor reputation plus last updated time and total matured score |
 | `getTotalScore(did)` | Reads only the matured total score without factor breakdown |
-| `getScoreUpdatedAt(did)` | Reads when the score was last written, in unix seconds, 0 if never (unreleased). The gate's `maxScoreAgeSeconds` limit uses it |
+| `getScoreUpdatedAt(did)` | Reads when the score was last written, in unix seconds, 0 if never. The gate's `maxScoreAgeSeconds` limit uses it |
 | `meetsThreshold(did, threshold)` | Delegates threshold check to the reputation contract |
 | `getStake(did)` | Reads current stake amount |
 | `hasMinimumStake(did)` | Delegates minimum-stake check to the staking contract |
@@ -129,7 +129,7 @@ At a high level, verification flows through these layers:
 1. **Caller input**: DID, challenge payload, base58-encoded signature, optional audience, and optional maximum age.
 2. **Payload validation**: Parse the challenge and ensure it names the expected prover DID.
 3. **Audience binding**: If an audience is required, reject legacy v1 payloads and require the signed audience to match.
-4. **Freshness check**: Reject challenges older than the configured maximum age, and challenges dated more than 60 seconds ahead of the verifier's clock (the second part is unreleased).
+4. **Freshness check**: Reject challenges older than the configured maximum age, and challenges dated more than 60 seconds ahead of the verifier's clock.
 5. **Signature shape check**: Reject signatures outside the expected base58 length range before decoding or calling the chain.
 6. **Identity read**: Fetch the agent’s registered public key and registration timestamp from the identity contract.
 7. **Public key conversion**: Convert the bytes32 public key into raw Ed25519 bytes.
@@ -177,7 +177,7 @@ Verification steps:
 3. **Bind the audience.** If an expected audience is provided:
    - Legacy v1 payloads are rejected because they do not carry an audience.
    - The signed audience must equal the expected audience.
-4. **Check freshness.** Expired challenges are rejected based on the payload timestamp and maximum age. A payload dated more than 60 seconds (`MAX_FUTURE_SKEW_SECONDS`) ahead of the verifier's clock is rejected too. It used to count as fresh for as long as its date stayed in the future, so a signature over a payload dated ten years out would have worked for ten years (unreleased: not in alpha.9).
+4. **Check freshness.** Expired challenges are rejected based on the payload timestamp and maximum age. A payload dated more than 60 seconds (`MAX_FUTURE_SKEW_SECONDS`) ahead of the verifier's clock is rejected too. It used to count as fresh for as long as its date stayed in the future, so a signature over a payload dated ten years out would have worked for ten years (on alpha.9 it still would).
 5. **Validate signature width.** Base58-encoded Ed25519 signatures have a bounded length. Out-of-range values are rejected before decoding.
 6. **Read on-chain identity.** The function fetches the agent’s registered public key and registration timestamp.
 7. **Reject invalid identity state.** Unregistered identities or missing public keys cause rejection.
@@ -214,7 +214,7 @@ VerifyCrypto --> Result(["Return boolean"])
 Practical example pattern:
 
 - Generate a challenge with the agent’s DID and your service origin as the audience.
-- Have the agent sign the challenge payload. `SigvaraAgent.signChallengeFor(payload, audience)` signs only a v2 challenge that names this agent as the prover and names exactly the audience the agent passes, and otherwise throws and signs nothing. `signChallenge` signs whatever it is handed (unreleased: alpha.9 has only `signChallenge`).
+- Have the agent sign the challenge payload. `SigvaraAgent.signChallengeFor(payload, audience)` signs only a v2 challenge that names this agent as the prover and names exactly the audience the agent passes, and otherwise throws and signs nothing. `signChallenge` signs whatever it is handed (alpha.9 has only `signChallenge`).
 - Call `verifySignature` with the same DID, payload, signature, TTL, and audience.
 - Combine the result with `isActive`, `hasMinimumStake` and `meetsThreshold` to decide whether to admit the request.
 
@@ -439,7 +439,7 @@ Several design choices in the verifier improve performance and reduce attack sur
 - **Lazy contract initialization**: Contract instances are created once per verifier instance and reused.
 - **Chain ID caching**: The chain ID is fetched once and cached.
 - **Pre-chain guards**: Malformed payloads, mismatched DIDs, expired challenges, and out-of-range signatures are rejected before calling the chain. A well-sized signature for a registered agent still costs one identity read, because the key it is checked against lives on chain, so rate-limit callers where a verifier is exposed.
-- **Read timeout**: A chain read that gets no answer is abandoned after 30 seconds by default instead of ethers' five minutes (unreleased).
+- **Read timeout**: A chain read that gets no answer is abandoned after 30 seconds by default instead of ethers' five minutes.
 - **Targeted reputation reads**: `getTotalScore` avoids decoding the full reputation tuple when only the total is needed.
 - **Parallel reputation reads**: `getReputation` reads the reputation tuple and total score concurrently where supported.
 - **Error normalization**: Invalid input is returned as false rather than thrown, preventing client errors from becoming server errors.
@@ -483,7 +483,7 @@ Symptoms:
 Likely causes:
 
 - The challenge timestamp is older than `maxAgeSeconds`.
-- The challenge timestamp is more than 60 seconds ahead of the verifier's clock (unreleased).
+- The challenge timestamp is more than 60 seconds ahead of the verifier's clock.
 - The system clock is skewed.
 - A stale challenge is being replayed.
 
@@ -528,14 +528,14 @@ Symptoms:
 
 Likely causes:
 
-- The RPC endpoint is unreachable, or has gone quiet. A read is abandoned after 30 seconds on main; alpha.9 waits the five minutes ethers allows.
+- The RPC endpoint is unreachable, or has gone quiet. A read is abandoned after 30 seconds; alpha.9 waits the five minutes ethers allows.
 - The contract address is incorrect.
 - The chain ID does not match the provider network.
 
 Actions:
 
 - Validate `rpcUrl`, `addresses`, and `chainId` in configuration.
-- Set `timeoutMs` if 30 seconds is the wrong limit for your node (unreleased).
+- Set `timeoutMs` if 30 seconds is the wrong limit for your node.
 - Retry failed RPC calls with backoff at the application layer.
 - Log the failing method and parameters for debugging.
 

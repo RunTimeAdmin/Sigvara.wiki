@@ -240,7 +240,7 @@ Security considerations:
 On-chain consumers: a contract that must decide whether to deal with an agent can call [`SigvaraReader`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol), a stateless, non-upgradeable contract that reads the three registries through the interfaces in [`src/interfaces/ISigvara.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/interfaces/ISigvara.sol).
 - `isTrusted(agent, minScore)` is true when the agent is Active, the bond it holds now meets the staking contract's current minimum, and its spendable score is at least `minScore`. It takes the agent's address, so there is no didHash to derive.
 - `isTrustedFresh(agent, minScore, maxAgeSeconds)` is `isTrusted` plus a limit on how long ago the score was written, because nothing on chain ages a score. `trust(agent)` returns the whole standing as one struct.
-- `SigvaraGate` checks Active status, the bond held now against the current minimum, and the spendable score, as `isTrusted` does, and has an optional limit on the score's age, `maxScoreAgeSeconds`, as `isTrustedFresh` does (both unreleased: alpha.9 checks the stored status and the score only).
+- `SigvaraGate` checks Active status, the bond held now against the current minimum, and the spendable score, as `isTrusted` does, and has an optional limit on the score's age, `maxScoreAgeSeconds`, as `isTrustedFresh` does (alpha.9 checks the stored status and the score only).
 - The Reader is in the repository and is deployed nowhere, so there is no address to call yet. A consumer deploys its own with `script/DeployReader.s.sol`. The worked example is [`examples/gated-marketplace/GatedMarketplace.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/gated-marketplace/GatedMarketplace.sol), and the guide is [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md).
 
 ```mermaid
@@ -372,8 +372,8 @@ STK --> ABI
   - Use response caching at the oracle layer to reduce repeated heavy computations.
 - Connection pooling:
   - Reuse ethers.JsonRpcProvider instances rather than creating new ones per request.
-  - Configure provider timeouts and retries appropriately for your RPC endpoint. The verifier and the gate abandon a read after 30 seconds by default, and `timeoutMs` changes that (unreleased: alpha.9 waits the five minutes ethers allows).
-  - The gate reads the status, the bond and the score together, so an admit costs two round trips and not three (unreleased).
+  - Configure provider timeouts and retries appropriately for your RPC endpoint. The verifier and the gate abandon a read after 30 seconds by default, and `timeoutMs` changes that (alpha.9 waits the five minutes ethers allows).
+  - The gate reads the status, the bond and the score together, so an admit costs two round trips and not three.
 - Nonce store efficiency:
   - Prefer atomic consume(nonce, expiresAt) for distributed deployments to avoid race conditions.
   - Prune expired nonces opportunistically to keep memory bounded.
@@ -393,7 +393,7 @@ Common issues and resolutions:
 
 - Network connectivity problems:
   - Symptoms: timeouts, failed RPC calls, inability to read identity or reputation.
-  - Actions: verify RPC URL and chainId; add retry/backoff; check node health; confirm correct network. A read that gets no answer fails after 30 seconds on main (unreleased), and after five minutes on alpha.9.
+  - Actions: verify RPC URL and chainId; add retry/backoff; check node health; confirm correct network. A read that gets no answer fails after 30 seconds, and after five minutes on alpha.9.
 
 - Signature verification failures:
   - Causes: wrong audience, stale challenge, malformed base58 signature, mismatched DID in payload.
@@ -431,7 +431,7 @@ Sigvara integrates identity, reputation, and accountability into modern applicat
 - SigvaraAgent.generate: create agent and private key.
 - SigvaraAgent.issueChallenge: produce a signed challenge payload.
 - SigvaraAgent.signChallenge: sign a received payload, whatever it says.
-- SigvaraAgent.signChallengeFor: sign a received payload only if it is a v2 challenge naming this agent and the audience you pass (unreleased).
+- SigvaraAgent.signChallengeFor: sign a received payload only if it is a v2 challenge naming this agent and the audience you pass.
 - SigvaraVerifier.getIdentity: fetch identity and status.
 - SigvaraVerifier.verifySignature: validate challenge signature and audience.
 - SigvaraVerifier.meetsThreshold: on-chain threshold check.

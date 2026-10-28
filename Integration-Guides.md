@@ -210,7 +210,7 @@ CrewAI (Python):
 
 TypeScript (framework-agnostic):
 - Middleware pattern for fire-and-forget auditing
-- Challenge-response for agent-to-agent authentication, answering an inbound challenge with `signChallengeFor(payload, peerDid)` (unreleased: alpha.9 has only `signChallenge`, which signs whatever it is handed)
+- Challenge-response for agent-to-agent authentication, answering an inbound challenge with `signChallengeFor(payload, peerDid)` (alpha.9 has only `signChallenge`, which signs whatever it is handed)
 
 Important note:
 - Python examples are pseudocode; no published Python SDK exists

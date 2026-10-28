@@ -231,7 +231,7 @@ The SDK implements a secure challenge-response protocol:
   - Returns base58-encoded signature.
   - Signs whatever it is handed, with no check on who the challenge is addressed to.
 
-- signChallengeFor (on main, not in the 1.0.0-alpha.9 npm release):
+- signChallengeFor (new in 1.0.0-alpha.10):
   - Signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes, the verifier it means to prove itself to. Anything else throws and nothing is signed.
   - Closes the signer’s half of the audience binding. Without it a verifier could hand the agent a payload naming a different verifier, collect the signature and present it there as the agent.
 
@@ -241,7 +241,7 @@ The SDK implements a secure challenge-response protocol:
 
 - isChallengeExpired:
   - Parses payload and compares timestamp against current time and max age.
-  - On main, also refuses a payload dated more than 60 seconds ahead of the verifier’s clock (`MAX_FUTURE_SKEW_SECONDS`). A future timestamp used to count as fresh for as long as it stayed in the future.
+  - Also refuses a payload dated more than 60 seconds ahead of the verifier’s clock (`MAX_FUTURE_SKEW_SECONDS`). A future timestamp used to count as fresh for as long as it stayed in the future.
 
 ```mermaid
 flowchart TD
@@ -275,8 +275,8 @@ NaClVerify --> ReturnResult["Return verification result"]
 - Slash state is terminal for mutations like key rotation and operator transfer.
 - Slash suspension lock prevents operators from reactivating mid-slash.
 - Collateral checks prevent under-collateralized activations and transfers.
-- Challenge-response binds audience to prevent cross-verifier impersonation. The verifier checks it (`expectedAudience`), and on main the agent can check it before signing (`signChallengeFor`).
-- On main, `SigvaraAgent` keeps its secret key in a JavaScript private field, so `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 the key is an ordinary property.
+- Challenge-response binds audience to prevent cross-verifier impersonation. The verifier checks it (`expectedAudience`), and the agent can check it before signing (`signChallengeFor`, 1.0.0-alpha.10 and later).
+- `SigvaraAgent` keeps its secret key in a JavaScript private field, so `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 the key is an ordinary property.
 
 Best practices:
 - Store private keys securely offline or in hardware wallets.

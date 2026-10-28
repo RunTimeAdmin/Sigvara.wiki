@@ -97,7 +97,7 @@ T --> K
 - [index.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
 
 ## Core Components
-- SigvaraAgent: encapsulates an Ed25519 keypair, derives DID and bytes32 public key, issues and signs challenges. On main it keeps the secret key in a private field, and `signChallengeFor(payload, audience)` signs only a challenge addressed to the audience the caller passes (neither is in the 1.0.0-alpha.9 npm release).
+- SigvaraAgent: encapsulates an Ed25519 keypair, derives DID and bytes32 public key, issues and signs challenges. It keeps the secret key in a private field, and `signChallengeFor(payload, audience)` signs only a challenge addressed to the audience the caller passes (both are new in 1.0.0-alpha.10).
 - SigvaraVerifier: reads on-chain identity and reputation, verifies signatures against the registered public key, builds DID documents, and registers agents.
 - SigvaraGate: provides admission control with challenge issuance, replay protection, status checks, and score thresholds.
 - Stake helpers: simplify ERC-20 approvals and staking deposits for operators.
@@ -217,13 +217,13 @@ The SDK implements a robust challenge-response protocol:
 - Audience binding prevents relay attacks across verifiers
 - Nonce ensures single-use within TTL window
 - Signature is base58-encoded Ed25519 over UTF-8 payload
-- On main the signer can check the audience before signing with `signChallengeFor(payload, audience)`; `signChallenge` signs whatever it is handed
+- The signer can check the audience before signing with `signChallengeFor(payload, audience)` (1.0.0-alpha.10 and later); `signChallenge` signs whatever it is handed
 
 Verification flow:
 - Parse and validate payload structure
 - Check prover DID matches expected agent
 - Enforce audience binding when required
-- Reject expired challenges, and on main ones dated more than 60 seconds ahead of the verifier’s clock (`MAX_FUTURE_SKEW_SECONDS`)
+- Reject expired challenges, and ones dated more than 60 seconds ahead of the verifier’s clock (`MAX_FUTURE_SKEW_SECONDS`)
 - Validate signature width and decode safely
 - Fetch on-chain public key and verify signature
 
@@ -257,8 +257,8 @@ SigvaraGate orchestrates admission decisions:
 - Verifies signatures and enforces replay protection via nonces
 - Checks agent activity status and reputation threshold
 - Returns explicit reasons for refusal to aid debugging
-- On main, reads status, the bond held now and the score in parallel (standing is still named before score in the answer), and refuses to be built with a threshold that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not positive
-- Compares the spendable score and checks the stored status and, on main, the bond held now against the current minimum stake, as `SigvaraReader.isTrusted` does for an on-chain consumer (unreleased: alpha.9 does not check the bond). With `maxScoreAgeSeconds` it also refuses a score nobody has refreshed
+- Reads status, the bond held now and the score in parallel (standing is still named before score in the answer), and refuses to be built with a threshold that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not positive
+- Compares the spendable score and checks the stored status and the bond held now against the current minimum stake, as `SigvaraReader.isTrusted` does for an on-chain consumer (alpha.9 does not check the bond). With `maxScoreAgeSeconds` it also refuses a score nobody has refreshed
 
 Nonce store:
 - In-memory default for single-process deployments
@@ -346,7 +346,7 @@ Agents can become inactive through:
 - Explicit deactivation flows defined by on-chain contracts
 
 Integration guidance:
-- Always check isActive before admitting work. It reads the stored status; the gate on main also checks the bond held now, and an on-chain consumer that wants that plus the score age uses `SigvaraReader` (`isTrusted`, `isTrustedFresh`)
+- Always check isActive before admitting work. It reads the stored status; the gate also checks the bond held now, and an on-chain consumer that wants that plus the score age uses `SigvaraReader` (`isTrusted`, `isTrustedFresh`)
 - Use gate admission results to distinguish bad proofs, replays, not active, stale scores (if you set `maxScoreAgeSeconds`) and below threshold
 - Monitor stake levels and reputation scores to proactively maintain Active status
 
@@ -393,14 +393,14 @@ Stake["stake.ts"] --> Verifier
 - Reputation total score read is optimized to avoid unnecessary tuple decoding
 - Nonce pruning in MemoryNonceStore runs proportional to expired entries, not live set size
 - Challenge TTLs should be tuned to balance security and latency
-- On main, chain reads give up after 30 seconds by default (`timeoutMs` on `SigvaraVerifier` and `SigvaraGate`, where ethers alone waits five minutes), and `SigvaraGate.admit` reads status, bond and score together, so an admit costs two round trips rather than three
+- Chain reads give up after 30 seconds by default (`timeoutMs` on `SigvaraVerifier` and `SigvaraGate`, where ethers alone waits five minutes), and `SigvaraGate.admit` reads status, bond and score together, so an admit costs two round trips rather than three
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Invalid hex private key: ensure exactly 64 hex characters; the SDK throws precise errors indicating the offending character and position
 - Double-prefixed registration digest: sign the raw 32-byte digest returned by the contract; do not pre-hash or re-prefix
 - Replay detection: implement nonce tracking at the gate; use a distributed NonceStore for multi-instance deployments
 - Audience mismatch: always include a stable audience in challenges; verifiers will reject payloads without matching audience
-- Expired challenges: enforce TTL checks and prompt clients to request fresh challenges. On main a challenge dated more than 60 seconds ahead of the verifier’s clock is refused as not fresh too
+- Expired challenges: enforce TTL checks and prompt clients to request fresh challenges. A challenge dated more than 60 seconds ahead of the verifier’s clock is refused as not fresh too
 - Base58 signature errors: catch decode exceptions and treat them as failed proofs rather than server errors
 
 **Section sources**

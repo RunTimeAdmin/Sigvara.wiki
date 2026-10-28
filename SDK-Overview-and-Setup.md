@@ -143,7 +143,7 @@ Example environment variables commonly used in quickstart guides:
 - `RPC_URL=https://rpc.testnet.arc.io`
 - Testnet contract addresses for Arc testnet chain ID `5042002`
 
-These values are passed into `SigvaraVerifier` and `SigvaraGate` configuration objects. Both also take an optional `timeoutMs`, a positive number of milliseconds that one chain read may take before it is abandoned. It defaults to 30000 (unreleased: alpha.9 uses ethers' own default, which is five minutes).
+These values are passed into `SigvaraVerifier` and `SigvaraGate` configuration objects. Both also take an optional `timeoutMs`, a positive number of milliseconds that one chain read may take before it is abandoned. It defaults to 30000 (alpha.9 uses ethers' own default, which is five minutes).
 
 **Section sources**
 - [quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
@@ -158,7 +158,7 @@ The SDK exposes:
 - Key utilities: base58/hex conversion, seed/keypair helpers, bytes32/public-key conversions
 - Types: `ContractAddresses`, `AgentIdentity`, `ReputationData`, `Challenge`, `ParsedChallenge`, `VerifierConfig`, `DidDocument`, `VerificationMethod`, and `AgentStatus`
 
-Import from the package root rather than internal files. The two newer constants, `MAX_FUTURE_SKEW_SECONDS` (60, in `challenge.ts`) and `DEFAULT_RPC_TIMEOUT_MS` (30000, in `verifier.ts`), are exported from their modules but not re-exported from the package root (both unreleased).
+Import from the package root rather than internal files. The two newer constants, `MAX_FUTURE_SKEW_SECONDS` (60, in `challenge.ts`) and `DEFAULT_RPC_TIMEOUT_MS` (30000, in `verifier.ts`), are exported from their modules but not re-exported from the package root.
 
 **Section sources**
 - [index.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L39)
@@ -201,7 +201,7 @@ The SDK handles:
 
 Challenge-response flow:
 1. Verifier issues a challenge payload bound to the prover’s DID and an audience.
-2. Prover signs the payload with its Ed25519 private key. `signChallengeFor(payload, audience)` does this only if the payload is a v2 challenge naming the prover and exactly the audience the prover passes, and otherwise throws and signs nothing. `signChallenge(payload)` signs whatever it is handed (unreleased: alpha.9 has only `signChallenge`, so check the audience yourself before you sign).
+2. Prover signs the payload with its Ed25519 private key. `signChallengeFor(payload, audience)` does this only if the payload is a v2 challenge naming the prover and exactly the audience the prover passes, and otherwise throws and signs nothing. `signChallenge(payload)` signs whatever it is handed (alpha.9 has only `signChallenge`, so check the audience yourself before you sign).
 3. Verifier resolves the public key from the identity contract and verifies the signature.
 4. Verifier may additionally check reputation thresholds.
 
@@ -250,7 +250,7 @@ Use `getTotalScore` when you only need the number compared against a threshold. 
 ### Gate: Admission Decision
 `SigvaraGate` combines identity proof, replay protection, status checks, and reputation into one decision. It returns:
 - `ok`: whether the agent is admitted
-- `reason`: one of `bad_proof`, `replayed`, `not_active`, `stale_score` (only when `maxScoreAgeSeconds` is set, unreleased), `below_threshold`
+- `reason`: one of `bad_proof`, `replayed`, `not_active`, `stale_score` (only when `maxScoreAgeSeconds` is set), `below_threshold`
 - `score`: the agent’s on-chain score when available
 - `threshold`: the configured threshold
 - `did`: the agent’s DID
@@ -259,7 +259,7 @@ Nonce handling:
 - Default store is per process
 - For multiple instances, provide a shared `NonceStore` with atomic `consume` semantics
 
-Construction and reads (unreleased, not in alpha.9):
+Construction and reads (new in 1.0.0-alpha.10):
 - `new SigvaraGate(...)` throws when `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number. A `NaN` threshold, such as `Number(process.env.X)` with `X` unset, would otherwise admit every active agent that can prove its key
 - The status, the bond held now and the score are read together once the proof and the nonce have passed, so an admit costs two round trips and not three. Standing is still named before score. An agent whose bond is under the minimum in force now is refused as `not_active`
 - `maxScoreAgeSeconds` (optional, off by default) refuses a score written longer ago than that, or never, as `stale_score`, after standing and before the number. It costs one more read per admit
@@ -363,7 +363,7 @@ Optimization tips:
 - Signature width or encoding errors:
   - The verifier rejects malformed signatures early; ensure clients send base58-encoded Ed25519 signatures within expected length bounds
 - A request that hangs on a dead RPC:
-  - On main a read gives up after 30 seconds and `timeoutMs` changes that. On alpha.9 ethers waits five minutes
+  - A read gives up after 30 seconds and `timeoutMs` changes that. On alpha.9 ethers waits five minutes
 
 **Section sources**
 - [SDK README.md:11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L11)
@@ -425,12 +425,12 @@ Gate --> Challenge
 - Signature verification fails:
   - Confirm the payload names the correct DID and audience.
   - Confirm the signature is base58-encoded and within expected length bounds.
-  - Confirm the challenge has not expired. On main a payload dated more than 60 seconds ahead of the verifier's clock is refused as well (unreleased).
+  - Confirm the challenge has not expired. A payload dated more than 60 seconds ahead of the verifier's clock is refused as well.
 - Gate returns `replayed`:
   - Issue a fresh challenge; do not reuse a previous response.
   - Implement a shared nonce store if running multiple instances.
 - Gate returns `not_active`:
-  - The agent is unbonded (unreleased: also bonded below the minimum stake in force now), suspended, or slashed. Fix the standing issue before adjusting reputation.
+  - The agent is unbonded (or bonded below the minimum stake in force now), suspended, or slashed. Fix the standing issue before adjusting reputation.
 - Gate returns `stale_score` (only when `maxScoreAgeSeconds` is set):
   - The score was written longer ago than the limit, or never. Check that the oracle is running and finalizing; the number itself is not the problem.
 - Gate returns `below_threshold`:

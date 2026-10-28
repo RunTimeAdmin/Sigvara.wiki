@@ -70,7 +70,7 @@ E["README.md<br/>SDK overview"] --> A
   - `generate()`: Factory that creates a new random seed, builds an agent instance, and returns both the agent and the raw private key (seed) for secure storage.
   - `publicKeyBytes32`: Returns the 32-byte public key as a `0x`-prefixed hex string suitable for on-chain registration.
   - `issueChallenge()` and `signChallenge()`: Challenge-response helpers for agent-to-agent authentication. `signChallenge()` signs whatever it is handed.
-  - `signChallengeFor(payload, audience)`: Signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes; anything else throws and nothing is signed. On main, not in the 1.0.0-alpha.9 npm release. Prefer it to `signChallenge()` whenever the payload came from a peer.
+  - `signChallengeFor(payload, audience)`: Signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes; anything else throws and nothing is signed. New in 1.0.0-alpha.10. Prefer it to `signChallenge()` whenever the payload came from a peer.
 - `keys.ts`: Provides:
   - `seedToKeyPair(seed)`: Derives an Ed25519 key pair from a 32-byte seed or a 64-hex-character string.
   - `pubKeyToBytes32(pubKey)` / `bytes32ToPubKey(bytes32)`: Converts between raw public key bytes and the `bytes32` hex representation.
@@ -115,7 +115,7 @@ Agent-->>App : bytes32 public key
 
 ### SigvaraAgent and Key Lifecycle
 `SigvaraAgent` holds:
-- An internal Ed25519 key pair (`publicKey`, `secretKey`), held in a JavaScript private field (`#keyPair`) on main. `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 it is an ordinary property that all of them include.
+- An internal Ed25519 key pair (`publicKey`, `secretKey`), held in a JavaScript private field (`#keyPair`). `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 it is an ordinary property that all of them include.
 - The canonical `agentAddress`
 - The `chainId` used for DID computation
 - The default challenge TTL in seconds
@@ -264,7 +264,7 @@ Reference example usage is documented in the SDK README.
   - Validate inputs strictly to avoid silent misdecoding that could produce unexpected keys.
 - Challenge-response security:
   - Always bind challenges to an audience you control to prevent relay attacks.
-  - Check the audience before you sign: `signChallengeFor(payload, audience)` does, and `signChallenge()` does not. `signChallengeFor` is not in the alpha.9 release.
+  - Check the audience before you sign: `signChallengeFor(payload, audience)` does, and `signChallenge()` does not. `signChallengeFor` is in 1.0.0-alpha.10 and later.
   - Implement nonce tracking to prevent replay attacks across instances.
 
 **Section sources**
