@@ -145,7 +145,7 @@ The scoring model is optimistic:
 - The oracle proposes a score with an evidence root.
 - A challenge window opens.
 - During the window, the slashing committee can reject a bad proposal.
-- After the window, anyone can finalize the score. The window’s end is fixed when the score is proposed (on main; the Arc testnet proxy reads the live window when finalizing), and on main finalizing refuses a proposal whose proposer has since lost its authority (the operator was removed or unbonded, its signer was cleared, or its role was revoked). A successor’s proposal replaces it.
+- After the window, anyone can finalize the score. The window’s end is fixed when the score is proposed (the Arc testnet proxy has done this since 26 October 2026, and judges a proposal made before then against the live window), and on main finalizing refuses a proposal whose proposer has since lost its authority (the operator was removed or unbonded, its signer was cleared, or its role was revoked). A successor’s proposal replaces it.
 - Finalization applies maturity so the score becomes spendable gradually.
 
 This design keeps proposal authority flexible while ensuring finalization cannot be held hostage by any single party.

@@ -201,7 +201,7 @@ Pre-upgrade checklist:
 - Prepare reinitializer calldata if new state requires initialization. It runs in a second transaction after a timelocked upgrade, so a new reinitializer needs an unset state that fails closed.
 - Confirm governance approval and timelock readiness.
 - On mainnet, run `check_new_implementation <address> <contract>` from `scripts/check-mainnet.sh` against the new implementation before the Safe schedules the upgrade.
-- Before upgrading a reputation proxy from before `finalizableAt` existed (the Arc testnet one), clear its pending proposals and do not change the challenge window while one is pending: a proposal pending across the upgrade has no fixed end and is judged against the live window.
+- Before upgrading a reputation proxy from before `finalizableAt` existed (the Arc testnet one was, until 26 October 2026), clear its pending proposals and do not change the challenge window while one is pending: a proposal pending across the upgrade has no fixed end and is judged against the live window.
 
 Post-upgrade checklist:
 - Record live implementations via the recording script.

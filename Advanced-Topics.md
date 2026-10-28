@@ -268,7 +268,7 @@ Script-->>Gov : Record live implementation
 ### Proposal Processes and Slash Disputes
 Slash lifecycle includes initiation, suspension, challenge period, dispute, resolution, and execution:
 - Initiation suspends the agent immediately.
-- Dispute freezes stake and moves proposal to resolution. On `main` the admin rules, not the committee, and cannot uphold a dispute before the challenge deadline or once it can be expired; the admin can also veto a pending or disputed slash, and a slash nobody executes can be lapsed by anyone 14 days after its deadline. After any dropped proposal the committee waits one challenge period before it can file against the agent again. On the Arc testnet contracts the committee resolves disputes and there is no veto or lapse.
+- Dispute freezes stake and moves proposal to resolution. On `main` the admin rules, not the committee, and cannot uphold a dispute before the challenge deadline or once it can be expired; the admin can also veto a pending or disputed slash, and a slash nobody executes can be lapsed by anyone 14 days after its deadline. After any dropped proposal the committee waits one challenge period before it can file against the agent again. The Arc testnet contracts have worked this way since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade.
 - Execution burns 50%, distributes 25% to victim and 25% to reporter, zeros reputation, and marks agent slashed.
 
 ```mermaid

@@ -470,7 +470,7 @@ Symptoms:
 
 Checklist:
 - Verify challenge deadline and dispute deadlines.
-- The admin must resolve disputed slashes (the committee, on the Arc testnet contracts); otherwise expireDispute after period.
+- The admin must resolve disputed slashes; otherwise expireDispute after period.
 - ExecuteSlash requires undisputed window to have elapsed, and the reporter to still hold the committee role (`ReporterNotAuthorized` otherwise).
 - On `main`, a pending slash that nobody executes or cancels can be expired with `expireSlash` once 14 days have passed since its deadline.
 - After execution, identity becomes Slashed and reputation is zeroed.
@@ -495,7 +495,7 @@ Key procedures:
   - Rotate Ed25519 key.
   - Reinstate after rebonding if required.
 - Slash dispute:
-  - The admin upholds or drops (the committee, on the Arc testnet contracts); expired disputes can be cleared.
+  - The admin upholds or drops; expired disputes can be cleared.
 - Emergency:
   - Follow the security policy and report privately.
   - Coordinate disclosure after fix availability.
