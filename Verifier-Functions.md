@@ -36,7 +36,7 @@ This document explains the verifier functions in the Sigvara SDK, focusing on ho
 
 The verifier is designed so that unauthenticated input is rejected before any expensive or network-bound operation whenever possible, while still allowing callers to perform full reads when needed.
 
-This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, and the parallel status and score read in the gate. `getTotalScore` is in alpha.9. Where this page mentions one of the unreleased items it says so.
+This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` is in alpha.9. Where this page mentions one of the unreleased items it says so.
 
 ## Project Structure
 The verifier-related functionality lives primarily in the TypeScript SDK package under `packages/sdk/src`. The most relevant files are:
@@ -111,6 +111,7 @@ Key responsibilities by method:
 | `isActive(did)` | Checks whether the agent is active on-chain |
 | `getReputation(did)` | Reads six-factor reputation plus last updated time and total matured score |
 | `getTotalScore(did)` | Reads only the matured total score without factor breakdown |
+| `getScoreUpdatedAt(did)` | Reads when the score was last written, in unix seconds, 0 if never (unreleased). The gate's `maxScoreAgeSeconds` limit uses it |
 | `meetsThreshold(did, threshold)` | Delegates threshold check to the reputation contract |
 | `getStake(did)` | Reads current stake amount |
 | `hasMinimumStake(did)` | Delegates minimum-stake check to the staking contract |
@@ -354,9 +355,9 @@ Gate->>Verifier : "verifySignature(did, payload, signature, ttl, audience)"
 Verifier->>Chain : "Read identity and verify signature"
 Chain-->>Verifier : "Public key and identity state"
 Verifier-->>Gate : "Signature valid or not"
-Gate->>Verifier : "isActive(did), getTotalScore(did)"
-Verifier->>Chain : "Read status and reputation"
-Chain-->>Verifier : "Status and score"
+Gate->>Verifier : "isActive(did), hasMinimumStake(did), getTotalScore(did)"
+Verifier->>Chain : "Read status, stake and reputation"
+Chain-->>Verifier : "Status, bond and score"
 Verifier-->>Gate : "Active and threshold met"
 Gate-->>Service : "Admit or refuse with reason"
 ```

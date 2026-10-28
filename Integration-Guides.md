@@ -37,7 +37,7 @@ This document provides end-to-end integration guides for connecting external sys
 
 The goal is to help you build secure, auditable agent workflows that are tied to on-chain identity and reputation while remaining compatible with common AI frameworks and MCP hosts.
 
-SDK behaviour on this page is that of main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the refusal of a challenge dated in the future, the checks on a gate's `threshold` and `ttlSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
+SDK behaviour on this page is that of main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
 
 ## Project Structure
 Sigvara exposes integration points through:
@@ -241,8 +241,8 @@ Gate-->>Server : { payload, expiresAt }
 Server-->>Agent : challenge response
 Agent->>Server : restricted_search { did, challenge, signature, query }
 Server->>Gate : admit(did, challenge, signature)
-Gate->>Chain : verifySignature + isActive + getTotalScore
-Chain-->>Gate : Status + Score
+Gate->>Chain : verifySignature + isActive + hasMinimumStake + getTotalScore
+Chain-->>Gate : Status + Bond + Score
 Gate-->>Server : Admit or Refuse
 Server-->>Agent : Result or refusal reason
 ```
@@ -333,6 +333,7 @@ class SigvaraVerifier {
 +isActive(did)
 +getReputation(did)
 +getTotalScore(did)
++getScoreUpdatedAt(did)
 +meetsThreshold(did, threshold)
 +verifySignature(did, challengePayload, signatureBase58, maxAgeSeconds, expectedAudience)
 +buildDidDocument(did)

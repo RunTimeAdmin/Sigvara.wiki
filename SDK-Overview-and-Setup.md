@@ -33,7 +33,7 @@ This document explains the Sigvara TypeScript SDK, its purpose, installation, co
 
 The repository also documents the broader protocol: ERC-8004-based agent identity, computed reputation, staked accountability, slashing, and an oracle-driven scoring system.
 
-This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the refusal of a challenge dated in the future, the checks on a gate's `threshold` and `ttlSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
+This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
 
 **Section sources**
 - [README.md:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L22)
@@ -67,7 +67,7 @@ Verifier --> Keys["keys.ts (key encoding)"]
 ## Core Components
 - **Agent**: Generates and holds an Ed25519 keypair, derives the agent’s DID and on-chain `didHash`, signs challenges, and exposes the bytes32 public key used during registration.
 - **Verifier**: Connects to an RPC provider, reads identity and reputation data, verifies signatures against on-chain public keys, builds W3C-compliant DID Documents, and registers agents when called by an operator.
-- **Gate**: Issues signed challenges, enforces nonce replay protection, validates proofs before it reads status or score (checking a proof costs one read of the agent's registered key), checks agent status, compares the matured score against a threshold, and returns a structured result with a reason code.
+- **Gate**: Issues signed challenges, enforces nonce replay protection, validates proofs before it reads status or score (checking a proof costs one read of the agent's registered key), checks agent status and the bond held now, compares the matured score against a threshold (and, if you set a limit, how old it is), and returns a structured result with a reason code.
 - **Types**: Shared interfaces for contract addresses, agent identity, reputation data, challenge payloads, verifier configuration, and DID documents.
 
 Key responsibilities:
@@ -250,7 +250,7 @@ Use `getTotalScore` when you only need the number compared against a threshold. 
 ### Gate: Admission Decision
 `SigvaraGate` combines identity proof, replay protection, status checks, and reputation into one decision. It returns:
 - `ok`: whether the agent is admitted
-- `reason`: one of `bad_proof`, `replayed`, `not_active`, `below_threshold`
+- `reason`: one of `bad_proof`, `replayed`, `not_active`, `stale_score` (only when `maxScoreAgeSeconds` is set, unreleased), `below_threshold`
 - `score`: the agent’s on-chain score when available
 - `threshold`: the configured threshold
 - `did`: the agent’s DID
@@ -260,8 +260,9 @@ Nonce handling:
 - For multiple instances, provide a shared `NonceStore` with atomic `consume` semantics
 
 Construction and reads (unreleased, not in alpha.9):
-- `new SigvaraGate(...)` throws when `threshold` is not a finite number of 0 or more, or `ttlSeconds` is not a positive number. A `NaN` threshold, such as `Number(process.env.X)` with `X` unset, would otherwise admit every active agent that can prove its key
-- The status and the score are read together once the proof and the nonce have passed, so an admit costs two round trips and not three. Standing is still named before score
+- `new SigvaraGate(...)` throws when `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number. A `NaN` threshold, such as `Number(process.env.X)` with `X` unset, would otherwise admit every active agent that can prove its key
+- The status, the bond held now and the score are read together once the proof and the nonce have passed, so an admit costs two round trips and not three. Standing is still named before score. An agent whose bond is under the minimum in force now is refused as `not_active`
+- `maxScoreAgeSeconds` (optional, off by default) refuses a score written longer ago than that, or never, as `stale_score`, after standing and before the number. It costs one more read per admit
 
 ```mermaid
 flowchart TD
@@ -270,10 +271,12 @@ Parse --> Verify["Verify signature + audience + expiry"]
 Verify --> |Invalid| BadProof["Return bad_proof"]
 Verify --> Nonce["Check nonce uniqueness"]
 Nonce --> |Seen| Replayed["Return replayed"]
-Nonce --> Status["Check isActive()"]
+Nonce --> Status["Check isActive() and hasMinimumStake()"]
 Status --> |False| NotActive["Return not_active"]
 Status --> Score["Read getTotalScore()"]
-Score --> Threshold{"Score >= threshold?"}
+Score --> Fresh{"Score too old? Only if maxScoreAgeSeconds is set"}
+Fresh --> |Yes| Stale["Return stale_score"]
+Fresh --> |No| Threshold{"Score >= threshold?"}
 Threshold --> |No| Below["Return below_threshold"]
 Threshold --> |Yes| Admit["Return ok=true"]
 ```
@@ -427,7 +430,9 @@ Gate --> Challenge
   - Issue a fresh challenge; do not reuse a previous response.
   - Implement a shared nonce store if running multiple instances.
 - Gate returns `not_active`:
-  - The agent is unbonded, suspended, or slashed. Fix the standing issue before adjusting reputation.
+  - The agent is unbonded (or bonded below the minimum stake in force now), suspended, or slashed. Fix the standing issue before adjusting reputation.
+- Gate returns `stale_score` (only when `maxScoreAgeSeconds` is set):
+  - The score was written longer ago than the limit, or never. Check that the oracle is running and finalizing; the number itself is not the problem.
 - Gate returns `below_threshold`:
   - Increase verified activity and reputation over time; the matured score climbs toward the earned score.
 

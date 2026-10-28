@@ -34,7 +34,7 @@ This document explains how to integrate the Sigvara SDK into web applications, b
 
 The SDK exposes agent identity, challenge-response authentication, reputation reads, stake operations, and a gate that combines proof and standing into a single admission decision. The example MCP server demonstrates a production-style gated tool flow using the SDK’s gate.
 
-SDK behaviour on this page is that of main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the refusal of a challenge dated in the future, the checks on a gate's `threshold` and `ttlSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
+SDK behaviour on this page is that of main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
 
 ## Project Structure
 At a high level, the repository contains:
@@ -133,11 +133,11 @@ Verifier->>Chain : getIdentity(...)
 Chain-->>Verifier : identity data
 Verifier-->>Gate : verified?
 alt Verified
-Gate->>Verifier : isActive(...)
-Verifier->>Chain : isActive(...)
-Chain-->>Verifier : boolean
-Verifier-->>Gate : active?
-alt Active
+Gate->>Verifier : isActive(...) and hasMinimumStake(...)
+Verifier->>Chain : isActive(...), hasMinimumStake(...)
+Chain-->>Verifier : booleans
+Verifier-->>Gate : active and bonded?
+alt Active and bonded
 Gate->>Verifier : getTotalScore(...)
 Verifier->>Chain : getTotalScore(...)
 Chain-->>Verifier : score
@@ -149,7 +149,7 @@ else Below threshold
 Gate-->>Server : admit(false, reason=below_threshold, score)
 Server-->>Client : Refused with reason
 end
-else Not active
+else Not active, or below the minimum stake
 Gate-->>Server : admit(false, reason=not_active)
 Server-->>Client : Refused with reason
 end
@@ -240,7 +240,7 @@ Security considerations:
 On-chain consumers: a contract that must decide whether to deal with an agent can call [`SigvaraReader`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol), a stateless, non-upgradeable contract that reads the three registries through the interfaces in [`src/interfaces/ISigvara.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/interfaces/ISigvara.sol).
 - `isTrusted(agent, minScore)` is true when the agent is Active, the bond it holds now meets the staking contract's current minimum, and its spendable score is at least `minScore`. It takes the agent's address, so there is no didHash to derive.
 - `isTrustedFresh(agent, minScore, maxAgeSeconds)` is `isTrusted` plus a limit on how long ago the score was written, because nothing on chain ages a score. `trust(agent)` returns the whole standing as one struct.
-- `SigvaraGate` checks Active status and the spendable score but not the bond against the current minimum, which `isTrusted` does.
+- `SigvaraGate` checks Active status, the bond held now against the current minimum, and the spendable score, as `isTrusted` does, and has an optional limit on the score's age, `maxScoreAgeSeconds`, as `isTrustedFresh` does (both unreleased: alpha.9 checks the stored status and the score only).
 - The Reader is in the repository and is deployed nowhere, so there is no address to call yet. A consumer deploys its own with `script/DeployReader.s.sol`. The worked example is [`examples/gated-marketplace/GatedMarketplace.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/gated-marketplace/GatedMarketplace.sol), and the guide is [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md).
 
 ```mermaid
@@ -259,6 +259,7 @@ class SigvaraVerifier {
 +isActive(did)
 +getReputation(did)
 +getTotalScore(did)
++getScoreUpdatedAt(did)
 +meetsThreshold(did, threshold)
 +verifySignature(did, payload, signature, maxAgeSeconds, expectedAudience)
 +buildDidDocument(did)
@@ -372,7 +373,7 @@ STK --> ABI
 - Connection pooling:
   - Reuse ethers.JsonRpcProvider instances rather than creating new ones per request.
   - Configure provider timeouts and retries appropriately for your RPC endpoint. The verifier and the gate abandon a read after 30 seconds by default, and `timeoutMs` changes that (unreleased: alpha.9 waits the five minutes ethers allows).
-  - The gate reads the status and the score together, so an admit costs two round trips and not three (unreleased).
+  - The gate reads the status, the bond and the score together, so an admit costs two round trips and not three (unreleased).
 - Nonce store efficiency:
   - Prefer atomic consume(nonce, expiresAt) for distributed deployments to avoid race conditions.
   - Prune expired nonces opportunistically to keep memory bounded.
@@ -407,7 +408,7 @@ Common issues and resolutions:
   - Actions: implement NonceStore.consume for distributed fleets; ensure challenge.payload matches the one you issued; drop old nonces past TTL.
 
 - Misleading refusal reasons:
-  - Cause: collapsing bad_proof, replayed, not_active, and below_threshold into a generic false.
+  - Cause: collapsing bad_proof, replayed, not_active, stale_score (if you set `maxScoreAgeSeconds`) and below_threshold into a generic false.
   - Actions: propagate specific reasons to callers so they can provide actionable feedback.
 
 - Oracle delays:

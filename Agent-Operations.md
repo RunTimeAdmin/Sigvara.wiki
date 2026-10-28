@@ -257,8 +257,8 @@ SigvaraGate orchestrates admission decisions:
 - Verifies signatures and enforces replay protection via nonces
 - Checks agent activity status and reputation threshold
 - Returns explicit reasons for refusal to aid debugging
-- On main, reads status and score in parallel (standing is still named before score in the answer), and refuses to be built with a threshold that is not a finite number of 0 or more, or a `ttlSeconds` that is not positive
-- Compares the spendable score and checks stored status. It does not check the bond against the current minimum stake, which `SigvaraReader.isTrusted` does for an on-chain consumer
+- On main, reads status, the bond held now and the score in parallel (standing is still named before score in the answer), and refuses to be built with a threshold that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not positive
+- Compares the spendable score and checks the stored status and, on main, the bond held now against the current minimum stake, as `SigvaraReader.isTrusted` does for an on-chain consumer (unreleased: alpha.9 does not check the bond). With `maxScoreAgeSeconds` it also refuses a score nobody has refreshed
 
 Nonce store:
 - In-memory default for single-process deployments
@@ -346,8 +346,8 @@ Agents can become inactive through:
 - Explicit deactivation flows defined by on-chain contracts
 
 Integration guidance:
-- Always check isActive before admitting work. It reads the stored status; an on-chain consumer that also wants the bond held now and the score age uses `SigvaraReader` (`isTrusted`, `isTrustedFresh`)
-- Use gate admission results to distinguish bad proofs, replays, not active, and below threshold
+- Always check isActive before admitting work. It reads the stored status; the gate on main also checks the bond held now, and an on-chain consumer that wants that plus the score age uses `SigvaraReader` (`isTrusted`, `isTrustedFresh`)
+- Use gate admission results to distinguish bad proofs, replays, not active, stale scores (if you set `maxScoreAgeSeconds`) and below threshold
 - Monitor stake levels and reputation scores to proactively maintain Active status
 
 **Section sources**
@@ -393,7 +393,7 @@ Stake["stake.ts"] --> Verifier
 - Reputation total score read is optimized to avoid unnecessary tuple decoding
 - Nonce pruning in MemoryNonceStore runs proportional to expired entries, not live set size
 - Challenge TTLs should be tuned to balance security and latency
-- On main, chain reads give up after 30 seconds by default (`timeoutMs` on `SigvaraVerifier` and `SigvaraGate`, where ethers alone waits five minutes), and `SigvaraGate.admit` reads status and score together, so an admit costs two round trips rather than three
+- On main, chain reads give up after 30 seconds by default (`timeoutMs` on `SigvaraVerifier` and `SigvaraGate`, where ethers alone waits five minutes), and `SigvaraGate.admit` reads status, bond and score together, so an admit costs two round trips rather than three
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Invalid hex private key: ensure exactly 64 hex characters; the SDK throws precise errors indicating the offending character and position

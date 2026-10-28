@@ -39,7 +39,7 @@ This document explains Sigvara’s TypeScript SDK for agent identity, cryptograp
 
 The SDK is modular: agent operations, verification utilities, and access control are separated into focused modules with a clean public API surface.
 
-This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the refusal of a challenge dated in the future, the checks on a gate's `threshold` and `ttlSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
+This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
 
 ## Project Structure
 The SDK lives under `packages/sdk/src` and exposes a cohesive API through its index. The main modules are:
@@ -132,7 +132,7 @@ Client->>Agent : signChallenge(challenge.payload)
 Agent-->>Client : signatureBase58
 Client->>Gate : admit(agentDid, challenge, signatureBase58)
 Gate->>Verifier : verifySignature(did, payload, sig, ttl, audience)
-Verifier->>Chain : getIdentity(didHash), isActive(didHash), getTotalScore(didHash)
+Verifier->>Chain : getIdentity(didHash), isActive(didHash), hasMinimumStake(didHash), getTotalScore(didHash)
 Chain-->>Verifier : identity, status, score
 Verifier-->>Gate : verified
 Gate-->>Client : AdmitResult(ok, reason, score, threshold, did)
@@ -240,9 +240,9 @@ Responsibilities:
 - Enforce replay protection via nonce store
 - Validate signatures, agent activity, and reputation thresholds
 - Return structured admission results with explicit refusal reasons
-- Refuse to be built with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` that is not a positive number. A `NaN` threshold, for example `Number(process.env.X)` with `X` unset, would otherwise admit every active agent that can prove its key (unreleased)
+- Refuse to be built with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number. A `NaN` threshold, for example `Number(process.env.X)` with `X` unset, would otherwise admit every active agent that can prove its key (unreleased)
 
-Order of work in `admit`: the proof is checked first, the nonce is spent second, and the status and the score are read last. The last two reads do not depend on each other and go out together, so an admit costs two round trips and not three (unreleased: alpha.9 reads them one after the other). The answer is the same, and standing is still named before score. Checking the proof costs one read of the agent's registered key, because the key lives on chain, so rate-limit callers where the gate is exposed.
+Order of work in `admit`: the proof is checked first, the nonce is spent second, and the status, the bond held now and the score are read last. Those reads do not depend on each other and go out together, so an admit costs two round trips and not three (unreleased: alpha.9 reads the status and the score one after the other, and does not read the bond). Standing is named before score. If `maxScoreAgeSeconds` is set, the time the score was last written is read in the same batch and a score older than the limit, or never written, is refused as `stale_score` after standing and before the number (unreleased). Checking the proof costs one read of the agent's registered key, because the key lives on chain, so rate-limit callers where the gate is exposed.
 
 Nonce management:
 - Default in-memory store suitable for single-process deployments
@@ -252,7 +252,8 @@ Nonce management:
 Refusal reasons:
 - bad_proof: invalid signature or mismatched fields
 - replayed: valid signature already spent
-- not_active: agent exists but is unbonded, suspended, or slashed
+- not_active: agent exists but is unbonded (or bonded below the minimum stake in force now), suspended, or slashed
+- stale_score: only with `maxScoreAgeSeconds` (unreleased): the score was written longer ago than the limit, or never
 - below_threshold: active and proven but score insufficient
 
 ```mermaid
@@ -265,11 +266,13 @@ Proved --> |Yes| ComputeExpiry["Compute expiresAt from signed timestamp + TTL"]
 ComputeExpiry --> ConsumeNonce["consumeNonce(nonce, expiresAt)"]
 ConsumeNonce --> Spent{"Nonce already spent?"}
 Spent --> |Yes| Replayed["Return replayed"]
-Spent --> |No| IsActive["Verifier.isActive"]
-IsActive --> Active{"Active?"}
+Spent --> |No| IsActive["Verifier.isActive and hasMinimumStake"]
+IsActive --> Active{"Active and bonded?"}
 Active --> |No| NotActive["Return not_active"]
 Active --> |Yes| GetScore["Verifier.getTotalScore"]
-GetScore --> Threshold{"score >= threshold?"}
+GetScore --> Fresh{"Too old? Only if maxScoreAgeSeconds is set"}
+Fresh --> |Yes| Stale["Return stale_score with score"]
+Fresh --> |No| Threshold{"score >= threshold?"}
 Threshold --> |No| Below["Return below_threshold with score"]
 Threshold --> |Yes| Admit["Return ok=true with score"]
 ```
@@ -387,7 +390,7 @@ Stake --> Abis
 - MemoryNonceStore prunes entries proportionally to expired items, keeping memory bounded by issue rate and TTL
 - Signature length checks before chain reads reduce unnecessary RPC calls
 - Challenge parsing treats malformed payloads as expired to fail fast
-- `SigvaraGate.admit` reads the status and the score together, and each chain read gives up after 30 seconds by default (both unreleased)
+- `SigvaraGate.admit` reads the status, the bond and the score together, and each chain read gives up after 30 seconds by default (both unreleased)
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Invalid base58 signature: ensure signatures are produced by signChallenge and transmitted unchanged; verify character set and length
@@ -426,7 +429,7 @@ Sigvara’s TypeScript SDK provides a secure, modular toolkit for agent identity
   - Verifier checks signature, activity, and threshold
 - Gate-based admission:
   - Use SigvaraGate to issue challenges and decide admission
-  - Handle all four refusal reasons distinctly
+  - Handle every refusal reason distinctly (`stale_score` too, if you set `maxScoreAgeSeconds`)
 - Web application integration:
   - Frontend collects challenge and signature
   - Backend verifies via SigvaraGate or SigvaraVerifier

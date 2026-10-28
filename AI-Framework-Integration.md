@@ -40,7 +40,7 @@ The integration pattern is consistent across frameworks:
 - Audit actions by including the agent DID in audit events
 - Verify signatures and reputation thresholds before trusting or delegating work
 
-The SDK described here is the one on main. npm has 1.0.0-alpha.9 as its latest release, and `SigvaraAgent.signChallengeFor`, the read timeout, the parallel status and score read, and the other items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it. They are marked "unreleased" below.
+The SDK described here is the one on main. npm has 1.0.0-alpha.9 as its latest release, and `SigvaraAgent.signChallengeFor`, the read timeout, the parallel status and score read, the gate's bond check and optional `maxScoreAgeSeconds` limit, and the other items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it. They are marked "unreleased" below.
 
 **Section sources**
 - [ai-frameworks.md:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L21)
@@ -194,6 +194,7 @@ class SigvaraVerifier {
 +isActive(did)
 +getReputation(did)
 +getTotalScore(did)
++getScoreUpdatedAt(did)
 +meetsThreshold(did, threshold)
 +getStake(did)
 +hasMinimumStake(did)
@@ -345,11 +346,13 @@ Valid --> |No| Reject
 Valid --> CheckNonce["Check nonce uniqueness"]
 CheckNonce --> NonceOK{"Nonce used?"}
 NonceOK --> |Yes| Replay["Reject as replayed"]
-NonceOK --> |No| Status["Check active status"]
-Status --> Active{"Active?"}
+NonceOK --> |No| Status["Check active status and bond"]
+Status --> Active{"Active and bonded?"}
 Active --> |No| NotActive["Reject as not active"]
 Active --> Score["Read matured score"]
-Score --> Threshold{"Meets threshold?"}
+Score --> Fresh{"Too old? Only if maxScoreAgeSeconds is set"}
+Fresh --> |Yes| Stale["Reject as stale_score"]
+Fresh --> |No| Threshold{"Meets threshold?"}
 Threshold --> |No| Below["Reject as below_threshold"]
 Threshold --> |Yes| Admit["Admit"]
 ```
@@ -404,7 +407,7 @@ MCP --> VER
 ## Performance Considerations
 Optimization strategies for high-frequency reputation checks:
 - Use `getTotalScore` instead of full reputation tuples when only the total matters
-- Let `SigvaraGate` read the status and the score together, and keep the default 30 second read timeout or set `timeoutMs`, so a quiet RPC does not hold every admit for ethers' five minutes (both unreleased)
+- Let `SigvaraGate` read the status, the bond and the score together, and keep the default 30 second read timeout or set `timeoutMs`, so a quiet RPC does not hold every admit for ethers' five minutes (both unreleased)
 - Batch independent RPC calls using ethers’ built-in batching to reduce round trips
 - Cache contract instances and chain IDs to avoid repeated initialization
 - Prefer view calls and read-only operations for reputation checks

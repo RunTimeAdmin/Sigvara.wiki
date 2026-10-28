@@ -182,7 +182,8 @@ Loading states:
 Error conditions:
 - bad_proof: Ask the user to retry the authentication flow.
 - replayed: Prompt for a fresh challenge.
-- not_active: Explain that the agent is unbonded, suspended, or slashed.
+- not_active: Explain that the agent is unbonded (or bonded below the current minimum stake), suspended, or slashed.
+- stale_score: Only if you set `maxScoreAgeSeconds` (unreleased). Say the score has not been refreshed recently, and tell your operators, because the oracle may have stopped writing.
 - below_threshold: Show the current score and required threshold; optionally link to guidance on improving reputation.
 
 **Section sources**
@@ -211,11 +212,13 @@ Valid --> |No| BadProof["Return 'bad_proof'"]
 Valid --> |Yes| Nonce["Check Nonce Uniqueness"]
 Nonce --> Replay{"Replayed?"}
 Replay --> |Yes| Replayed["Return 'replayed'"]
-Replay --> |No| Active["Check Agent Active"]
-Active --> IsActive{"Active?"}
+Replay --> |No| Active["Check Agent Active and Bonded"]
+Active --> IsActive{"Active and bonded?"}
 IsActive --> |No| NotActive["Return 'not_active'"]
 IsActive --> |Yes| Score["Read Matured Total Score"]
-Score --> Threshold{"Meets Threshold?"}
+Score --> Fresh{"Too old? Only if maxScoreAgeSeconds is set"}
+Fresh --> |Yes| Stale["Return 'stale_score' with score"]
+Fresh --> |No| Threshold{"Meets Threshold?"}
 Threshold --> |No| Below["Return 'below_threshold' with score"]
 Threshold --> |Yes| Allow["Allow Access"]
 ```
@@ -286,6 +289,7 @@ class SigvaraVerifier {
 +isActive(did)
 +getReputation(did)
 +getTotalScore(did)
++getScoreUpdatedAt(did)
 +meetsThreshold(did, threshold)
 +verifySignature(did, payload, signature, maxAgeSeconds, expectedAudience)
 +buildDidDocument(did)
@@ -330,7 +334,8 @@ SigvaraVerifier --> Types : "exports types"
 Common issues and resolutions:
 - bad_proof: Verify the challenge payload, signature format, and audience binding.
 - replayed: Ensure unique nonces and implement atomic consume semantics.
-- not_active: Confirm the agent is bonded and active; check staking and slashing status.
+- not_active: Confirm the agent is bonded and active; check staking and slashing status, and that its bond still meets the current minimum stake.
+- stale_score: Check that the oracle is running and finalizing scores (only with `maxScoreAgeSeconds`, unreleased).
 - below_threshold: Compare the matured total score to the configured threshold; consider adjusting UI messaging.
 
 Operational tips:
