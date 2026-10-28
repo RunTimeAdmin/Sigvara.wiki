@@ -171,7 +171,7 @@ end
 
 Deployment steps include simulating the script, broadcasting, recording the deploy block, verifying parameters and role wiring, checking each proxy against the chain, committing the artifact, and pointing the Oracle service at the new contracts.
 
-On mainnet the post-deploy assertions are in `scripts/check-mainnet.sh`, which is sourced and then called step by step (`check_core`, `check_bond_and_fees`, `check_authority`, `check_timelock`, `check_safes`, `check_code`, and `check_new_implementation` before the Safe schedules an upgrade). The addresses it expects come from the environment and not from the artifact, so a wrong artifact cannot vouch for itself, and a read that cannot reach the chain counts as a failure. After the handover, `scripts/check-role-holders.mjs` replays every role grant and revocation from the deploy block and fails unless each role is held by exactly the expected addresses. `epochFees` is checked only when the artifact has an entry for it.
+On mainnet the post-deploy assertions are in `scripts/check-mainnet.sh`, which is sourced and then called step by step (`check_core`, `check_bond_and_fees`, `check_authority`, `check_timelock`, `check_safes`, `check_code`, and `check_new_implementation` before the Safe schedules an upgrade). The addresses it expects come from the environment and not from the artifact, so a wrong artifact cannot vouch for itself, and a read that cannot reach the chain counts as a failure. `scripts/check-role-holders.mjs` replays every role grant and revocation from the deploy block and fails unless each role is held by exactly the expected addresses. Run it with `BEFORE_RENOUNCE=1` after the Safe has removed the deployer's admin and before the last phase of `SplitAuthority.s.sol` (the deployer is then expected to hold `UPGRADER_ROLE` beside the timelock), and again without it after the handover. `epochFees` is checked only when the artifact has an entry for it.
 
 ```mermaid
 flowchart TD
@@ -447,6 +447,8 @@ Common operational tasks:
   - No successful epoch in the last two times the epoch interval (counted from process start until the first success).
 - `/attest` returns 402 or 409:
   - Payment did not check out or settlement already credited.
+- `/attest` returns 202:
+  - Accepted, but the oracle could not save its state file (`durable: false`). Do not resend; `/health` is 503 until a save works.
 - `/attest` returns 429:
   - Cooldown active; wait for remaining seconds.
 - `/attest` returns 502:

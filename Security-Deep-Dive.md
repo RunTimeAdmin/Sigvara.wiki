@@ -221,7 +221,7 @@ Critical security properties:
 - Challenge period floor prevents instant slashes.
 - Proceeds are credited, not pushed, to avoid recipient failures blocking settlement.
 - Burn address accumulation invariant ensures slashed value cannot be recovered.
-- The committee files and the admin rules, so no single key is accuser, judge and payee. An upheld ruling waits for the challenge deadline, so a dispute never brings a slash forward, and the admin can veto a pending or disputed proposal.
+- The committee files and the admin rules, so no single key is accuser, judge and payee. An upheld ruling waits for the challenge deadline, so a dispute never brings a slash forward, and is refused once the dispute can be expired. The admin can also veto a pending or disputed proposal.
 - A proposal nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before filing against the same agent again.
 - The challenge period (3 to 30 days) and the unbonding period (1 to 90 days) have floors and ceilings, in the initializer as well as the setters, and the minimum stake cannot be zero.
 - A guardian pause closes new stake deposits and nothing else: withdrawals, claims, disputes, rulings and slash execution are never covered.

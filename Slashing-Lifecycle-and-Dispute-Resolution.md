@@ -88,7 +88,7 @@ O->>S : disputeSlash(didHash)
 S->>S : set state=Disputed,<br/>record disputedAt
 Note over S : Stake remains frozen
 alt Admin upholds
-Note over S : Upholding waits for the challenge deadline
+Note over S : Upholding waits for the challenge deadline and ends when the dispute can be expired
 A->>S : resolveDispute(didHash, true)
 S->>S : _settleSlash()
 S->>T : transfer(0xdead, 50%)

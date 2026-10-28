@@ -368,7 +368,7 @@ Gate --> Config["GateConfig"]
 - [gate.ts:143-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L188)
 
 ## Performance Considerations
-- The gate reads neither the status nor the score until the signature and the nonce have passed. Checking the signature costs one identity read, so a caller who can form a well-sized signature for a registered agent still makes the gate do that one read.
+- The gate reads none of the status, the bond and the score until the signature and the nonce have passed. Checking the signature costs one identity read, so a caller who can form a well-sized signature for a registered agent still makes the gate do that one read.
 - It reads the matured total score directly rather than fetching the full reputation breakdown, minimizing contract calls.
 - It reads the status, the bond and the score together (and the score's write time if `maxScoreAgeSeconds` is set), so an admit costs two round trips and not three, and each read gives up after 30 seconds by default (both unreleased).
 - Nonce pruning runs opportunistically and stops at the first live entry in the default store, keeping admission cost proportional to recent activity rather than total lifetime state.

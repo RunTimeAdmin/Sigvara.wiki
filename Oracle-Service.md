@@ -165,7 +165,7 @@ API --> Metrics
 - [metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L351)
 
 #### Attestation Submission
-- `POST /attest`: Submits work-outcome attestations. With payment verification required, a positive attestation needs no token because the verified payment is the credential for the payment, but without a token it is stored with no outcome (`outcomeRecorded: false`); recording an outcome takes a bearer token, and a negative attestation always requires one. The endpoint verifies the settlement against the chain, credits the payer from transfer logs, enforces cooldowns, and returns standardized error codes for rejected payments, already-credited settlements, cooldowns, and RPC failures.
+- `POST /attest`: Submits work-outcome attestations. With payment verification required, a positive attestation needs no token because the verified payment is the credential for the payment, but without a token it is stored with no outcome (`outcomeRecorded: false`); recording an outcome takes a bearer token, and a negative attestation always requires one. The endpoint verifies the settlement against the chain, credits the payer from transfer logs, enforces cooldowns, and returns standardized error codes for rejected payments, already-credited settlements, cooldowns, and RPC failures. While the oracle cannot write its state file it answers 202 with `durable: false` instead of 200.
 
 Request/response patterns:
 - Positive verified payment: minimal request with settlement transaction hash; response includes credited payer, amount, updated tally, and whether an outcome was recorded.

@@ -182,7 +182,7 @@ Loading states:
 Error conditions:
 - bad_proof: Ask the user to retry the authentication flow.
 - replayed: Prompt for a fresh challenge.
-- not_active: Explain that the agent is unbonded (or bonded below the current minimum stake), suspended, or slashed.
+- not_active: Explain that the agent is unbonded (unreleased: also bonded below the current minimum stake), suspended, or slashed.
 - stale_score: Only if you set `maxScoreAgeSeconds` (unreleased). Say the score has not been refreshed recently, and tell your operators, because the oracle may have stopped writing.
 - below_threshold: Show the current score and required threshold; optionally link to guidance on improving reputation.
 
@@ -195,7 +195,7 @@ Use SigvaraGate to make consistent admission decisions:
 - Issue a challenge bound to your service origin.
 - Validate the returned signature.
 - Enforce nonce uniqueness to prevent replays.
-- Check agent activity and compare the matured score to your threshold.
+- Check agent activity and the bond held now (unreleased: alpha.9 checks the stored status only), and compare the matured score to your threshold.
 
 UI rendering:
 - Conditionally render features based on AdmitResult.ok.
@@ -334,7 +334,7 @@ SigvaraVerifier --> Types : "exports types"
 Common issues and resolutions:
 - bad_proof: Verify the challenge payload, signature format, and audience binding.
 - replayed: Ensure unique nonces and implement atomic consume semantics.
-- not_active: Confirm the agent is bonded and active; check staking and slashing status, and that its bond still meets the current minimum stake.
+- not_active: Confirm the agent is bonded and active; check staking and slashing status, and that its bond still meets the current minimum stake (unreleased: alpha.9 does not check the bond).
 - stale_score: Check that the oracle is running and finalizing scores (only with `maxScoreAgeSeconds`, unreleased).
 - below_threshold: Compare the matured total score to the configured threshold; consider adjusting UI messaging.
 

@@ -97,7 +97,7 @@ Community flags flow through the following stages:
 4. **Divergence detection**: A checker recomputes the score independently. If it disagrees, it records a divergence rather than overwriting the live proposal.
 5. **Committee alerting**: The watcher reads divergences, verifies they are still actionable, and notifies the committee before the window closes.
 6. **Slashing path**: The committee can initiate a slash against an agent. This suspends the agent, freezes stake, and opens a challenge period.
-7. **Dispute and resolution**: The operator may dispute, moving the proposal to a disputed state. The committee then upholds or drops the slash; on main the admin rules instead, and an upheld ruling waits for the challenge deadline.
+7. **Dispute and resolution**: The operator may dispute, moving the proposal to a disputed state. The committee then upholds or drops the slash; on main the admin rules instead, and an upheld ruling waits for the challenge deadline and is refused once the dispute can be expired.
 8. **Settlement**: An undisputed slash can be executed by anyone once the window closes. An upheld ruling settles the slash itself, so there is nothing left to execute. Stake is split (burn, victim, reporter), identity becomes slashed, and reputation is zeroed.
 
 ```mermaid
@@ -190,7 +190,7 @@ When a slash is initiated:
 - The stake is frozen.
 - A challenge window begins.
 - The operator may dispute, moving the proposal to a disputed state without releasing the bond.
-- On main the admin rules on the dispute, upholding or dropping it. An upheld ruling waits for the challenge deadline fixed when the slash was filed, so a dispute never brings a slash forward, and dropping is open at any time.
+- On main the admin rules on the dispute, upholding or dropping it. An upheld ruling waits for the challenge deadline fixed when the slash was filed, so a dispute never brings a slash forward, and on main it is refused once the dispute can be expired (14 days after it was filed); dropping is open at any time.
 - If unresolved, anyone can expire the dispute after a fixed period (14 days) so the freeze does not last forever.
 - The admin can also veto a pending or disputed slash, and a pending slash that nobody executed lapses: anyone can expire it 14 days after its challenge deadline. A dropped proposal of any kind (cancelled, vetoed, expired or resolved in the agent’s favour) keeps the committee from filing against the same agent again for one challenge period. The Arc testnet proxies have run this code since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade.
 
@@ -200,7 +200,7 @@ stateDiagram-v2
 Pending --> Disputed : "operator disputes"
 Pending --> Executed : "anyone executes after the challenge deadline"
 Pending --> Cancelled : "committee withdraws, admin vetoes, or anyone expires it after the execution period"
-Disputed --> Executed : "admin upholds after the challenge deadline"
+Disputed --> Executed : "admin upholds after the challenge deadline and before the dispute expires"
 Disputed --> Cancelled : "admin drops or vetoes, or anyone expires it after 14 days"
 Executed --> [*]
 Cancelled --> [*]

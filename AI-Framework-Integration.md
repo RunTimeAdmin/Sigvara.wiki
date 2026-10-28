@@ -147,9 +147,10 @@ Service->>Gate : "admit(did, challenge, signature)"
 Gate->>Verifier : "verifySignature(...)"
 Verifier->>Chain : "read identity + signature verify"
 Verifier-->>Gate : "verified?"
-Gate->>Verifier : "isActive(did)"
-Verifier->>Chain : "read status"
-Verifier-->>Gate : "active?"
+Note over Gate,Verifier : status, bond and score are read together, unreleased
+Gate->>Verifier : "isActive(did) and hasMinimumStake(did)"
+Verifier->>Chain : "read status and bond"
+Verifier-->>Gate : "active and bonded?"
 Gate->>Verifier : "getTotalScore(did)"
 Verifier->>Chain : "read matured score"
 Verifier-->>Gate : "score"
@@ -313,9 +314,10 @@ Server->>Gate : "admit(did, challenge, signature)"
 Gate->>Verifier : "verifySignature(...)"
 Verifier->>Chain : "read identity + verify"
 Verifier-->>Gate : "verified?"
-Gate->>Verifier : "isActive(did)"
-Verifier->>Chain : "read status"
-Verifier-->>Gate : "active?"
+Note over Gate,Verifier : status, bond and score are read together, unreleased
+Gate->>Verifier : "isActive(did) and hasMinimumStake(did)"
+Verifier->>Chain : "read status and bond"
+Verifier-->>Gate : "active and bonded?"
 Gate->>Verifier : "getTotalScore(did)"
 Verifier->>Chain : "read matured score"
 Verifier-->>Gate : "score"
@@ -432,7 +434,8 @@ Oracle-side optimizations include:
 Common issues and diagnostics:
 - Bad proof: signature does not verify, wrong audience, or malformed payload
 - Replayed: valid signature but nonce already consumed
-- Not active: agent is unbonded, suspended, or slashed
+- Not active: agent is unbonded, suspended, or slashed (unreleased: also bonded below the minimum stake in force now)
+- Stale score: only with `maxScoreAgeSeconds` (unreleased): the score was written longer ago than the limit, or never
 - Below threshold: agent proved itself but matured score is insufficient
 
 Debugging steps:

@@ -122,7 +122,7 @@ The SDK provides:
 - Challenge-response authentication
 - On-chain registration helpers
 
-Its `package.json` defines build, test, and typecheck scripts, and depends on `ethers` and `tweetnacl`. The README shows how to install and use the SDK for gating, agent-to-agent verification, registration, and DID resolution.
+Its `package.json` defines build, test, and typecheck scripts, a `prepublishOnly` hook that builds the package and runs the tests before a release, and depends on `ethers` and `tweetnacl`. The README shows how to install and use the SDK for gating, agent-to-agent verification, registration, and DID resolution.
 
 **Section sources**
 - [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
@@ -195,7 +195,7 @@ The Oracle and SDK are Node.js projects with different responsibilities:
 | Package | Main purpose | Node.js requirement | Key scripts |
 |---|---|---:|---|
 | `oracle/` | Reputation oracle service | 18+ | `start`, `test` |
-| `packages/sdk/` | TypeScript SDK for clients | Not declared in `package.json`; the SDK README says Node 18 or newer, and CI runs Node 20 | `build`, `test`, `typecheck` |
+| `packages/sdk/` | TypeScript SDK for clients | Not declared in `package.json`; the SDK README says Node 18 or newer, and CI runs Node 20 | `build`, `test`, `typecheck`, `prepublishOnly` |
 
 The Oracle requires `dotenv` and `ethers`. The SDK depends on `ethers` and `tweetnacl`, and uses TypeScript and Vitest for building and testing.
 

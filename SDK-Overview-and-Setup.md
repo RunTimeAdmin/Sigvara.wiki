@@ -430,7 +430,7 @@ Gate --> Challenge
   - Issue a fresh challenge; do not reuse a previous response.
   - Implement a shared nonce store if running multiple instances.
 - Gate returns `not_active`:
-  - The agent is unbonded (or bonded below the minimum stake in force now), suspended, or slashed. Fix the standing issue before adjusting reputation.
+  - The agent is unbonded (unreleased: also bonded below the minimum stake in force now), suspended, or slashed. Fix the standing issue before adjusting reputation.
 - Gate returns `stale_score` (only when `maxScoreAgeSeconds` is set):
   - The score was written longer ago than the limit, or never. Check that the oracle is running and finalizing; the number itself is not the problem.
 - Gate returns `below_threshold`:

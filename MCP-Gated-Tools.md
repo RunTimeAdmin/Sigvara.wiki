@@ -207,7 +207,7 @@ Important behaviors:
 - Signature verification order keeps unauthenticated callers from triggering the status and score reads. Checking the proof itself costs one identity read, because the key it is checked against lives on chain, so rate-limit callers where the server is exposed.
 - Uses matured total score to match on-chain `meetsThreshold` semantics.
 - Reads the status, the bond held now and the score together once the proof and the nonce have passed, and abandons any chain read after 30 seconds by default (`timeoutMs`). Both are unreleased: alpha.9 reads the status and the score one after the other, does not read the bond, and waits as long as ethers does, which is five minutes.
-- Refuses to be constructed with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` that is not a positive number (unreleased). The example takes its threshold from `Number(process.env.SIGVARA_THRESHOLD || 35)`, so a setting that is not a number now stops the server at start-up. On alpha.9 it becomes `NaN`, which admits every active agent that can prove its key.
+- Refuses to be constructed with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number (unreleased). The example takes its threshold from `Number(process.env.SIGVARA_THRESHOLD || 35)`, so a setting that is not a number now stops the server at start-up. On alpha.9 it becomes `NaN`, which admits every active agent that can prove its key.
 
 ```mermaid
 classDiagram
@@ -381,7 +381,7 @@ Client["agent.ts"] --> Challenge
 Common refusal reasons and remediation:
 - `bad_proof`: Signature does not verify against the registered Ed25519 key, or was issued for a different agent, audience, or challenge. Ensure the client signs the exact payload returned by `sigvara_challenge` and that the server’s audience matches the configuration.
 - `replayed`: The same challenge has already been consumed. Request a fresh challenge.
-- `not_active`: The agent is not Active (unbonded, bonded below the current minimum stake, suspended, or slashed). Deposit minimum stake or address slashing status.
+- `not_active`: The agent is not Active (unbonded, suspended, or slashed; unreleased: also bonded below the current minimum stake). Deposit minimum stake or address slashing status.
 - `stale_score`: Only if the server sets `maxScoreAgeSeconds` (unreleased). The score was written longer ago than the limit, or never; the oracle may have stopped writing.
 - `below_threshold`: The agent is active and authenticated but its matured score is below the configured threshold. Increase reputation by earning payments and attestations.
 

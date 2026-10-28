@@ -252,7 +252,7 @@ Nonce management:
 Refusal reasons:
 - bad_proof: invalid signature or mismatched fields
 - replayed: valid signature already spent
-- not_active: agent exists but is unbonded (or bonded below the minimum stake in force now), suspended, or slashed
+- not_active: agent exists but is unbonded (unreleased: also bonded below the minimum stake in force now), suspended, or slashed
 - stale_score: only with `maxScoreAgeSeconds` (unreleased): the score was written longer ago than the limit, or never
 - below_threshold: active and proven but score insufficient
 
@@ -401,7 +401,7 @@ Common issues and resolutions:
 - Network connectivity: verify rpcUrl and chainId; handle provider errors gracefully. A read that gets no answer fails after 30 seconds on main (set `timeoutMs` to change it) and after ethers' default of five minutes on alpha.9
 - Hex seed errors: validate hex strings and length; use SigvaraAgent.generate to avoid manual mistakes
 - `signChallengeFor` throws and signs nothing: the payload is not a v2 Sigvara challenge, names a different prover, or is addressed to a different audience than the one you passed (unreleased)
-- `new SigvaraGate(...)` throws: `threshold` is not a finite number of 0 or more, or `ttlSeconds` is not a positive number (unreleased)
+- `new SigvaraGate(...)` throws: `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number (unreleased)
 
 Operational tips:
 - For multi-instance deployments, provide a NonceStore backed by Redis or database with atomic insert-if-absent

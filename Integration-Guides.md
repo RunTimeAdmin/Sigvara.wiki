@@ -255,7 +255,7 @@ Server-->>Agent : Result or refusal reason
 Practical guidance:
 - Set environment variables: `SIGVARA_THRESHOLD`, `SIGVARA_AUDIENCE`, `RPC_URL`, `CHAIN_ID`
 - Use stable audience per deployment to prevent relay attacks
-- Handle refusal reasons explicitly: bad proof, replayed, not active, below threshold
+- Handle refusal reasons explicitly: bad proof, replayed, not active, stale score (if you set `maxScoreAgeSeconds`), below threshold
 - Store outstanding challenges per session in production
 
 **Section sources**

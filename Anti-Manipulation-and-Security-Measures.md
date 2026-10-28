@@ -132,7 +132,7 @@ Reputation-->>Committee : proposal discarded
 Committee->>Staking : initiateSlash()
 Staking-->>Identity : updateStatus(Suspended)
 Agent->>Staking : disputeSlash()
-Admin->>Staking : resolveDispute(uphold or cancel), an upheld ruling only after the deadline
+Admin->>Staking : resolveDispute(uphold or cancel), an upheld ruling only after the deadline and before the dispute expires
 Note over Staking : An undisputed slash is settled by anyone calling executeSlash() after the window
 Staking->>Identity : updateStatus(Slashed)
 Staking->>Reputation : zeroReputation()
