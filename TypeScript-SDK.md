@@ -444,4 +444,4 @@ Sigvara’s TypeScript SDK provides a secure, modular toolkit for agent identity
 For step-by-step examples, see the SDK README quick start and gate usage sections.
 
 **Section sources**
-- [README.md:65-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L65-L172)
+- [README.md:65-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L66-L173)

@@ -44,7 +44,7 @@ The SDK described here is the one on main. npm has 1.0.0-alpha.9 as its latest r
 
 **Section sources**
 - [ai-frameworks.md:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L21)
-- [ai-frameworks.md:277-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L277-L286)
+- [ai-frameworks.md:277-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L276-L285)
 
 ## Project Structure
 At a high level, the repository provides:

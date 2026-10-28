@@ -76,7 +76,7 @@ CA --> Chain
 ```
 
 **Diagram sources**
-- [sdk README.md:44-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L44-L63)
+- [sdk README.md:44-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L45-L64)
 - [gate.ts:143-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L188)
 - [verifier.ts:22-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L54)
 - [agent.ts:7-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L25)
@@ -84,7 +84,7 @@ CA --> Chain
 - [oracle README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 
 **Section sources**
-- [sdk README.md:1-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L63)
+- [sdk README.md:1-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L64)
 - [counteraudit-integration.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L1-L40)
 - [oracle README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 
@@ -220,7 +220,7 @@ Important note:
 - [ai-frameworks.md:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L21)
 - [ai-frameworks.md:24-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L24-L93)
 - [ai-frameworks.md:97-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L97-L187)
-- [ai-frameworks.md:191-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L285)
+- [ai-frameworks.md:191-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L284)
 
 ### MCP Gated Tool Implementation
 The MCP gated tool demonstrates how to refuse tool calls from agents without standing. It uses JSON-RPC over stdio and implements a two-step handshake:
@@ -284,8 +284,8 @@ Real-time updates:
 - Monitor `/health` and `/metrics` for operational signals
 
 **Section sources**
-- [sdk README.md:65-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L65-L148)
-- [sdk README.md:171-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L171-L188)
+- [sdk README.md:65-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L66-L149)
+- [sdk README.md:171-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L172-L189)
 - [oracle README.md:353-526](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L353-L526)
 
 ### Enterprise Integration Scenarios
@@ -426,5 +426,5 @@ Sigvara provides a robust foundation for integrating external systems with on-ch
 5. Use `SigvaraGate` for admission decisions
 
 **Section sources**
-- [sdk README.md:65-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L65-L104)
-- [sdk README.md:109-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L109-L148)
+- [sdk README.md:65-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L66-L105)
+- [sdk README.md:109-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L110-L149)

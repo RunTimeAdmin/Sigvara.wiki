@@ -213,7 +213,7 @@ MemoryNonceStore ..|> NonceStore : "implements"
 - [gate.ts:190-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L190-L214)
 - [gate.test.ts:124-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L124-L147)
 - [gate.test.ts:173-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L173-L195)
-- [README.md:164-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L164-L188)
+- [README.md:164-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L165-L189)
 
 ### Refusal Reasons and Their Meaning
 The gate distinguishes five refusal reasons so callers can respond appropriately. `stale_score` appears only when you set `maxScoreAgeSeconds` (unreleased).
@@ -275,7 +275,7 @@ For multi-instance deployments, provide a shared `NonceStore` with an atomic `co
 **Section sources**
 - [gate.ts:118-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L188)
 - [gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
-- [README.md:164-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L164-L188)
+- [README.md:164-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L165-L189)
 
 #### Integrating With Existing Access Control Systems
 Use the gate as an authorization middleware:
@@ -400,7 +400,7 @@ Gate --> Config["GateConfig"]
 - [gate.ts:28-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L48)
 - [gate.test.ts:83-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L83-L147)
 - [gate.test.ts:198-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L198-L225)
-- [README.md:164-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L164-L188)
+- [README.md:164-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L165-L189)
 
 ## Conclusion
 The Sigvara SDK gate provides a focused, secure, and debuggable authorization layer. It combines challenge-response authentication, nonce-based replay protection, activity checks, and matured reputation threshold enforcement. By returning explicit refusal reasons and separating authentication from authorization, it enables integrators to build robust reputation-based access control for web applications and other systems.

@@ -250,7 +250,7 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Limit exposure of contract addresses and RPC endpoints to necessary scopes.
 
 **Section sources**
-- [packages/sdk/README.md:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L26-L43)
+- [packages/sdk/README.md:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L27-L44)
 - [packages/sdk/src/gate.ts:13-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L13-L49)
 - [packages/sdk/src/verifier.ts:144-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
 
