@@ -36,7 +36,7 @@ This document explains the verifier functions in the Sigvara SDK, focusing on ho
 
 The verifier is designed so that unauthenticated input is rejected before any expensive or network-bound operation whenever possible, while still allowing callers to perform full reads when needed.
 
-This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` is in alpha.9. Where this page mentions one of the unreleased items it says so.
+This page describes the SDK in 1.0.0-alpha.10, published to npm on 28 October 2026. These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
 
 ## Project Structure
 The verifier-related functionality lives primarily in the TypeScript SDK package under `packages/sdk/src`. The most relevant files are:

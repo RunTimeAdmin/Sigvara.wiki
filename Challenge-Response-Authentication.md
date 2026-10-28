@@ -22,7 +22,7 @@
 ## Introduction
 This document explains the challenge-response authentication mechanism used by Sigvara for secure peer-to-peer agent identity verification. The system uses cryptographic challenges signed with Ed25519 keys, time-bound validity through a TTL, and dual-binding to prevent relay attacks. It covers how challenges are generated, how responses are signed, how signatures are verified, and how both prover and audience identities are bound to protect against replay and relay threats. Practical bidirectional flows between two agents are included, along with security considerations, integration patterns, and error handling guidance.
 
-This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and these changes are not in it (they are listed under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `SigvaraAgent.signChallengeFor`, the refusal of a challenge dated more than 60 seconds ahead, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
+This page describes the SDK in 1.0.0-alpha.10, published to npm on 28 October 2026. These changes are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `SigvaraAgent.signChallengeFor`, the refusal of a challenge dated more than 60 seconds ahead, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 The challenge-response authentication is implemented in the SDK under the packages directory:

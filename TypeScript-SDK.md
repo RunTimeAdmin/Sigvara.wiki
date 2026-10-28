@@ -39,7 +39,7 @@ This document explains Sigvara’s TypeScript SDK for agent identity, cryptograp
 
 The SDK is modular: agent operations, verification utilities, and access control are separated into focused modules with a clean public API surface.
 
-This page describes the SDK as it is on main. npm has 1.0.0-alpha.9 as its latest release, and the items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it: `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field. They are marked "unreleased" below.
+This page describes the SDK in 1.0.0-alpha.10, published to npm on 28 October 2026. These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 The SDK lives under `packages/sdk/src` and exposes a cohesive API through its index. The main modules are:

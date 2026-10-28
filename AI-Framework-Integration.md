@@ -40,7 +40,7 @@ The integration pattern is consistent across frameworks:
 - Audit actions by including the agent DID in audit events
 - Verify signatures and reputation thresholds before trusting or delegating work
 
-The SDK described here is the one on main. npm has 1.0.0-alpha.9 as its latest release, and `SigvaraAgent.signChallengeFor`, the read timeout, the parallel status and score read, the gate's bond check and optional `maxScoreAgeSeconds` limit, and the other items under Unreleased in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it. They are marked "unreleased" below.
+The SDK described here is 1.0.0-alpha.10, published to npm on 28 October 2026. `SigvaraAgent.signChallengeFor`, the read timeout, the parallel status and score read, the gate's bond check and optional `maxScoreAgeSeconds` limit, and the other items listed for 1.0.0-alpha.10 in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are new since 1.0.0-alpha.9.
 
 **Section sources**
 - [ai-frameworks.md:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L21)

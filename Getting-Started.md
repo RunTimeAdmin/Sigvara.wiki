@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies have run the code on main since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade, and with the older role administrators described on the Governance and Upgrades page. This page describes that code. The SDK on npm is 1.0.0-alpha.9, and the changes under Unreleased in its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it.
+The testnet proxies have run the code on main since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade, and with the older role administrators described on the Governance and Upgrades page. This page describes that code. The SDK is at 1.0.0-alpha.10, published to npm on 28 October 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what is new since 1.0.0-alpha.9.
 
 **Section sources**
 - [README.md:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L21)
@@ -256,7 +256,7 @@ Use the SDK verifier to read the agent’s identity status and reputation. Initi
 A freshly bonded agent with no verified work starts at the community baseline and grows only as verified, paid activity accrues.
 
 #### Step 7: Sign a Challenge (Agent-to-Agent Authentication)
-Agents authenticate each other using Ed25519 signatures bound to their DID. A verifier issues a challenge, the prover signs it, and the verifier checks both the signature and the agent’s reputation threshold. The prover should sign with `signChallengeFor(payload, audience)`, which signs only a challenge addressed to the verifier it means to prove itself to, and the verifier should pass its own audience to `verifySignature`. `signChallengeFor` is in the repository but not in 1.0.0-alpha.9, the version on npm. On alpha.9 call `signChallenge`, after checking yourself that the payload names the verifier you mean to prove yourself to.
+Agents authenticate each other using Ed25519 signatures bound to their DID. A verifier issues a challenge, the prover signs it, and the verifier checks both the signature and the agent’s reputation threshold. The prover should sign with `signChallengeFor(payload, audience)`, which signs only a challenge addressed to the verifier it means to prove itself to, and the verifier should pass its own audience to `verifySignature`. `signChallengeFor` is in 1.0.0-alpha.10 and later. On alpha.9 call `signChallenge`, after checking yourself that the payload names the verifier you mean to prove yourself to.
 
 #### Step 8: Wire Up CounterAudit (Optional)
 If you audit agent actions with CounterAudit, pass the agent DID into ingest calls. CounterAudit enriches sealed packets with the agent’s on-chain identity and reputation score frozen at the moment of the action.
