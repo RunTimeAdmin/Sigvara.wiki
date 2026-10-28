@@ -118,8 +118,8 @@ Key responsibilities:
 
 **Section sources**
 - [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
-- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L222)
-- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
+- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L235)
+- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L300)
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
@@ -159,8 +159,8 @@ Service-->>Client : "work or refusal"
 
 **Diagram sources**
 - [server.mjs:107-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L107-L157)
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
-- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
+- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
 
 ## Detailed Component Analysis
 
@@ -224,14 +224,14 @@ SigvaraAgent --> Challenge : "issues"
 
 **Diagram sources**
 - [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
-- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L222)
-- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
+- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L235)
+- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L300)
 - [challenge.ts:49-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L74)
 
 **Section sources**
 - [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
-- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L222)
-- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
+- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L235)
+- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L300)
 
 ### LangChain Integration Pattern
 - Wrap tools so every call includes the agent DID and posts an audit event
@@ -324,12 +324,12 @@ Server-->>Host : "admitted or refusal"
 
 **Diagram sources**
 - [server.mjs:63-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L63-L157)
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
-- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
+- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
 
 **Section sources**
 - [server.mjs:1-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L181)
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
 
 ### Challenge Protocol Flow
 ```mermaid
@@ -356,12 +356,12 @@ Threshold --> |Yes| Admit["Admit"]
 
 **Diagram sources**
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
-- [gate.ts:208-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L208-L263)
-- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
+- [gate.ts:208-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L230-L300)
+- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
 
 **Section sources**
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
-- [gate.ts:208-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L208-L263)
+- [gate.ts:208-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L230-L300)
 
 ## Dependency Analysis
 The SDK components have clear dependencies:
@@ -421,7 +421,7 @@ Oracle-side optimizations include:
 **Section sources**
 - [verifier.ts:27-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L27-L61)
 - [verifier.ts:85-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L114)
-- [gate.ts:74-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L74-L109)
+- [gate.ts:74-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L81-L116)
 - [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
 - [index.js:286-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L286-L324)
 
@@ -446,9 +446,9 @@ Environment and configuration checks:
 - Confirm threshold settings align with policy goals
 
 **Section sources**
-- [gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L42)
-- [gate.ts:208-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L208-L263)
-- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
+- [gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L49)
+- [gate.ts:208-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L230-L300)
+- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
 - [index.js:132-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L132-L167)
 - [index.js:598-652](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L598-L652)
 

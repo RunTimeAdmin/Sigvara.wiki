@@ -85,7 +85,7 @@ Key performance characteristics visible in the code:
 - [SigvaraIdentity.sol:32-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L107)
 - [SigvaraReputation.sol:76-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L220)
 - [index.js:348-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
-- [metrics.js:1-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L91)
+- [metrics.js:1-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L94)
 
 ## Architecture Overview
 Sigvara’s trust layer sits above ERC-8004 identity and feedback. The oracle consumes signals such as payment-backed attestations, watchdog flags, external feedback, and counterparty standing, then proposes normalized scores. Slashing can zero a score, and consumers gate actions on `meetsThreshold`.
@@ -231,7 +231,7 @@ Tuning recommendations:
 
 **Section sources**
 - [index.js:286-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L286-L324)
-- [metrics.js:42-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L42-L47)
+- [metrics.js:42-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L45-L50)
 
 #### Database-like Persistence and State Management
 - The oracle persists attestations, flags, links, scan state, payment events, cooldowns, and divergences through `store.js`.
@@ -286,8 +286,8 @@ Operational guidance:
 - Use `activeAgents` gauge to understand workload scaling.
 
 **Section sources**
-- [metrics.js:1-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L91)
-- [metrics.js:125-348](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L125-L348)
+- [metrics.js:1-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L94)
+- [metrics.js:125-348](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L352)
 
 #### Bottleneck Identification
 Common bottlenecks visible in the code:
@@ -306,7 +306,7 @@ Detection strategies:
 **Section sources**
 - [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
 - [index.js:564-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L596)
-- [metrics.js:42-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L42-L47)
+- [metrics.js:42-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L45-L50)
 
 ### Profiling, Benchmarking, and Load Testing
 
@@ -359,7 +359,7 @@ Recommendations:
 
 **Section sources**
 - [index.js:286-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L286-L324)
-- [metrics.js:330-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L330-L345)
+- [metrics.js:330-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L334-L349)
 
 #### Resource Allocation Across Distributed Components
 - Primary oracle, checker, and watcher run on separate hosts and RPC providers.
@@ -442,7 +442,7 @@ ORC --> METRICS["metrics.js"]
 - [index.js:348-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
 - [index.js:564-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L596)
 - [index.js:855-942](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L855-L942)
-- [metrics.js:65-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L65-L91)
+- [metrics.js:65-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L68-L94)
 
 ### Contract-Level Issues
 - Missing identity registry or stake view: initialization must complete before proposals or status changes.

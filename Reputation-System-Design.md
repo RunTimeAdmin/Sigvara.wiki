@@ -149,7 +149,7 @@ Anti-sybil measures:
 
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [payment-backed-attestations.md:127-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L127-L183)
+- [payment-backed-attestations.md:127-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L128-L184)
 - [payments.js:274-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L303)
 - [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
 - [payments.js:539-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L539-L549)
@@ -305,7 +305,7 @@ Maturity mechanics:
 Self-payments are refused when the payer equals the agent’s operator or agent address. This raises the cost of fake activity from gas-only to deliberate funding of separate wallets.
 
 **Section sources**
-- [payment-backed-attestations.md:165-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L165-L173)
+- [payment-backed-attestations.md:165-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L166-L174)
 - [payments.js:348-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
 
 #### Diversity Caps
@@ -313,7 +313,7 @@ Per-payer caps limit how much any single counterparty can contribute to fee acti
 
 **Section sources**
 - [reputation-model.md:42-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L42-L45)
-- [payment-backed-attestations.md:175-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L175-L183)
+- [payment-backed-attestations.md:175-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L176-L184)
 - [payments.js:80-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L80-L103)
 
 ### Maturity Mechanism and Decay Algorithms
@@ -330,7 +330,7 @@ Applied to:
 - Tenure recency.
 
 **Section sources**
-- [payment-backed-attestations.md:127-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L127-L163)
+- [payment-backed-attestations.md:127-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L128-L164)
 - [payments.js:274-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L303)
 
 #### Maturity Curve
@@ -378,7 +378,7 @@ Leaf encoding:
 - Sorted pairing matches OpenZeppelin’s Merkle proof.
 
 **Section sources**
-- [payment-backed-attestations.md:192-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L192-L246)
+- [payment-backed-attestations.md:192-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L193-L247)
 - [SigvaraReputation.sol:755-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L755-L769)
 
 ### Concrete Score Calculation Examples
@@ -474,7 +474,7 @@ Key dependencies:
 **Section sources**
 - [SigvaraReputation.sol:239-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L239-L255)
 - [external.js:123-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L123-L127)
-- [payment-backed-attestations.md:208-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L208-L226)
+- [payment-backed-attestations.md:208-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L209-L227)
 
 ### Slashing Behavior
 When an agent is slashed:

@@ -103,8 +103,8 @@ Key responsibilities:
 
 **Section sources**
 - [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
-- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L222)
-- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
+- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L235)
+- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L300)
 - [challenge.ts:49-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L165)
 - [did.ts:8-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L8-L28)
 - [keys.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L7-L125)
@@ -140,10 +140,10 @@ Gate-->>Client : AdmitResult(ok, reason, score, threshold, did)
 
 **Diagram sources**
 - [agent.ts:43-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L118)
-- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
-- [verifier.ts:68-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L68-L129)
-- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
+- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L250-L290)
+- [verifier.ts:68-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L68-L142)
+- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L150-L209)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
 - [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
 
 ## Detailed Component Analysis
@@ -225,12 +225,12 @@ Result --> |No| False(["Return false"])
 ```
 
 **Diagram sources**
-- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
+- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L150-L209)
 - [challenge.ts:95-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L95-L165)
 - [keys.ts:108-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L108-L112)
 
 **Section sources**
-- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L222)
+- [verifier.ts:22-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L235)
 - [abis.ts:1-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L38)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
@@ -275,12 +275,12 @@ Threshold --> |Yes| Admit["Return ok=true with score"]
 ```
 
 **Diagram sources**
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
-- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
+- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L150-L209)
 
 **Section sources**
-- [gate.ts:5-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L5-L109)
-- [gate.ts:111-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L111-L263)
+- [gate.ts:5-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L5-L116)
+- [gate.ts:111-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L300)
 
 ### Cryptographic Functions and Encoding
 - Base58 encode/decode with strict alphabet validation
@@ -406,8 +406,8 @@ Operational tips:
 - Use buildDidDocument to publish verification methods for standard resolvers
 
 **Section sources**
-- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
-- [gate.ts:5-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L5-L109)
+- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L150-L209)
+- [gate.ts:5-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L5-L116)
 - [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
 - [keys.ts:62-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L62-L80)
 
@@ -441,4 +441,4 @@ Sigvara’s TypeScript SDK provides a secure, modular toolkit for agent identity
 For step-by-step examples, see the SDK README quick start and gate usage sections.
 
 **Section sources**
-- [README.md:60-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L156)
+- [README.md:60-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L65-L172)

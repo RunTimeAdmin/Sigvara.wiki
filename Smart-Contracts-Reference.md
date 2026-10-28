@@ -74,7 +74,7 @@ Key design principles across all contracts:
 
 **Section sources**
 - [SigvaraIdentity.sol:32-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L161)
-- [SigvaraStaking.sol:46-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L217)
+- [SigvaraStaking.sol:46-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L218)
 - [SigvaraReputation.sol:76-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L260)
 - [SigvaraOracleBond.sol:46-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L46-L145)
 
@@ -105,7 +105,7 @@ REP-->>REP : finalizeReputation(didHash) after challenge window
 
 **Diagram sources**
 - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
-- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L320-L363)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 - [SigvaraOracleBond.sol:323-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L323-L331)
 
@@ -169,8 +169,8 @@ Slashed --> [*] : terminal
 **Diagram sources**
 - [SigvaraIdentity.sol:56-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L56-L64)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
+- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 #### Events
 - `AgentRegistered(didHash, operator, agentAddress, ed25519PubKey)`
@@ -247,9 +247,9 @@ Settle --> ZeroRep["Zero Reputation"]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
-- [SigvaraStaking.sol:539-606](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L539-L606)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
+- [SigvaraStaking.sol:539-606](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
+- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 #### Events
 - `StakeDeposited`, `WithdrawalInitiated`, `WithdrawalClaimed`
@@ -268,11 +268,11 @@ Settle --> ZeroRep["Zero Reputation"]
 - The committee files and the admin rules, so no single key is accuser, judge and payee. A dispute cannot bring a slash forward, a proposal nobody executes can be lapsed by anyone, and a dropped proposal starts a re-file cooldown of one challenge period.
 
 **Section sources**
-- [SigvaraStaking.sol:46-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L217)
-- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
-- [SigvaraStaking.sol:376-460](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L376-L460)
-- [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L767)
-- [SigvaraStaking.sol:784-874](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L784-L874)
+- [SigvaraStaking.sol:46-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L218)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L320-L363)
+- [SigvaraStaking.sol:376-460](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L377-L461)
+- [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L776)
+- [SigvaraStaking.sol:784-874](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L793-L883)
 
 ### SigvaraReputation
 Stores oracle-proposed 6-factor reputation scores and exposes matured spendable values.
@@ -411,7 +411,7 @@ Common issues and resolutions:
 
 **Section sources**
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 - [SigvaraOracleBond.sol:323-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L323-L331)
 
@@ -430,7 +430,7 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 
 **Section sources**
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
-- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L320-L363)
 
 #### Stake Management
 - Deposit: `depositStake(didHash, amount)`.
@@ -439,9 +439,9 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 - Query stake: `getStake(didHash)` and `hasMinimumStake(didHash)`.
 
 **Section sources**
-- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
-- [SigvaraStaking.sol:376-460](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L376-L460)
-- [SigvaraStaking.sol:833-852](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L833-L852)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L320-L363)
+- [SigvaraStaking.sol:376-460](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L377-L461)
+- [SigvaraStaking.sol:833-852](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L842-L861)
 
 #### Reputation Queries
 - Get earned score: `getEarnedScore(didHash)`.
@@ -462,7 +462,7 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 
 **Section sources**
 - [SigvaraStaking.sol:105-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L105-L120)
-- [SigvaraStaking.sol:482-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L486)
+- [SigvaraStaking.sol:482-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L483-L487)
 - [SigvaraReputation.sol:41-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L41-L75)
 - [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L703)
 
@@ -478,7 +478,7 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 
 **Section sources**
 - [SigvaraIdentity.sol:208-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L208-L216)
-- [SigvaraStaking.sol:292-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L292-L301)
+- [SigvaraStaking.sol:292-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L293-L302)
 - [SigvaraReputation.sol:326-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L326-L363)
 - [SigvaraReputation.sol:566-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L566-L577)
 - [README.md:67-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L76)

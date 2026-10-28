@@ -142,8 +142,8 @@ Server-->>Client : "tool result or refusal"
 
 **Diagram sources**
 - [server.mjs:107-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L107-L161)
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
-- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
+- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
 - [verifier.ts:80-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L80-L114)
 
 ## Detailed Component Analysis
@@ -241,8 +241,8 @@ MemoryNonceStore ..|> NonceStore
 ```
 
 **Diagram sources**
-- [gate.ts:44-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L44-L127)
-- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L129-L263)
+- [gate.ts:44-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L51-L141)
+- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L300)
 
 **Section sources**
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
@@ -280,7 +280,7 @@ Fail --> Exit
 ```
 
 **Diagram sources**
-- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
+- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
 - [challenge.ts:95-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L95-L165)
 
 **Section sources**
@@ -357,14 +357,14 @@ Client["agent.ts"] --> Challenge
 
 **Diagram sources**
 - [server.mjs:26-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L26-L58)
-- [gate.ts:1-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L127)
+- [gate.ts:1-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L141)
 - [verifier.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L54)
 - [challenge.ts:1-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L74)
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 
 **Section sources**
 - [server.mjs:26-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L26-L58)
-- [gate.ts:1-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L127)
+- [gate.ts:1-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L141)
 - [verifier.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L54)
 
 ## Performance Considerations
@@ -391,7 +391,7 @@ Operational tips:
 
 **Section sources**
 - [server.mjs:93-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L93-L105)
-- [gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L42)
+- [gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L49)
 - [README.md:97-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L97-L109)
 
 ## Conclusion
@@ -431,8 +431,8 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 - Gate on matured score to align with on-chain semantics.
 
 **Section sources**
-- [gate.ts:14-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L14-L42)
-- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L131-L196)
+- [gate.ts:14-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L14-L49)
+- [verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
 - [challenge.ts:27-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L27-L47)
 
 ### Reputation Threshold Guidance

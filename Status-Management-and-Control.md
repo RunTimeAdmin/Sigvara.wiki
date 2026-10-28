@@ -72,7 +72,7 @@ Key responsibilities:
 **Section sources**
 - [SigvaraIdentity.sol:47-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L64)
 - [SigvaraIdentity.sol:338-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L338-L397)
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
 
 ## Architecture Overview
 The status lifecycle is enforced across both contracts:
@@ -94,9 +94,9 @@ Slashed --> [*] : terminal
 **Diagram sources**
 - [README.md:215-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L215-L241)
 - [SigvaraIdentity.sol:338-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L338-L397)
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
-- [SigvaraStaking.sol:674-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L674-L692)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
+- [SigvaraStaking.sol:674-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L683-L701)
+- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 ## Detailed Component Analysis
 
@@ -118,7 +118,7 @@ Permissions summary:
 **Section sources**
 - [SigvaraIdentity.sol:47-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L64)
 - [SigvaraIdentity.sol:338-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L338-L397)
-- [SigvaraStaking.sol:757-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L757-L767)
+- [SigvaraStaking.sol:757-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L776)
 
 ### Suspension: Who Can Initiate and Immediate Effects
 Suspension is implemented through `updateStatus(didHash, Suspended)`:
@@ -140,7 +140,7 @@ Immediate effects:
 
 **Section sources**
 - [SigvaraIdentity.sol:338-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L338-L397)
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
 
 ### Reactivation: Conditions, Locks, and Restoration
 Reactivation is implemented through `updateStatus(didHash, Active)`:
@@ -171,8 +171,8 @@ Privilege restoration:
 
 **Section sources**
 - [SigvaraIdentity.sol:338-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L338-L397)
-- [SigvaraStaking.sol:674-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L674-L692)
-- [SigvaraStaking.sol:793-827](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L793-L827)
+- [SigvaraStaking.sol:674-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L683-L701)
+- [SigvaraStaking.sol:793-827](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L802-L836)
 
 ### Function Call Examples and Parameter Validation
 
@@ -229,7 +229,7 @@ These examples reflect the actual validation paths and side effects defined in t
 
 **Section sources**
 - [SigvaraIdentity.sol:338-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L338-L397)
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
 - [SigvaraIdentity.sol:537-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L537-L548)
 
 ### Relationship Between Status States and Contract Interactions
@@ -257,10 +257,10 @@ Identity-->>Staking : "terminal state"
 
 **Diagram sources**
 - [SigvaraIdentity.sol:338-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L338-L397)
-- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
-- [SigvaraStaking.sol:674-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L674-L692)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L320-L363)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
+- [SigvaraStaking.sol:674-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L683-L701)
+- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 Operations available per state:
 - `PendingBond`:
@@ -282,8 +282,8 @@ Operations available per state:
 
 **Section sources**
 - [SigvaraIdentity.sol:338-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L338-L397)
-- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L319-L362)
-- [SigvaraStaking.sol:757-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L757-L767)
+- [SigvaraStaking.sol:319-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L320-L363)
+- [SigvaraStaking.sol:757-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L776)
 
 ### Event Emissions for Off-Chain Monitoring
 Off-chain systems should listen for these events:
@@ -341,8 +341,8 @@ SigvaraIdentity --> IStakeView : "checks collateral"
 **Diagram sources**
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 - [SigvaraIdentity.sol:338-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L338-L397)
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L472-L527)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L767)
+- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
+- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 **Section sources**
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)

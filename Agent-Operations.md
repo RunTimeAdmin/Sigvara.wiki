@@ -147,8 +147,8 @@ Gate-->>Client : AdmitResult(ok, reason, score)
 
 **Diagram sources**
 - [agent.ts:43-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L117)
-- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
+- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L250-L290)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
 
 ## Detailed Component Analysis
 
@@ -204,11 +204,11 @@ Verifier-->>Operator : { didHash, txHash }
 ```
 
 **Diagram sources**
-- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
+- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L250-L290)
 - [registration-signature.test.ts:28-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/registration-signature.test.ts#L28-L49)
 
 **Section sources**
-- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
+- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L250-L290)
 - [registration-signature.test.ts:28-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/registration-signature.test.ts#L28-L49)
 
 ### Challenge-Response Authentication
@@ -245,11 +245,11 @@ Verify --> Result(["true/false"])
 
 **Diagram sources**
 - [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
-- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
+- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L150-L209)
 
 **Section sources**
 - [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
-- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
+- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L150-L209)
 
 ### Gate Admission Control
 SigvaraGate orchestrates admission decisions:
@@ -294,7 +294,7 @@ SigvaraGate --> MemoryNonceStore : "owns"
 
 **Diagram sources**
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
-- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
+- [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L150-L209)
 
 **Section sources**
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
@@ -337,7 +337,7 @@ Operational notes:
 
 **Section sources**
 - [agent.ts:43-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
-- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
+- [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L250-L290)
 
 ### Deactivation and Status Changes
 Agents can become inactive through:
@@ -353,7 +353,7 @@ Integration guidance:
 **Section sources**
 - [types.ts:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L7-L17)
 - [verifier.ts:80-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L80-L83)
-- [gate.ts:241-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L241-L261)
+- [gate.ts:241-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L263-L298)
 
 ## Dependency Analysis
 The SDK exhibits low coupling and high cohesion:
@@ -406,8 +406,8 @@ Common issues and resolutions:
 **Section sources**
 - [keys.ts:62-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L62-L80)
 - [registration-signature.test.ts:28-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/registration-signature.test.ts#L28-L49)
-- [verifier.ts:187-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L187-L195)
-- [gate.ts:176-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L176-L192)
+- [verifier.ts:187-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L200-L208)
+- [gate.ts:176-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L198-L214)
 
 ## Conclusion
 The Sigvara SDK provides a secure, well-structured foundation for agent operations:
@@ -424,19 +424,19 @@ Adopt these patterns to build reliable agent systems with strong security guaran
   - [agent.ts:43-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
   - [agent.ts:53-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L53-L68)
 - Register agent on-chain:
-  - [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L237-L277)
+  - [verifier.ts:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L250-L290)
 - Issue and sign challenge:
   - [agent.ts:75-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L75-L117)
   - [challenge.ts:49-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L81)
 - Verify signature and admit via gate:
-  - [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L196)
-  - [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
+  - [verifier.ts:137-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L150-L209)
+  - [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
 - Deposit stake:
   - [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)
 
 **Section sources**
 - [agent.ts:43-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L117)
-- [verifier.ts:137-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L137-L277)
+- [verifier.ts:137-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L150-L290)
 - [challenge.ts:49-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L81)
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L194-L263)
+- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
 - [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)

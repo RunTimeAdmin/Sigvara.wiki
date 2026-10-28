@@ -238,7 +238,7 @@ Decay --> ScoreInput["Provide decayed inputs to scoring"]
 
 **Diagram sources**
 - [store.js:100-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L100-L164)
-- [store.js:589-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L589-L641)
+- [store.js:589-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L598-L650)
 
 **Section sources**
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
@@ -412,7 +412,7 @@ Verify that proposals with out-of-range factors revert, challenge windows work, 
 - Maintain divergence tolerance for float drift while aiming for fixed-point arithmetic in the future.
 
 **Section sources**
-- [epoch-policy.js:53-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L53-L93)
+- [epoch-policy.js:53-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L70-L110)
 - [scoring.js:116-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L116-L129)
 
 ## Dependency Analysis
@@ -461,8 +461,8 @@ Common issues and resolutions:
 
 **Section sources**
 - [external.js:102-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L102-L127)
-- [store.js:397-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L397-L516)
-- [store.js:705-754](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L705-L754)
+- [store.js:397-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L397-L525)
+- [store.js:705-754](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L714-L763)
 
 ## Conclusion
 Extending Sigvara’s reputation scoring system requires careful integration of evidence sources, pure factor functions, and robust testing. The current architecture supports adding custom factors while maintaining determinism, decay, and on-chain validation. By following the extension patterns and considering performance and security implications, you can implement domain-specific trust signals, social graph analysis, or transaction pattern recognition without compromising the integrity of the scoring pipeline.

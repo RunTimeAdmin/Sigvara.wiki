@@ -82,7 +82,7 @@ SR --> SI
 - [index.js:1077-1088](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1077-L1088)
 - [chain.js:702-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L702-L714)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
-- [epoch-policy.js:65-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L65-L93)
+- [epoch-policy.js:65-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L82-L110)
 - [reputation.html:140-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L140-L150)
 - [whitepaper.md:177-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L177-L194)
 - [demo.js:109-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L109-L124)

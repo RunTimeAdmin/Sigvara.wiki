@@ -161,7 +161,7 @@ The Solidity dependencies are fetched into `lib/` before the first build with `s
 **Section sources**
 - [README.md:576-587](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L587)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
+- [packages/sdk/package.json:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
 
 ### Unit Tests
 Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Two fork suites are the exception: `test/SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
@@ -272,7 +272,7 @@ Usage:
 - Run SDK tests: `cd packages/sdk && npx vitest run`
 
 **Section sources**
-- [packages/sdk/package.json:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
+- [packages/sdk/package.json:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
 - [packages/sdk/vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
 
 ## Dependency Analysis
@@ -297,13 +297,13 @@ Vitest["Vitest"] --> SDKTests["SDK Tests"]
 - [foundry.toml:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L12)
 - [test/E2E.t.sol:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L1-L11)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
+- [packages/sdk/package.json:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
 
 **Section sources**
 - [foundry.toml:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L12)
 - [test/E2E.t.sol:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L1-L11)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L47)
+- [packages/sdk/package.json:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
 
 ## Performance Considerations
 - Compiler optimization: Enabled with 200 runs; adjust based on deployment needs.
