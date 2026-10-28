@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies have run the code on main since 26 October 2026, with the older role administrators described on the Governance and Upgrades page. This page describes that code. The SDK on npm is 1.0.0-alpha.9, and the changes under Unreleased in its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it.
+The testnet proxies have run the code on main since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade, and with the older role administrators described on the Governance and Upgrades page. This page describes that code. The SDK on npm is 1.0.0-alpha.9, and the changes under Unreleased in its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are not in it.
 
 **Section sources**
 - [README.md:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L21)
@@ -354,7 +354,7 @@ Note over ST : Not executed within 14 days of the deadline, anyone may expireSla
 end
 ```
 
-This is the flow on main, which the testnet has run since 26 October 2026. The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
+This is the flow on main, which the testnet has run since 26 October 2026 (except that on main an uphold is also refused once the dispute can be expired, which the testnet takes at its next upgrade). The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
 
 **Diagram sources**
 - [README.md:274-304](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L274-L304)

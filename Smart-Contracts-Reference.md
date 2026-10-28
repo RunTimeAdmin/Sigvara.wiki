@@ -30,7 +30,7 @@ This document is a comprehensive reference for Sigvara’s Solidity contracts: t
 
 The system anchors AI agent identities on-chain, enforces slashable bonds, stores computed reputation scores, and optionally gates oracle operators behind a performance bond. All contracts are upgradeable via UUPS proxies and use OpenZeppelin AccessControl roles to separate governance, upgrades, and protocol operations.
 
-This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026, so the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry, the stored proposer and fixed review window on scores, the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence are live there. The role administrators were written by the September initialisation, so the timelocked role grants of the shared bases below do not apply to them.
+This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026, so the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry, the stored proposer and fixed review window on scores, the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence are live there. The one later contract change, the bound on upholding a dispute, is on `main` only and reaches them at their next upgrade. The role administrators were written by the September initialisation, so the timelocked role grants of the shared bases below do not apply to them.
 
 ## Project Structure
 The core protocol lives under `src/`:
@@ -211,7 +211,7 @@ Manages agent bonds and slashing.
 - `claimWithdrawal(didHash)`. Honours the claim time fixed when the withdrawal was queued.
 - `initiateSlash(didHash, victim, evidenceHash)`. Committee only; refused for one challenge period after the last dropped proposal against the agent, and refused for evidence the admin already rejected for the agent.
 - `disputeSlash(didHash)`.
-- `resolveDispute(didHash, uphold)`. Admin only; upholding waits for the challenge deadline.
+- `resolveDispute(didHash, uphold)`. Admin only; upholding waits for the challenge deadline and, on `main`, is refused once the dispute can be expired (`DisputeResolutionExpired`).
 - `expireDispute(didHash)`. Permissionless once the dispute resolution period (14 days) has passed.
 - `expireSlash(didHash)`. Permissionless once the execution period (14 days) has passed since the challenge deadline of a pending proposal.
 - `cancelSlash(didHash)`. Committee only.
@@ -258,7 +258,7 @@ Settle --> ZeroRep["Zero Reputation"]
 - `MinimumStakeUpdated`, `ChallengePeriodUpdated`, `UnbondingPeriodUpdated`
 
 #### Errors
-- `InsufficientStake`, `NoStake`, `AgentNotActive`, `SlashAlreadyPending`, `NoActivePendingSlash`, `ChallengePeriodActive`, `ChallengePeriodExpired`, `NotOperator`, `ZeroAddress`, `NoWithdrawalPending`, `WithdrawalAlreadyPending`, `UnbondingPeriodActive`, `VictimIsReporter`, `PeriodTooShort`, `PeriodTooLong`, `MinimumStakeZero`, `SlashNotDisputed`, `SlashCooldownActive`, `DisputeResolutionActive`, `ExecutionPeriodActive`, `NothingClaimable`.
+- `InsufficientStake`, `NoStake`, `AgentNotActive`, `SlashAlreadyPending`, `NoActivePendingSlash`, `ChallengePeriodActive`, `ChallengePeriodExpired`, `NotOperator`, `ZeroAddress`, `NoWithdrawalPending`, `WithdrawalAlreadyPending`, `UnbondingPeriodActive`, `VictimIsReporter`, `PeriodTooShort`, `PeriodTooLong`, `MinimumStakeZero`, `SlashNotDisputed`, `SlashCooldownActive`, `DisputeResolutionActive`, `DisputeResolutionExpired` (on `main`), `ExecutionPeriodActive`, `NothingClaimable`.
 
 #### Security and economic notes
 - Fee-on-transfer tokens are handled safely by measuring actual received amounts.

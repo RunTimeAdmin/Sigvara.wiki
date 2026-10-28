@@ -72,7 +72,7 @@ from, and generator placeholders were removed. Generated at commit
 
 The pages describe the code on main. The Arc testnet proxies were upgraded in place to the
 contracts on main on 26 October 2026, so the guardian pause, admin-ruled disputes and the
-rest are live there. An upgrade does not rewrite role administrators, so the testnet keeps
+rest are live there, apart from the bound on upholding a dispute, which they take at their next upgrade. An upgrade does not rewrite role administrators, so the testnet keeps
 the older arrangement: its admin still grants the slasher, committee and staking-core roles,
 and the timelocked grants apply to a fresh deployment only.
 

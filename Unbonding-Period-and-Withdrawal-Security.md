@@ -25,7 +25,7 @@
 ## Introduction
 This document explains the unbonding period mechanics and withdrawal security model in the Sigvara staking system. It focuses on how the `unbondingPeriod` parameter prevents instant withdrawals, keeps queued stakes slashable during a discovery window, and interacts with slash proposals and challenge periods. It also covers the minimum and maximum unbonding constraints, edge cases such as slashing during unbonding, the sweep behavior that captures both active and unbonding stake, and the upgrade path for adding unbonding to existing deployments.
 
-This page describes the contracts on `main`. The Arc testnet proxies have run them since 26 October 2026. A withdrawal queued before that upgrade still reads its claim time from the live `unbondingPeriod` at claim; one queued after it has its claim time fixed when it is queued.
+This page describes the contracts on `main`. The Arc testnet proxies have run them since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade. A withdrawal queued before that upgrade still reads its claim time from the live `unbondingPeriod` at claim; one queued after it has its claim time fixed when it is queued.
 
 ## Project Structure
 The unbonding and withdrawal logic lives primarily in the staking contract, while deployment scripts configure the default unbonding duration. Tests provide invariant coverage over deposit, withdrawal, slash, dispute, and claim flows. A related unbonding mechanism exists for oracle bonds, which provides a useful parallel for understanding cooldown-based exit safety.
@@ -303,7 +303,7 @@ The code explicitly documents that withdrawal security should not rely solely on
 
 This means even if `unbondingPeriod` were accidentally set shorter than `challengePeriod`, an operator could not escape accountability for the queued portion. And because each withdrawal's claim time is fixed when it is queued, the setting cannot be lowered to release one that is already waiting.
 
-The re-file cooldown (one challenge period after a dropped proposal) relies on the same property. A withdrawal queued after a drop stays slashable until it is claimed, and with the default periods (7 days against 21) the committee can file again before it can be claimed, so a cancelled slash is not a way to exit first.
+The re-file cooldown (one challenge period after a dropped proposal) relies on the same property. A withdrawal queued after a drop stays slashable until it is claimed, and with the default periods (7 days against 21) the committee can file again before it can be claimed, so a cancelled slash is not a way to exit first. The same figures cut the other way: a committee that files again as soon as the cooldown allows freezes a queued withdrawal each time, and only the admin's veto and a committee that does not act alone stop it. That is the trust placed in the committee, not a gap in the contract (ADR 0005, decision 3).
 
 **Section sources**
 - [SigvaraStaking.sol:438-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L438-L448)

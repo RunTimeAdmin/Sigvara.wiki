@@ -37,7 +37,7 @@ Key goals:
 - Slash proposals suspend the agent immediately, allow a challenge window, then distribute proceeds and mark the agent terminal.
 - Disputes freeze the stake until the admin rules on them; unresolved disputes expire after a bounded period.
 
-This page describes the contract on `main`. The Arc testnet proxy has run it since 26 October 2026. Its role administrators and parameters were set by the September initialisation, so the timelocked grant of the committee role described below does not apply there, and the bounds that `initialize` now checks apply only to a fresh deployment. A withdrawal queued before the upgrade follows the live unbonding period until it is claimed.
+This page describes the contract on `main`. The Arc testnet proxy has run it since 26 October 2026, apart from the bound on upholding a dispute, which it takes at its next upgrade. Its role administrators and parameters were set by the September initialisation, so the timelocked grant of the committee role described below does not apply there, and the bounds that `initialize` now checks apply only to a fresh deployment. A withdrawal queued before the upgrade follows the live unbonding period until it is claimed.
 
 **Section sources**
 - [SigvaraStaking.sol:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L32-L45)
@@ -86,7 +86,7 @@ Important constants and parameters:
 - `unbondingPeriod`: delay a withdrawal queued from now must wait. Each withdrawal keeps the period in force when it was queued.
 - `MIN_CHALLENGE_PERIOD` (3 days), `MIN_UNBONDING_PERIOD` (1 day): lower bounds protecting against admin abuse.
 - `MAX_CHALLENGE_PERIOD` (30 days), `MAX_UNBONDING_PERIOD` (90 days): ceilings, so a typo or a compromised key cannot lock every withdrawal queued while a bad value stands or put a slash out of reach. `initialize` and the setters hold both bounds, and `initializeV2` holds them for the unbonding period.
-- `DISPUTE_RESOLUTION_PERIOD` (14 days): how long the admin has to rule on a dispute before anyone may expire it.
+- `DISPUTE_RESOLUTION_PERIOD` (14 days): how long the admin has to rule on a dispute before anyone may expire it. On `main` an uphold is refused once that period has passed.
 - `EXECUTION_PERIOD` (14 days): how long after its challenge deadline a `Pending` proposal can still be executed before anyone may expire it.
 
 **Section sources**
@@ -213,10 +213,10 @@ Key operations:
 
 - `resolveDispute`:
   - Admin-only (`DEFAULT_ADMIN_ROLE`) decision to uphold or drop. The committee files a slash and does not rule on it.
-  - Uphold triggers `_settleSlash`, but reverts (`ChallengePeriodActive`) until the challenge deadline fixed at filing has passed, so a dispute never brings a slash forward. It does not depend on the reporter still being on the committee. Drop records the proposal's evidence as rejected for the agent, triggers `_dropProposal`, and is open at any time.
+  - Uphold triggers `_settleSlash`, but reverts (`ChallengePeriodActive`) until the challenge deadline fixed at filing has passed, so a dispute never brings a slash forward. It does not depend on the reporter still being on the committee. On `main` it also reverts (`DisputeResolutionExpired`) once `DISPUTE_RESOLUTION_PERIOD` has passed since the dispute was filed, the moment `expireDispute` stops refusing. Drop records the proposal's evidence as rejected for the agent, triggers `_dropProposal`, and is open at any time.
 
 - `expireDispute`:
-  - Permissionless expiration after `DISPUTE_RESOLUTION_PERIOD` to prevent indefinite freezes.
+  - Permissionless expiration after `DISPUTE_RESOLUTION_PERIOD` to prevent indefinite freezes. From that moment an uphold is refused (on `main`), so the two never overlap.
 
 - `expireSlash`:
   - Permissionless lapse of a `Pending` proposal that nobody executed or cancelled, once `EXECUTION_PERIOD` (14 days) has passed since its challenge deadline. The proposal is dropped like any other.

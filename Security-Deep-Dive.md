@@ -42,7 +42,7 @@ Sigvara is a computed reputation and staked slashing layer built on top of ERC-8
 
 The repository includes a published security policy, site-specific security guidance, and a detailed mainnet readiness review that identifies critical gaps such as missing external audits, centralized oracle operation, and governance hardening requirements.
 
-This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026. They keep the role administrators written by the September initialisation, so the timelocked grants of the fund-moving roles do not apply there, and every privileged role on testnet is a single EOA.
+This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade. They keep the role administrators written by the September initialisation, so the timelocked grants of the fund-moving roles do not apply there, and every privileged role on testnet is a single EOA.
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:96-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L96-L114)

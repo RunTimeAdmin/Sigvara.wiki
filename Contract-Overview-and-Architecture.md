@@ -229,7 +229,7 @@ SigvaraStaking manages agent stake and slashing:
 - Enforces minimum stake for activation and withdrawal constraints.
 - Implements unbonding periods where queued withdrawals remain slashable.
 - Slash lifecycle: initiate -> challenge period -> dispute or execute -> settlement.
-- On main, an upheld ruling waits for the challenge deadline fixed when the slash was filed, a dispute nobody rules on expires after 14 days (`expireDispute`), and a pending slash nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`). Every dropped proposal starts a cooldown of one challenge period before the committee can file against the same agent again.
+- On main, an upheld ruling waits for the challenge deadline fixed when the slash was filed and is refused once the dispute can be expired, a dispute nobody rules on expires after 14 days (`expireDispute`), and a pending slash nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`). Every dropped proposal starts a cooldown of one challenge period before the committee can file against the same agent again.
 - Settlement burns half, distributes quarter to victim and quarter to reporter, marks agent Slashed, and zeros reputation.
 
 Access control:

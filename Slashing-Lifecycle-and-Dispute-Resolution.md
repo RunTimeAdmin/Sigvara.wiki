@@ -26,7 +26,7 @@
 ## Introduction
 This document explains the slashing lifecycle and dispute resolution system implemented by the staking contract. It covers how a committee member initiates a slash, how the challenge period protects operators, how an operator disputes and freezes stake, how the admin rules on disputes and can veto a slash, how timeouts and lapses are handled, and how undisputed slashes are executed with token distribution. It also documents the SlashState state machine, security considerations around stake freezing, and complete workflow examples from initiation through execution or cancellation.
 
-This page describes the contract on `main`. The Arc testnet proxies have run it since 26 October 2026, so the admin rules on disputes there too, with the veto, the lapse and the re-file cooldown. `test/SlashDrillFork.t.sol` rehearses the deployed behaviour.
+This page describes the contract on `main`. The Arc testnet proxies have run it since 26 October 2026, so the admin rules on disputes there too, with the veto, the lapse and the re-file cooldown. One change since is on `main` only: an uphold ruling is refused once the dispute can be expired (`DisputeResolutionExpired`, ADR 0005, decision 2), which the testnet proxies take at their next upgrade. `test/SlashDrillFork.t.sol` rehearses the deployed behaviour.
 
 ## Project Structure
 The slashing logic is centralized in the staking contract and interacts with identity and reputation contracts. Tests and documentation provide end-to-end workflows and regression coverage for dispute-related edge cases.
@@ -137,7 +137,7 @@ Security notes:
 - The victim/reporter split prevents one committee signature from becoming a 50% self-payment.
 - Checking total slashable stake blocks escape attempts using queued withdrawals.
 - The re-file cooldown stops a file, cancel and file-again loop that would keep the agent suspended and its stake frozen for good. It leaves the operator a window to act, and a withdrawal queued in that window stays slashable.
-- Rejected evidence is remembered per agent (`evidenceRejected`), so the committee cannot file the same package every period. It is a speed bump and not a wall, because the committee chooses the evidence bytes. A proposal the committee cancelled, one that lapsed, and a dispute that expired unruled are not recorded, since none was ruled against.
+- Rejected evidence is remembered per agent (`evidenceRejected`), so the committee cannot file the same package every period. It is a speed bump and not a wall, because the committee chooses the evidence bytes. With the launch figures (21 days of unbonding, a cooldown of one 7-day challenge period) a committee that files again as soon as the cooldown allows freezes a queued withdrawal each time, and only the admin's veto and a committee that does not act alone stop it. That is the trust placed in the committee and not a gap in the contract: a limit on refiling would only limit honest filings, since a hostile committee changes the evidence bytes (ADR 0005, decision 3). A proposal the committee cancelled, one that lapsed, and a dispute that expired unruled are not recorded, since none was ruled against.
 
 **Section sources**
 - [SigvaraStaking.sol:467-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L467-L528)
@@ -192,6 +192,7 @@ Behavior:
 - Only callable by an account holding `DEFAULT_ADMIN_ROLE`.
 - Requires the proposal to be in Disputed state.
 - If upheld, settles the slash exactly like an undisputed execution, but only once the challenge deadline fixed at filing has passed (`ChallengePeriodActive` before that). A dispute therefore never brings a slash forward: one disputed on the first day is upheld between the end of the challenge period and the dispute's expiry.
+- On `main`, an uphold ends where the dispute does: once `DISPUTE_RESOLUTION_PERIOD` has passed since `disputedAt`, which is the second `expireDispute` stops refusing, it reverts with `DisputeResolutionExpired(didHash, expiredAt)`, so only dropping and expiry are left and the two never overlap. Without that bound the timeout was a race between an admin who ruled late and an operator who expired the dispute, and whoever landed first won it.
 - If rejected, drops the proposal and reinstates the agent where possible. Dropping is open at any time.
 
 Settlement vs drop:
@@ -214,6 +215,7 @@ Behavior:
 
 Constraints:
 - Dispute resolution period is 14 days.
+- On `main` a ruling to uphold is refused from that moment, so before day 14 only the admin can end a dispute in the committee's favour and after it only the expiry remains. With a challenge period of 14 days or more, a dispute filed early expires before an uphold could open; the launch period is 7 days.
 
 **Section sources**
 - [SigvaraStaking.sol:600-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L600-L615)
@@ -330,7 +332,7 @@ Verification points:
 
 #### Example 2: Dispute Upheld by the Admin
 - Committee files slash; operator disputes within challenge window; proposal becomes Disputed; stake remains frozen.
-- Admin resolves with uphold once the challenge deadline has passed; settlement occurs identically to undisputed execution.
+- Admin resolves with uphold once the challenge deadline has passed (and, on `main`, before the dispute can be expired); settlement occurs identically to undisputed execution.
 
 Verification points:
 - Stake becomes zero.

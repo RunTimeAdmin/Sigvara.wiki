@@ -211,7 +211,7 @@ Resolution steps:
    - Operator calls disputeSlash within the challenge deadline.
    - Proposal moves to Disputed; stake remains frozen.
 3. Resolution:
-   - On `main` the admin resolves, not the committee: uphold executes the slash, but only after the challenge deadline fixed when the slash was filed (`ChallengePeriodActive` before then); drop cancels at any time and reinstates if bonded. The admin can also `vetoSlash` a pending or disputed proposal. The Arc testnet contracts have worked this way since 26 October 2026.
+   - On `main` the admin resolves, not the committee: uphold executes the slash, but only after the challenge deadline fixed when the slash was filed (`ChallengePeriodActive` before then); drop cancels at any time and reinstates if bonded. The admin can also `vetoSlash` a pending or disputed proposal. The Arc testnet contracts have worked this way since 26 October 2026. On `main` an uphold is also refused once the dispute can be expired (`DisputeResolutionExpired`); the testnet takes that at its next upgrade.
    - If unresolved, anyone may expireDispute after the resolution period (14 days).
 4. Execution:
    - Anyone may executeSlash after the challenge period without dispute, as long as the reporter still holds the committee role. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly.
@@ -481,6 +481,7 @@ Errors to watch:
 - SlashAlreadyPending
 - SlashNotDisputed
 - DisputeResolutionActive
+- DisputeResolutionExpired (on `main`)
 - SlashCooldownActive (on `main`)
 - ExecutionPeriodActive (on `main`)
 

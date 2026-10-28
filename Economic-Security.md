@@ -31,7 +31,7 @@ This document explains Sigvara’s economic security model: how stake and bonds 
 
 The design intentionally separates these paths so agent-level accountability and oracle-operator accountability are enforced independently.
 
-This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
+This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
 
 ## Project Structure
 The economic security logic lives primarily in three contracts and supporting documentation:
@@ -130,7 +130,7 @@ The staking contract implements a complete slash lifecycle:
 - Queue withdrawals with an unbonding cooldown.
 - Initiate a slash against an agent with evidence.
 - Allow the operator to dispute, freezing the stake.
-- Let the admin uphold (once the challenge deadline has passed) or reject the dispute.
+- Let the admin uphold (once the challenge deadline has passed, and on `main` before the dispute can be expired) or reject the dispute.
 - Let the admin veto a pending or disputed proposal, and let anyone lapse one that nobody executes.
 - Execute the slash after the challenge window if undisputed.
 - Distribute proceeds: burn half, credit victim and reporter.
@@ -216,7 +216,7 @@ When a slash is disputed:
 - The proposal moves to Disputed.
 - The stake remains frozen.
 - The agent stays Suspended.
-- The admin calls `resolveDispute` to uphold or drop the proposal. Upholding waits for the challenge deadline; dropping is open at any time.
+- The admin calls `resolveDispute` to uphold or drop the proposal. Upholding waits for the challenge deadline and, on `main`, ends when the dispute can be expired; dropping is open at any time.
 - If the admin never rules, anyone can call `expireDispute` after a fixed timeout.
 - The admin can also `vetoSlash` a pending or disputed proposal, and anyone can `expireSlash` a pending one 14 days after its deadline.
 - Dropping a proposal restores the agent to Active only if it still meets the minimum stake, and the committee then waits one challenge period before it can file against the agent again.

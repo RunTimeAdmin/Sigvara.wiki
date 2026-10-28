@@ -31,7 +31,7 @@ This document explains the economic security model that makes Sigvara agent oper
 
 The design ensures that an agent cannot become Active without collateral, that slashing remains possible even during withdrawal, that victims and reporters are rewarded, and that reputation is only meaningful when backed by at-risk capital.
 
-This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
+This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
 
 ## Project Structure
 The economic security logic lives primarily in four contracts and one invariant test suite:
@@ -141,7 +141,7 @@ Staking->>Staking : "burn 50% slash proceeds"
 - Withdrawals are queued for `unbondingPeriod`; they remain slashable until claimed.
 - A slash proposal suspends the agent immediately and starts a challenge window.
 - Disputing freezes the stake rather than canceling the proposal.
-- The admin, not the committee, rules on a dispute, and cannot uphold it before the challenge deadline. The admin can also veto a proposal, and one that nobody executes can be lapsed by anyone 14 days after its deadline.
+- The admin, not the committee, rules on a dispute, and cannot uphold it before the challenge deadline or once it can be expired. The admin can also veto a proposal, and one that nobody executes can be lapsed by anyone 14 days after its deadline.
 - After any dropped proposal the committee waits one challenge period before filing against the same agent again.
 - Execution splits the total slashed amount into burn, victim, and reporter shares.
 
