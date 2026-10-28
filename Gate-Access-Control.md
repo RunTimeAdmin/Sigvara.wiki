@@ -47,7 +47,7 @@ Verifier --> Chain["On-chain Reputation Data"]
 ```
 
 **Diagram sources**
-- [gate.ts:129-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L300)
+- [gate.ts:143-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L300)
 
 **Section sources**
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
@@ -71,9 +71,9 @@ Key responsibilities:
 - Refuse to be built with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` that is not a positive number (unreleased).
 
 **Section sources**
-- [gate.ts:44-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L51-L79)
-- [gate.ts:111-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L188)
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
+- [gate.ts:51-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L51-L79)
+- [gate.ts:118-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L188)
+- [gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
 
 ## Architecture Overview
 The gate implements a challenge-response protocol with explicit replay protection and reputation gating.
@@ -121,8 +121,8 @@ end
 ```
 
 **Diagram sources**
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
-- [gate.test.ts:45-133](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L56-L147)
+- [gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
+- [gate.test.ts:56-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L56-L147)
 
 ## Detailed Component Analysis
 
@@ -150,11 +150,11 @@ Threshold --> |Yes| Admit["Return ok with score"]
 ```
 
 **Diagram sources**
-- [gate.ts:208-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L230-L300)
+- [gate.ts:230-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L230-L300)
 
 **Section sources**
-- [gate.ts:208-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L230-L300)
-- [gate.test.ts:45-133](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L56-L147)
+- [gate.ts:230-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L230-L300)
+- [gate.test.ts:56-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L56-L147)
 
 ### Nonce Management and Replay Prevention
 Nonces are central to preventing replay attacks. The gate owns nonce lifecycle because it issued the challenge and knows which nonces are outstanding.
@@ -198,16 +198,16 @@ MemoryNonceStore ..|> NonceStore : "implements"
 ```
 
 **Diagram sources**
-- [gate.ts:55-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L62-L116)
-- [gate.ts:129-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L214)
+- [gate.ts:62-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L62-L116)
+- [gate.ts:143-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L214)
 
 **Section sources**
 - [gate.ts:14-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L14-L26)
-- [gate.ts:55-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L62-L116)
-- [gate.ts:168-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L190-L214)
-- [gate.test.ts:110-133](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L124-L147)
-- [gate.test.ts:159-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L173-L195)
-- [README.md:148-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L164-L188)
+- [gate.ts:62-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L62-L116)
+- [gate.ts:190-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L190-L214)
+- [gate.test.ts:124-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L124-L147)
+- [gate.test.ts:173-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L173-L195)
+- [README.md:164-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L164-L188)
 
 ### Refusal Reasons and Their Meaning
 The gate distinguishes four refusal reasons so callers can respond appropriately:
@@ -222,8 +222,8 @@ The gate distinguishes four refusal reasons so callers can respond appropriately
 Only `below_threshold` is about reputation. Collapsing all failures into a single boolean makes debugging impossible.
 
 **Section sources**
-- [gate.ts:28-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L48)
-- [gate.test.ts:45-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L56-L81)
+- [gate.ts:28-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L48)
+- [gate.test.ts:56-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L56-L81)
 
 ### Reputation Thresholds and Maturity
 The gate compares the agent’s matured total score against the configured threshold. It uses the same value the reputation contract uses for threshold checks, avoiding disagreement with on-chain policies built on `meetsThreshold`. The gate checks status and score but not the bond, which `SigvaraReader.isTrusted` also checks, so the two can still differ for an Active agent whose bond is below the current minimum.
@@ -245,10 +245,10 @@ Matured --> ThresholdCheck["Gate compares matured score to threshold"]
 
 **Diagram sources**
 - [reputation-model.md:226-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L243)
-- [gate.ts:259-262](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L296-L299)
+- [gate.ts:296-299](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L296-L299)
 
 **Section sources**
-- [gate.ts:259-262](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L296-L299)
+- [gate.ts:296-299](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L296-L299)
 - [reputation-model.md:226-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L243)
 - [reputation-model.md:285-313](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L285-L313)
 - [reputation-model.md:331-359](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L331-L359)
@@ -266,9 +266,9 @@ To integrate reputation-based access control:
 For multi-instance deployments, provide a shared `NonceStore` with an atomic `consume` method.
 
 **Section sources**
-- [gate.ts:111-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L188)
-- [gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
-- [README.md:148-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L164-L188)
+- [gate.ts:118-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L188)
+- [gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
+- [README.md:164-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L164-L188)
 
 #### Integrating With Existing Access Control Systems
 Use the gate as an authorization middleware:
@@ -278,8 +278,8 @@ Use the gate as an authorization middleware:
 - Treat `not_active` differently from `below_threshold` in user-facing messaging.
 
 **Section sources**
-- [gate.ts:28-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L48)
-- [gate.test.ts:45-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L56-L81)
+- [gate.ts:28-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L48)
+- [gate.test.ts:56-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L56-L81)
 
 #### Handling Authorization Failures
 - `bad_proof`: reject immediately; ask the client to retry with a fresh challenge if needed.
@@ -288,8 +288,8 @@ Use the gate as an authorization middleware:
 - `below_threshold`: inform the agent that their reputation is too low; include the current score and threshold.
 
 **Section sources**
-- [gate.ts:28-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L48)
-- [gate.test.ts:53-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L64-L81)
+- [gate.ts:28-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L48)
+- [gate.test.ts:64-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L64-L81)
 
 ### Security Considerations
 
@@ -313,10 +313,10 @@ Use the gate as an authorization middleware:
 
 **Section sources**
 - [gate.ts:14-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L14-L26)
-- [gate.ts:168-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L190-L214)
-- [gate.test.ts:123-133](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L137-L147)
-- [gate.test.ts:183-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L198-L225)
-- [gate.test.ts:237-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L347-L375)
+- [gate.ts:190-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L190-L214)
+- [gate.test.ts:137-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L137-L147)
+- [gate.test.ts:198-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L198-L225)
+- [gate.test.ts:347-375](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L347-L375)
 - [reputation-model.md:226-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L243)
 - [reputation-model.md:331-359](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L331-L359)
 
@@ -354,10 +354,10 @@ Gate --> Config["GateConfig"]
 ```
 
 **Diagram sources**
-- [gate.ts:129-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L188)
+- [gate.ts:143-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L188)
 
 **Section sources**
-- [gate.ts:129-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L188)
+- [gate.ts:143-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L188)
 
 ## Performance Considerations
 - The gate reads neither the status nor the score until the signature and the nonce have passed. Checking the signature costs one identity read, so a caller who can form a well-sized signature for a registered agent still makes the gate do that one read.
@@ -367,10 +367,10 @@ Gate --> Config["GateConfig"]
 - Use a shared nonce store with atomic `consume` in production fleets to avoid race conditions and reduce round trips.
 
 **Section sources**
-- [gate.ts:199-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L221-L229)
+- [gate.ts:221-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L221-L229)
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
-- [gate.ts:74-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L81-L116)
-- [gate.test.ts:268-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L378-L428)
+- [gate.ts:81-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L81-L116)
+- [gate.test.ts:378-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L378-L428)
 
 ## Troubleshooting Guide
 
@@ -389,10 +389,10 @@ Gate --> Config["GateConfig"]
 - Monitor nonce store growth and pruning behavior in production.
 
 **Section sources**
-- [gate.ts:28-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L48)
-- [gate.test.ts:72-133](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L83-L147)
-- [gate.test.ts:183-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L198-L225)
-- [README.md:148-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L164-L188)
+- [gate.ts:28-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L48)
+- [gate.test.ts:83-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L83-L147)
+- [gate.test.ts:198-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L198-L225)
+- [README.md:164-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L164-L188)
 
 ## Conclusion
 The Sigvara SDK gate provides a focused, secure, and debuggable authorization layer. It combines challenge-response authentication, nonce-based replay protection, activity checks, and matured reputation threshold enforcement. By returning explicit refusal reasons and separating authentication from authorization, it enables integrators to build robust reputation-based access control for web applications and other systems.
@@ -417,4 +417,4 @@ When deploying in production, prioritize:
 | `timeoutMs` | How long one chain read may take, in milliseconds | Default 30000 (unreleased; alpha.9 uses ethers' five minutes) |
 
 **Section sources**
-- [gate.ts:111-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L141)
+- [gate.ts:118-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L141)

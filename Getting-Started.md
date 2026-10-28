@@ -323,7 +323,7 @@ ST-->>Op : bond recorded, agent Active
 **Section sources**
 - [README.md:335-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L335-L363)
 - [SigvaraIdentity.sol:222-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L222-L321)
-- [SigvaraStaking.sol:307-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L308-L363)
+- [SigvaraStaking.sol:308-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L308-L363)
 
 ### Contract-Level Flow: Slashing Lifecycle
 ```mermaid
@@ -361,7 +361,7 @@ This is the flow on main, which the testnet has run since 26 October 2026. The a
 
 **Section sources**
 - [README.md:268-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L268-L331)
-- [SigvaraStaking.sol:466-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L467-L776)
+- [SigvaraStaking.sol:467-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L467-L776)
 
 ### Contract-Level Flow: Optimistic Reputation Updates
 ```mermaid
@@ -449,7 +449,7 @@ SigvaraReputation --> SigvaraIdentity : "validates agent"
 
 **Diagram sources**
 - [SigvaraIdentity.sol:22-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L160)
-- [SigvaraStaking.sol:31-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L218)
+- [SigvaraStaking.sol:31-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L218)
 - [SigvaraReputation.sol:12-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L92)
 
 **Section sources**

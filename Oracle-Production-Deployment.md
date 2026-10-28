@@ -82,7 +82,7 @@ Key responsibilities:
 - [index.js:86-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L130)
 - [index.js:1267-1383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1267-L1383)
 - [store.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1-L22)
-- [store.js:480-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
+- [store.js:487-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
 
 ## Architecture Overview
 The Oracle runs inside a container bound to host loopback. A reverse proxy exposes only the necessary public paths while keeping administrative endpoints private. State persists to a named volume. The service communicates with one or more blockchain RPCs and optionally an external RPC for ERC-8004 data.
@@ -106,8 +106,8 @@ Note over Oracle,Store : Attestations, flags, payments, divergences persisted to
 
 **Diagram sources**
 - [Caddyfile.oracle.example:81-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L81-L128)
-- [index.js:1916-1949](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1921-L1954)
-- [store.js:480-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
+- [index.js:1921-1954](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1921-L1954)
+- [store.js:487-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
 
 ## Detailed Component Analysis
 
@@ -268,9 +268,9 @@ Disaster recovery:
 
 **Section sources**
 - [store.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1-L22)
-- [store.js:480-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
-- [store.js:691-702](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L700-L711)
-- [store.js:745-754](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L754-L763)
+- [store.js:487-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
+- [store.js:700-711](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L700-L711)
+- [store.js:754-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L754-L763)
 
 ### Scaling Considerations and Load Balancing
 Horizontal scaling:
@@ -301,7 +301,7 @@ Network considerations:
 
 **Section sources**
 - [Caddyfile.oracle.example:140-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L140-L151)
-- [index.js:1402-1636](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1402-L1641)
+- [index.js:1402-1641](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1402-L1641)
 
 ### Monitoring and Observability
 - Scrape /metrics with Prometheus.
@@ -365,7 +365,7 @@ Tuning guidelines:
 **Section sources**
 - [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
 - [index.js:1167-1174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1167-L1174)
-- [store.js:691-702](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L700-L711)
+- [store.js:700-711](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L700-L711)
 - [store.js:152-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L152-L164)
 
 ## Troubleshooting Guide
@@ -384,7 +384,7 @@ Recovery steps:
 **Section sources**
 - [index.js:132-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L132-L167)
 - [index.js:1309-1383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1309-L1383)
-- [store.js:480-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
+- [store.js:487-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
 
 ## Conclusion
 Deploying the Oracle service in production requires careful attention to container orchestration, reverse proxy exposure, environment configuration, state persistence, and observability. By following the guidance above—binding to loopback, exposing only safe public paths, enabling robust health checks and metrics, and implementing disciplined backup and recovery—you can operate a resilient, auditable, and scalable Oracle service.

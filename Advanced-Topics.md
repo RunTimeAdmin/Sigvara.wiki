@@ -116,7 +116,7 @@ STK->>REP : zeroReputation(didHash) on slash
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
 - [SigvaraReputation.sol:369-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
+- [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 ## Detailed Component Analysis
 
@@ -257,7 +257,7 @@ Script-->>Gov : Record live implementation
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [SigvaraReputation.sol:806-807](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L806-L807)
-- [SigvaraStaking.sol:874-875](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L883-L884)
+- [SigvaraStaking.sol:883-884](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L883-L884)
 
 **Section sources**
 - [README.md:677-704](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L704)
@@ -285,14 +285,14 @@ Cancelled --> ActiveOrSuspended : reinstate if bonded
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
-- [SigvaraStaking.sol:539-606](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
+- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
+- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
+- [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 **Section sources**
-- [SigvaraStaking.sol:472-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
-- [SigvaraStaking.sol:539-606](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
+- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
+- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
+- [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 ### Upgrade Safety Protocols
 Upgrade safety emphasizes dependency ordering and storage layout stability:
@@ -338,7 +338,7 @@ Key mitigations:
 - [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L675)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 - [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
+- [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 ### Architectural Decision Records
 Design rationale and trade-offs are captured in ADRs:
@@ -380,13 +380,13 @@ ORA["Oracle Scoring"] --> REP
 
 **Diagram sources**
 - [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
-- [SigvaraStaking.sol:270-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L271-L277)
-- [SigvaraStaking.sol:757-759](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L768)
+- [SigvaraStaking.sol:271-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L271-L277)
+- [SigvaraStaking.sol:766-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L768)
 
 **Section sources**
 - [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
-- [SigvaraStaking.sol:270-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L271-L277)
-- [SigvaraStaking.sol:757-759](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L768)
+- [SigvaraStaking.sol:271-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L271-L277)
+- [SigvaraStaking.sol:766-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L768)
 
 ## Performance Considerations
 Optimization techniques:

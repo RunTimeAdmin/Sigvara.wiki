@@ -221,13 +221,13 @@ Root --> Propose["Propose score + evidenceRoot"]
 
 **Diagram sources**
 - [payment-backed-attestations.md:24-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L78)
-- [payment-backed-attestations.md:192-252](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L193-L253)
+- [payment-backed-attestations.md:193-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L193-L253)
 - [SigvaraReputation.sol:755-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L755-L769)
 
 **Section sources**
 - [payment-backed-attestations.md:24-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L78)
-- [payment-backed-attestations.md:127-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L128-L164)
-- [payment-backed-attestations.md:192-252](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L193-L253)
+- [payment-backed-attestations.md:128-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L128-L164)
+- [payment-backed-attestations.md:193-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L193-L253)
 
 ### Staking, Slashing, and Economic Incentives
 SigvaraStaking holds agent collateral, enforces unbonding periods, and manages slash lifecycle: initiation, suspension, dispute freezing, resolution, and execution. Execution burns 50% of the bond, distributes 25% to the victim and 25% to the reporter, marks the agent `Slashed`, and zeros reputation. Disputes freeze the bond; unresolved disputes expire after a fixed period. Withdrawals remain slashable until claimed. On main the committee files and cancels slashes but no longer rules on disputes: the admin does, and an upheld ruling waits for the challenge deadline fixed when the slash was filed. The admin can also veto a pending or disputed slash, a pending slash that nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before it can file against the same agent again.
@@ -259,11 +259,11 @@ end
 
 **Diagram sources**
 - [README.md:274-304](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L274-L304)
-- [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L776)
+- [SigvaraStaking.sol:473-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L776)
 
 **Section sources**
 - [whitepaper.md:108-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L108-L138)
-- [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L776)
+- [SigvaraStaking.sol:473-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L776)
 
 ### Bonded Oracle Operators and Checker Mode
 SigvaraOracleBond tracks operator performance bonds, admission, exit cooldowns, and partial slashing. When configured in SigvaraReputation, only admitted, bonded operators, or the signer such an operator has named, may propose scores (the signer registry is on main; the testnet registry has none). A second operator runs in checker mode: it recomputes scores independently, compares against the primary’s pending proposal, records divergences, proposes only into empty slots, and finalizes only when it agrees and the window has elapsed. On main a slot held by a proposal whose proposer has lost its authority counts as empty, since that proposal cannot be finalized while its proposer lacks that authority: the checker asks the contract with a dry run of `proposeIfEmpty` and covers for it at once, and the primary replaces it once `proposedAt` plus the current challenge window has passed, which is when it next looks at the agent.
@@ -404,10 +404,10 @@ Common operational issues and mitigations:
 - **Operator bond demotion**: If slashing drops an active operator below `bondAmount`, it is demoted and must top up and be re-admitted.
 
 **Section sources**
-- [payment-backed-attestations.md:112-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L112-L127)
+- [payment-backed-attestations.md:112-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L112-L127)
 - [index.js:437-475](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L437-L475)
 - [index.js:916-942](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L916-L942)
-- [SigvaraStaking.sol:539-606](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
+- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
 - [SigvaraOracleBond.sol:351-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L351-L378)
 
 ## Conclusion

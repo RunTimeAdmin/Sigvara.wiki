@@ -127,8 +127,8 @@ BE-->>FE : Allow or deny with reason
 ```
 
 **Diagram sources**
-- [packages/sdk/src/gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
-- [packages/sdk/src/verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
+- [packages/sdk/src/gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
+- [packages/sdk/src/verifier.ts:144-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
 
 ## Detailed Component Analysis
 
@@ -166,7 +166,7 @@ Implementation notes:
 **Section sources**
 - [README.md:389-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L428)
 - [docs/reputation-model.md:362-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L362-L383)
-- [packages/sdk/src/verifier.ts:85-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L132)
+- [packages/sdk/src/verifier.ts:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L132)
 
 ### User Experience Design Patterns
 Displaying reputation:
@@ -186,8 +186,8 @@ Error conditions:
 - below_threshold: Show the current score and required threshold; optionally link to guidance on improving reputation.
 
 **Section sources**
-- [packages/sdk/src/gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L49)
-- [packages/sdk/src/gate.ts:208-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L230-L300)
+- [packages/sdk/src/gate.ts:28-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L49)
+- [packages/sdk/src/gate.ts:230-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L230-L300)
 
 ### Building Reputation-Gated Interfaces
 Use SigvaraGate to make consistent admission decisions:
@@ -221,11 +221,11 @@ Threshold --> |Yes| Allow["Allow Access"]
 ```
 
 **Diagram sources**
-- [packages/sdk/src/gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
+- [packages/sdk/src/gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
 
 **Section sources**
-- [packages/sdk/src/gate.ts:111-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L188)
-- [packages/sdk/src/gate.ts:194-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
+- [packages/sdk/src/gate.ts:118-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L118-L188)
+- [packages/sdk/src/gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
 
 ### Mobile Applications and Responsive Design
 - Use responsive layouts to adapt badges and meters across screen sizes.
@@ -247,9 +247,9 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Limit exposure of contract addresses and RPC endpoints to necessary scopes.
 
 **Section sources**
-- [packages/sdk/README.md:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L26-L43)
-- [packages/sdk/src/gate.ts:13-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L13-L49)
-- [packages/sdk/src/verifier.ts:131-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
+- [packages/sdk/README.md:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L26-L43)
+- [packages/sdk/src/gate.ts:13-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L13-L49)
+- [packages/sdk/src/verifier.ts:144-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L209)
 
 ### Performance Optimization and Caching
 - Cache reputation data per DID with short TTLs; invalidate on events or periodic refresh.
@@ -260,8 +260,8 @@ Threshold --> |Yes| Allow["Allow Access"]
 - The verifier and the gate abandon a chain read after 30 seconds by default; `timeoutMs` changes that (unreleased: alpha.9 waits the five minutes ethers allows).
 
 **Section sources**
-- [packages/sdk/src/verifier.ts:103-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L103-L132)
-- [packages/sdk/src/gate.ts:74-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L81-L116)
+- [packages/sdk/src/verifier.ts:103-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L103-L132)
+- [packages/sdk/src/gate.ts:81-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L81-L116)
 
 ## Dependency Analysis
 The SDK exports a cohesive set of modules:
@@ -339,9 +339,9 @@ Operational tips:
 - Validate signature length and alphabet before decoding to prevent crashes.
 
 **Section sources**
-- [packages/sdk/src/gate.ts:28-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L49)
-- [packages/sdk/src/gate.ts:176-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L198-L214)
-- [packages/sdk/src/verifier.ts:169-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L182-L209)
+- [packages/sdk/src/gate.ts:28-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L49)
+- [packages/sdk/src/gate.ts:198-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L198-L214)
+- [packages/sdk/src/verifier.ts:182-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L182-L209)
 
 ## Conclusion
 Integrating Sigvara into web applications involves setting up the SDK, initializing verifier and agent instances, issuing and verifying challenges, and gating UI elements based on matured reputation scores. By following the recommended UX patterns, security practices, and performance optimizations, you can build robust, reputation-aware interfaces that scale across devices and browsers while maintaining strong security guarantees.

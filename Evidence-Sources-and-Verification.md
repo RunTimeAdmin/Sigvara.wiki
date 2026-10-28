@@ -87,7 +87,7 @@ STAKING --> REP
 
 **Section sources**
 - [payment-backed-attestations.md:24-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L78)
-- [payment-backed-attestations.md:165-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L166-L184)
+- [payment-backed-attestations.md:166-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L166-L184)
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
 - [reputation-model.md:132-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L132-L149)
 - [reputation-model.md:151-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L173)
@@ -167,7 +167,7 @@ StoreEvent --> End(["Verified payment event"])
 
 **Section sources**
 - [payment-backed-attestations.md:24-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L78)
-- [payment-backed-attestations.md:94-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L94-L127)
+- [payment-backed-attestations.md:94-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L94-L127)
 - [payments.js:46-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L104)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 
@@ -190,10 +190,10 @@ E --> F["Aggregate diversified volume and attestations"]
 **Diagram sources**
 - [payments.js:370-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L370-L389)
 - [payments.js:453-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L453-L504)
-- [payment-backed-attestations.md:165-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L166-L184)
+- [payment-backed-attestations.md:166-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L166-L184)
 
 **Section sources**
-- [payment-backed-attestations.md:165-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L166-L184)
+- [payment-backed-attestations.md:166-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L166-L184)
 - [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
@@ -275,7 +275,7 @@ Merkle --> SigvaraReputation : "verifies leaves against root"
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 **Section sources**
-- [payment-backed-attestations.md:192-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L193-L247)
+- [payment-backed-attestations.md:193-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L193-L247)
 - [merkle.js:78-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L204)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
@@ -300,7 +300,7 @@ D --> G["Gate propagation on external trust"]
 - [payments.js:419-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L430)
 
 **Section sources**
-- [payment-backed-attestations.md:165-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L166-L184)
+- [payment-backed-attestations.md:166-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L166-L184)
 - [reputation-model.md:177-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L177-L225)
 - [payments.js:402-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L430)
 
@@ -346,7 +346,7 @@ Common issues and resolutions:
 - **Duplicate settlement**: Deduplication key includes transaction, agent, and sender to handle batch transfers.
 
 **Section sources**
-- [payment-backed-attestations.md:112-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L112-L127)
+- [payment-backed-attestations.md:112-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L112-L127)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [merkle.js:20-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L20-L40)
 - [merkle.js:72-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L72-L76)

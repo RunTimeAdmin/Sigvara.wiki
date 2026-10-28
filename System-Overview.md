@@ -136,9 +136,9 @@ Stk->>Rep : "Slash → zero reputation"
 
 **Diagram sources**
 - [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
-- [oracle README.md:219-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L220-L294)
+- [oracle README.md:220-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L220-L294)
 - [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
+- [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 ### Optimistic Scoring Model
 The scoring model is optimistic:
@@ -194,11 +194,11 @@ WATCHER --> CHECKER
 
 **Diagram sources**
 - [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
-- [oracle README.md:634-719](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L636-L721)
+- [oracle README.md:636-721](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L636-L721)
 
 **Section sources**
 - [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
-- [oracle README.md:722-781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L724-L783)
+- [oracle README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L724-L783)
 
 ### Bonded Operator System
 When enabled, only admitted and bonded operators, or the signer such an operator has named, may propose scores. The operator bond registry tracks deposits, admission, unbonding, slashing, and active status. If an operator’s bond drops below the required amount, it is demoted out of the active set until it tops up and is re-admitted.
@@ -284,15 +284,15 @@ K["Slashing"] --> L["Zero Reputation"]
 ```
 
 **Diagram sources**
-- [oracle README.md:219-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L220-L294)
+- [oracle README.md:220-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L220-L294)
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
 - [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
-- [SigvaraStaking.sol:703-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
+- [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 
 **Section sources**
 - [architecture.md:42-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L93)
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [oracle README.md:219-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L220-L294)
+- [oracle README.md:220-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L220-L294)
 
 ### Six-Factor Reputation Model
 The reputation score is deterministic and bounded between 0 and 100. The six factors are:
@@ -365,11 +365,11 @@ Slashed --> [*]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L776)
+- [SigvaraStaking.sol:473-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L776)
 - [reputation-model.md:316-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L316-L327)
 
 **Section sources**
-- [SigvaraStaking.sol:472-767](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L776)
+- [SigvaraStaking.sol:473-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L776)
 - [reputation-model.md:316-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L316-L327)
 
 ## Dependency Analysis
@@ -426,10 +426,10 @@ Operational recommendations:
 - Keep evidence endpoints reachable so third parties can audit scores without trusting the operator.
 
 **Section sources**
-- [oracle README.md:87-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L179)
-- [oracle README.md:589-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L591-L634)
-- [oracle README.md:722-781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L724-L783)
-- [oracle README.md:869-937](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L871-L939)
+- [oracle README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L179)
+- [oracle README.md:591-634](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L591-L634)
+- [oracle README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L724-L783)
+- [oracle README.md:871-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L871-L939)
 
 ## Conclusion
 Sigvara’s system overview centers on a clean separation of concerns: ERC-8004 owns canonical identity and raw feedback, Sigvara computes a normalized reputation score, and staking/slashing gives that score economic meaning. The three-process oracle architecture isolates computation, auditing, and escalation across hosts and RPC providers. The optimistic scoring model balances liveness and security by allowing permissionless finalization while giving a committee a challenge window to reject bad proposals. The bonded operator system adds another layer of accountability for who may propose scores. Together, these choices make Sigvara auditable, slashable, and resilient against single-point failures.
