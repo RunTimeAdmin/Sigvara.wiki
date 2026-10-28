@@ -40,9 +40,9 @@
 This document explains how the Sigvara oracle tests validate reputation scoring, payment verification, metrics collection, epoch scheduling, and chain-scanning behavior. It focuses on adversarial scenarios that simulate malicious actors, sybil rings, wash trading, manipulation attempts against community and propagation factors, and operator disagreement. It also provides guidance for performance testing epoch processing, score computation, API response times, load handling, monitoring coverage, environment setup, and validation of decentralization properties.
 
 The repository includes:
-- Contract-level tests under `test/` and Foundry configuration: 693 tests as of 27 October 2026, including 19 invariants. Without a fork URL 686 run and 7 skip.
-- Oracle Node.js tests under `oracle/`: 760 tests, no network access required.
-- SDK tests under `packages/sdk/test/`: 168 tests, 8 of which skip without a live deployment.
+- Contract-level tests under `test/` and Foundry configuration: 697 tests as of 27 October 2026, including 19 invariants. Without a fork URL 690 run and 7 skip.
+- Oracle Node.js tests under `oracle/`: 781 tests, no network access required.
+- SDK tests under `packages/sdk/test/`: 189 tests, 8 of which skip without a live deployment.
 - Documentation describing protocol architecture, reputation model, and deployment status.
 
 **Section sources**
