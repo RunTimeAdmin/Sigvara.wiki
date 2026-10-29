@@ -27,7 +27,7 @@
 ## Introduction
 This document explains the verifier functions in the Sigvara SDK, focusing on how agents authenticate themselves and how callers validate agent credentials, reputation, and identity. The SDK provides:
 
-- Signature verification utilities that bind a challenge to an agent DID, enforce freshness, optionally bind the response to a specific verifier audience, and verify the Ed25519 signature against the public key stored on-chain.
+- Signature verification utilities that bind a challenge to an agent DID, enforce freshness, bind the response to a specific verifier audience, and verify the Ed25519 signature against the public key stored on-chain.
 - DID parsing, formatting, and hash computation used to derive on-chain identifiers from an agent address and chain ID.
 - Reputation reading and threshold checking for matured scores, including score breakdowns and total score access.
 - Stake checks for minimum bonding requirements.
@@ -36,7 +36,7 @@ This document explains the verifier functions in the Sigvara SDK, focusing on ho
 
 The verifier is designed so that unauthenticated input is rejected before any expensive or network-bound operation whenever possible, while still allowing callers to perform full reads when needed.
 
-This page describes the SDK in 1.0.0-alpha.10, published to npm on 28 October 2026. These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
+This page describes the SDK in 1.0.0-alpha.11, published to npm on 29 October 2026. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
 
 ## Project Structure
 The verifier-related functionality lives primarily in the TypeScript SDK package under `packages/sdk/src`. The most relevant files are:
@@ -126,9 +126,9 @@ Key responsibilities by method:
 ## Architecture Overview
 At a high level, verification flows through these layers:
 
-1. **Caller input**: DID, challenge payload, base58-encoded signature, optional audience, and optional maximum age.
+1. **Caller input**: DID, challenge payload, base58-encoded signature, an optional maximum age, and the expected audience, which is required.
 2. **Payload validation**: Parse the challenge and ensure it names the expected prover DID.
-3. **Audience binding**: If an audience is required, reject legacy v1 payloads and require the signed audience to match.
+3. **Audience binding**: Reject legacy v1 payloads and require the signed audience to match the expected audience.
 4. **Freshness check**: Reject challenges older than the configured maximum age, and challenges dated more than 60 seconds ahead of the verifier's clock.
 5. **Signature shape check**: Reject signatures outside the expected base58 length range before decoding or calling the chain.
 6. **Identity read**: Fetch the agent’s registered public key and registration timestamp from the identity contract.
@@ -143,11 +143,11 @@ participant Verifier as "SigvaraVerifier"
 participant Challenge as "Challenge Utilities"
 participant Identity as "Identity Contract"
 participant Crypto as "Ed25519 Verification"
-Caller->>Verifier : "verifySignature(did, payload, signature, maxAge, audience?)"
+Caller->>Verifier : "verifySignature(did, payload, signature, maxAge, audience)"
 Verifier->>Challenge : "parseChallengePayload(payload)"
 Challenge-->>Verifier : "parsed fields"
 Verifier->>Verifier : "check prover DID matches"
-Verifier->>Verifier : "check audience binding if required"
+Verifier->>Verifier : "check audience binding"
 Verifier->>Challenge : "isChallengeExpired(payload, maxAge)"
 Challenge-->>Verifier : "expired or not"
 Verifier->>Verifier : "validate signature base58 length"
@@ -170,11 +170,13 @@ Verifier-->>Caller : "boolean result"
 ### Signature Verification with `SigvaraVerifier.verifySignature`
 `verifySignature` is the central entry point for validating agent credentials. It performs layered checks to prevent replay attacks, relay attacks, malformed input abuse, and unnecessary chain calls.
 
+Before step 1, a missing or empty expected audience throws `expectedAudience is required`. That is new in 1.0.0-alpha.11: earlier versions skipped step 3 when the audience was left out, so a response given to one verifier was accepted at another.
+
 Verification steps:
 
 1. **Parse the challenge payload.** If parsing fails, the function returns false rather than throwing.
 2. **Bind the prover DID.** The payload must name the same DID passed to the function.
-3. **Bind the audience.** If an expected audience is provided:
+3. **Bind the audience.** The expected audience is required:
    - Legacy v1 payloads are rejected because they do not carry an audience.
    - The signed audience must equal the expected audience.
 4. **Check freshness.** Expired challenges are rejected based on the payload timestamp and maximum age. A payload dated more than 60 seconds (`MAX_FUTURE_SKEW_SECONDS`) ahead of the verifier's clock is rejected too. It used to count as fresh for as long as its date stayed in the future, so a signature over a payload dated ten years out would have worked for ten years (on alpha.9 it still would).
@@ -186,14 +188,17 @@ Verification steps:
 
 ```mermaid
 flowchart TD
-Start(["verifySignature Entry"]) --> Parse["Parse challenge payload"]
+Start(["verifySignature Entry"]) --> AudienceGiven{"Expected audience given?"}
+AudienceGiven --> |No| ThrowMissing["Throw: expectedAudience is required"]
+AudienceGiven --> |Yes| Parse["Parse challenge payload"]
 Parse --> ParseOk{"Parse successful?"}
 ParseOk --> |No| ReturnFalse["Return false"]
 ParseOk --> |Yes| CheckDID["Check payload DID equals requested DID"]
 CheckDID --> DIDMatch{"DID matches?"}
 DIDMatch --> |No| ReturnFalse
-DIDMatch --> |Yes| AudienceCheck["If audience required:<br/>reject v1 and compare audience"]
-AudienceCheck --> Freshness["Check challenge expiration"]
+DIDMatch --> |Yes| AudienceCheck{"v2 payload and<br/>audience matches?"}
+AudienceCheck --> |No| ReturnFalse
+AudienceCheck --> |Yes| Freshness["Check challenge expiration"]
 Freshness --> Expired{"Expired?"}
 Expired --> |Yes| ReturnFalse
 Expired --> |No| WidthCheck["Check base58 signature length"]
@@ -500,7 +505,7 @@ Actions:
 ### Audience Mismatch or Relay Attack Prevention
 Symptoms:
 
-- `verifySignature` rejects the payload when an audience is required.
+- `verifySignature` returns false for the payload, or throws `expectedAudience is required` because the call left the audience out.
 - A valid response works for one verifier but not another.
 
 Likely causes:
@@ -513,7 +518,7 @@ Actions:
 
 - Always generate challenges with a stable audience identifier.
 - Pass the same audience to `verifySignature`.
-- Avoid accepting v1 payloads when audience binding is required.
+- A v1 payload names no audience, so `verifySignature` refuses it; ask the agent for a v2 challenge.
 
 **Section sources**
 - [challenge.ts:27-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L27-L47)

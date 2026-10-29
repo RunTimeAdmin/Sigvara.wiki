@@ -42,7 +42,7 @@ This document explains how the Sigvara oracle tests validate reputation scoring,
 The repository includes:
 - Contract-level tests under `test/` and Foundry configuration: 697 tests as of 27 October 2026, including 19 invariants. Without a fork URL 690 run and 7 skip.
 - Oracle Node.js tests under `oracle/`: 781 tests, no network access required.
-- SDK tests under `packages/sdk/test/`: 189 tests, 8 of which skip without a live deployment.
+- SDK tests under `packages/sdk/test/`: 197 tests, 8 of which skip without a live deployment.
 - Documentation describing protocol architecture, reputation model, and deployment status.
 
 **Section sources**

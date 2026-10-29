@@ -22,7 +22,7 @@
 ## Introduction
 This document explains the challenge-response authentication mechanism used by Sigvara for secure peer-to-peer agent identity verification. The system uses cryptographic challenges signed with Ed25519 keys, time-bound validity through a TTL, and dual-binding to prevent relay attacks. It covers how challenges are generated, how responses are signed, how signatures are verified, and how both prover and audience identities are bound to protect against replay and relay threats. Practical bidirectional flows between two agents are included, along with security considerations, integration patterns, and error handling guidance.
 
-This page describes the SDK in 1.0.0-alpha.10, published to npm on 28 October 2026. These changes are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `SigvaraAgent.signChallengeFor`, the refusal of a challenge dated more than 60 seconds ahead, and the agent keeping its secret key in a private field.
+This page describes the SDK in 1.0.0-alpha.11, published to npm on 29 October 2026. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These changes are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `SigvaraAgent.signChallengeFor`, the refusal of a challenge dated more than 60 seconds ahead, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 The challenge-response authentication is implemented in the SDK under the packages directory:
@@ -168,7 +168,7 @@ Base58Encode --> ReturnSignature["Return base58-encoded signature"]
 - [challenge.test.ts:53-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L53-L82)
 
 ### Signature Verification and Payload Parsing
-Verification decodes the base58 signature, validates length, and checks it against the payload and public key. Payload parsing supports both legacy v1 and current v2 formats, ensuring backward compatibility while enforcing strict structure for v2.
+Verification decodes the base58 signature, validates length, and checks it against the payload and public key. Payload parsing supports both legacy v1 and current v2 formats, ensuring backward compatibility while enforcing strict structure for v2. `verifySignature` itself refuses a v1 payload, because it names no audience to check.
 
 - Verification:
   - Decodes base58 signature to raw bytes.

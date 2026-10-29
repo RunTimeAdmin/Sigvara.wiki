@@ -39,7 +39,7 @@ This document explains Sigvara’s TypeScript SDK for agent identity, cryptograp
 
 The SDK is modular: agent operations, verification utilities, and access control are separated into focused modules with a clean public API surface.
 
-This page describes the SDK in 1.0.0-alpha.10, published to npm on 28 October 2026. These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+This page describes the SDK in 1.0.0-alpha.11, published to npm on 29 October 2026. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 The SDK lives under `packages/sdk/src` and exposes a cohesive API through its index. The main modules are:
@@ -199,7 +199,7 @@ Responsibilities:
 - Build W3C-compliant DID Documents
 
 Security considerations:
-- Audience binding prevents relay attacks when expectedAudience is provided
+- Audience binding prevents relay attacks: `expectedAudience` is required (1.0.0-alpha.10 and earlier let a caller leave it out, which skipped the check), and a v1 payload, which names no audience, is refused
 - Nonce freshness is enforced by TTL; integrators must track nonces if not using the gate
 - Signature length and alphabet validation prevent malformed inputs from causing errors or crashes
 - A challenge dated more than 60 seconds (`MAX_FUTURE_SKEW_SECONDS`) ahead of the verifier's clock is refused as not fresh. Before this fix a payload dated ahead counted as fresh for as long as the date stayed ahead (alpha.9 still does)
@@ -207,13 +207,14 @@ Security considerations:
 
 ```mermaid
 flowchart TD
-Start([verifySignature]) --> Parse["Parse challenge payload"]
+Start([verifySignature]) --> AudienceGiven{"Expected audience given?"}
+AudienceGiven --> |No| ThrowMissing["Throw: expectedAudience is required"]
+AudienceGiven --> |Yes| Parse["Parse challenge payload"]
 Parse --> MatchDid{"Payload DID matches?"}
 MatchDid --> |No| ReturnFalse["Return false"]
-MatchDid --> |Yes| AudienceCheck{"Expected audience provided?"}
-AudienceCheck --> |Yes| VersionAudience["Check version=2 and audience match"]
-AudienceCheck --> |No| ExpiryCheck["Check expiry"]
-VersionAudience --> ExpiryCheck
+MatchDid --> |Yes| VersionAudience{"Version 2 and audience match?"}
+VersionAudience --> |No| ReturnFalse
+VersionAudience --> |Yes| ExpiryCheck["Check expiry"]
 ExpiryCheck --> LengthCheck["Validate base58 signature length"]
 LengthCheck --> FetchIdentity["Read identity from chain"]
 FetchIdentity --> ValidIdentity{"Registered and has pubkey?"}
@@ -309,7 +310,7 @@ Complexity notes:
 
 ### Challenge Protocol
 - v2 payloads bind prover DID, audience, nonce, and timestamp
-- v1 payloads remain supported for legacy signatures
+- v1 payloads still parse, but `verifySignature` refuses them because they name no audience
 - Newline-delimited format avoids ambiguity with colon-bearing fields
 - Expiry checks treat unparseable payloads as expired
 - Expiry checks also refuse a payload dated more than 60 seconds ahead of the verifier's clock (`MAX_FUTURE_SKEW_SECONDS`), so a signature over a far-future timestamp cannot stay valid for years. Challenges a gate issues are dated by its own clock and are unaffected

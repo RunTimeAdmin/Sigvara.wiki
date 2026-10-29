@@ -34,7 +34,7 @@ The SDK lives under packages/sdk with a focused set of source modules and corres
 - Source modules include agent identity, challenge generation/signing/verification, DID helpers, and a verifier that interacts with on-chain contracts.
 - Tests are organized by feature: agent behavior, challenge protocol, verifier pre-chain guards, DID utilities, and an integration suite that runs against a live EVM when environment variables are provided.
 
-The suite is 189 tests in 13 files, run with `npx vitest run` in `packages/sdk`. Eight of them are the integration tests, which skip without a live deployment. Beside the five files in the diagram below, [`gate.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts) covers the gate, [`verifier-reads.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier-reads.test.ts) the verifier's reads (including `getScoreUpdatedAt`, which reads when the score was written and not the total) and `verifySignature` against a registered key, [`rpc-timeout.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/rpc-timeout.test.ts) the read timeout, [`register-agent.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/register-agent.test.ts), [`stake.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/stake.test.ts) and [`registration-signature.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/registration-signature.test.ts) the registration and bonding helpers, [`keys.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts) the base58, hex and key conversions, and [`built-package.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/built-package.test.ts) the compiled package: it loads `dist/` the way a consumer does and looks for the agent's secret key in `JSON.stringify`, spread and `Object.assign` copies, a structured clone, `util.inspect` with hidden properties, `util.format` and an error message. TypeScript's `private` keyword is erased when the package is built, so 1.0.0-alpha.9 shipped with the key in an ordinary property while the tests of the source passed. `prepublishOnly` now builds the package and runs the tests, so a release cannot go out without this one.
+The suite is 197 tests in 13 files, run with `npx vitest run` in `packages/sdk`. Eight of them are the integration tests, which skip without a live deployment. Beside the five files in the diagram below, [`gate.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts) covers the gate, [`verifier-reads.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier-reads.test.ts) the verifier's reads (including `getScoreUpdatedAt`, which reads when the score was written and not the total) and `verifySignature` against a registered key, [`rpc-timeout.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/rpc-timeout.test.ts) the read timeout, [`register-agent.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/register-agent.test.ts), [`stake.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/stake.test.ts) and [`registration-signature.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/registration-signature.test.ts) the registration and bonding helpers, [`keys.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts) the base58, hex and key conversions, and [`built-package.test.ts`](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/built-package.test.ts) the compiled package: it loads `dist/` the way a consumer does and looks for the agent's secret key in `JSON.stringify`, spread and `Object.assign` copies, a structured clone, `util.inspect` with hidden properties, `util.format` and an error message. TypeScript's `private` keyword is erased when the package is built, so 1.0.0-alpha.9 shipped with the key in an ordinary property while the tests of the source passed. `prepublishOnly` now builds the package and runs the tests, so a release cannot go out without this one. It holds the audience cases too: a JavaScript call to `verifySignature` without the expected audience throws, which the compiler no longer lets a TypeScript caller write.
 
 ```mermaid
 graph TB
@@ -110,7 +110,7 @@ Challenge-->>Agent : { payload, nonce, timestamp }
 Test->>Agent : signChallenge(payload)
 Agent->>Challenge : signChallenge(payload, secretKey)
 Challenge-->>Agent : base58(signature)
-Test->>Verifier : verifySignature(did, payload, signature)
+Test->>Verifier : verifySignature(did, payload, signature, maxAge, audience)
 Verifier->>Verifier : parseChallengePayload()
 Verifier->>Verifier : isChallengeExpired()
 Verifier->>Chain : getIdentity(didHash)
@@ -197,9 +197,9 @@ Parse --> Expire["isChallengeExpired(payload, maxAgeSeconds)"]
 Testing highlights:
 - Short-circuit behavior verified by pointing at an unreachable RPC; failures occur before chain access.
 - Width guard boundaries tested with minimal and maximal base58 lengths.
-- Audience binding enforcement when expectedAudience is provided.
+- Audience binding enforcement: a call without `expectedAudience` throws, and a payload for another audience or a v1 payload is refused.
 
-`verifier-reads.test.ts` stubs the contract handles on the verifier instead of the RPC layer, because what it tests is which didHash the verifier asks about and how it turns the contracts' answers into SDK types. It also runs `verifySignature` against a registered key: a signature by that key is accepted, and any other key, a different payload, an unregistered agent, a zero key, a different audience and a v1 payload (once an audience is expected) are refused. A non-base58 signature of legal width returns false instead of throwing. A payload dated in the future is refused however well it is signed, and one a little ahead of the clock is accepted.
+`verifier-reads.test.ts` stubs the contract handles on the verifier instead of the RPC layer, because what it tests is which didHash the verifier asks about and how it turns the contracts' answers into SDK types. It also runs `verifySignature` against a registered key: a signature by that key is accepted, and any other key, a different payload, an unregistered agent, a zero key, a different audience and a v1 payload are refused. A non-base58 signature of legal width returns false instead of throwing. A payload dated in the future is refused however well it is signed, and one a little ahead of the clock is accepted.
 
 ```mermaid
 sequenceDiagram
@@ -209,7 +209,7 @@ participant P as "parseChallengePayload"
 participant E as "isChallengeExpired"
 participant I as "getIdentity"
 participant C as "verifyChallenge"
-Test->>V : verifySignature(did, payload, sig)
+Test->>V : verifySignature(did, payload, sig, maxAge, audience)
 V->>P : parse(payload)
 P-->>V : parsed
 V->>E : isChallengeExpired(payload)
@@ -315,7 +315,7 @@ T_Integration["test/integration.test.ts"] --> Index
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Malformed challenge payload: Ensure payloads start with the correct version header and contain required fields. Tests assert strict prefix validation and field parsing.
-- Wrong audience binding: When expectedAudience is provided, only v2 payloads with matching audience pass. For agent-to-agent auth, use the issuer’s DID as the audience.
+- Wrong audience binding: `expectedAudience` is required, and only v2 payloads with a matching audience pass. For agent-to-agent auth, use the issuer’s DID as the audience.
 - Expired challenges: Verify timestamps and TTL settings. Unparseable payloads are treated as expired to fail safely, and so is a payload dated more than 60 seconds ahead of the clock.
 - Signature width errors: Base58-encoded signatures must be between 64 and 88 characters. Out-of-range values are rejected before chain access.
 - Network connectivity: Integration tests require valid environment variables; otherwise, they are skipped. Ensure RPC URL, addresses, and operator private key are set correctly.

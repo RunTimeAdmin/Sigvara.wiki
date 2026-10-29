@@ -256,16 +256,17 @@ Responsibilities:
 
 Security notes:
 - Validates signature length before decoding to avoid expensive operations on malformed input.
-- Rejects legacy v1 payloads when audience is required.
+- Rejects legacy v1 payloads, which name no audience, and throws if the expected audience is missing.
 - Treats malformed inputs as failures rather than exceptions.
 
 ```mermaid
 flowchart TD
-Entry(["verifySignature(did, payload, sig, ttl, audience)"]) --> Parse["parseChallengePayload()"]
+Entry(["verifySignature(did, payload, sig, ttl, audience)"]) --> AudGiven{"audience given?"}
+AudGiven --> |No| Throw["throw: expectedAudience is required"]
+AudGiven --> |Yes| Parse["parseChallengePayload()"]
 Parse --> DidCheck{"parsed.did == did?"}
 DidCheck --> |No| Fail["return false"]
-DidCheck --> |Yes| AudCheck{"Audience required?"}
-AudCheck --> |Yes| VersionCheck{"version == 2 && aud == expected?"}
+DidCheck --> |Yes| VersionCheck{"version == 2 && aud == expected?"}
 VersionCheck --> |No| Fail
 VersionCheck --> |Yes| Expired["isChallengeExpired(payload, ttl)"]
 Expired --> |Yes| Fail
@@ -426,7 +427,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 - Always bind challenges to an audience to prevent relay attacks. The binding protects an agent only if the agent checks the audience before it signs, which `signChallengeFor` does.
 - Never trust wrapper fields for nonce or expiry; parse and validate the signed payload.
 - Enforce signature length bounds before decoding.
-- Reject legacy v1 payloads when audience is required.
+- Reject legacy v1 payloads, which name no audience; `verifySignature` does.
 - Use a distributed nonce store for fleet deployments.
 - Validate all inputs and treat malformed data as failures.
 - Gate on matured score to align with on-chain semantics.

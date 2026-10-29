@@ -222,7 +222,7 @@ The SDK implements a robust challenge-response protocol:
 Verification flow:
 - Parse and validate payload structure
 - Check prover DID matches expected agent
-- Enforce audience binding when required
+- Require the expected audience, which a call cannot leave out, and enforce audience binding
 - Reject expired challenges, and ones dated more than 60 seconds ahead of the verifier’s clock (`MAX_FUTURE_SKEW_SECONDS`)
 - Validate signature width and decode safely
 - Fetch on-chain public key and verify signature
