@@ -69,7 +69,7 @@ Scanner --> Evidence
 - [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [payment-scan.js:190-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L254)
-- [payment-backed-attestations.md:128-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L141-L197)
+- [payment-backed-attestations.md:141-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L141-L197)
 
 ## Architecture Overview
 The settlement verification flow proceeds entirely off the oracle’s local opinion and onto the blockchain:
@@ -217,7 +217,7 @@ CompareAgent --> |No| Accept["Allow arm's-length payment"]
 - [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [payment-scan.js:237-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L237-L241)
 - [payments.test.js:331-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L331-L354)
-- [payment-backed-attestations.md:166-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L179-L197)
+- [payment-backed-attestations.md:179-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L179-L197)
 
 #### Diversity Requirements and Per-Payer Caps
 Without a cap, one wallet making many payments would look identical to many wallets making one payment. The system limits each counterparty’s contribution to `maxPerPayer` points of `feeScore` and the equivalent attestation weight. The default configuration (4 points per payer against a 20-point factor) requires five distinct payers with no standing of their own to saturate the factor (three if each has full standing), reducing the effectiveness of small rings.
@@ -241,7 +241,7 @@ ApplyAttestations --> SuccessRatio["diversified success ratio"]
 **Section sources**
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [payments.test.js:356-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L356-L428)
-- [payment-backed-attestations.md:166-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L179-L197)
+- [payment-backed-attestations.md:179-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L179-L197)
 
 ### Valid Attestation Formats and Transaction Hash Validation
 A valid positive attestation includes:
@@ -381,7 +381,7 @@ Scan["payment-scan.planCredits()"] --> VerifyRules["Same anti-fraud rules"]
 **Section sources**
 - [payments.js:274-302](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L302)
 - [payments.js:253-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L253-L260)
-- [payment-backed-attestations.md:160-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L173-L177)
+- [payment-backed-attestations.md:173-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L173-L177)
 - [payment-scan.js:61-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L61-L79)
 
 ## Troubleshooting Guide

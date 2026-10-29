@@ -80,7 +80,7 @@ Key responsibilities:
 
 **Section sources**
 - [index.js:86-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L130)
-- [index.js:1267-1383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1267-L1395)
+- [index.js:1267-1395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1267-L1395)
 - [store.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1-L22)
 - [store.js:487-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
 
@@ -106,7 +106,7 @@ Note over Oracle,Store : Attestations, flags, payments, divergences persisted to
 
 **Diagram sources**
 - [Caddyfile.oracle.example:81-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L81-L128)
-- [index.js:1921-1954](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1934-L1967)
+- [index.js:1934-1967](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1934-L1967)
 - [store.js:487-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
 
 ## Detailed Component Analysis
@@ -242,7 +242,7 @@ Operational guidance:
 - Track externalFeed status and externalChainId to detect misconfiguration.
 
 **Section sources**
-- [index.js:1309-1383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1321-L1395)
+- [index.js:1321-1395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1321-L1395)
 
 ### Persistent State and Backup Strategy
 State contents:
@@ -301,7 +301,7 @@ Network considerations:
 
 **Section sources**
 - [Caddyfile.oracle.example:140-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L140-L151)
-- [index.js:1402-1641](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1414-L1653)
+- [index.js:1414-1653](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1414-L1653)
 
 ### Monitoring and Observability
 - Scrape /metrics with Prometheus.
@@ -317,8 +317,8 @@ Network considerations:
 - Integrate with log aggregation for structured logs from Caddy and the Oracle service.
 
 **Section sources**
-- [index.js:1379-1383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1391-L1395)
-- [index.js:1309-1383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1321-L1395)
+- [index.js:1391-1395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1391-L1395)
+- [index.js:1321-1395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1321-L1395)
 
 ## Dependency Analysis
 The Oracle service depends on:
@@ -383,7 +383,7 @@ Recovery steps:
 
 **Section sources**
 - [index.js:132-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L132-L167)
-- [index.js:1309-1383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1321-L1395)
+- [index.js:1321-1395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1321-L1395)
 - [store.js:487-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
 
 ## Conclusion

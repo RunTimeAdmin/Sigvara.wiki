@@ -212,7 +212,7 @@ Implementation notes:
 No code snippets are included here; see the MCP example for a complete flow and the SDK README for API usage.
 
 **Section sources**
-- [packages/sdk/README.md:73-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L74-L181)
+- [packages/sdk/README.md:74-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L74-L181)
 - [examples/mcp-gated-tool/server.mjs:60-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L60-L105)
 
 ### Backend Service Implementation (Express.js)

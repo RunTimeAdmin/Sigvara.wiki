@@ -245,7 +245,7 @@ Use `getTotalScore` when you only need the number compared against a threshold. 
 
 **Section sources**
 - [verifier.ts:85-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L142)
-- [SDK README.md:69-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L70-L72)
+- [SDK README.md:70-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L70-L72)
 
 ### Gate: Admission Decision
 `SigvaraGate` combines identity proof, replay protection, status checks, and reputation into one decision. It returns:
@@ -318,7 +318,7 @@ Note: The package metadata does not declare a CDN entry point; treat it as a nor
 
 **Section sources**
 - [package.json:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L10)
-- [SDK README.md:52-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L53-L68)
+- [SDK README.md:53-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L53-L68)
 
 #### React Applications
 1. Install the SDK and ethers in your React project.
@@ -330,7 +330,7 @@ Note: The package metadata does not declare a CDN entry point; treat it as a nor
 
 **Section sources**
 - [gate.ts:62-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L62-L79)
-- [SDK README.md:117-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L118-L198)
+- [SDK README.md:118-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L118-L198)
 
 ### Gas Optimization Settings
 The SDK does not expose gas-specific configuration options. Gas behavior is controlled by:

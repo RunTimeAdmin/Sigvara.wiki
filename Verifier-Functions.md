@@ -371,12 +371,12 @@ Gate-->>Service : "Admit or refuse with reason"
 - [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
 - [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
 - [verifier.ts:80-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L80-L132)
-- [README.md:95-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L96-L113)
+- [README.md:96-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L96-L113)
 
 **Section sources**
 - [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
 - [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
-- [README.md:95-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L96-L113)
+- [README.md:96-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L96-L113)
 
 ### Registration Helper
 The `registerAgent` helper allows an operator to register an agent on-chain. It supports two proof modes:

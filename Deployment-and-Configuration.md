@@ -119,8 +119,8 @@ Proxy-->>Client : Attestation result
 ```
 
 **Diagram sources**
-- [oracle/README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
-- [oracle/README.md:220-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L227-L301)
+- [oracle/README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
+- [oracle/README.md:227-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L227-L301)
 - [oracle/Caddyfile.oracle.example:37-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L138)
 
 ## Detailed Component Analysis
@@ -183,7 +183,7 @@ Checker-specific constraints:
 **Section sources**
 - [oracle/index.js:86-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L135)
 - [oracle/index.js:137-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L137-L167)
-- [oracle/README.md:785-979](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L996)
+- [oracle/README.md:802-996](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L996)
 
 ### Docker Deployment
 
@@ -304,12 +304,12 @@ Action --> |Skip| Wait["Wait for next epoch"]
 **Diagram sources**
 - [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
 - [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml)
-- [oracle/README.md:636-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L653-L737)
+- [oracle/README.md:653-737](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L653-L737)
 
 **Section sources**
 - [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
 - [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml)
-- [oracle/README.md:636-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L653-L737)
+- [oracle/README.md:653-737](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L653-L737)
 
 ### Reverse Proxy and Public Surface
 The example Caddy configuration publishes only the intended public endpoints: `/health`, `/score/*`, `/evidence/*`, `/badge/*`, and `POST /attest`. All other paths return 404. Write endpoints such as `/flag`, `/flag/resolve`, `/link`, and `/epoch` remain loopback-only.
@@ -361,7 +361,7 @@ Important fields:
 - `jobsFeed`: status of ERC-8183 job feed.
 
 **Section sources**
-- [oracle/README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
+- [oracle/README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 
 ### Monitoring Setup
 `GET /metrics` exposes Prometheus-format metrics. Operators should scrape this endpoint and monitor:
@@ -388,8 +388,8 @@ Recommended alerts:
 - `stateSource` on `/health` reading anything but `file` after a restart.
 
 **Section sources**
-- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L225)
-- [oracle/README.md:980-997](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L997-L1014)
+- [oracle/README.md:187-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L225)
+- [oracle/README.md:997-1014](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L997-L1014)
 
 ### Fee Gating Configuration
 When `FEE_REGISTRY_ADDRESS` is set and the on-chain epoch fee is non-zero, the oracle gates scoring on fee coverage. Agents without coverage are skipped during the epoch run. In checker mode, `FEE_REGISTRY_ADDRESS` must be unset: a checker does not bill, and a second operator charging would either debit the agent twice on a registry from before the once-per-epoch charge or race the primary for the single charge a current one allows. `SigvaraEpochFees` has never been deployed and is left out of the mainnet launch, so the mainnet examples leave this unset.
@@ -418,7 +418,7 @@ Health reporting distinguishes three cases:
 
 **Section sources**
 - [oracle/index.js:103-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L103-L108)
-- [oracle/README.md:155-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L162-L178)
+- [oracle/README.md:162-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L162-L178)
 
 ### Checker Mode Operation
 Checker mode provides independent recomputation and divergence detection. It:
@@ -444,7 +444,7 @@ Divergence endpoints:
 - [oracle/index.js:109-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L109-L130)
 - [oracle/index.js:145-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L145-L167)
 - [oracle/index.js:855-943](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L855-L943)
-- [oracle/README.md:591-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L608-L737)
+- [oracle/README.md:608-737](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L608-L737)
 
 ### Step-by-Step Deployment Instructions
 
@@ -484,7 +484,7 @@ Divergence endpoints:
 
 **Section sources**
 - [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L116)
-- [oracle/README.md:980-997](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L997-L1014)
+- [oracle/README.md:997-1014](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L997-L1014)
 - [oracle/Caddyfile.oracle.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example)
 
 #### Checker Mode Steps
@@ -502,7 +502,7 @@ Divergence endpoints:
 12. Monitor `/divergence` and configure a watcher if needed.
 
 **Section sources**
-- [oracle/README.md:636-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L653-L737)
+- [oracle/README.md:653-737](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L653-L737)
 - [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
 - [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml)
 
@@ -542,7 +542,7 @@ Divergence endpoints:
 
 **Section sources**
 - [oracle/README.md:48-84](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L84)
-- [oracle/README.md:220-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L227-L301)
+- [oracle/README.md:227-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L227-L301)
 
 ## Dependency Analysis
 The oracle depends on:
@@ -608,7 +608,7 @@ Check:
 - Whether the commit reported by `/health` matches the expected deployment.
 
 **Section sources**
-- [oracle/README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
+- [oracle/README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 
 ### Attestation Errors
 Common statuses:
@@ -630,7 +630,7 @@ Verify:
 - Confirmation requirements.
 
 **Section sources**
-- [oracle/README.md:220-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L227-L301)
+- [oracle/README.md:227-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L227-L301)
 
 ### Checker Disagreements
 Investigate:
@@ -648,7 +648,7 @@ Use:
 **Section sources**
 - [oracle/index.js:145-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L145-L167)
 - [oracle/index.js:855-943](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L855-L943)
-- [oracle/README.md:591-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L608-L737)
+- [oracle/README.md:608-737](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L608-L737)
 
 ### Payment Scan Issues
 Check:
@@ -660,7 +660,7 @@ Check:
 - Whether both operators enable or disable scanning consistently.
 
 **Section sources**
-- [oracle/README.md:871-943](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L888-L960)
+- [oracle/README.md:888-960](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L888-L960)
 
 ## Conclusion
 The Sigvara oracle is a production-grade reputation computation service that integrates blockchain data, optional external trust feeds, and optional job registry observations. Correct deployment requires careful environment configuration, persistent state management, secure network exposure, and robust monitoring. Checker mode adds independent verification and divergence visibility, while fee gating and payment verification strengthen economic security. Operators should treat private keys, RPC endpoints, and admin tokens as sensitive assets and validate their deployment against the health and metrics surfaces before trusting the service in production.
@@ -677,5 +677,5 @@ The Sigvara oracle is a production-grade reputation computation service that int
 - Optional: `SigvaraEpochFees` contract for fee gating.
 
 **Section sources**
-- [oracle/README.md:980-997](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L997-L1014)
+- [oracle/README.md:997-1014](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L997-L1014)
 - [oracle/index.js:675-679](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L675-L679)

@@ -54,13 +54,13 @@ OracleBondTest --> OracleBond
 
 **Diagram sources**
 - [SigvaraStaking.sol:31-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L51)
-- [Deploy.s.sol:47-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L48-L73)
+- [Deploy.s.sol:48-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L48-L73)
 - [StakingInvariant.t.sol:207-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L268)
 - [SigvaraOracleBond.sol:22-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L22-L91)
 
 **Section sources**
 - [SigvaraStaking.sol:31-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L51)
-- [Deploy.s.sol:47-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L48-L73)
+- [Deploy.s.sol:48-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L48-L73)
 - [StakingInvariant.t.sol:207-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L268)
 - [SigvaraOracleBond.sol:22-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L22-L91)
 
@@ -292,7 +292,7 @@ The staking contract defines a minimum unbonding period constant. Admin setters 
 The challenge period also has an upper bound of 30 days, so a slash cannot be put out of reach by a typo or a compromised key.
 
 **Section sources**
-- [Deploy.s.sol:70-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L71-L73)
+- [Deploy.s.sol:71-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L71-L73)
 - [SigvaraStaking.sol:802-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L802-L836)
 
 ### Relationship Between Unbonding Period and Challenge Period
@@ -502,4 +502,4 @@ The unbonding period in Sigvara is a core security mechanism that prevents insta
 | Maturity rate per day | 4 points | Reputation maturity schedule; at most 100 |
 
 **Section sources**
-- [Deploy.s.sol:61-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L62-L77)
+- [Deploy.s.sol:62-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L62-L77)
