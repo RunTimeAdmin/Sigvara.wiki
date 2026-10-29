@@ -135,7 +135,7 @@ Chain-->>Verifier : emit AgentRegistered(didHash)
 Verifier-->>Client : { didHash, txHash }
 Client->>Gate : challenge(did)
 Gate-->>Client : Challenge(payload, nonce, expiresAt)
-Client->>Agent : signChallenge(payload)
+Client->>Agent : signChallengeFor(payload, audience)
 Agent-->>Client : base58(signature)
 Client->>Gate : admit(did, challenge, signature)
 Gate->>Verifier : verifySignature(did, payload, signature, ttl, audience)
@@ -217,7 +217,7 @@ The SDK implements a robust challenge-response protocol:
 - Audience binding prevents relay attacks across verifiers
 - Nonce ensures single-use within TTL window
 - Signature is base58-encoded Ed25519 over UTF-8 payload
-- The signer can check the audience before signing with `signChallengeFor(payload, audience)` (1.0.0-alpha.10 and later); `signChallenge` signs whatever it is handed
+- The signer can check the audience before signing with `signChallengeFor(payload, audience)` (1.0.0-alpha.10 and later). The agent's `signChallenge`, which signed whatever it was handed, is removed in 1.0.0-alpha.12
 
 Verification flow:
 - Parse and validate payload structure

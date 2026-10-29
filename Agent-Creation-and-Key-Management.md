@@ -69,8 +69,8 @@ E["README.md<br/>SDK overview"] --> A
 - `SigvaraAgent`: Encapsulates an Ed25519 key pair, agent address, chain ID, and challenge TTL. It exposes:
   - `generate()`: Factory that creates a new random seed, builds an agent instance, and returns both the agent and the raw private key (seed) for secure storage.
   - `publicKeyBytes32`: Returns the 32-byte public key as a `0x`-prefixed hex string suitable for on-chain registration.
-  - `issueChallenge()` and `signChallenge()`: Challenge-response helpers for agent-to-agent authentication. `signChallenge()` signs whatever it is handed.
-  - `signChallengeFor(payload, audience)`: Signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes; anything else throws and nothing is signed. New in 1.0.0-alpha.10. Prefer it to `signChallenge()` whenever the payload came from a peer.
+  - `issueChallenge()`: Challenge-response helper for agent-to-agent authentication. The agent's `signChallenge()`, which signed whatever it was handed, is removed in 1.0.0-alpha.12: a call does not compile in TypeScript, and in JavaScript it throws an error that names `signChallengeFor`.
+  - `signChallengeFor(payload, audience)`: Signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes; anything else throws and nothing is signed. New in 1.0.0-alpha.10, and the only way for an agent to sign a challenge from 1.0.0-alpha.12.
 - `keys.ts`: Provides:
   - `seedToKeyPair(seed)`: Derives an Ed25519 key pair from a 32-byte seed or a 64-hex-character string.
   - `pubKeyToBytes32(pubKey)` / `bytes32ToPubKey(bytes32)`: Converts between raw public key bytes and the `bytes32` hex representation.
@@ -124,7 +124,7 @@ Recommended workflow:
 - Call `SigvaraAgent.generate()` to create a new agent and receive the raw private key (seed).
 - Immediately store the returned private key securely.
 - Use `agent.publicKeyBytes32` for on-chain registration.
-- Use `agent.issueChallenge()` and `agent.signChallenge()` for peer authentication flows.
+- Use `agent.issueChallenge()` and `agent.signChallengeFor(payload, audience)` for peer authentication flows.
 
 ```mermaid
 classDiagram
@@ -140,7 +140,6 @@ class SigvaraAgent {
 +didHash : string
 +publicKeyBytes32 : string
 +issueChallenge(peerDid, ttlSeconds?)
-+signChallenge(payload)
 +signChallengeFor(payload, audience)
 }
 ```
@@ -264,7 +263,7 @@ Reference example usage is documented in the SDK README.
   - Validate inputs strictly to avoid silent misdecoding that could produce unexpected keys.
 - Challenge-response security:
   - Always bind challenges to an audience you control to prevent relay attacks.
-  - Check the audience before you sign: `signChallengeFor(payload, audience)` does, and `signChallenge()` does not. `signChallengeFor` is in 1.0.0-alpha.10 and later.
+  - Check the audience before you sign: `signChallengeFor(payload, audience)` does. The agent's `signChallenge()`, which did not, is removed in 1.0.0-alpha.12. `signChallengeFor` is in 1.0.0-alpha.10 and later.
   - Implement nonce tracking to prevent replay attacks across instances.
 
 **Section sources**

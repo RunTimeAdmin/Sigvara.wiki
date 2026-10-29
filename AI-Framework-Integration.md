@@ -40,7 +40,7 @@ The integration pattern is consistent across frameworks:
 - Audit actions by including the agent DID in audit events
 - Verify signatures and reputation thresholds before trusting or delegating work
 
-The SDK described here is 1.0.0-alpha.11, published to npm on 29 October 2026. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). `SigvaraAgent.signChallengeFor`, the read timeout, the parallel status and score read, the gate's bond check and optional `maxScoreAgeSeconds` limit, and the other items listed for 1.0.0-alpha.10 in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are new since 1.0.0-alpha.9.
+The SDK described here is 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). `SigvaraAgent.signChallengeFor`, the read timeout, the parallel status and score read, the gate's bond check and optional `maxScoreAgeSeconds` limit, and the other items listed for 1.0.0-alpha.10 in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) are new since 1.0.0-alpha.9.
 
 **Section sources**
 - [ai-frameworks.md:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L21)
@@ -103,7 +103,7 @@ AF --> VER
 
 ## Core Components
 The SDK exposes cohesive primitives for building reputation-aware agents:
-- Identity and signing: `SigvaraAgent` generates keys, derives DIDs, and signs challenges. `signChallengeFor(payload, audience)` signs only a challenge addressed to the audience the caller names, while `signChallenge(payload)` signs whatever it is handed (alpha.9 has only `signChallenge`)
+- Identity and signing: `SigvaraAgent` generates keys, derives DIDs, and signs challenges. `signChallengeFor(payload, audience)` signs only a challenge addressed to the audience the caller names. The agent's `signChallenge(payload)`, which signed whatever it was handed, is removed in 1.0.0-alpha.12 (alpha.9 has only `signChallenge`)
 - Verification: `SigvaraVerifier` reads on-chain identity and reputation, verifies signatures, and checks thresholds
 - Gating: `SigvaraGate` issues nonces, enforces replay protection, validates proofs, and admits/refuses based on status and score
 - Challenge protocol: `generateChallenge`, `signChallenge`, `verifyChallenge`, payload parsing, and expiry checks
@@ -141,7 +141,7 @@ Client->>Service : "tools/call restricted_search(did, query)"
 Service->>Gate : "challenge(did)"
 Gate-->>Service : "{payload, expiresAt, audience}"
 Service-->>Client : "challenge response"
-Client->>Client : "signChallenge(payload)"
+Client->>Client : "signChallengeFor(payload, audience)"
 Client->>Service : "restricted_search(did, challenge, signature, query)"
 Service->>Gate : "admit(did, challenge, signature)"
 Gate->>Verifier : "verifySignature(...)"
@@ -180,7 +180,6 @@ class SigvaraAgent {
 +didHash
 +publicKeyBytes32
 +issueChallenge(peerDid, ttlSeconds)
-+signChallenge(payload)
 +signChallengeFor(payload, audience)
 }
 class SigvaraVerifier {
@@ -308,7 +307,7 @@ Host->>Server : "sigvara_challenge{ did }"
 Server->>Gate : "challenge(did)"
 Gate-->>Server : "{ payload, expiresAt, audience }"
 Server-->>Host : "challenge object"
-Host->>Host : "signChallenge(payload)"
+Host->>Host : "signChallengeFor(payload, audience)"
 Host->>Server : "restricted_search{ did, challenge, signature, query }"
 Server->>Gate : "admit(did, challenge, signature)"
 Gate->>Verifier : "verifySignature(...)"

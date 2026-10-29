@@ -22,7 +22,7 @@
 ## Introduction
 This document explains the challenge-response authentication mechanism used by Sigvara for secure peer-to-peer agent identity verification. The system uses cryptographic challenges signed with Ed25519 keys, time-bound validity through a TTL, and dual-binding to prevent relay attacks. It covers how challenges are generated, how responses are signed, how signatures are verified, and how both prover and audience identities are bound to protect against replay and relay threats. Practical bidirectional flows between two agents are included, along with security considerations, integration patterns, and error handling guidance.
 
-This page describes the SDK in 1.0.0-alpha.11, published to npm on 29 October 2026. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These changes are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `SigvaraAgent.signChallengeFor`, the refusal of a challenge dated more than 60 seconds ahead, and the agent keeping its secret key in a private field.
+This page describes the SDK in 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These changes are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `SigvaraAgent.signChallengeFor`, the refusal of a challenge dated more than 60 seconds ahead, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 The challenge-response authentication is implemented in the SDK under the packages directory:
@@ -116,7 +116,7 @@ The challenge module constructs v2 payloads that bind both the prover’s DID an
   - expiresAt: Computed expiration based on timestamp plus ttlSeconds.
 
 Security properties:
-- Audience binding ensures a signature created for one verifier cannot authenticate to another, provided the signer checks the audience before it signs. `signChallenge` signs whatever it is handed, so a verifier could give an agent a payload naming a different verifier, collect the signature, and present it there as the agent. `signChallengeFor` makes the check (alpha.9 has only `signChallenge`, so check the payload's audience yourself).
+- Audience binding ensures a signature created for one verifier cannot authenticate to another, provided the signer checks the audience before it signs. The agent's `signChallenge` signed whatever it was handed, so a verifier could give an agent a payload naming a different verifier, collect the signature, and present it there as the agent. It is removed in 1.0.0-alpha.12. `signChallengeFor` makes the check (alpha.9 has only `signChallenge`, so check the payload's audience yourself).
 - Nonce uniqueness prevents replay within the same session context.
 - Strict field validation rejects newline injection and empty audiences.
 
@@ -150,7 +150,7 @@ Agents sign challenge payloads using their Ed25519 private keys. The resulting s
 
 Verification requires the corresponding public key and the original payload.
 
-`signChallenge` does not look at what it signs. `SigvaraAgent.signChallengeFor(payload, audience)` parses the payload first and signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes (the origin it connected to, or the peer's DID). Any other payload makes it throw and sign nothing.
+The agent's `signChallenge`, removed in 1.0.0-alpha.12, did not look at what it signed. `SigvaraAgent.signChallengeFor(payload, audience)` parses the payload first and signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes (the origin it connected to, or the peer's DID). Any other payload makes it throw and sign nothing.
 
 ```mermaid
 flowchart TD
@@ -236,11 +236,10 @@ Expired --> |No| ReturnFalse["Return false"]
 - [challenge.ts:153-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
 - [challenge.test.ts:84-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L84-L107)
 
-### Agent API: issueChallenge() and signChallenge()
+### Agent API: issueChallenge() and signChallengeFor()
 The agent class wraps challenge functionality:
 - issueChallenge(peerDid, ttlSeconds?): Generates a challenge targeting the peer’s DID and binding this agent’s DID as the audience. Uses default TTL if not specified.
-- signChallenge(payload): Signs the received challenge payload with the agent’s private key, whatever the payload says.
-- signChallengeFor(payload, audience): Signs the payload only if it is a v2 challenge naming this agent as the prover and exactly `audience` as the verifier, and otherwise throws and signs nothing. Prefer it for a challenge received from a peer; `signChallenge` is for code that built the payload itself.
+- signChallengeFor(payload, audience): Signs the payload only if it is a v2 challenge naming this agent as the prover and exactly `audience` as the verifier, and otherwise throws and signs nothing. It is the only signing method on the agent from 1.0.0-alpha.12, when `signChallenge(payload)`, which signed whatever it was handed, was removed. Code that built the payload itself can use the exported function `signChallenge(payload, secretKey)`.
 
 These methods provide a simple interface for real-time authentication scenarios. The agent holds its secret key in a true private field, so `JSON.stringify(agent)` and a logged agent do not carry it (on alpha.9 the key is an ordinary property and they do).
 
@@ -252,7 +251,6 @@ class SigvaraAgent {
 -_chainId
 -_challengeTtl
 +issueChallenge(peerDid, ttlSeconds) Challenge
-+signChallenge(payload) string
 +signChallengeFor(payload, audience) string
 }
 class ChallengeModule {

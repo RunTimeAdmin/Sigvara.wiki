@@ -106,7 +106,7 @@ Registry-->>Client : didHash emitted
 Client->>SDK : issueChallenge(peerDid)
 SDK->>Challenge : generateChallenge(proverDid, audience, ttl)
 Note over SDK,Challenge : Payload includes nonce, timestamp, DID, audience
-Client->>SDK : signChallenge(payload)
+Client->>SDK : signChallengeFor(payload, audience)
 SDK->>Challenge : signChallenge(payload, secretKey)
 Challenge->>Keys : base58Encode(signature)
 Challenge-->>Client : base58 signature
@@ -226,10 +226,11 @@ The SDK implements a secure challenge-response protocol:
   - Audience binding prevents replay across verifiers.
   - TTL controls expiration.
 
-- signChallenge:
+- signChallenge (the exported function, which takes a secret key):
   - Signs the UTF-8 payload with Ed25519 using tweetnacl.
   - Returns base58-encoded signature.
   - Signs whatever it is handed, with no check on who the challenge is addressed to.
+  - The agent's `signChallenge` method called it with no check and is removed in 1.0.0-alpha.12; the agent signs with `signChallengeFor`.
 
 - signChallengeFor (new in 1.0.0-alpha.10):
   - Signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes, the verifier it means to prove itself to. Anything else throws and nothing is signed.
@@ -275,7 +276,7 @@ NaClVerify --> ReturnResult["Return verification result"]
 - Slash state is terminal for mutations like key rotation and operator transfer.
 - Slash suspension lock prevents operators from reactivating mid-slash.
 - Collateral checks prevent under-collateralized activations and transfers.
-- Challenge-response binds audience to prevent cross-verifier impersonation. The verifier checks it (`expectedAudience`, required since 1.0.0-alpha.11), and the agent can check it before signing (`signChallengeFor`, 1.0.0-alpha.10 and later).
+- Challenge-response binds audience to prevent cross-verifier impersonation. The verifier checks it (`expectedAudience`, required since 1.0.0-alpha.11), and the agent checks it before signing (`signChallengeFor`, 1.0.0-alpha.10 and later, and the only signing method on the agent from 1.0.0-alpha.12).
 - `SigvaraAgent` keeps its secret key in a JavaScript private field, so `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 the key is an ordinary property, so an agent from that version or earlier that was ever logged, serialized or sent to an error reporter has exposed its key: treat it as compromised and rotate it as described above.
 
 Best practices:

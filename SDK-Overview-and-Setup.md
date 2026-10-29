@@ -33,7 +33,7 @@ This document explains the Sigvara TypeScript SDK, its purpose, installation, co
 
 The repository also documents the broader protocol: ERC-8004-based agent identity, computed reputation, staked accountability, slashing, and an oracle-driven scoring system.
 
-This page describes the SDK in 1.0.0-alpha.11, published to npm on 29 October 2026. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+This page describes the SDK in 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 **Section sources**
 - [README.md:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L22)
@@ -201,7 +201,7 @@ The SDK handles:
 
 Challenge-response flow:
 1. Verifier issues a challenge payload bound to the prover’s DID and an audience.
-2. Prover signs the payload with its Ed25519 private key. `signChallengeFor(payload, audience)` does this only if the payload is a v2 challenge naming the prover and exactly the audience the prover passes, and otherwise throws and signs nothing. `signChallenge(payload)` signs whatever it is handed (alpha.9 has only `signChallenge`, so check the audience yourself before you sign).
+2. Prover signs the payload with its Ed25519 private key. `signChallengeFor(payload, audience)` does this only if the payload is a v2 challenge naming the prover and exactly the audience the prover passes, and otherwise throws and signs nothing. The agent's `signChallenge(payload)` signed whatever it was handed and is removed in 1.0.0-alpha.12 (alpha.9 has only `signChallenge`, so on alpha.9 check the audience yourself before you sign).
 3. Verifier resolves the public key from the identity contract and verifies the signature.
 4. Verifier may additionally check reputation thresholds.
 

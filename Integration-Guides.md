@@ -37,7 +37,7 @@ This document provides end-to-end integration guides for connecting external sys
 
 The goal is to help you build secure, auditable agent workflows that are tied to on-chain identity and reputation while remaining compatible with common AI frameworks and MCP hosts.
 
-SDK behaviour on this page is that of 1.0.0-alpha.11, published to npm on 29 October 2026. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+SDK behaviour on this page is that of 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 Sigvara exposes integration points through:
@@ -210,7 +210,7 @@ CrewAI (Python):
 
 TypeScript (framework-agnostic):
 - Middleware pattern for fire-and-forget auditing
-- Challenge-response for agent-to-agent authentication, answering an inbound challenge with `signChallengeFor(payload, peerDid)` (alpha.9 has only `signChallenge`, which signs whatever it is handed)
+- Challenge-response for agent-to-agent authentication, answering an inbound challenge with `signChallengeFor(payload, peerDid)` (alpha.9 has only `signChallenge`, which signs whatever it is handed; the agent's `signChallenge` is removed in 1.0.0-alpha.12)
 
 Important note:
 - Python examples are pseudocode; no published Python SDK exists
@@ -322,7 +322,6 @@ classDiagram
 class SigvaraAgent {
 +generate(options)
 +issueChallenge(peerDid, ttlSeconds)
-+signChallenge(payload)
 +signChallengeFor(payload, audience)
 +did
 +didHash

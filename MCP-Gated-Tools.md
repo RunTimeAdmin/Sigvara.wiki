@@ -120,7 +120,7 @@ Client->>Server : "tools/call sigvara_challenge{did}"
 Server->>Gate : "challenge(did)"
 Gate-->>Server : "payload, nonce, expiresAt"
 Server-->>Client : "challenge payload"
-Client->>Client : "signChallenge(payload)"
+Client->>Client : "signChallengeFor(payload, audience)"
 Client->>Server : "tools/call restricted_search{did, challenge, signature, query}"
 Server->>Gate : "admit(did, challenge, signature)"
 Gate->>Verifier : "verifySignature(did, payload, signature, ttl, audience)"
@@ -316,7 +316,7 @@ Detect --> |No| Fallback["Parse v1 format"]
 Use the SDK’s agent helper to:
 - Generate an Ed25519 keypair and derive DID values.
 - Issue challenges to peers or sign challenges received from servers.
-- Sign a challenge received from a server with `signChallengeFor(payload, audience)`, passing an audience you already know for that server (pinned in your own configuration, or the origin you connected to), never the `audience` field in the server's own reply. It signs only a v2 challenge that names this agent as the prover and exactly that audience, so a server cannot hand an agent a payload meant for a different verifier and collect a signature it can use there. `signChallenge` signs whatever it is handed. `signChallengeFor` is in 1.0.0-alpha.10 and later; alpha.9 has only `signChallenge`, so check the payload's audience yourself before you sign.
+- Sign a challenge received from a server with `signChallengeFor(payload, audience)`, passing an audience you already know for that server (pinned in your own configuration, or the origin you connected to), never the `audience` field in the server's own reply. It signs only a v2 challenge that names this agent as the prover and exactly that audience, so a server cannot hand an agent a payload meant for a different verifier and collect a signature it can use there. The agent's `signChallenge`, which signed whatever it was handed, is removed in 1.0.0-alpha.12. `signChallengeFor` is in 1.0.0-alpha.10 and later; alpha.9 has only `signChallenge`, so on alpha.9 check the payload's audience yourself before you sign.
 - Integrate with MCP clients by calling the server’s `sigvara_challenge` tool first, then submitting the signed response to the gated tool.
 
 ```mermaid
@@ -327,7 +327,7 @@ participant Server as "MCP Server"
 App->>Agent : "generate({agentAddress, chainId})"
 App->>Server : "tools/call sigvara_challenge{did}"
 Server-->>App : "challenge payload"
-App->>Agent : "signChallenge(payload)"
+App->>Agent : "signChallengeFor(payload, audience)"
 App->>Server : "tools/call restricted_search{did, challenge, signature, query}"
 Server-->>App : "result or refusal"
 ```

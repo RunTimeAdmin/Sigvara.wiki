@@ -34,7 +34,7 @@ This document explains how to integrate the Sigvara SDK into web applications, b
 
 The SDK exposes agent identity, challenge-response authentication, reputation reads, stake operations, and a gate that combines proof and standing into a single admission decision. The example MCP server demonstrates a production-style gated tool flow using the SDK’s gate.
 
-SDK behaviour on this page is that of 1.0.0-alpha.11, published to npm on 29 October 2026. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+SDK behaviour on this page is that of 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 At a high level, the repository contains:
@@ -248,7 +248,6 @@ classDiagram
 class SigvaraAgent {
 +generate(options)
 +issueChallenge(peerDid, ttlSeconds)
-+signChallenge(payload)
 +signChallengeFor(payload, audience)
 +did
 +didHash
@@ -430,7 +429,7 @@ Sigvara integrates identity, reputation, and accountability into modern applicat
 ### API Reference Summary
 - SigvaraAgent.generate: create agent and private key.
 - SigvaraAgent.issueChallenge: produce a signed challenge payload.
-- SigvaraAgent.signChallenge: sign a received payload, whatever it says.
+- SigvaraAgent.signChallenge: removed in 1.0.0-alpha.12. It signed a received payload, whatever it said.
 - SigvaraAgent.signChallengeFor: sign a received payload only if it is a v2 challenge naming this agent and the audience you pass.
 - SigvaraVerifier.getIdentity: fetch identity and status.
 - SigvaraVerifier.verifySignature: validate challenge signature and audience.

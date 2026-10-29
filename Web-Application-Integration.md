@@ -243,7 +243,7 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Never store private keys in the browser; use secure backends or hardware-backed signers.
 - Require HTTPS for all endpoints and RPC connections.
 - Bind challenges to a stable audience (your origin) to prevent relay attacks.
-- Have the agent sign with `signChallengeFor(payload, audience)`, passing the origin it connected to. It signs only a challenge addressed to that audience, so the binding protects the agent as well as the server. `signChallenge` signs whatever it is handed (1.0.0-alpha.9 has only `signChallenge`).
+- Have the agent sign with `signChallengeFor(payload, audience)`, passing the origin it connected to. It signs only a challenge addressed to that audience, so the binding protects the agent as well as the server. The agent's `signChallenge`, which signed whatever it was handed, is removed in 1.0.0-alpha.12 (1.0.0-alpha.9 has only `signChallenge`).
 - Implement robust nonce storage with atomic consume semantics for distributed deployments.
 - Sanitize inputs and validate signature lengths before decoding to avoid DoS.
 - Rate-limit the endpoint that calls `gate.admit`: anyone who can form a well-sized signature for a registered agent makes the gate read that agent's key from chain.
@@ -278,7 +278,6 @@ classDiagram
 class SigvaraAgent {
 +generate(options)
 +issueChallenge(peerDid, ttlSeconds)
-+signChallenge(payload)
 +signChallengeFor(payload, audience)
 +did
 +didHash

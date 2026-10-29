@@ -39,7 +39,7 @@ This document explains Sigvara’s TypeScript SDK for agent identity, cryptograp
 
 The SDK is modular: agent operations, verification utilities, and access control are separated into focused modules with a clean public API surface.
 
-This page describes the SDK in 1.0.0-alpha.11, published to npm on 29 October 2026. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+This page describes the SDK in 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 The SDK lives under `packages/sdk/src` and exposes a cohesive API through its index. The main modules are:
@@ -128,7 +128,7 @@ Chain-->>Verifier : event AgentRegistered(didHash)
 Verifier-->>Client : { didHash, txHash }
 Client->>Gate : challenge(agentDid)
 Gate-->>Client : Challenge(payload, nonce, timestamp, expiresAt)
-Client->>Agent : signChallenge(challenge.payload)
+Client->>Agent : signChallengeFor(challenge.payload, audience)
 Agent-->>Client : signatureBase58
 Client->>Gate : admit(agentDid, challenge, signatureBase58)
 Gate->>Verifier : verifySignature(did, payload, sig, ttl, audience)
@@ -160,7 +160,7 @@ Key behaviors:
 - DID and hash are derived deterministically from agent address and chain ID
 - Challenges include prover DID, audience, nonce, and timestamp
 - Signing uses Ed25519 over UTF-8 payload and returns base58-encoded signatures
-- `signChallenge(payload)` signs whatever it is handed. `signChallengeFor(payload, audience)` signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes, and otherwise throws and signs nothing. Prefer it, because the audience in a challenge protects an agent from relay only if the agent checks it before signing (on alpha.9 only `signChallenge` exists, so check the payload's audience yourself)
+- `signChallengeFor(payload, audience)` signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes, and otherwise throws and signs nothing. The audience in a challenge protects an agent from relay only if the agent checks it before signing, so the agent's blind `signChallenge(payload)` is removed in 1.0.0-alpha.12 (on alpha.9 only `signChallenge` exists, so check the payload's audience yourself)
 - The Ed25519 secret key is held in a true private field, so `JSON.stringify(agent)`, a logged agent and an error reporter's snapshot do not carry it (on alpha.9 the key is an ordinary property and they do; the key of such an agent that was ever logged or serialized should be treated as exposed and rotated, see [Key Management and Rotation](Key-Management-and-Rotation))
 
 ```mermaid
@@ -177,7 +177,6 @@ class SigvaraAgent {
 +didHash
 +publicKeyBytes32
 +issueChallenge(peerDid, ttlSeconds)
-+signChallenge(payload)
 +signChallengeFor(payload, audience)
 }
 ```
@@ -394,7 +393,7 @@ Stake --> Abis
 - `SigvaraGate.admit` reads the status, the bond and the score together, and each chain read gives up after 30 seconds by default
 ## Troubleshooting Guide
 Common issues and resolutions:
-- Invalid base58 signature: ensure signatures are produced by signChallenge and transmitted unchanged; verify character set and length
+- Invalid base58 signature: ensure signatures are produced by signChallengeFor and transmitted unchanged; verify character set and length
 - Mismatched audience: pass the same audience string to both generateChallenge and verifySignature; omitting it accepts legacy payloads without relay protection
 - Expired challenges: ensure clients sign promptly; adjust TTL appropriately for your environment
 - Replay attempts: use SigvaraGate or implement a shared nonce store with atomic consume semantics

@@ -162,7 +162,7 @@ class SigvaraAgent {
 +didHash
 +publicKeyBytes32
 +issueChallenge(peerDid, ttlSeconds)
-+signChallenge(payload)
++signChallengeFor(payload, audience)
 }
 ```
 

@@ -29,7 +29,7 @@ The gate separates authentication from authorization:
 
 Gates are intended for off-chain services such as web applications, APIs, or tooling that need reputation-based access control without sending an on-chain transaction for every decision. Each admit does make read calls to the chain: one for the agent's registered key, then the status, the bond held now and the score, and the time the score was last written if you set `maxScoreAgeSeconds`.
 
-This page describes the gate in 1.0.0-alpha.11, published to npm on 29 October 2026; the gate itself did not change since 1.0.0-alpha.10. These changes to the gate are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): the constructor refusing a `threshold`, `ttlSeconds` or `maxScoreAgeSeconds` that is not a usable number, the `timeoutMs` option and the 30 second read timeout, the status, the bond held now and the score being read together, the optional `maxScoreAgeSeconds` limit with its `stale_score` refusal, and the refusal of a challenge dated in the future.
+This page describes the gate in 1.0.0-alpha.12, published to npm on 29 October 2026; the gate itself did not change since 1.0.0-alpha.10. These changes to the gate are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): the constructor refusing a `threshold`, `ttlSeconds` or `maxScoreAgeSeconds` that is not a usable number, the `timeoutMs` option and the 30 second read timeout, the status, the bond held now and the score being read together, the optional `maxScoreAgeSeconds` limit with its `stale_score` refusal, and the refusal of a challenge dated in the future.
 
 ## Project Structure
 The gate logic lives in the SDK package under `packages/sdk`. The relevant files are:
@@ -266,7 +266,7 @@ Matured --> ThresholdCheck["Gate compares matured score to threshold"]
 To integrate reputation-based access control:
 1. Create a `SigvaraGate` with your RPC URL, contract addresses, chain ID, threshold, and a stable audience. The constructor throws if the audience is missing, the threshold is not a finite number of 0 or more, or `ttlSeconds` is not a positive number. A threshold taken from `Number(process.env.X)` with `X` unset is `NaN`: on alpha.9 that admits every active agent that can prove its key, whatever its score, and from 1.0.0-alpha.10 the constructor throws. To refuse a score nobody has refreshed, also set `maxScoreAgeSeconds`, a few times your oracle's epoch and measured against your host's clock (off by default, one more read per admit).
 2. When a user wants to perform a protected action, call `challenge(did)` and return the challenge object to the client.
-3. Have the agent sign `challenge.payload`. The agent should use `signChallengeFor(payload, audience)`, which signs only a challenge addressed to the audience it passes (alpha.9 has only `signChallenge`, which signs whatever it is handed).
+3. Have the agent sign `challenge.payload`. The agent should use `signChallengeFor(payload, audience)`, which signs only a challenge addressed to the audience it passes (alpha.9 has only `signChallenge`, which signs whatever it is handed; the agent's `signChallenge` is removed in 1.0.0-alpha.12).
 4. Call `admit(did, challenge, signature)` and inspect the result.
 5. If `ok` is false, handle the specific `reason`.
 

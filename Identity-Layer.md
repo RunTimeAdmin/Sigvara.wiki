@@ -282,7 +282,7 @@ participant Verifier as "Verifier"
 participant Prover as "Prover Agent"
 participant Registry as "SigvaraIdentity"
 Verifier->>Prover : issueChallenge(proverDid, audience)
-Prover->>Prover : signChallenge(payload)
+Prover->>Prover : signChallengeFor(payload, audience)
 Prover-->>Verifier : base58(signature)
 Verifier->>Registry : getIdentity(didHash)
 Registry-->>Verifier : ed25519PubKey

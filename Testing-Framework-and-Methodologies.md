@@ -39,7 +39,7 @@ Sigvara organizes tests by layer and runtime:
 - TypeScript SDK tests under packages/sdk/test/ using Vitest
 - Oracle service tests under oracle/ using Node’s built-in test runner
 
-As of 29 October 2026 the contract suite has 698 tests (each of the 19 invariants counts once), the oracle suite 784 and the SDK suite 197. Without a fork URL, 691 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
+As of 29 October 2026 the contract suite has 698 tests (each of the 19 invariants counts once), the oracle suite 784 and the SDK suite 201. Without a fork URL, 691 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
 
 ```mermaid
 graph TB

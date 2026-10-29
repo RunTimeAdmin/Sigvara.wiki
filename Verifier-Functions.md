@@ -36,7 +36,7 @@ This document explains the verifier functions in the Sigvara SDK, focusing on ho
 
 The verifier is designed so that unauthenticated input is rejected before any expensive or network-bound operation whenever possible, while still allowing callers to perform full reads when needed.
 
-This page describes the SDK in 1.0.0-alpha.11, published to npm on 29 October 2026. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
+This page describes the SDK in 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
 
 ## Project Structure
 The verifier-related functionality lives primarily in the TypeScript SDK package under `packages/sdk/src`. The most relevant files are:
@@ -219,7 +219,7 @@ VerifyCrypto --> Result(["Return boolean"])
 Practical example pattern:
 
 - Generate a challenge with the agent’s DID and your service origin as the audience.
-- Have the agent sign the challenge payload. `SigvaraAgent.signChallengeFor(payload, audience)` signs only a v2 challenge that names this agent as the prover and names exactly the audience the agent passes, and otherwise throws and signs nothing. `signChallenge` signs whatever it is handed (alpha.9 has only `signChallenge`).
+- Have the agent sign the challenge payload. `SigvaraAgent.signChallengeFor(payload, audience)` signs only a v2 challenge that names this agent as the prover and names exactly the audience the agent passes, and otherwise throws and signs nothing. The agent's `signChallenge`, which signed whatever it was handed, is removed in 1.0.0-alpha.12 (alpha.9 has only `signChallenge`).
 - Call `verifySignature` with the same DID, payload, signature, TTL, and audience.
 - Combine the result with `isActive`, `hasMinimumStake` and `meetsThreshold` to decide whether to admit the request.
 
@@ -354,7 +354,7 @@ participant Verifier as "SigvaraVerifier"
 participant Chain as "On-chain Contracts"
 Service->>Gate : "Request requiring trusted agent"
 Gate->>Agent : "Issue challenge with prover DID and audience"
-Agent->>Agent : "signChallenge(payload)"
+Agent->>Agent : "signChallengeFor(payload, audience)"
 Agent-->>Gate : "Return base58 signature"
 Gate->>Verifier : "verifySignature(did, payload, signature, ttl, audience)"
 Verifier->>Chain : "Read identity and verify signature"
