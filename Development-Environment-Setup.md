@@ -45,7 +45,7 @@ The repository’s own README provides the high-level contract setup commands an
 
 **Section sources**
 - [README.md:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L22)
-- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L574)
+- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L576)
 
 ## Project Structure
 At a high level, the repository is organized by responsibility:
@@ -82,7 +82,7 @@ Root --> Deployments["deployments/ — On-chain deployment artifacts"]
 
 **Section sources**
 - [README.md:148-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L148-L162)
-- [README.md:553-586](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L586)
+- [README.md:553-586](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L588)
 
 ## Core Components
 This section summarizes the main components you will interact with during setup.
@@ -99,7 +99,7 @@ These contracts are compiled and tested with Foundry. The repository’s README 
 
 **Section sources**
 - [README.md:148-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L148-L162)
-- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L574)
+- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L576)
 
 ### Oracle Service (`oracle/`)
 The Oracle is a Node.js service that:
@@ -126,13 +126,13 @@ Its `package.json` defines build, test, and typecheck scripts, a `prepublishOnly
 
 **Section sources**
 - [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
-- [README.md:445-550](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L445-L550)
+- [README.md:445-550](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L445-L552)
 
 ### Tests (`test/` and per-package tests)
 Foundry tests cover unit, fuzz, invariant, E2E, and upgrade scenarios. The Oracle has its own Node.js test suite, and the SDK uses Vitest. The README lists the default commands for running each suite.
 
 **Section sources**
-- [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L675)
+- [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L578-L677)
 
 ## Architecture Overview
 For development setup purposes, think of Sigvara as three layers:
@@ -152,7 +152,7 @@ Oracle --> Rpc["Chain RPC Endpoint"]
 
 **Diagram sources**
 - [README.md:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L144)
-- [README.md:445-550](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L445-L550)
+- [README.md:445-550](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L445-L552)
 - [oracle/README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 
 ## Detailed Component Analysis
@@ -183,10 +183,10 @@ Result --> |No| Debug["Inspect failing test and re-run"]
 
 **Diagram sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L574)
+- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L576)
 
 **Section sources**
-- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L574)
+- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L576)
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 ### Node.js Requirements and Package Scripts
@@ -289,7 +289,7 @@ Run the SDK test suite with Vitest.
 - Confirm the SDK builds and tests pass
 
 **Section sources**
-- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L574)
+- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L576)
 - [oracle/README.md:16-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L16-L31)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
@@ -345,7 +345,7 @@ When tuning your workflow:
 - If deployment scripts fail at fee estimation on Arc, the Arc guide mentions retrying with legacy mode.
 
 **Section sources**
-- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L574)
+- [README.md:553-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L576)
 - [docs/arc.md:36-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L42)
 
 ### Node.js Version Problems
@@ -429,6 +429,6 @@ Once the environment is verified, you can proceed to local development, testing,
 11. Optionally run SDK integration tests against Arc testnet with the documented environment variables
 
 **Section sources**
-- [README.md:553-586](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L586)
+- [README.md:553-586](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L588)
 - [oracle/README.md:16-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L16-L31)
 - [docs/arc.md:242-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L242-L274)

@@ -148,11 +148,11 @@ Note["Cross-chain state mirroring is planned for Q2 2027.<br/>No bridge implemen
 ```
 
 **Diagram sources**
-- [README.md:760-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L760-L773)
+- [README.md:760-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L762-L775)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 **Section sources**
-- [README.md:760-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L760-L773)
+- [README.md:760-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L762-L775)
 
 ## Detailed Component Analysis
 
@@ -348,7 +348,7 @@ Operational safeguards:
 **Section sources**
 - [README.md:215-240](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L215-L240)
 - [README.md:268-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L268-L331)
-- [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L703)
+- [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
 
 ### Practical Examples: Oracle Nodes Across Networks
 The oracle service is the operational heart of multi-chain deployment. For each network:
@@ -423,12 +423,12 @@ Broadcast --> Verify["Verify deployed addresses and roles"]
 
 **Diagram sources**
 - [arc.md:36-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L42)
-- [arc.md:751-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L751-L763)
+- [arc.md:751-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L752-L764)
 - [Deploy.s.sol:184-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L184-L211)
 
 **Section sources**
 - [arc.md:36-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L42)
-- [arc.md:751-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L751-L763)
+- [arc.md:751-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L752-L764)
 - [Deploy.s.sol:184-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L184-L211)
 
 ### Monitoring and Alerting Strategies for Multi-Chain Deployments
@@ -464,11 +464,11 @@ Metrics --> UpgradeMismatch
 
 **Diagram sources**
 - [arc.md:119-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L168)
-- [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L703)
+- [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
 
 **Section sources**
 - [arc.md:119-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L119-L168)
-- [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L703)
+- [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
 
 ## Dependency Analysis
 The core dependency relationships relevant to multi-chain deployment are:
@@ -541,7 +541,7 @@ Any future cross-chain bridge must treat identity as chain-bound, reputation as 
 The repository’s roadmap identifies cross-chain as a future phase. Until then, treat every chain as an isolated trust domain.
 
 **Section sources**
-- [README.md:760-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L760-L773)
+- [README.md:760-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L762-L775)
 
 ### Testnet Deployment Reference
 The Arc testnet runbook provides a concrete example of role assignment, deployment commands, and pre-deployment security considerations.

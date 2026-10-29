@@ -62,11 +62,11 @@ VC --> S1
 - [SigvaraIdentity.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol)
 - [adversarial.test.js:1-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L255)
 - [package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L129)
+- [integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
 - [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
 
 **Section sources**
-- [README.md:553-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L675)
+- [README.md:553-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L677)
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
@@ -207,12 +207,12 @@ V-->>V : assert outcomes
 
 **Diagram sources**
 - [integration.test.ts:31-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L31-L71)
-- [integration.test.ts:73-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L73-L129)
+- [integration.test.ts:73-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L73-L130)
 
 **Section sources**
 - [integration.test.ts:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L41)
 - [integration.test.ts:49-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L71)
-- [integration.test.ts:73-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L73-L129)
+- [integration.test.ts:73-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L73-L130)
 
 ## Dependency Analysis
 - Foundry configuration defines source/output paths, remappings, optimizer settings, the EVM version (`cancun`, set explicitly so a Foundry upgrade cannot change what is compiled), fuzz runs (1,000 by default, 5,000 on the CI profile), and RPC endpoints.
@@ -255,7 +255,7 @@ VC["packages/sdk/vitest.config.ts"] --> ST["SDK Tests"]
   - Handle “AlreadyRegistered” errors gracefully during setup.
 
 **Section sources**
-- [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L675)
+- [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L578-L677)
 - [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L216)
 - [adversarial.test.js:115-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L150)
 - [integration.test.ts:49-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L71)
@@ -279,7 +279,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L216)
 - [SigvaraIdentity.t.sol:52-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L52-L139)
 - [adversarial.test.js:96-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
-- [integration.test.ts:73-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L73-L129)
+- [integration.test.ts:73-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L73-L130)
 
 ### Test Organization Patterns
 - Separate unit, E2E, and invariant tests by purpose.
@@ -288,7 +288,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - Gate SDK integration tests behind environment variables.
 
 **Section sources**
-- [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L675)
+- [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L578-L677)
 - [E2E.t.sol:13-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L109)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
 - [integration.test.ts:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L41)
@@ -329,7 +329,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - Execute SDK tests with `cd packages/sdk && npx vitest run`.
 
 **Section sources**
-- [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L576-L675)
+- [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L578-L677)
 - [package.json:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L6-L9)
 - [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
 
@@ -358,7 +358,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - Conditional skipping of integration tests when environment variables are missing.
 
 **Section sources**
-- [README.md:634-640](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L634-L640)
+- [README.md:634-640](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L636-L642)
 - [adversarial.test.js:115-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L150)
 - [integration.test.ts:31-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L31-L41)
 

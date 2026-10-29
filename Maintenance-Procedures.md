@@ -246,7 +246,7 @@ Maintenance gates:
 - Upgrade tests must confirm storage layout and state preservation.
 
 **Section sources**
-- [README.md:553-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L553-L675)
+- [README.md:553-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L677)
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Governance Approval Workflows
@@ -261,7 +261,7 @@ Operational guidance:
 - After execution, record changes and notify stakeholders.
 
 **Section sources**
-- [README.md:677-704](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L677-L704)
+- [README.md:677-704](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L706)
 - [SigvaraIdentity.sol:177-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L195)
 - [SigvaraReputation.sol:279-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L279-L314)
 - [SigvaraStaking.sol:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L237-L277)
@@ -380,7 +380,7 @@ Operational practices:
 **Section sources**
 - [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
 - [SigvaraStaking.sol:87-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L87-L99)
-- [README.md:711-740](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L711-L740)
+- [README.md:711-740](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L713-L742)
 
 ### Maintenance Schedules, Automation Tools, Operational Runbooks
 - Daily:
@@ -476,4 +476,4 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 
 **Section sources**
 - [README.md:67-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L76)
-- [5042002.json:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L66)
+- [5042002.json:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L71)

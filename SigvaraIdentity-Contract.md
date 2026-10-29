@@ -464,7 +464,7 @@ SigvaraIdentity provides a secure, deterministic, and economically grounded agen
 **Section sources**
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [verifier.ts:250-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L250-L290)
+- [verifier.ts:250-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L265-L305)
 
 #### Key Rotation Procedure
 1. Operator detects key compromise or wants to rotate.

@@ -82,7 +82,7 @@ ORB_PROXY --> ORB_IMPL
 **Section sources**
 - [SplitAuthority.s.sol:8-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L106)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
-- [5042002.json:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L66)
+- [5042002.json:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L71)
 
 ## Core Components
 - **SplitAuthority**: A five-phase Forge script that moves `DEFAULT_ADMIN_ROLE` to a Safe and `UPGRADER_ROLE` to a TimelockController across all target contracts (identity, reputation, staking and oracleBond, which are required, and epochFees, which is optional and skipped when it is absent from the artifact). It reads deployment artifacts, validates Safe configuration, generates Safe calldata, and performs irreversible renunciation only when checks pass.
@@ -457,4 +457,4 @@ Sigvara’s governance model separates administration from code changes. The Saf
 **Section sources**
 - [SplitAuthority.s.sol:234-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L234-L269)
 - [SplitAuthorityFork.t.sol:185-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L185-L217)
-- [5042002.json:9-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L64)
+- [5042002.json:9-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L69)
