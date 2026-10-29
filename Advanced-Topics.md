@@ -231,7 +231,7 @@ ORASRC --> SRC
 ORADST --> DST
 ```
 **Section sources**
-- [README.md:760-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L762-L775)
+- [README.md:762-775](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L762-L775)
 - [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
 
 ### Governance and Upgrade Mechanisms
@@ -260,7 +260,7 @@ Script-->>Gov : Record live implementation
 - [SigvaraStaking.sol:883-884](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L883-L884)
 
 **Section sources**
-- [README.md:677-704](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L706)
+- [README.md:679-706](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L706)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [Upgrade.s.sol:123-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L143)
@@ -335,7 +335,7 @@ Key mitigations:
 - The strength of the contract tests is measured with the mutation harnesses in `scripts/mutation`.
 
 **Section sources**
-- [README.md:576-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L578-L677)
+- [README.md:578-677](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L578-L677)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 - [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 - [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)

@@ -67,14 +67,14 @@ Docker --> Oracle
 
 **Diagram sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [README.md:553-676](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L678)
+- [README.md:555-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L678)
 - [index.js:1-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L196)
 - [metrics.js:1-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L100)
 - [Dockerfile:1-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L35)
 
 **Section sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [README.md:553-676](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L678)
+- [README.md:555-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L678)
 
 ## Core Components
 This section maps the key debugging and profiling entry points:
@@ -122,7 +122,7 @@ Metrics-->>Dev : Prometheus text exposition
 ```
 
 **Diagram sources**
-- [README.md:553-676](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L678)
+- [README.md:555-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L678)
 - [Deploy.s.sol:360-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L360-L379)
 - [index.js:348-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
 - [metrics.js:128-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L165)
@@ -156,7 +156,7 @@ Recommended commands and references:
 
 **Section sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [README.md:553-676](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L678)
+- [README.md:555-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L678)
 - [E2E.t.sol:13-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L17)
 - [Deploy.s.sol:360-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L360-L379)
 
@@ -381,4 +381,4 @@ Sigvara’s debugging and profiling stack combines Foundry-based on-chain verifi
 - Oracle tests: `cd oracle && node --test`
 
 **Section sources**
-- [README.md:553-676](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L678)
+- [README.md:555-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L678)

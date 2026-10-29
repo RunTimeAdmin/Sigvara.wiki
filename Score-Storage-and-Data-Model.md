@@ -85,7 +85,7 @@ SR --> SI
 - [epoch-policy.js:82-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L82-L110)
 - [reputation.html:140-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L140-L150)
 - [whitepaper.md:177-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L177-L194)
-- [demo.js:109-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L110-L125)
+- [demo.js:110-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L110-L125)
 - [SigvaraReputation.t.sol:97-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L97-L111)
 
 **Section sources**
@@ -120,7 +120,7 @@ Storage pattern:
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
 - [reputation.html:140-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L140-L150)
 - [whitepaper.md:177-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L177-L194)
-- [demo.js:109-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L110-L125)
+- [demo.js:110-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L110-L125)
 
 ### PendingScore
 `PendingScore` wraps a proposed `ReputationData` with lifecycle metadata:
@@ -385,7 +385,7 @@ These examples are validated by tests and oracle scoring logic.
 **Section sources**
 - [SigvaraReputation.t.sol:97-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L97-L111)
 - [scoring.test.js:104-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L104-L151)
-- [demo.js:109-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L110-L125)
+- [demo.js:110-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L110-L125)
 
 ## Dependency Analysis
 The reputation system has clear dependency boundaries:

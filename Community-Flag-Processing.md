@@ -209,12 +209,12 @@ Cancelled --> [*]
 **Diagram sources**
 - [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
 - [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
-- [slash-drill.md:203-252](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L254)
+- [slash-drill.md:203-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L254)
 
 **Section sources**
 - [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
 - [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
-- [slash-drill.md:203-252](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L254)
+- [slash-drill.md:203-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L254)
 
 ### Slashing Proposal Generation and Economic Penalties
 - **Initiation**: Only the slashing committee role can initiate a slash. The call includes the agent DID hash, victim address, and an evidence hash referencing off-chain evidence. On main it is refused for one challenge period after a proposal against the agent was dropped.
@@ -242,12 +242,12 @@ Split --> Terminal["Identity slashed, reputation zeroed"]
 **Diagram sources**
 - [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
 - [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
-- [slash-drill.md:266-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L268-L295)
+- [slash-drill.md:268-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L268-L295)
 
 **Section sources**
 - [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
 - [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
-- [slash-drill.md:266-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L268-L295)
+- [slash-drill.md:268-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L268-L295)
 
 ### Appeal Process for False Positives
 Appeal mechanisms exist at two levels:
@@ -263,7 +263,7 @@ Important constraints:
 **Section sources**
 - [SigvaraReputation.sol:506-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L506-L523)
 - [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
-- [slash-drill.md:224-252](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L224-L254)
+- [slash-drill.md:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L224-L254)
 
 ### Integration with Watchdog Scanners and Automated Monitoring
 - **Watchdog scanners**: Report flags to the primary oracle, influencing the community factor and potentially lowering the total score.

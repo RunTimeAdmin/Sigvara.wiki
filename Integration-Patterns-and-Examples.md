@@ -161,7 +161,7 @@ end
 
 **Diagram sources**
 - [packages/sdk/src/gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
-- [packages/sdk/src/verifier.ts:144-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
+- [packages/sdk/src/verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
 - [packages/sdk/src/verifier.ts:68-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L68-L142)
 - [examples/mcp-gated-tool/server.mjs:124-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L124-L155)
 
@@ -190,12 +190,12 @@ Active --> End
 
 **Diagram sources**
 - [docs/quickstart.md:56-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L56-L113)
-- [packages/sdk/src/verifier.ts:237-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L252-L305)
+- [packages/sdk/src/verifier.ts:252-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L252-L305)
 - [packages/sdk/src/stake.ts:9-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L39)
 
 **Section sources**
 - [docs/quickstart.md:56-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L56-L113)
-- [packages/sdk/src/verifier.ts:237-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L252-L305)
+- [packages/sdk/src/verifier.ts:252-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L252-L305)
 - [packages/sdk/src/stake.ts:9-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L39)
 
 ### Web Application Integration (React / Next.js)
@@ -212,7 +212,7 @@ Implementation notes:
 No code snippets are included here; see the MCP example for a complete flow and the SDK README for API usage.
 
 **Section sources**
-- [packages/sdk/README.md:65-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L73-L180)
+- [packages/sdk/README.md:73-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L73-L180)
 - [examples/mcp-gated-tool/server.mjs:60-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L60-L105)
 
 ### Backend Service Implementation (Express.js)
@@ -276,11 +276,11 @@ SigvaraAgent --> SigvaraVerifier : "peer verification"
 
 **Diagram sources**
 - [packages/sdk/src/agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
-- [packages/sdk/src/verifier.ts:22-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L250)
+- [packages/sdk/src/verifier.ts:22-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L250)
 - [packages/sdk/src/gate.ts:143-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L300)
 
 **Section sources**
-- [packages/sdk/src/verifier.ts:237-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L252-L305)
+- [packages/sdk/src/verifier.ts:252-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L252-L305)
 - [packages/sdk/src/stake.ts:9-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L39)
 - [packages/sdk/src/abis.ts:1-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L38)
 
@@ -416,7 +416,7 @@ Common issues and resolutions:
   - Actions: inform users that reputation builds over time; do not treat zero score as permanent failure immediately after bonding.
 
 **Section sources**
-- [packages/sdk/src/verifier.ts:144-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
+- [packages/sdk/src/verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
 - [packages/sdk/src/challenge.ts:49-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L74)
 - [packages/sdk/src/gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
 - [packages/sdk/src/stake.ts:9-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L39)
@@ -443,7 +443,7 @@ Sigvara integrates identity, reputation, and accountability into modern applicat
 **Section sources**
 - [packages/sdk/src/agent.ts:43-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L119)
 - [packages/sdk/src/verifier.ts:68-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L68-L142)
-- [packages/sdk/src/verifier.ts:144-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
+- [packages/sdk/src/verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
 - [packages/sdk/src/gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
-- [packages/sdk/src/verifier.ts:237-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L252-L305)
+- [packages/sdk/src/verifier.ts:252-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L252-L305)
 - [packages/sdk/src/stake.ts:9-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L39)

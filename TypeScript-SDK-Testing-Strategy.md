@@ -68,8 +68,8 @@ T5 --> E
 - [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [packages/sdk/test/agent.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts)
 - [packages/sdk/test/challenge.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
-- [packages/sdk/test/verifier.test.ts:1-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L113)
-- [packages/sdk/test/integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
+- [packages/sdk/test/verifier.test.ts:1-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L113)
+- [packages/sdk/test/integration.test.ts:1-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
 - [packages/sdk/test/did.test.ts:1-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/did.test.ts#L1-L61)
 
 **Section sources**
@@ -123,7 +123,7 @@ Verifier-->>Test : boolean
 **Diagram sources**
 - [packages/sdk/src/agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
 - [packages/sdk/src/challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
-- [packages/sdk/src/verifier.ts:150-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
+- [packages/sdk/src/verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
 
 ## Detailed Component Analysis
 
@@ -222,11 +222,11 @@ V-->>Test : boolean
 ```
 
 **Diagram sources**
-- [packages/sdk/test/verifier.test.ts:1-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L113)
-- [packages/sdk/src/verifier.ts:150-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
+- [packages/sdk/test/verifier.test.ts:1-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L113)
+- [packages/sdk/src/verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
 
 **Section sources**
-- [packages/sdk/test/verifier.test.ts:1-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L113)
+- [packages/sdk/test/verifier.test.ts:1-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L113)
 - [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 
 ### DID Utilities
@@ -269,11 +269,11 @@ Register --> Run["Run identity, challenge-response, DID doc, reputation tests"]
 ```
 
 **Diagram sources**
-- [packages/sdk/test/integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
-- [packages/sdk/src/verifier.ts:250-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L265-L305)
+- [packages/sdk/test/integration.test.ts:1-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
+- [packages/sdk/src/verifier.ts:265-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L265-L305)
 
 **Section sources**
-- [packages/sdk/test/integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
+- [packages/sdk/test/integration.test.ts:1-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
 
 ## Dependency Analysis
 The SDK’s internal dependencies and their test coverage are summarized below.
@@ -300,8 +300,8 @@ T_Integration["test/integration.test.ts"] --> Index
 - [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [packages/sdk/test/agent.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts)
 - [packages/sdk/test/challenge.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
-- [packages/sdk/test/verifier.test.ts:1-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L113)
-- [packages/sdk/test/integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
+- [packages/sdk/test/verifier.test.ts:1-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L113)
+- [packages/sdk/test/integration.test.ts:1-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
 
 **Section sources**
 - [packages/sdk/src/index.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L40)
@@ -322,8 +322,8 @@ Common issues and resolutions:
 
 **Section sources**
 - [packages/sdk/test/challenge.test.ts:39-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L39-L107)
-- [packages/sdk/test/verifier.test.ts:21-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L22-L112)
-- [packages/sdk/test/integration.test.ts:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
+- [packages/sdk/test/verifier.test.ts:22-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L22-L112)
+- [packages/sdk/test/integration.test.ts:1-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
 
 ## Conclusion
 The SDK’s testing strategy combines isolated unit tests for cryptographic and identity logic with optional integration tests for end-to-end workflows. By enforcing pre-chain guards, audience binding, and strict payload formats, the verifier minimizes attack surface and reduces unnecessary blockchain calls. Tests leverage deterministic keypairs, environment-gated integration suites, and targeted mocks to provide reliable, fast feedback while covering critical security properties such as replay protection and signature validity.

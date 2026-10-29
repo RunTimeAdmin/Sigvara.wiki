@@ -128,7 +128,7 @@ BE-->>FE : Allow or deny with reason
 
 **Diagram sources**
 - [packages/sdk/src/gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
-- [packages/sdk/src/verifier.ts:144-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
+- [packages/sdk/src/verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
 
 ## Detailed Component Analysis
 
@@ -250,9 +250,9 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Limit exposure of contract addresses and RPC endpoints to necessary scopes.
 
 **Section sources**
-- [packages/sdk/README.md:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L34-L51)
+- [packages/sdk/README.md:34-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L34-L51)
 - [packages/sdk/src/gate.ts:13-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L13-L49)
-- [packages/sdk/src/verifier.ts:144-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
+- [packages/sdk/src/verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
 
 ### Performance Optimization and Caching
 - Cache reputation data per DID with short TTLs; invalidate on events or periodic refresh.
@@ -346,7 +346,7 @@ Operational tips:
 **Section sources**
 - [packages/sdk/src/gate.ts:28-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L28-L49)
 - [packages/sdk/src/gate.ts:198-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L198-L214)
-- [packages/sdk/src/verifier.ts:182-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L197-L224)
+- [packages/sdk/src/verifier.ts:197-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L197-L224)
 
 ## Conclusion
 Integrating Sigvara into web applications involves setting up the SDK, initializing verifier and agent instances, issuing and verifying challenges, and gating UI elements based on matured reputation scores. By following the recommended UX patterns, security practices, and performance optimizations, you can build robust, reputation-aware interfaces that scale across devices and browsers while maintaining strong security guarantees.

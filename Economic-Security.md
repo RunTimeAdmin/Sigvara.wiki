@@ -239,7 +239,7 @@ Executed --> Slashed : "agent terminal"
 
 **Section sources**
 - [SigvaraStaking.sol:540-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L701)
-- [slash-drill.md:224-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L224-L259)
+- [slash-drill.md:224-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L224-L259)
 
 ### Oracle Operator Bonds
 The oracle bond registry is separate from agent staking:
@@ -352,7 +352,7 @@ This distribution is enforced in settlement and verified by tests and the slash 
 **Section sources**
 - [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
 - [SigvaraStaking.t.sol:565-587](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L565-L587)
-- [slash-drill.md:266-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L268-L295)
+- [slash-drill.md:268-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L268-L295)
 
 ### Recovery Mechanisms
 Recovery depends on the outcome of dispute resolution:
@@ -389,7 +389,7 @@ These flows are exercised in the test suites and documented in the slash drill.
 - [SigvaraStaking.t.sol:446-655](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L446-L655)
 - [SigvaraOracleBond.t.sol:68-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L68-L113)
 - [SigvaraOracleBond.t.sol:119-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L119-L163)
-- [slash-drill.md:201-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L201-L295)
+- [slash-drill.md:201-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L201-L295)
 
 ### Slashing Scenarios
 Common scenarios covered by implementation and tests:

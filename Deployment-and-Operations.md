@@ -42,8 +42,8 @@ The repository currently documents a live Arc testnet deployment and an explicit
 **Section sources**
 - [README.md:67-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L107)
 - [README.md:162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L162-L162)
-- [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
-- [README.md:760-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L762-L775)
+- [README.md:679-705](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
+- [README.md:762-775](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L762-L775)
 
 ## Project Structure
 At a high level, production concerns are split between:
@@ -120,7 +120,7 @@ Key operational properties:
 - [README.md:215-240](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L215-L240)
 - [README.md:243-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L243-L264)
 - [README.md:268-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L268-L331)
-- [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
+- [README.md:679-705](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
 - [oracle README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 - [oracle README.md:785-980](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L785-L980)
 
@@ -424,7 +424,7 @@ Disaster recovery:
 - [oracle README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L179)
 - [oracle README.md:785-980](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L785-L980)
 - [Deploy.s.sol:213-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L213-L231)
-- [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
+- [README.md:679-705](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
 
 ### Operational Runbooks
 Common operational tasks:
@@ -539,7 +539,7 @@ Sigvara’s production model combines UUPS-upgradeable contracts with a robust O
   - The documented end-to-end testnet slash is done (executed 3 October 2026). The tier-1 audit is not.
 
 **Section sources**
-- [README.md:677-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
-- [README.md:760-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L762-L775)
+- [README.md:679-705](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L705)
+- [README.md:762-775](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L762-L775)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L143)

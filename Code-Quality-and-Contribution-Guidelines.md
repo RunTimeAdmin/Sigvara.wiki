@@ -88,8 +88,8 @@ This section summarizes the core components relevant to code quality and contrib
 
 **Section sources**
 - [README.md:148-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L148-L162)
-- [README.md:553-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L677)
-- [README.md:707-758](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L709-L760)
+- [README.md:555-677](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L677)
+- [README.md:709-760](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L709-L760)
 - [.github/workflows/ci.yml:46-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L46-L107)
 
 ## Architecture Overview

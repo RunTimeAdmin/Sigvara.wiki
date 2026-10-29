@@ -220,7 +220,7 @@ Constraints:
 **Section sources**
 - [SigvaraStaking.sol:600-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L600-L615)
 - [SigvaraStaking.sol:806-815](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L806-L815)
-- [slash-drill.md:238-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L238-L251)
+- [slash-drill.md:238-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L238-L251)
 
 ### vetoSlash and expireSlash
 Two more ways a proposal ends without a slash.
@@ -254,7 +254,7 @@ Distribution:
 **Section sources**
 - [SigvaraStaking.sol:703-739](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703-L739)
 - [SigvaraStaking.sol:741-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L741-L776)
-- [slash-drill.md:266-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L268-L295)
+- [slash-drill.md:268-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L268-L295)
 
 ### Settlement Process and Token Distribution
 Settlement details:
@@ -328,7 +328,7 @@ Verification points:
 
 **Section sources**
 - [SlashDrillFork.t.sol:88-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L88-L159)
-- [slash-drill.md:203-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L295)
+- [slash-drill.md:203-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L295)
 
 #### Example 2: Dispute Upheld by the Admin
 - Committee files slash; operator disputes within challenge window; proposal becomes Disputed; stake remains frozen.
@@ -368,7 +368,7 @@ Verification points:
 
 **Section sources**
 - [DisputeFreeze.t.sol:172-189](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L172-L189)
-- [slash-drill.md:238-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L238-L251)
+- [slash-drill.md:238-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L238-L251)
 
 #### Example 5: Queued Withdrawal Escape Attempt
 - Operator queues withdrawal; committee files slash; challenge period elapses; slash executes.
@@ -447,7 +447,7 @@ Operational checks:
 
 **Section sources**
 - [SigvaraStaking.sol:189-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L189-L217)
-- [slash-drill.md:259-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L261-L295)
+- [slash-drill.md:261-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L261-L295)
 - [DisputeFreeze.t.sol:205-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L205-L250)
 
 ## Conclusion
@@ -484,4 +484,4 @@ The site demo illustrates the slash lifecycle with a simulated chain that follow
 
 **Section sources**
 - [demo-page.js:154-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js#L154-L169)
-- [demo.js:276-395](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L277-L399)
+- [demo.js:277-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L277-L399)
