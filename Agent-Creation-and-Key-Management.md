@@ -115,7 +115,7 @@ Agent-->>App : bytes32 public key
 
 ### SigvaraAgent and Key Lifecycle
 `SigvaraAgent` holds:
-- An internal Ed25519 key pair (`publicKey`, `secretKey`), held in a JavaScript private field (`#keyPair`). `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 it is an ordinary property that all of them include.
+- An internal Ed25519 key pair (`publicKey`, `secretKey`), held in a JavaScript private field (`#keyPair`). `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 it is an ordinary property that all of them include, so the key of an alpha.9 or earlier agent that was ever logged or serialized should be treated as exposed and rotated.
 - The canonical `agentAddress`
 - The `chainId` used for DID computation
 - The default challenge TTL in seconds

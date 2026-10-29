@@ -188,7 +188,7 @@ forge build
 forge test
 ```
 
-`forge test` runs offline except for two fork suites: `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 697 tests, and 690 of them run without a fork URL.
+`forge test` runs offline except for two fork suites: `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 698 tests, and 691 of them run without a fork URL.
 
 Foundry configuration lives in `foundry.toml`. It sets the source directory, output directory, library remappings, optimizer settings, Solidity version, EVM version (`cancun`), fuzz runs, CI fuzz profile, and RPC endpoints for Arc testnet and Arc mainnet.
 
@@ -282,7 +282,7 @@ The full deployment flow is documented under Arc deployment. The practical steps
    forge script script/Deploy.s.sol --rpc-url arc_testnet --broadcast -vvvv
    ```
 
-5. Record the deploy block number for the oracle.
+5. Record the deploy block number for the oracle (the deploy script writes it to the artifact as `deployBlock`).
 6. Point the oracle at Arc by copying `.env.example`, setting RPC, registry addresses, start block, epoch interval, and oracle private key.
 7. Run the SDK integration tests against the live testnet contracts.
 

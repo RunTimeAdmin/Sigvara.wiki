@@ -33,7 +33,7 @@ The repository uses a layered testing approach:
 - Oracle Node.js tests under `oracle/` using Node’s built-in test runner.
 - TypeScript SDK tests under `packages/sdk/test/` using Vitest.
 
-As of 27 October 2026 the contract suite has 697 tests (each of the 19 invariants counts once) and the oracle suite 781. The SDK suite had 189 tests then and has 197 since 29 October 2026, after the tests for the required audience. Without a fork URL, 690 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
+As of 29 October 2026 the contract suite has 698 tests (each of the 19 invariants counts once), the oracle suite 784 and the SDK suite 197. Without a fork URL, 691 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
 
 ```mermaid
 graph TB

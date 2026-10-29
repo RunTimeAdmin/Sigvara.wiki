@@ -96,7 +96,7 @@ DT --> D
 - DeployEpochFees.s.sol: Deploys Epoch Fees behind a UUPS proxy, grants ORACLE_ROLE, sets the epoch length and the operator bond registry, records the address as `epochFees` in the artifact, and leaves fee gating disabled until governance sets a non-zero fee. It refuses to run on Arc mainnet.
 - DeployReader.s.sol: Deploys `SigvaraReader`, the stateless read for contracts that gate on an agent's standing. It has no proxy, no roles and nothing to initialize, and nothing in the protocol reads from it. On `main` only; it has not been deployed anywhere.
 - Upgrade.s.sol: Upgrades a single target proxy to a freshly compiled implementation, reads the ERC1967 implementation slot before and after the upgrade, checks dependencies and that the proxy is the kind the target names, and supports optional init calldata. After the handover it cannot act as the timelock that holds `UPGRADER_ROLE`.
-- SplitAuthority.s.sol: Multi-phase migration moving DEFAULT_ADMIN_ROLE and UPGRADER_ROLE off the deployer onto a Safe and TimelockController, with safety checks and read-only planning. It needs the four launch registries (`identity`, `reputation`, `staking`, `oracleBond`) in the artifact in every phase that reads them (plan, grant, safe-calldata and renounce) and stops with `MissingTarget` at one that is missing, zero or without code; `epochFees` is optional.
+- SplitAuthority.s.sol: Multi-phase migration moving DEFAULT_ADMIN_ROLE and UPGRADER_ROLE off the deployer onto a Safe and TimelockController, with safety checks and read-only planning. It needs the four launch registries (`identity`, `reputation`, `staking`, `oracleBond`) in the artifact in every phase that reads them (plan, grant, safe-calldata and renounce) and stops with `MissingTarget` at one that is missing, zero or without code; `epochFees` is optional. The renounce phase also holds the timelock and the Safe to the arrangement the ADR describes (see Governance and Upgrades) and refuses what falls short.
 
 Key environment variables include DEPLOYER_PRIVATE_KEY, SVR_ADDRESS, ORACLE_ADDRESS, COMMITTEE_ADDRESS, GUARDIAN_ADDRESS, MINIMUM_STAKE, CHALLENGE_PERIOD, SCORE_CHALLENGE_WINDOW, UNBONDING_PERIOD, MATURITY_RATE_PER_DAY, SLASHER_ADDRESS, SLASH_BENEFICIARY, ORACLE_BOND_AMOUNT, ORACLE_UNBONDING, EPOCH_FEE, EPOCH_LENGTH, OPERATOR_BOND, REWARD_POOL, IDENTITY_ADDRESS, REPUTATION_ADDRESS, STAKING_ADDRESS, SMOKE_AGENT, TARGET, PROXY, INIT_CALLDATA, PHASE, SAFE, TIMELOCK, TIMELOCK_MIN_DELAY, and CONFIRM.
 
@@ -299,8 +299,8 @@ D --> E["Governed Upgrades"]
   - Complete SplitAuthority migration before enabling governance-controlled upgrades.
   - Use TimelockController with a meaningful minimum delay; proposers should be the Safe, executors open to allow public execution after delay.
   - Name a pause guardian that is a different, lighter key from the deployer, the oracle and the committee (and the slasher, on the bond registry).
-  - A Safe with a threshold of one, or one that shares an owner with the committee, defeats the split. `check_safes` in `scripts/check-mainnet.sh` fails on both, and the `renounce` phase refuses a Safe the deployer can drive alone.
-  - Run the matching check in `scripts/check-mainnet.sh` after each step, and `scripts/check-role-holders.mjs` twice: with `BEFORE_RENOUNCE=1` after the Safe has removed the deployer's admin and before the `renounce` phase (the deployer is then expected to hold `UPGRADER_ROLE` beside the timelock), and again without it after the handover.
+  - A Safe with a threshold of one, or one that shares an owner with the committee, defeats the split. `check_safes` in `scripts/check-mainnet.sh` fails on both. The `renounce` phase refuses a Safe with a threshold under 2 (`DeployerCanActAlone` when the deployer is an owner, `SafeThresholdTooLow` otherwise); only `check_safes`, given the owners the signers confirmed on their own devices, compares the Safe's owners with the committee's.
+  - Run the matching check in `scripts/check-mainnet.sh` after each step, and `scripts/check-role-holders.mjs` twice: with `BEFORE_RENOUNCE=1` after the Safe has removed the deployer's admin and before the `renounce` phase (the deployer is then expected to hold `UPGRADER_ROLE` beside the timelock), and again without it after the handover. The replay starts at the artifact's `deployBlock`, which `Deploy.s.sol` writes; leave it as written, because a later block hides the grants before it.
   - Record and verify implementation addresses post-upgrade using the repository’s recording utility referenced by Upgrade.s.sol.
 
 **Section sources**
@@ -387,7 +387,7 @@ D --> E["Governed Upgrades"]
 
 ### Transaction Monitoring
 - Use cast balance to confirm deployer funding.
-- Record the deploy block number for oracle FROM_BLOCK configuration.
+- Record the deploy block number for oracle FROM_BLOCK configuration. `Deploy.s.sol` writes the block it started at to the artifact as `deployBlock`, and `check-role-holders.mjs` replays from it.
 - Monitor contract creation transactions and role grant events via block explorers or RPC queries.
 - Post-upgrade, verify the ERC1967 implementation slot changed and that dependency checks passed.
 
@@ -455,8 +455,8 @@ Common issues and resolutions:
 - Proxy upgrade dependency errors:
   - Upgrade Identity before Reputation or Staking if they depend on newly added functions.
 - Safe/Timelock migration failures:
-  - Verify Safe code exists and is reachable; ensure Timelock has proposer role and non-zero delay; execute safe-calldata from the Safe itself.
-  - `renounce` stops with the name of what is missing, for example `DeployerStillAdmin` when the Safe has not removed the deployer's admin role. On a proxy initialised by the older code, which the Arc testnet ones are, `UPGRADER_ROLE` and the slasher, committee and staking-core roles stay the admin's to grant, and `renounce` refuses.
+  - Verify Safe code exists and is reachable; ensure the timelock is the one phase 2 builds (a delay of at least 48 hours, the Safe as proposer and canceller, open execution, no admin but itself); execute safe-calldata from the Safe itself.
+  - `renounce` stops with the name of what is missing, for example `DeployerStillAdmin` when the Safe has not removed the deployer's admin role. On a proxy initialised by the older code, which the Arc testnet ones are, `UPGRADER_ROLE` and the slasher, committee and staking-core roles stay the admin's to grant, and `renounce` refuses. It refuses a weak timelock or Safe the same way, by name: `TimelockDelayTooShort`, `TimelockCannotBeProposedTo`, `TimelockCannotBeCancelledBy`, `TimelockExecutionNotOpen`, `TimelockHasOutsideAdmin`, `TimelockHasNoCode`, `DeployerCanActAlone` and `SafeThresholdTooLow`.
 - Frontend mismatch:
   - Update frontend constants and docs after deployment; verify asset cache busting and CDN cache clearing.
 
@@ -500,7 +500,7 @@ The Sigvara deployment strategy centers on deterministic Foundry scripts, UUPS p
 - PHASE: Which `SplitAuthority.s.sol` phase to run (plan by default).
 - SAFE: Safe address for SplitAuthority migration.
 - TIMELOCK: TimelockController address for SplitAuthority migration.
-- TIMELOCK_MIN_DELAY: Minimum delay for TimelockController (default 48 hours).
+- TIMELOCK_MIN_DELAY: Minimum delay for TimelockController (default 48 hours, which is also the least `renounce` accepts).
 - CONFIRM: Must be yes-drop-the-deployer for renounce phase.
 
 **Section sources**

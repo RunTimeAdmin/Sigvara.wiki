@@ -137,6 +137,7 @@ ST->>REP : "Zero reputation"
 - **Who submits**: Community members operate watchdog scanners that detect suspicious activity (e.g., rug patterns, abuse signals) and send flags to the primary oracle.
 - **Where flags enter**: The architecture documents that watchdog scanners feed flags into the oracle, which influences the community factor and overall score. A scanner raises one with `POST /flag`, which needs a write credential (scope `flag`); the oracle logs which credential raised it.
 - **How a flag counts**: Each flag is stored with its timestamp and decays on a half-life (`FLAG_HALF_LIFE_DAYS`, 30 by default, 0 turns decay off). The community factor is `max(0, floor(5 - 2 × decayed flags))`. `POST /flag/resolve` clears flags, newest first, and one too old to move the score is pruned each epoch.
+- **When the state file cannot be written**: `POST /flag` and `POST /flag/resolve` answer 202 with `durable: false` instead of 200. The change is held in memory and written by the next save that works, so a restart before then loses it. Do not resend: a flag sent twice is two flags, and a resolve sent twice clears another one.
 - **What happens next**: The oracle proposes a new score with an evidence root. During the challenge window, the committee can reject the proposal outright.
 
 Rate limiting and abuse prevention:

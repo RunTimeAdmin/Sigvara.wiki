@@ -292,6 +292,8 @@ The oracle computes confirmations as `head - receipt.blockNumber + 1` and compar
 - Attested path: configurable confirmation threshold, defaulting to one.
 - Scanned path: at least six confirmations unless explicitly raised.
 
+The default of one is a statement about the chain. Arc's documentation says that once its consensus layer commits a block the block is final, with no reorganization risk ([system overview](https://docs.arc.io/arc/concepts/system-overview)), so on Arc a receipt the node serves is already settled. That is the chain operator's statement and the repository does not test it, so the launch checklist repeats the question on mainnet, and a chain without that finality needs a higher `PAYMENT_MIN_CONFIRMATIONS`. A credit is not taken back, because the settlement hash is recorded as used; that is why the unattended scan keeps its six-block margin whatever the chain.
+
 **Section sources**
 - [payments.js:186-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L186-L198)
 - [payment-scan.js:100-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L100-L116)

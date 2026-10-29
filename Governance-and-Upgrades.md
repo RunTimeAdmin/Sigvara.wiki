@@ -88,8 +88,8 @@ ORB_PROXY --> ORB_IMPL
 - **SplitAuthority**: A five-phase Forge script that moves `DEFAULT_ADMIN_ROLE` to a Safe and `UPGRADER_ROLE` to a TimelockController across all target contracts (identity, reputation, staking and oracleBond, which are required, and epochFees, which is optional and skipped when it is absent from the artifact). It reads deployment artifacts, validates Safe configuration, generates Safe calldata, and performs irreversible renunciation only when checks pass.
 - **Upgrade**: A Forge script that deploys a fresh implementation for a given target, calls `upgradeToAndCall` on the UUPS proxy, and verifies that the ERC-1967 implementation slot changed. It also checks dependency ordering between contracts, and refuses a proxy that does not answer a getter only the target has (`ProxyIsNotTheTarget`).
 - **UUPS Proxies**: All registry contracts inherit UUPS upgradeability and gate `_authorizeUpgrade` on `UPGRADER_ROLE`.
-- **TimelockController**: Deployed with the Safe as proposer and open executors; it enforces a minimum delay (default 48 hours).
-- **Safe Multisig**: Holds `DEFAULT_ADMIN_ROLE` and proposes upgrades through the timelock.
+- **TimelockController**: Deployed with the Safe as proposer and open executors; it enforces a minimum delay (default 48 hours). `PHASE=renounce` reads the timelock it is given and refuses a delay under 48 hours, a Safe that cannot propose or cancel, execution that is not open to everyone, and an admin role held by the Safe or the deployer.
+- **Safe Multisig**: Holds `DEFAULT_ADMIN_ROLE` and proposes upgrades through the timelock. `PHASE=renounce` refuses a Safe with a threshold under 2.
 
 Key responsibilities:
 - Role management: Admin vs upgrader separation. `UPGRADER_ROLE` administers itself, and the roles that move funds or change an agent's standing are administered by it, so the admin cannot grant them.
@@ -385,6 +385,19 @@ Symptoms:
 Actions:
 - `DeployerStillAdmin`: the Safe has not yet executed the revocation that `PHASE=safe-calldata` prints.
 - The other two: the target was initialized by code from before the role split, as the Arc testnet proxies were, so the admin can still grant `UPGRADER_ROLE` or a fund-moving role and skip the timelock. `PHASE=plan` reports which case each contract is. Do not work around the refusal; renouncing cannot be undone.
+
+**Section sources**
+- [SplitAuthority.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol)
+
+### Renounce Refuses the Timelock or the Safe
+Symptoms:
+- `PHASE=renounce` reverts `TimelockDelayTooShort`, `TimelockCannotBeProposedTo`, `TimelockCannotBeCancelledBy`, `TimelockExecutionNotOpen`, `TimelockHasOutsideAdmin`, `TimelockHasNoCode`, `DeployerCanActAlone` or `SafeThresholdTooLow`.
+
+Actions:
+- A timelock is built in its constructor, and afterwards only the timelock can change its own delay or roles, so a bad one is replaced and not repaired. Run `PHASE=deploy-timelock` again with the default delay, point `TIMELOCK` at the new address and run `PHASE=grant` so that it receives `UPGRADER_ROLE`. Revoke `UPGRADER_ROLE` from the old timelock on every registry while the deployer still can; `check-role-holders.mjs` with `BEFORE_RENOUNCE=1` fails on a second holder.
+- `TimelockHasNoCode`: the address is a typo, or exists only on another chain. Phases 3 and 5 both refuse it.
+- `DeployerCanActAlone` and `SafeThresholdTooLow`: raise the Safe's threshold to 2 or more in the Safe itself before renouncing. A Safe can change its own threshold later, so this is launch policy and not a point of no return, but the refusal stays until it is met.
+- Do not work around a refusal; renouncing cannot be undone.
 
 **Section sources**
 - [SplitAuthority.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol)

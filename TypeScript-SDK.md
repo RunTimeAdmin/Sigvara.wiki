@@ -161,7 +161,7 @@ Key behaviors:
 - Challenges include prover DID, audience, nonce, and timestamp
 - Signing uses Ed25519 over UTF-8 payload and returns base58-encoded signatures
 - `signChallenge(payload)` signs whatever it is handed. `signChallengeFor(payload, audience)` signs only a v2 challenge that names this agent as the prover and names exactly the audience the caller passes, and otherwise throws and signs nothing. Prefer it, because the audience in a challenge protects an agent from relay only if the agent checks it before signing (on alpha.9 only `signChallenge` exists, so check the payload's audience yourself)
-- The Ed25519 secret key is held in a true private field, so `JSON.stringify(agent)`, a logged agent and an error reporter's snapshot do not carry it (on alpha.9 the key is an ordinary property and they do)
+- The Ed25519 secret key is held in a true private field, so `JSON.stringify(agent)`, a logged agent and an error reporter's snapshot do not carry it (on alpha.9 the key is an ordinary property and they do; the key of such an agent that was ever logged or serialized should be treated as exposed and rotated, see [Key Management and Rotation](Key-Management-and-Rotation))
 
 ```mermaid
 classDiagram

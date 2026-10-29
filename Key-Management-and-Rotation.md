@@ -276,7 +276,7 @@ NaClVerify --> ReturnResult["Return verification result"]
 - Slash suspension lock prevents operators from reactivating mid-slash.
 - Collateral checks prevent under-collateralized activations and transfers.
 - Challenge-response binds audience to prevent cross-verifier impersonation. The verifier checks it (`expectedAudience`, required since 1.0.0-alpha.11), and the agent can check it before signing (`signChallengeFor`, 1.0.0-alpha.10 and later).
-- `SigvaraAgent` keeps its secret key in a JavaScript private field, so `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 the key is an ordinary property.
+- `SigvaraAgent` keeps its secret key in a JavaScript private field, so `JSON.stringify(agent)`, a logged agent and an error reporter’s snapshot do not carry it. On alpha.9 the key is an ordinary property, so an agent from that version or earlier that was ever logged, serialized or sent to an error reporter has exposed its key: treat it as compromised and rotate it as described above.
 
 Best practices:
 - Store private keys securely offline or in hardware wallets.
