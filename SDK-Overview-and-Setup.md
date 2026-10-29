@@ -78,7 +78,7 @@ Key responsibilities:
 - Gating: end-to-end admission logic with replay protection
 
 **Section sources**
-- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
 - [verifier.ts:22-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L250)
 - [gate.ts:143-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L301)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
@@ -189,7 +189,7 @@ Stake --> Active["Agent becomes Active"]
 - [README.md:335-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L335-L355)
 
 **Section sources**
-- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L119)
+- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
 - [verifier.ts:265-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L265-L305)
 
 ### Cryptographic Operations
@@ -222,12 +222,12 @@ R-->>V : Boolean
 ```
 
 **Diagram sources**
-- [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
+- [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
 - [README.md:364-387](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L364-L387)
 
 **Section sources**
-- [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
+- [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
 
 ### Reputation System Interaction
@@ -245,7 +245,7 @@ Use `getTotalScore` when you only need the number compared against a threshold. 
 
 **Section sources**
 - [verifier.ts:85-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L142)
-- [SDK README.md:70-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L70-L72)
+- [SDK README.md:70-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L77-L79)
 
 ### Gate: Admission Decision
 `SigvaraGate` combines identity proof, replay protection, status checks, and reputation into one decision. It returns:
@@ -318,7 +318,7 @@ Note: The package metadata does not declare a CDN entry point; treat it as a nor
 
 **Section sources**
 - [package.json:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L10)
-- [SDK README.md:53-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L53-L68)
+- [SDK README.md:53-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L75)
 
 #### React Applications
 1. Install the SDK and ethers in your React project.
@@ -330,7 +330,7 @@ Note: The package metadata does not declare a CDN entry point; treat it as a nor
 
 **Section sources**
 - [gate.ts:62-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L62-L79)
-- [SDK README.md:118-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L118-L198)
+- [SDK README.md:118-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L125-L205)
 
 ### Gas Optimization Settings
 The SDK does not expose gas-specific configuration options. Gas behavior is controlled by:

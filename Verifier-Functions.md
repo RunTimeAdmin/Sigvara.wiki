@@ -368,15 +368,15 @@ Gate-->>Service : "Admit or refuse with reason"
 ```
 
 **Diagram sources**
-- [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
+- [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
 - [verifier.ts:80-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L80-L132)
-- [README.md:96-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L96-L113)
+- [README.md:96-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L103-L120)
 
 **Section sources**
-- [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L118)
+- [agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
-- [README.md:96-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L96-L113)
+- [README.md:96-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L103-L120)
 
 ### Registration Helper
 The `registerAgent` helper allows an operator to register an agent on-chain. It supports two proof modes:
