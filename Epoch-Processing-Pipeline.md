@@ -384,7 +384,7 @@ F --> G["Return counts, dropped reasons, evidence"]
 - [jobs.js:182-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L182-L253)
 - [jobs.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L288-L316)
 - [jobs.js:328-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L328-L343)
-- [index.js:1828-1880](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1828-L1880)
+- [index.js:1828-1880](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1841-L1893)
 
 **Section sources**
 - [jobs.js:121-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L121-L137)
@@ -392,7 +392,7 @@ F --> G["Return counts, dropped reasons, evidence"]
 - [jobs.js:182-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L182-L253)
 - [jobs.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L288-L316)
 - [jobs.js:328-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L328-L343)
-- [index.js:1828-1880](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1828-L1880)
+- [index.js:1828-1880](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1841-L1893)
 
 ### Scoring Model and Normalized Reputation Scores
 - Factors
@@ -506,7 +506,7 @@ Index --> Score["scoring.js"]
 - [index.js:286-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L286-L324)
 - [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
 - [index.js:1167-1174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1167-L1174)
-- [index.js:1882-1919](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1882-L1919)
+- [index.js:1882-1919](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1895-L1932)
 - [chain.js:210-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L210-L224)
 - [chain.js:262-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L262-L275)
 - [response-cache.js:35-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L43)
@@ -532,9 +532,9 @@ Index --> Score["scoring.js"]
 - [index.js:389-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L389-L409)
 - [index.js:647-652](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L647-L652)
 - [index.js:1098-1130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1098-L1130)
-- [index.js:1310-1377](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1310-L1377)
+- [index.js:1310-1377](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1322-L1389)
 - [store.js:487-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L487-L525)
-- [index.js:1644-1697](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1644-L1697)
+- [index.js:1644-1697](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1656-L1709)
 - [payment-scan.js:261-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L261-L329)
 
 ## Conclusion

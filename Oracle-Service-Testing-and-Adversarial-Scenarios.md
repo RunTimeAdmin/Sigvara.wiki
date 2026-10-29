@@ -280,8 +280,8 @@ Render --> Output["Prometheus text output"]
 ```
 
 **Diagram sources**
-- [metrics.js:101-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L101-L132)
-- [metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L351)
+- [metrics.js:101-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L104-L135)
+- [metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L131-L359)
 
 **Section sources**
 - [metrics.test.js:9-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L9-L30)

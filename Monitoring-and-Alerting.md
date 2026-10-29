@@ -105,9 +105,9 @@ This section maps the monitoring surface to concrete components.
 | HTTP surface | Requests refused before routing, handlers that threw | `sigvara_oracle_http_refused_total{reason}` (`bad_target`, `handler_error`) | The second should stay at zero; either climbing means probing or a route bug. |
 
 **Section sources**
-- [oracle/metrics.js:8-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L99)
-- [oracle/metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L351)
-- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L180-L218)
+- [oracle/metrics.js:8-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L102)
+- [oracle/metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L131-L359)
+- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L225)
 
 ## Architecture Overview
 The monitoring architecture spans three layers:
@@ -145,8 +145,8 @@ end
 - [oracle/index.js:389-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L389-L409)
 - [oracle/index.js:598-679](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L598-L679)
 - [oracle/index.js:849-942](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L849-L942)
-- [oracle/metrics.js:208-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L208-L216)
-- [oracle/README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L724-L783)
+- [oracle/metrics.js:208-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L211-L219)
+- [oracle/README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L741-L800)
 - [oracle/watcher.js:66-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L66-L87)
 
 ## Detailed Component Analysis
@@ -197,14 +197,14 @@ ClassifyFailure --> |Error| IncProposeError["Increment proposeErrors"]
 - [oracle/index.js:389-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L389-L409)
 - [oracle/index.js:795-823](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L795-L823)
 - [oracle/index.js:962-975](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L962-L975)
-- [oracle/metrics.js:8-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L94)
-- [oracle/metrics.js:135-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L135-L216)
+- [oracle/metrics.js:8-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L97)
+- [oracle/metrics.js:135-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L138-L219)
 
 **Section sources**
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
-- [oracle/metrics.js:101-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L101-L117)
-- [oracle/metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L351)
-- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L180-L218)
+- [oracle/metrics.js:101-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L104-L120)
+- [oracle/metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L131-L359)
+- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L225)
 
 ### Reputation Score Monitoring
 Reputation is computed off-chain and anchored on-chain. Monitoring should track both the oracle’s internal computation and the on-chain outcome.
@@ -224,10 +224,10 @@ Operational guidance:
 - Use `skippedUnbonded` to detect stake withdrawals or insufficient bonding.
 
 **Section sources**
-- [oracle/metrics.js:96-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L96-L99)
-- [oracle/metrics.js:214-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L214-L216)
-- [oracle/metrics.js:223-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L223-L231)
-- [oracle/metrics.js:329-332](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L329-L332)
+- [oracle/metrics.js:96-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L99-L102)
+- [oracle/metrics.js:214-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L217-L219)
+- [oracle/metrics.js:223-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L226-L234)
+- [oracle/metrics.js:329-332](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L337-L340)
 - [oracle/index.js:779-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L779-L783)
 
 ### Slash Proposals and Stake Withdrawal Alerts
@@ -308,14 +308,14 @@ CanaryFail --> |No| Normal["Normal operation"]
 ```
 
 **Diagram sources**
-- [oracle/README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L179)
-- [oracle/metrics.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L288-L316)
+- [oracle/README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
+- [oracle/metrics.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L296-L324)
 - [oracle/index.js:389-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L389-L409)
 - [oracle/index.js:564-585](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L585)
 
 **Section sources**
-- [oracle/README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L179)
-- [oracle/metrics.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L288-L316)
+- [oracle/README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
+- [oracle/metrics.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L296-L324)
 - [oracle/index.js:564-585](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L585)
 
 ### Log Aggregation Strategy
@@ -386,8 +386,8 @@ Grafana integration recommendations:
 - Set recording rules for derived series like epoch success rate and divergence rate.
 
 **Section sources**
-- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L180-L218)
-- [oracle/metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L351)
+- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L225)
+- [oracle/metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L131-L359)
 - [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
 
 ### Incident Response Procedures
@@ -420,7 +420,7 @@ Communication protocols:
 - Keep a timeline of actions, including who acted and when.
 
 **Section sources**
-- [oracle/README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L724-L783)
+- [oracle/README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L741-L800)
 - [oracle/watcher.js:66-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L66-L87)
 - [oracle/watcher-policy.js:147-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L147-L176)
 - [README.md:274-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L274-L331)
@@ -450,7 +450,7 @@ Alert fatigue prevention:
 - Review alert effectiveness quarterly and remove low-signal alerts.
 
 **Section sources**
-- [oracle/README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L724-L783)
+- [oracle/README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L741-L800)
 - [oracle/metrics.test.js:169-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L169-L184)
 - [oracle/metrics.test.js:276-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L276-L301)
 
@@ -476,7 +476,7 @@ Existing Sigvara tooling:
 
 **Section sources**
 - [oracle/README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
-- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L180-L218)
+- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L225)
 - [oracle/watcher-policy.js:147-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L147-L176)
 
 ## Dependency Analysis
@@ -500,7 +500,7 @@ Prometheus --> Grafana["Grafana"]
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
 - [oracle/chain.js:199-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L199-L224)
 - [oracle/watcher.js:66-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L66-L87)
-- [oracle/README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L724-L783)
+- [oracle/README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L741-L800)
 
 Potential coupling risks:
 - If the RPC provider changes behavior, payment scans and score reads may fail silently unless monitored.
@@ -509,7 +509,7 @@ Potential coupling risks:
 - If `/metrics` is scraped too aggressively, it adds load but does not expose sensitive data.
 
 **Section sources**
-- [oracle/README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L724-L783)
+- [oracle/README.md:724-783](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L741-L800)
 - [oracle/chain.js:199-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L199-L224)
 
 ## Performance Considerations
@@ -522,8 +522,8 @@ Monitoring should not degrade the oracle:
 - Use chunked RPC reads and backoff policies already implemented in `chain.js`.
 
 **Section sources**
-- [oracle/metrics.js:45-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L45-L54)
-- [oracle/metrics.js:334-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L334-L351)
+- [oracle/metrics.js:45-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L48-L57)
+- [oracle/metrics.js:334-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L342-L359)
 - [oracle/chain.js:199-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L199-L224)
 
 ## Troubleshooting Guide
@@ -539,8 +539,8 @@ Common symptoms and diagnostics:
 | Slash proposal pending | Challenge window open | Read on-chain slash state and challenge deadline | Wait, dispute, or execute depending on evidence. |
 
 **Section sources**
-- [oracle/README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L179)
-- [oracle/metrics.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L288-L316)
+- [oracle/README.md:87-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
+- [oracle/metrics.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L296-L324)
 - [oracle/index.js:564-585](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L585)
 - [src/SigvaraStaking.sol:385-408](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L385-L408)
 
@@ -572,6 +572,6 @@ When deployed correctly, this system makes oracle failures, evidence inconsisten
 | Epoch fees | `sigvara_oracle_fee_charges_total{result="skipped"}` | Proposals are being refused; check the oracle's bond and the agents' status. |
 
 **Section sources**
-- [oracle/metrics.js:8-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L99)
-- [oracle/metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L351)
-- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L180-L218)
+- [oracle/metrics.js:8-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L102)
+- [oracle/metrics.js:128-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L131-L359)
+- [oracle/README.md:180-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L225)

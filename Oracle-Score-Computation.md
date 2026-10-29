@@ -69,7 +69,7 @@ Watcher["Divergence Watcher<br/>watcher.js"] --> HTTP
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
 - [store.js:1-122](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1-L122)
 - [response-cache.js:1-102](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L103)
-- [metrics.js:1-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L138)
+- [metrics.js:1-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L141)
 - [jobs.js:1-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L140)
 - [watcher.js:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L67)
 
@@ -89,7 +89,7 @@ Watcher["Divergence Watcher<br/>watcher.js"] --> HTTP
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
 - [store.js:29-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L29-L164)
 - [response-cache.js:35-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L100)
-- [metrics.js:8-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L138)
+- [metrics.js:8-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L141)
 - [jobs.js:143-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L143-L316)
 - [watcher.js:41-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L41-L118)
 
@@ -352,13 +352,13 @@ Watcher["watcher.js"] --> Webhook["Webhook alerts"]
 ```
 
 **Diagram sources**
-- [metrics.js:8-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L138)
-- [metrics.js:128-352](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L352)
+- [metrics.js:8-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L141)
+- [metrics.js:128-352](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L131-L360)
 - [watcher.js:89-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L89-L118)
 
 **Section sources**
-- [metrics.js:8-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L138)
-- [metrics.js:128-352](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L352)
+- [metrics.js:8-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L141)
+- [metrics.js:128-352](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L131-L360)
 - [watcher.js:89-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L89-L118)
 
 ### Performance Optimization and Caching Strategies
@@ -430,7 +430,7 @@ Operational notes:
 
 **Section sources**
 - [index.js:1-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L201)
-- [metrics.js:128-352](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L128-L352)
+- [metrics.js:128-352](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L131-L360)
 - [response-cache.js:35-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L100)
 - [jobs.js:322-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L322-L389)
 - [store.js:782-796](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L782-L796)
@@ -497,7 +497,7 @@ Common operational issues and diagnostics:
 
 **Section sources**
 - [index.js:348-975](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L975)
-- [metrics.js:8-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L138)
+- [metrics.js:8-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L141)
 - [store.js:397-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L397-L525)
 - [watcher.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js)
 

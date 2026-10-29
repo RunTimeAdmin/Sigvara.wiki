@@ -47,7 +47,7 @@ Token["SVR Token (ERC20)"] <--> Staking
 
 **Section sources**
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
-- [Deploy.s.sol:50-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L50-L72)
+- [Deploy.s.sol:50-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L51-L73)
 
 ## Core Components
 - Slash proposal state machine: `SlashState` enum with None, Pending, Executed, Cancelled, Disputed.
@@ -161,7 +161,7 @@ Constraints:
 
 **Section sources**
 - [SigvaraStaking.sol:799-829](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L799-L829)
-- [Deploy.s.sol:70-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L70-L72)
+- [Deploy.s.sol:70-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L71-L73)
 - [slash-drill.md:9-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L9-L12)
 
 ### disputeSlash

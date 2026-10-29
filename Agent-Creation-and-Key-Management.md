@@ -237,7 +237,7 @@ Reference example usage is documented in the SDK README.
 
 **Section sources**
 - [agent.ts:43-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
-- [README.md:73-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L73-L90)
+- [README.md:73-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L74-L91)
 
 #### Securely Store the Private Key
 - Treat the returned `privateKey` as the master secret.
@@ -268,7 +268,7 @@ Reference example usage is documented in the SDK README.
   - Implement nonce tracking to prevent replay attacks across instances.
 
 **Section sources**
-- [README.md:34-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L34-L51)
+- [README.md:34-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L35-L52)
 - [keys.ts:47-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L47-L80)
 
 ## Dependency Analysis
@@ -318,7 +318,7 @@ Common issues and resolutions:
 - [keys.ts:89-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L112)
 - [keys.test.ts:34-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L34-L50)
 - [keys.test.ts:81-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L81-L100)
-- [README.md:34-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L34-L51)
+- [README.md:34-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L35-L52)
 
 ## Conclusion
 The Sigvara SDK provides a clear, secure path to create agents and manage their cryptographic keys:
