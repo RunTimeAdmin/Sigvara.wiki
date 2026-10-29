@@ -121,7 +121,7 @@ Verifier-->>Test : boolean
 ```
 
 **Diagram sources**
-- [packages/sdk/src/agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
+- [packages/sdk/src/agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [packages/sdk/src/challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
 - [packages/sdk/src/verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
 
@@ -152,7 +152,7 @@ CheckFreshness --> |Yes| Fail["Fail"]
 
 **Diagram sources**
 - [packages/sdk/test/agent.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/agent.test.ts)
-- [packages/sdk/src/agent.ts:70-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
+- [packages/sdk/src/agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [packages/sdk/src/challenge.ts:153-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
 
 **Section sources**

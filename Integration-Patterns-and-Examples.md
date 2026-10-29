@@ -212,7 +212,7 @@ Implementation notes:
 No code snippets are included here; see the MCP example for a complete flow and the SDK README for API usage.
 
 **Section sources**
-- [packages/sdk/README.md:74-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L81-L188)
+- [packages/sdk/README.md:81-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L81-L188)
 - [examples/mcp-gated-tool/server.mjs:60-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L60-L105)
 
 ### Backend Service Implementation (Express.js)
@@ -275,7 +275,7 @@ SigvaraAgent --> SigvaraVerifier : "peer verification"
 ```
 
 **Diagram sources**
-- [packages/sdk/src/agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
+- [packages/sdk/src/agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
 - [packages/sdk/src/verifier.ts:22-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L22-L250)
 - [packages/sdk/src/gate.ts:143-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L143-L300)
 
@@ -441,7 +441,7 @@ Sigvara integrates identity, reputation, and accountability into modern applicat
 - depositStake: approve and deposit stake in one call.
 
 **Section sources**
-- [packages/sdk/src/agent.ts:43-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L125)
+- [packages/sdk/src/agent.ts:43-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L125)
 - [packages/sdk/src/verifier.ts:68-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L68-L142)
 - [packages/sdk/src/verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
 - [packages/sdk/src/gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)

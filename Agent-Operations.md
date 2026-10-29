@@ -109,7 +109,7 @@ Key responsibilities:
 - On-chain integration: EIP-191 signed registration digests, event parsing, and contract interactions.
 
 **Section sources**
-- [agent.ts:7-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
+- [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
 - [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)
@@ -146,7 +146,7 @@ Gate-->>Client : AdmitResult(ok, reason, score)
 ```
 
 **Diagram sources**
-- [agent.ts:43-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L123)
+- [agent.ts:43-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L123)
 - [verifier.ts:265-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L265-L305)
 - [gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
 
@@ -426,7 +426,7 @@ Adopt these patterns to build reliable agent systems with strong security guaran
 - Register agent on-chain:
   - [verifier.ts:265-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L265-L305)
 - Issue and sign challenge:
-  - [agent.ts:75-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L75-L123)
+  - [agent.ts:75-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L75-L123)
   - [challenge.ts:49-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L81)
 - Verify signature and admit via gate:
   - [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
@@ -435,7 +435,7 @@ Adopt these patterns to build reliable agent systems with strong security guaran
   - [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)
 
 **Section sources**
-- [agent.ts:43-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L123)
+- [agent.ts:43-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L123)
 - [verifier.ts:154-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L305)
 - [challenge.ts:49-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L81)
 - [gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L216-L300)
