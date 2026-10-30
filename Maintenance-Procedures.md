@@ -246,7 +246,7 @@ Maintenance gates:
 - Upgrade tests must confirm storage layout and state preservation.
 
 **Section sources**
-- [README.md:555-677](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L677)
+- [README.md:555-677](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L556-L678)
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Governance Approval Workflows
@@ -261,7 +261,7 @@ Operational guidance:
 - After execution, record changes and notify stakeholders.
 
 **Section sources**
-- [README.md:679-706](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L679-L706)
+- [README.md:679-706](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L680-L707)
 - [SigvaraIdentity.sol:177-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L195)
 - [SigvaraReputation.sol:279-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L279-L314)
 - [SigvaraStaking.sol:237-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L237-L277)
@@ -380,7 +380,7 @@ Operational practices:
 **Section sources**
 - [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
 - [SigvaraStaking.sol:87-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L87-L99)
-- [README.md:713-742](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L713-L742)
+- [README.md:713-742](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L714-L743)
 
 ### Maintenance Schedules, Automation Tools, Operational Runbooks
 - Daily:

@@ -199,7 +199,7 @@ Arc-specific notes:
 - Do not add `[etherscan]` entries for chain IDs `5042002` or `5042` until Foundry ships native chain metadata for Arc.
 
 **Section sources**
-- [README.md:555-576](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L555-L576)
+- [README.md:555-576](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L556-L577)
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [arc.md:20-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L42)
 
@@ -496,7 +496,7 @@ Key diagnostics:
 - Verify live contract addresses in `deployments/5042002.json`.
 
 **Section sources**
-- [README.md:578-652](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L578-L652)
+- [README.md:578-652](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L579-L653)
 - [arc.md:44-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L44-L106)
 - [arc.md:242-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L242-L277)
 
