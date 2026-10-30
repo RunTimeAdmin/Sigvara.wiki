@@ -330,7 +330,7 @@ Note: The package metadata does not declare a CDN entry point; treat it as a nor
 
 **Section sources**
 - [gate.ts:62-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L62-L79)
-- [SDK README.md:125-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L125-L240)
+- [SDK README.md:125-240](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L125-L240)
 
 ### Gas Optimization Settings
 The SDK does not expose gas-specific configuration options. Gas behavior is controlled by:

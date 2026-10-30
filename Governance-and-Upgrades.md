@@ -74,13 +74,13 @@ ORB_PROXY --> ORB_IMPL
 
 **Diagram sources**
 - [SplitAuthority.s.sol:8-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L24)
-- [SplitAuthority.s.sol:250-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L264-L303)
+- [SplitAuthority.s.sol:264-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L264-L303)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [SigvaraIdentity.sol:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L42)
 - [SigvaraStaking.sol:46-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
 
 **Section sources**
-- [SplitAuthority.s.sol:8-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L121)
+- [SplitAuthority.s.sol:8-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L121)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [5042002.json:1-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L71)
 
@@ -98,7 +98,7 @@ Key responsibilities:
 - Backward compatibility: Appended storage fields and slot-pinning tests.
 
 **Section sources**
-- [SplitAuthority.s.sol:8-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L121)
+- [SplitAuthority.s.sol:8-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L121)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [SigvaraIdentity.sol:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L42)
 - [SigvaraStaking.sol:46-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
@@ -126,8 +126,8 @@ Proxy-->>Dev : Upgrade complete
 ```
 
 **Diagram sources**
-- [SplitAuthority.s.sol:250-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L264-L303)
-- [SplitAuthority.s.sol:413-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L439-L493)
+- [SplitAuthority.s.sol:264-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L264-L303)
+- [SplitAuthority.s.sol:439-493](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L439-L493)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [SplitAuthorityFork.t.sol:185-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L185-L217)
 
@@ -159,12 +159,12 @@ Renounce --> End(["Migration Complete"])
 ```
 
 **Diagram sources**
-- [SplitAuthority.s.sol:162-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L175-L184)
-- [SplitAuthority.s.sol:178-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L191-L225)
-- [SplitAuthority.s.sol:264-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L278-L303)
-- [SplitAuthority.s.sol:295-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L309-L343)
-- [SplitAuthority.s.sol:344-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L360-L393)
-- [SplitAuthority.s.sol:413-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L439-L493)
+- [SplitAuthority.s.sol:175-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L175-L184)
+- [SplitAuthority.s.sol:191-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L191-L225)
+- [SplitAuthority.s.sol:278-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L278-L303)
+- [SplitAuthority.s.sol:309-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L309-L343)
+- [SplitAuthority.s.sol:360-393](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L360-L393)
+- [SplitAuthority.s.sol:439-493](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L439-L493)
 
 Key safeguards:
 - Phase 3 is additive; the deployer still holds roles if something fails.
@@ -178,12 +178,12 @@ Key safeguards:
   - On every target `UPGRADER_ROLE` administers itself, and the admin cannot grant the slasher, slashing committee or staking-core role. A registry initialized by older code fails these two checks.
 
 **Section sources**
-- [SplitAuthority.s.sol:8-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L121)
-- [SplitAuthority.s.sol:162-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L175-L184)
-- [SplitAuthority.s.sol:250-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L264-L303)
-- [SplitAuthority.s.sol:295-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L309-L343)
-- [SplitAuthority.s.sol:344-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L360-L393)
-- [SplitAuthority.s.sol:413-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L439-L493)
+- [SplitAuthority.s.sol:8-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L121)
+- [SplitAuthority.s.sol:175-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L175-L184)
+- [SplitAuthority.s.sol:264-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L264-L303)
+- [SplitAuthority.s.sol:309-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L309-L343)
+- [SplitAuthority.s.sol:360-393](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L360-L393)
+- [SplitAuthority.s.sol:439-493](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L439-L493)
 
 ### Upgrade Script and UUPS Pattern
 The upgrade script performs a controlled, verifiable upgrade:
@@ -374,9 +374,9 @@ Actions:
 - Do not proceed to renounce until the Safe's removal of the deployer's admin has landed on every target.
 
 **Section sources**
-- [SplitAuthority.s.sol:178-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L191-L225)
-- [SplitAuthority.s.sol:344-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L360-L393)
-- [SplitAuthority.s.sol:413-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L439-L493)
+- [SplitAuthority.s.sol:191-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L191-L225)
+- [SplitAuthority.s.sol:360-393](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L360-L393)
+- [SplitAuthority.s.sol:439-493](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L439-L493)
 
 ### Renounce Refuses on a Role Check
 Symptoms:
@@ -438,7 +438,7 @@ Actions:
 - To remove a compromised slasher, committee member or staking core, the admin revokes the role at once. Granting a replacement takes the timelock's delay on a registry initialized by the current code.
 
 **Section sources**
-- [SplitAuthority.s.sol:413-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L439-L493)
+- [SplitAuthority.s.sol:439-493](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L439-L493)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
 ## Conclusion
@@ -468,6 +468,6 @@ Sigvara’s governance model separates administration from code changes. The Saf
 - Record implementation addresses and histories in the deployment artifact.
 
 **Section sources**
-- [SplitAuthority.s.sol:250-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L264-L303)
+- [SplitAuthority.s.sol:264-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L264-L303)
 - [SplitAuthorityFork.t.sol:185-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L185-L217)
 - [5042002.json:9-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L69)
