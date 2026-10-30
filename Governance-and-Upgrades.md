@@ -88,8 +88,8 @@ ORB_PROXY --> ORB_IMPL
 - **SplitAuthority**: A five-phase Forge script that moves `DEFAULT_ADMIN_ROLE` to a Safe and `UPGRADER_ROLE` to a TimelockController across all target contracts (identity, reputation, staking and oracleBond, which are required, and epochFees, which is optional and skipped when it is absent from the artifact). It reads deployment artifacts, validates Safe configuration, generates Safe calldata, and performs irreversible renunciation only when checks pass.
 - **Upgrade**: A Forge script that deploys a fresh implementation for a given target, calls `upgradeToAndCall` on the UUPS proxy, and verifies that the ERC-1967 implementation slot changed. It also checks dependency ordering between contracts, and refuses a proxy that does not answer a getter only the target has (`ProxyIsNotTheTarget`).
 - **UUPS Proxies**: All registry contracts inherit UUPS upgradeability and gate `_authorizeUpgrade` on `UPGRADER_ROLE`.
-- **TimelockController**: Deployed with the Safe as proposer and open executors; it enforces a minimum delay (default 48 hours). `PHASE=renounce` reads the timelock it is given and refuses a delay under 48 hours, a Safe that cannot propose or cancel, execution that is not open to everyone, and an admin role held by the Safe or the deployer.
-- **Safe Multisig**: Holds `DEFAULT_ADMIN_ROLE` and proposes upgrades through the timelock. `PHASE=renounce` refuses a Safe with a threshold under 2.
+- **TimelockController**: Deployed with the Safe as proposer and open executors; it enforces a minimum delay (default 48 hours). Phases 3 and 5 refuse an address whose code is not this contract (the metadata solc appends is ignored) or that the deployer did not create, because a constructor can set state that the code does not show. `PHASE=renounce` then reads the timelock it is given and refuses a delay under 48 hours, a Safe that cannot propose or cancel, execution that is not open to everyone, and an admin role held by the Safe or the deployer.
+- **Safe Multisig**: Holds `DEFAULT_ADMIN_ROLE` and proposes upgrades through the timelock. `PHASE=renounce` refuses a Safe with a threshold under 2, and one that cannot be asked for its threshold unless `CONFIRM_UNINSPECTABLE_SAFE=yes-i-checked-the-threshold` says the threshold and the owners were read some other way. Phases 2 to 5 refuse a Safe that is an account which has delegated to a contract (EIP-7702), because its own key can still act alone.
 
 Key responsibilities:
 - Role management: Admin vs upgrader separation. `UPGRADER_ROLE` administers itself, and the roles that move funds or change an agent's standing are administered by it, so the admin cannot grant them.
@@ -171,8 +171,8 @@ Key safeguards:
 - Phase 4 requires execution from the Safe to prove it works on-chain.
 - Phase 5 refuses unless:
   - `CONFIRM=yes-drop-the-deployer` is set.
-  - Safe is not the deployer and cannot act alone.
-  - Timelock has non-zero delay and Safe is a proposer.
+  - Safe is not the deployer, cannot act alone, has a threshold of 2 or more (or one vouched for with `CONFIRM_UNINSPECTABLE_SAFE`), and is not an EIP-7702 delegated account.
+  - Timelock is the `TimelockController` that phase 2 creates from the deployer (also checked in phase 3), with a delay of at least 48 hours, the Safe as proposer and canceller, open execution and no admin but itself.
   - Every target has granted admin to Safe and upgrader to timelock.
   - The Safe has already removed the deployer's admin on every target, which is the evidence that it can execute there.
   - On every target `UPGRADER_ROLE` administers itself, and the admin cannot grant the slasher, slashing committee or staking-core role. A registry initialized by older code fails these two checks.
@@ -391,11 +391,15 @@ Actions:
 
 ### Renounce Refuses the Timelock or the Safe
 Symptoms:
-- `PHASE=renounce` reverts `TimelockDelayTooShort`, `TimelockCannotBeProposedTo`, `TimelockCannotBeCancelledBy`, `TimelockExecutionNotOpen`, `TimelockHasOutsideAdmin`, `TimelockHasNoCode`, `DeployerCanActAlone` or `SafeThresholdTooLow`.
+- `PHASE=grant` or `PHASE=renounce` reverts `TimelockHasNoCode`, `TimelockCodeNotRecognized`, `TimelockNotCreatedByDeployer` or `SafeIsADelegatedAccount`, or `PHASE=renounce` reverts `TimelockDelayTooShort`, `TimelockCannotBeProposedTo`, `TimelockCannotBeCancelledBy`, `TimelockExecutionNotOpen`, `TimelockHasOutsideAdmin`, `DeployerCanActAlone`, `SafeThresholdTooLow` or `SafeNotInspectable`.
 
 Actions:
 - A timelock is built in its constructor, and afterwards only the timelock can change its own delay or roles, so a bad one is replaced and not repaired. Run `PHASE=deploy-timelock` again with the default delay, point `TIMELOCK` at the new address and run `PHASE=grant` so that it receives `UPGRADER_ROLE`. Revoke `UPGRADER_ROLE` from the old timelock on every registry while the deployer still can; `check-role-holders.mjs` with `BEFORE_RENOUNCE=1` fails on a second holder.
 - `TimelockHasNoCode`: the address is a typo, or exists only on another chain. Phases 3 and 5 both refuse it.
+- `TimelockCodeNotRecognized`: the code is not the `TimelockController` this repository compiles, which is what phase 2 deploys. The error prints the hash found and the one expected (`cast codehash` and `forge inspect TimelockController deployedBytecode | cast keccak`). The metadata solc appends is left out of the comparison, so line endings in a checkout do not matter. If phase 2 built the timelock, run the phase from the commit that deployed it. Otherwise use the one phase 2 builds.
+- `TimelockNotCreatedByDeployer`: the code is right but the address is not one the deployer created. A constructor can set state that the code does not show, such as an operation already scheduled, so only a timelock made by `PHASE=deploy-timelock` is accepted. Deploy a new one with that phase.
+- `SafeNotInspectable`: the address cannot be asked for its threshold, so it is not a Safe. Use a Safe. If it is another multisig that was checked some other way, set `CONFIRM_UNINSPECTABLE_SAFE=yes-i-checked-the-threshold` for the renounce run; nothing in the script has looked at it.
+- `SafeIsADelegatedAccount`: the address is an account that has delegated to a contract (EIP-7702), 23 bytes of code beginning `0xef0100`. Its own key can act alone whatever threshold the contract reports. Use a Safe.
 - `DeployerCanActAlone` and `SafeThresholdTooLow`: raise the Safe's threshold to 2 or more in the Safe itself before renouncing. A Safe can change its own threshold later, so this is launch policy and not a point of no return, but the refusal stays until it is met.
 - Do not work around a refusal; renouncing cannot be undone.
 

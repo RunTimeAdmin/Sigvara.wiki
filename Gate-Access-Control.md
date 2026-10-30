@@ -169,7 +169,7 @@ Important behaviors:
 - Each challenge contains a unique nonce inside the signed payload.
 - The gate spends the nonce only after successful signature verification, so invalid proofs cannot burn nonces.
 - The expiration time comes from the signed timestamp plus the gate’s TTL, not from a caller-supplied wrapper field.
-- The default `MemoryNonceStore` is process-local. For multiple instances behind a load balancer, implement a shared `NonceStore`, preferably with an atomic `consume` method.
+- The default `MemoryNonceStore` is process-local. For multiple instances behind a load balancer, implement a shared `NonceStore`, preferably with an atomic `consume` method. The SDK README shows a Redis store (one key per nonce, `SET ... NX` with an expiry that outlasts the challenge) and what a SQL one has to do. With only `seen` and `add`, two instances that receive one response at the same moment can both admit it.
 - Pruning removes expired entries opportunistically; it does not replace the replay check.
 
 ```mermaid
