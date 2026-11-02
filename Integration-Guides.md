@@ -277,7 +277,7 @@ User experience design:
 - Show agent status and score badges
 - Provide actionable feedback for refusals
 - Cache reputation reads where appropriate
-- Surface evidence links for transparency. The public explorer at sigvara.xyz/agents rebuilds any Arc testnet agent's evidence root in the browser and asks the reputation contract to confirm each payment, and sigvara.xyz/epochs shows each proposal for one agent and what became of it
+- Surface evidence links for transparency. The public explorer at sigvara.xyz/agents rebuilds any Arc testnet agent's evidence root in the browser and asks the reputation contract to confirm each payment its finalized root covers, and sigvara.xyz/epochs shows each proposal for one agent and what became of it
 
 Real-time updates:
 - Poll `/score/:didHash` for preview scores

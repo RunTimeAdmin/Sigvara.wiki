@@ -246,7 +246,7 @@ VC["packages/sdk/vitest.config.ts"] --> ST["SDK Tests"]
   - Use verbose output for E2E: `forge test --match-contract E2EIntegrationTest -vvv`.
   - Check expected revert selectors match contract errors.
   - Verify proxy initialization and role grants in `setUp()`.
-  - Two suites fork Arc testnet. `SlashDrillFork.t.sol` forks it on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer. `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`.
+  - Two suites fork Arc testnet. `SlashDrillFork.t.sol` forks it on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer. `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`.
 - Oracle:
   - Confirm configuration values like `PAYMENT_VERIFICATION` and asset addresses.
   - Inspect console logs from adversarial scenarios to understand score ceilings.

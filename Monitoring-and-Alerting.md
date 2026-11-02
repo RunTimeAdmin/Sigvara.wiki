@@ -219,7 +219,7 @@ Important signals:
 - `proposalsRejected`: committee-rejected proposals.
 - `checkerDivergences`: independent recomputation disagreement.
 - `skippedUnbonded`: agents below minimum stake.
-- `proposalsStranded`: pending proposals whose proposer lost its authority (on `main` the contract will not finalize them); the primary replaces one with a fresh proposal and a checker takes over from it.
+- `proposalsStranded`: pending proposals whose proposer lost its authority (the contract will not finalize them); the primary replaces one with a fresh proposal and a checker takes over from it.
 
 Operational guidance:
 - Treat rising `epochsFailed` as immediate investigation.
@@ -270,7 +270,7 @@ Recommended alert categories:
 |---|---|---|---|
 | Slash proposal initiated | Critical | New slash proposal detected | Verify evidence, notify committee, check agent status. |
 | Slash dispute opened | High | Proposal enters disputed state | Preserve evidence, prepare defense or mitigation. |
-| Slash vetoed or lapsed (on `main`) | High | `SlashVetoed` event, or `SlashCancelled` emitted by `expireSlash` or `expireDispute` | Confirm the agent was reinstated if it is still bonded, and note the cooldown before the committee can file again. |
+| Slash vetoed or lapsed | High | `SlashVetoed` event, or `SlashCancelled` emitted by `expireSlash` or `expireDispute` | Confirm the agent was reinstated if it is still bonded, and note the cooldown before the committee can file again. |
 | Slash executed | Critical | Agent status becomes slashed and reputation is zeroed | Freeze affected integrations, review stake distribution, update dashboards. `SlashExecuted` carries `burned` and `toVictim` only; an indexer that decoded the old event sees a new topic since the 2 November 2026 staking upgrade. |
 | Stake withdrawal near minimum | Warning | Active agent approaching `minimumStake` | Notify operator, warn about slash exposure. |
 | Queued withdrawal swept | High | Slash execution removes queued withdrawal amount | Confirm slash correctness, reconcile claimable balances. |

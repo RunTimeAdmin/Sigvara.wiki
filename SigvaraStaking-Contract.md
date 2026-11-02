@@ -216,7 +216,7 @@ Key operations:
   - Uphold triggers `_settleSlash`, but reverts (`ChallengePeriodActive`) until the challenge deadline fixed at filing has passed, so a dispute never brings a slash forward. It does not depend on the reporter still being on the committee. On `main` it also reverts (`DisputeResolutionExpired`) once `DISPUTE_RESOLUTION_PERIOD` has passed since the dispute was filed, the moment `expireDispute` stops refusing. Drop records the proposal's evidence as rejected for the agent, triggers `_dropProposal`, and is open at any time.
 
 - `expireDispute`:
-  - Permissionless expiration after `DISPUTE_RESOLUTION_PERIOD` to prevent indefinite freezes. From that moment an uphold is refused (on `main`), so the two never overlap.
+  - Permissionless expiration after `DISPUTE_RESOLUTION_PERIOD` to prevent indefinite freezes. From that moment an uphold is refused, so the two never overlap.
 
 - `expireSlash`:
   - Permissionless lapse of a `Pending` proposal that nobody executed or cancelled, once `EXECUTION_PERIOD` (14 days) has passed since its challenge deadline. The proposal is dropped like any other.

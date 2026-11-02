@@ -77,7 +77,8 @@ The system integrates ERC-8004 identity and feedback registries with Sigvara’s
 ```mermaid
 graph TB
 subgraph "Signal Sources"
-CA["CounterAudit<br/>work-outcome attestations"]
+PY["Payers<br/>signed outcomes (delivered)"]
+CA["CounterAudit<br/>seals packets, carries payer outcomes"]
 WD["Watchdog scanners<br/>rug / abuse flags"]
 end
 subgraph "ERC-8004"
@@ -92,6 +93,7 @@ ID["SigvaraIdentity"]
 OB["SigvaraOracleBond"]
 end
 CONS["SDK Consumers"]
+PY --> OR
 CA --> OR
 WD --> OR
 EID --> OR
@@ -164,7 +166,7 @@ The Solidity dependencies are fetched into `lib/` before the first build with `s
 - [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
 
 ### Unit Tests
-Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Two fork suites are the exception: `test/SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
+Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Two fork suites are the exception: `test/SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
 - Run all contract tests: `forge test`
 - Increase fuzz density: `FOUNDRY_PROFILE=ci forge test`
 

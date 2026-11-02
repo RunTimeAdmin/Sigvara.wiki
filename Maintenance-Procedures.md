@@ -206,7 +206,7 @@ Pre-upgrade checklist:
 Post-upgrade checklist:
 - Record live implementations via the recording script.
 - Verify artifact matches chain state.
-- Compare the deployed code with a build (`node scripts/check-bytecode.mjs`), verify the source on the Arc explorer, set the implementation's `reproducedAt` in the deployment file and tag the commit it was built from (`docs/arc.md`, "Verifying the deployed code").
+- Compare the deployed code with a build (`node scripts/check-bytecode.mjs`), verify the source on the Arc explorer, set the implementation's `reproducedAt` in the deployment file and tag the commit that records it (`docs/arc.md`, "Verifying the deployed code").
 - Monitor contract reads/writes for regressions.
 
 ```mermaid
@@ -474,7 +474,7 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 ### Deployed Contract Addresses and Implementation Records
 - Proxy addresses are stable; implementations are recorded in the deployment artifact.
 - Use the recording script to synchronize artifact with chain state.
-- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, and the oracle bond proxy on 2 November. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `76bbc97` (tag `arc-testnet-2026-11-02b`).
+- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, and the oracle bond proxy on 2 November. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `76bbc97` (tag `arc-testnet-2026-11-02b`, on the commit that records the upgrade).
 
 **Section sources**
 - [README.md:70-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L79)

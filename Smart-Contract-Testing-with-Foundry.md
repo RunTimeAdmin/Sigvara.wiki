@@ -352,7 +352,7 @@ Sigvara’s Foundry test suite provides comprehensive coverage across unit, inte
 - Invariant tests: `forge test --match-contract StakingInvariantTest`
 - Operator bond invariants: `forge test --match-contract OracleBondInvariantTest`
 - E2E integration tests: `forge test --match-contract E2EIntegrationTest -vvv`
-- Fork suites: `forge test --match-contract SlashDrillFork -vv` forks the testnet, and `forge test --match-path test/SplitAuthorityFork.t.sol --fork-url https://rpc.testnet.arc.io -vv` runs the seven tests that are skipped without a fork URL
+- Fork suites: `forge test --match-contract SlashDrillFork -vv` forks the testnet, and `forge test --match-path test/SplitAuthorityFork.t.sol --fork-url https://rpc.testnet.arc.io -vv` runs the twelve tests that are skipped without a fork URL
 
 **Section sources**
 - [README.md:597-700](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L700)

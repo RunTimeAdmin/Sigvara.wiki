@@ -197,7 +197,7 @@ The upgrade script performs a controlled, verifiable upgrade:
 - Checks dependencies to prevent upgrading one contract while another remains behind.
 - Refuses a proxy that does not answer a getter only the target has, since an implementation of one kind installs cleanly on a proxy of another and would brick it.
 - Broadcasts with the key it is given and cannot act as the timelock. After the handover, deploy the implementation from any funded key, have the Safe schedule `upgradeToAndCall` on the timelock, and let anyone execute it once the delay has run.
-- After an upgrade on Arc testnet, record the implementation (`scripts/record-implementations.mjs`), check that the new code is a build of this repository (`scripts/check-bytecode.mjs`), verify it on the Arc explorer, and tag the commit it was built from (`docs/arc.md`, "Verifying the deployed code").
+- After an upgrade on Arc testnet, record the implementation (`scripts/record-implementations.mjs`), check that the new code is a build of this repository (`scripts/check-bytecode.mjs`), verify it on the Arc explorer, and tag the commit that records it (`docs/arc.md`, "Verifying the deployed code").
 
 ```mermaid
 sequenceDiagram

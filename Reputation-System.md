@@ -197,7 +197,7 @@ Success rate is derived from outcomes attached to verified payments: signed by t
 Key behaviors:
 - Pseudo-observations stabilize low-volume ratios.
 - Decayed weights pull the score toward zero as evidence ages.
-- Only the payer's own signature or a caller holding an oracle token records an outcome. A stranger's attestation with a verified payment credits the payment as fee volume and tenure and records no outcome, because a settlement hash is public and says nothing about how the work went. Either can add the outcome later, once; a recorded outcome is final, except that the payer's signed outcome can replace a token holder's within 14 days of the payment.
+- Only the payer's own signature or a caller holding an oracle token records an outcome. A stranger's attestation with a verified payment credits the payment as fee volume and tenure and records no outcome, because a settlement hash is public and says nothing about how the work went. Either can add the outcome later, once; a recorded outcome is final, except that the payer's signed outcome can replace a token holder's within 14 days of the payment, when the payer's is the transaction's only paying leg.
 - Without a token, anything other than `success: true` or a payer-signed outcome is refused, so a negative outcome always needs a credential; the operators also refuse a payer's signed "not delivered" until an agent has a way to contest it.
 
 ```mermaid

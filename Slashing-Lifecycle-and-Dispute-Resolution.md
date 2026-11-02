@@ -332,7 +332,7 @@ Verification points:
 
 #### Example 2: Dispute Upheld by the Admin
 - Committee files slash; operator disputes within challenge window; proposal becomes Disputed; stake remains frozen.
-- Admin resolves with uphold once the challenge deadline has passed (and, on `main`, before the dispute can be expired); settlement occurs identically to undisputed execution.
+- Admin resolves with uphold once the challenge deadline has passed (and before the dispute can be expired); settlement occurs identically to undisputed execution.
 
 Verification points:
 - Stake becomes zero.

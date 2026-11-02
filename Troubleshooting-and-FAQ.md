@@ -425,7 +425,7 @@ Errors to watch:
 - ScoreOutOfRange
 - NoScorePending
 - ChallengeWindowActive
-- ProposerNotAuthorized (on `main`)
+- ProposerNotAuthorized
 - IdentityRegistryNotSet
 - StakeViewNotSet
 - AgentNotRegistered
@@ -454,7 +454,7 @@ Checklist:
 Errors to watch:
 - ScoreAlreadyPending
 - OracleNotBonded
-- ProposerNotAuthorized (on `main`)
+- ProposerNotAuthorized
 - AlreadyCharged (the oracle counts it as paid)
 - Provider throttling (-32005, 429)
 

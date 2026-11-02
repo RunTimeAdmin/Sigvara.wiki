@@ -628,7 +628,7 @@ Common statuses:
 - 401: no token, and the attestation is neither a positive one backed by a verified payment nor a payer-signed outcome.
 - 402: payment did not check out.
 - 403: the token is restricted to other scopes.
-- 409: settlement already credited, or its outcome already recorded. For a payer-signed outcome the body carries `sameOutcome`, and for `outcome_recorded` the held outcome's `heldOutcomeHash`.
+- 409: settlement already credited, or its outcome already recorded. For a payer-signed outcome the body carries `sameOutcome`, and for `outcome_recorded` the held outcome's `heldOutcomeHash` when the payer signed the outcome held.
 - 429: cooldown active.
 - 502: RPC failure; retry.
 

@@ -79,8 +79,8 @@ admin-ruled disputes and the rest are live there, and identity and reputation st
 The staking proxy moved to `f89b3b9` on 28 October, which added the bound on upholding a dispute,
 and to `25c2d59` on 2 November, where a slash pays the committee nothing. The oracle bond proxy
 moved to `76bbc97` on 2 November, where an operator's exit time is fixed when it starts to leave.
-Every testnet contract is source-verified on the Arc explorer and matches a build of `76bbc97`,
-tagged `arc-testnet-2026-11-02b`. An upgrade does not rewrite role administrators, so the testnet
+Every testnet contract is source-verified on the Arc explorer and matches a build of `76bbc97`
+(tag `arc-testnet-2026-11-02b`, on the commit that records the upgrade). An upgrade does not rewrite role administrators, so the testnet
 keeps the older arrangement: its admin still grants the slasher, committee and staking-core roles,
 and the timelocked grants apply to a fresh deployment only.
 
