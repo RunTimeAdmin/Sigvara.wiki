@@ -77,7 +77,7 @@ The six factors are pure functions in the oracle and validated by the contract:
 | Factor | Max Points | Purpose | Key Inputs |
 |---|---:|---|---|
 | Fee Activity | 20 | Real settled payment volume to the agent | Decayed volume, fee unit, per-payer cap, trust-weighted counterparty standing |
-| Success Rate | 15 | Outcome reported by a credentialed service (CounterAudit today) | Decayed successful and total attestations, pseudo-observation prior |
+| Success Rate | 15 | Outcome signed by the payer (positive only for now), or reported by a credentialed service | Decayed successful and total attestations, pseudo-observation prior |
 | Tenure | 30 | Span of verified paid activity, faded by recency | First and last verified payment timestamps, recency weight |
 | External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recognized rating tags, normalization map, ownership verification |
 | Community | 5 | Penalty from unresolved flags | Age-weighted unresolved flag count |
@@ -175,11 +175,11 @@ Clamp --> End(["Return feeScore"])
 - [payments.test.js:249-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L249-L273)
 
 ### Success Rate (15 points)
-Success Rate measures outcome quality reported by credentialed services, such as CounterAudit, which audits the work. It divides decayed successful attestations by decayed total attestations plus a pseudo-observation prior.
+Success Rate measures outcome quality from outcomes attached to verified payments: signed by the payer itself, as EIP-712 typed data over the payment (positive only for now, on Arc testnet since 31 October 2026), or reported by a credentialed service holding an oracle token. It divides decayed successful attestations by decayed total attestations plus a pseudo-observation prior.
 
 Key behavior:
 - Uses only attestations that carry an explicit success boolean.
-- Only a caller holding an oracle token records an outcome. A stranger's attestation with a verified payment credits the payment and records no outcome, so it counts toward fee volume and tenure but stays out of both sides of the ratio.
+- Only the payer's signature or a caller holding an oracle token records an outcome. A stranger's attestation with a verified payment credits the payment and records no outcome, so it counts toward fee volume and tenure but stays out of both sides of the ratio.
 - Both numerator and denominator decay together.
 - A prior of five observations prevents a single lucky job from matching a long perfect record.
 - As decayed weights tend to zero, the score tends toward zero, so silence costs.
@@ -563,7 +563,7 @@ Common issues and diagnostics:
   - Confirm per-payer caps and fee unit settings.
 
 - Success Rate stays low despite good work:
-  - Ensure attestations include an explicit success boolean and reach the oracle with a token. A request without one credits the payment and records no outcome (`outcomeRecorded: false`).
+  - Ensure attestations include an explicit success boolean and reach the oracle with a token, or carry the payer's signed outcome in `payerOutcome`, which needs none. A request without one credits the payment and records no outcome (`outcomeRecorded: false`).
   - Accumulate enough observations; the prior makes small samples weak.
 
 - Tenure is unexpectedly low:

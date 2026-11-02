@@ -97,6 +97,7 @@ This section maps the monitoring surface to concrete components.
 | Write durability | Flags, resolves and links accepted but not saved | `sigvara_oracle_writes_not_durable_total` | A count above zero means the state file could not be written; the change is in memory only until a save works. |
 | Payment evidence | Verified payments, RPC errors, scan counts, pulled payments, canary failures | `sigvara_oracle_payments_verified_total`, `sigvara_oracle_payment_rpc_errors_total`, `sigvara_oracle_payment_scans_total`, `sigvara_oracle_payments_pulled_total`, `sigvara_oracle_payment_scan_canary_failures_total` | Ensures the pull scanner is working and not silently missing settlements. |
 | Checker agreement | Divergences vs agreements | `sigvara_oracle_checker_comparisons_total{verdict}` | Independent recomputation disagreement is a critical integrity signal. |
+| Payer-outcome import | Outcomes imported from the other operator, refused, imports stopped early, and conflicting outcomes | `sigvara_oracle_payer_outcomes_imported_total`, `sigvara_oracle_payer_outcome_import_refused_total`, `sigvara_oracle_payer_outcome_import_errors_total`, `sigvara_oracle_payer_outcome_conflicts_total` | An outcome one operator holds and the other does not shows up as different evidence roots. Refused or conflicts climbing means a peer serves outcomes that fail this oracle's checks or differ from what it holds. |
 | External feeds | Flags received/resolved, links created, jobs reads/errors, score RPC errors | `sigvara_oracle_flags_total`, `sigvara_oracle_links_total`, `sigvara_oracle_jobs_reads_total`, `sigvara_oracle_score_rpc_errors_total` | Observes watchdog and ERC-8183 feed health. |
 | Cache performance | Evidence cache hits/misses/evictions, badge requests/hits/RPC errors | `sigvara_oracle_evidence_cache_total`, `sigvara_oracle_badge_requests_total` | High miss rates increase chain load and latency. |
 | Economic activity | Skipped unbonded agents, proposals rejected by committee | `sigvara_oracle_skipped_unbonded_total`, `sigvara_oracle_proposals_rejected_total` | Signals stake changes and committee intervention. |
@@ -164,6 +165,7 @@ Key metric families include:
 - Write durability: flags, resolves and links taken while the state file could not be written (`sigvara_oracle_writes_not_durable_total`).
 - Payment verification: verified payments, RPC errors, scans, pulled payments, refused credits, canary failures.
 - Checker comparisons: diverged vs agreed.
+- Payer-signed outcome import: imported, refused, stopped early, conflicts.
 - Committee rejection count.
 - Transaction safety: transactions refused for their fee or never seen mined, epoch-fee charges, and proposals stranded behind a proposer that lost its authority.
 - External inputs: flags, links, jobs, score RPC errors.
@@ -261,7 +263,7 @@ SlashedAgent --> [*]
 - [test/E2E.t.sol:472-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L472-L507)
 - [test/SlashDrillFork.t.sol:253-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L253-L273)
 
-This is the lifecycle on `main`. The admin Safe, not the committee, rules on a dispute and cannot uphold one before the challenge deadline or once it can be expired; the admin can also veto a pending or disputed slash, a slash nobody finishes can be lapsed by anyone 14 days after its deadline, and a dispute the admin never rules on can be expired after 14 days. After any dropped proposal the committee waits one challenge period before filing against the agent again. The Arc testnet contracts have followed this lifecycle since 26 October 2026, with the admin a single EOA rather than a Safe.
+This is the lifecycle on `main`. The admin Safe, not the committee, rules on a dispute and cannot uphold one before the challenge deadline or once it can be expired; the admin can also veto a pending or disputed slash, a slash nobody finishes can be lapsed by anyone 14 days after its deadline, and a dispute the admin never rules on can be expired after 14 days. After any dropped proposal the committee waits one challenge period before filing against the agent again. The Arc testnet contracts have followed this lifecycle since 26 October 2026, and the refusal of a late uphold since the staking upgrade of 28 October, with the admin a single EOA rather than a Safe.
 
 Recommended alert categories:
 | Event | Severity | Condition | Response |
@@ -269,7 +271,7 @@ Recommended alert categories:
 | Slash proposal initiated | Critical | New slash proposal detected | Verify evidence, notify committee, check agent status. |
 | Slash dispute opened | High | Proposal enters disputed state | Preserve evidence, prepare defense or mitigation. |
 | Slash vetoed or lapsed (on `main`) | High | `SlashVetoed` event, or `SlashCancelled` emitted by `expireSlash` or `expireDispute` | Confirm the agent was reinstated if it is still bonded, and note the cooldown before the committee can file again. |
-| Slash executed | Critical | Agent status becomes slashed and reputation is zeroed | Freeze affected integrations, review stake distribution, update dashboards. |
+| Slash executed | Critical | Agent status becomes slashed and reputation is zeroed | Freeze affected integrations, review stake distribution, update dashboards. `SlashExecuted` carries `burned` and `toVictim` only; an indexer that decoded the old event sees a new topic since the 2 November 2026 staking upgrade. |
 | Stake withdrawal near minimum | Warning | Active agent approaching `minimumStake` | Notify operator, warn about slash exposure. |
 | Queued withdrawal swept | High | Slash execution removes queued withdrawal amount | Confirm slash correctness, reconcile claimable balances. |
 
@@ -536,7 +538,8 @@ Common symptoms and diagnostics:
 | `/health` returns 503 | State path unwritable, last persist failed, or stale epoch | Check `storeWritable`, `statePersisted`, `lastSuccessfulEpochMs`, `timeSinceLastEpochMs` | Fix volume mount, free disk space, investigate epoch failure. |
 | Epochs failing repeatedly | RPC error, agent fetch failure, an RPC on a chain other than `EXPECTED_CHAIN_ID`, or a chain clock far from the host's | Inspect `epochsFailed`, epoch logs, RPC errors | Retry provider, reduce burst, check contract addresses, `EXPECTED_CHAIN_ID` and the host's clock. |
 | Payment scan credited nothing | Wrong asset, wrong chain, or broken filter | Check `paymentScanCanaryFailures` and scan config | Correct `PAYMENT_ASSET`, chain, and confirmations. |
-| Checker reports divergences | Different evidence or different scoring inputs | Compare `ownEvidenceRoot` and `proposedEvidenceRoot` | Align operators, fix scanner, or escalate to committee. |
+| Checker reports divergences | Different evidence or different scoring inputs | Compare `ownEvidenceRoot` and `proposedEvidenceRoot`, and read `evidenceMatchesProposal`: true means the checker scored exactly the proposal's evidence, so a remaining difference is arithmetic | Align operators, fix scanner, or escalate to committee. |
+| A payer-signed outcome on one operator only for more than two hours | The import is failing, stalled, or refused it | Read the `payer outcomes from` log lines and the import counters; run `node scripts/check-live.mjs outcomes` | Follow `docs/operations-runbook.md`, section 2. |
 | Proposals throttled | RPC provider rate limit | Check `proposeThrottled` and `rateLimitHits` | Pace requests or upgrade provider tier. |
 | Slash proposal pending | Challenge window open | Read on-chain slash state and challenge deadline | Wait, dispute, or execute depending on evidence. |
 
@@ -573,6 +576,7 @@ When deployed correctly, this system makes oracle failures, evidence inconsisten
 | Economic state | `sigvara_oracle_skipped_unbonded_total` | Monitor stake withdrawals. |
 | Transaction safety | `sigvara_oracle_tx_refused_total{reason}` | Look at the RPC when either reason climbs. |
 | Epoch fees | `sigvara_oracle_fee_charges_total{result="skipped"}` | Proposals are being refused; check the oracle's bond and the agents' status. |
+| Payer-outcome import | `sigvara_oracle_payer_outcome_conflicts_total` | Investigate any increase: a peer serves a different outcome for a payment this oracle holds one for (`docs/operations-runbook.md`, section 3). |
 
 **Section sources**
 - [oracle/metrics.js:8-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L112)

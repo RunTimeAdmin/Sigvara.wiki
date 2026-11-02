@@ -78,11 +78,11 @@ STAKING --> REP
 
 ## Core Components
 - **Payment verification**: Validates settlement transactions, extracts payer from transfer logs, enforces minimum amount and confirmations, and timestamps events by block time.
-- **Pulled payments**: When `PAYMENT_SCAN_ENABLED=1`, each operator scans `Transfer` logs to registered agent addresses itself and credits what it finds with no outcome ([ADR 0003](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md)). `/attest` stays as a hint and as the only carrier of outcomes.
+- **Pulled payments**: When `PAYMENT_SCAN_ENABLED=1`, each operator scans `Transfer` logs to registered agent addresses itself and credits what it finds with no outcome ([ADR 0003](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md)). `/attest` stays as a hint and as the way outcomes arrive at an operator. Outcomes the payer signed then pass between operators, which serve them at `GET /outcomes` and import each other's (ADR 0006); a token holder's outcome stays with the operator it was posted to.
 - **Anti-fraud controls**: Rejects self-payments, limits per-payer contribution, decays volume and success evidence, and uses maturity to prevent farm-and-cash-out.
 - **External trust**: Normalizes ERC-8004 feedback into a capped external score. CounterAudit's own tag is not recognised, so its feedback is not counted twice.
 - **Community flags**: Unresolved flags reduce the community factor; flags are raised by credentialed services through `POST /flag`, separate from slashing.
-- **Merkle evidence**: Each proposal carries a Merkle root over evidence leaves; verifiers rebuild leaves from chain data, taking the outcome from the oracle, and check them against the contract-stored root.
+- **Merkle evidence**: Each proposal carries a Merkle root over evidence leaves; verifiers rebuild leaves from chain data, taking the outcome from the oracle, and check them against the contract-stored root. For a payer-signed outcome the oracle can also serve the signed payload, so a verifier can check that the committed outcome is one the payer signed.
 - **Counterparty validation**: Per-payer caps scale with counterparty standing; propagation grants points only for counterparties with external trust, gated by maturity.
 
 **Section sources**
@@ -135,7 +135,7 @@ Attestations now require a real settlement transaction. The oracle:
 - Records the settlement per transaction, agent and sender to prevent replay
 - Stamps evidence with the block timestamp, not submission time
 - Computes fee activity from accumulated, decayed volume
-- Records an outcome only when the caller holds an oracle token; otherwise it credits the payment with none
+- Records an outcome only when the caller holds an oracle token or the request carries the payer's signed outcome; otherwise it credits the payment with none
 
 ```mermaid
 flowchart TD
@@ -176,7 +176,7 @@ StoreEvent --> End(["Verified payment event"])
 - **Self-payment detection**: Refuses payments where the payer equals the operator or agent address.
 - **Per-payer cap**: Limits each counterparty’s contribution to feeScore and attestation weight; trusted counterparties receive a scaled multiplier based on their external standing.
 - **Decay**: Volume and success evidence decay by half-life; stale evidence cannot maintain a score indefinitely.
-- **Outcome handling**: Pulled payments, and payments attested without an oracle token, carry no outcome and are excluded from both sides of the success ratio. An attested outcome goes on the largest leg alone.
+- **Outcome handling**: Pulled payments, and payments attested with neither an oracle token nor the payer's signature, carry no outcome and are excluded from both sides of the success ratio. A token holder's outcome goes on the largest leg alone; a payer-signed outcome goes on the signer's own leg.
 
 ```mermaid
 flowchart TD

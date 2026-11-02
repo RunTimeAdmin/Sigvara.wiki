@@ -56,7 +56,7 @@ The maturity mechanism is centered around these storage fields and functions:
 
 | Symbol | Purpose | Behavior |
 |---|---|---|
-| `maturityRatePerDay` | Points released per day | Set through admin initialization or update; zero is rejected to avoid freezing maturity forever, and so is anything above 100 (`MAX_MATURITY_RATE_PER_DAY`), which already releases a whole score in a day (the ceiling is on main; the Arc testnet proxy rejects only zero) |
+| `maturityRatePerDay` | Points released per day | Set through admin initialization or update; zero is rejected to avoid freezing maturity forever, and so is anything above 100 (`MAX_MATURITY_RATE_PER_DAY`), which already releases a whole score in a day (the Arc testnet proxy has held the ceiling since 26 October 2026) |
 | `maturedScore[didHash]` | Anchor point for a given agent | The spendable score at `maturedAt`; written on finalize and slash. A handover is not written: `getTotalScore` restarts the anchor at zero on read |
 | `maturedAt[didHash]` | Anchor timestamp | Wall-clock time used to extrapolate how much has been released since the anchor |
 | `getTotalScore(didHash)` | Spendable score view | Returns matured value, capped at earned score |

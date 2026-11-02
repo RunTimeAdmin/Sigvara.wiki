@@ -60,8 +60,9 @@ At a high level, the repository is organized by responsibility:
 | `oracle/` | Node.js reputation oracle | Epoch scoring, attestations, evidence, metrics, and HTTP endpoints |
 | `packages/sdk/` | TypeScript SDK | Agent identity, reputation, challenge-response authentication, and verifier utilities |
 | `docs/` | Protocol and developer documentation | Architecture, quickstart, Arc deployment, token model, and security notes |
-| `site/` | Website assets and pages | Public site, docs, demo pages, and client-side code |
-| `deployments/` | Live deployment artifacts | Chain ID-specific JSON files with proxy addresses and implementation history |
+| `site/` | Website assets and pages | Public site, docs, demo pages, the read-only explorer (agents, operators, slashes), the score epochs and simulation pages, and client-side code |
+| `sim/` | Testnet simulation | A labelled simulation that runs 20 agents, 40 customers, a Sybil ring and two slashes on Arc testnet for four weeks; see `docs/simulation.md` |
+| `deployments/` | Live deployment artifacts | Chain ID-specific JSON files with proxy addresses and implementation history, and `5042002.simulation.json`, every address the testnet simulation controls |
 | `archive/token-launch/` | Historical token launch material | Out-of-build token contracts and related docs |
 
 ```mermaid
@@ -261,7 +262,7 @@ Clone the repository and fetch the Solidity dependencies with `sh scripts/fetch-
 Run the Foundry build command. This compiles the Solidity contracts using the settings in `foundry.toml`.
 
 #### Step 4: Run Contract Tests
-Run the full Foundry test suite. For higher-intensity fuzzing, use the CI profile. Everything runs offline except two fork suites: `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Without a fork URL, 692 of the 699 contract tests run and 7 skip.
+Run the full Foundry test suite. For higher-intensity fuzzing, use the CI profile. Everything runs offline except two fork suites: `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Without a fork URL, 712 of the 724 contract tests run and 12 skip.
 
 #### Step 5: Set Up Node.js
 Use Node.js 18 or newer. The Oracle explicitly requires Node 18+.

@@ -207,7 +207,7 @@ Important behaviors:
 - Signature verification order keeps unauthenticated callers from triggering the status and score reads. Checking the proof itself costs one identity read, because the key it is checked against lives on chain, so rate-limit callers where the server is exposed.
 - Uses matured total score to match on-chain `meetsThreshold` semantics.
 - Reads the status, the bond held now and the score together once the proof and the nonce have passed, and abandons any chain read after 30 seconds by default (`timeoutMs`). Both are new in 1.0.0-alpha.10: alpha.9 reads the status and the score one after the other, does not read the bond, and waits as long as ethers does, which is five minutes.
-- Refuses to be constructed with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number. The example takes its threshold from `Number(process.env.SIGVARA_THRESHOLD || 35)`, so a setting that is not a number now stops the server at start-up. On alpha.9 it becomes `NaN`, which admits every active agent that can prove its key.
+- Refuses to be constructed with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number. The example takes its threshold from `Number(process.env.SIGVARA_THRESHOLD || 35)`, so a setting that is not a number now stops the server at start-up. On alpha.9 it becomes `NaN`, which admits every active agent that can prove its key. From 1.0.0-alpha.13 the gate also refuses `instances: 'multiple'` without a nonce store whose `consume()` is atomic, and from 1.0.0-alpha.14, with `profile: 'production'`, it refuses to start until `instances` and `maxScoreAgeSeconds` are both set. The example sets neither, so it runs as one process with the in-memory store and no age limit.
 
 ```mermaid
 classDiagram
@@ -402,11 +402,12 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 
 ### Step-by-Step: Creating a Custom MCP Server
 1. Initialize your MCP server with JSON-RPC over stdio.
-2. Import `SigvaraGate` from the SDK. It ships in `@sigvara/protocol-sdk` from 1.0.0-alpha.9; earlier versions do not contain it, so an older install fails on the import.
+2. Import `SigvaraGate` from the SDK. It ships in `@sigvara/protocol-sdk` from 1.0.0-alpha.9; earlier versions do not contain it, so an older install fails on the import. The example's README asks for 1.0.0-alpha.12 or later; 1.0.0-alpha.14 is current and is the first with `profile: 'production'`.
 3. Configure:
    - `rpcUrl`, `chainId`, and contract addresses for identity, reputation, and staking.
    - `threshold` from environment.
    - `audience` as a stable identifier for your deployment.
+   - If more than one process serves the tool, `instances: 'multiple'` and a shared `nonceStore` with an atomic `consume()`, such as `atomicNonceStore`. For a deployment, `profile: 'production'` with `instances` and `maxScoreAgeSeconds` set.
 4. Implement `sigvara_challenge`:
    - Accept `did`.
    - Call `gate.challenge(did)` and store the challenge keyed by DID.
@@ -428,7 +429,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 - Never trust wrapper fields for nonce or expiry; parse and validate the signed payload.
 - Enforce signature length bounds before decoding.
 - Reject legacy v1 payloads, which name no audience; `verifySignature` does.
-- Use a distributed nonce store for fleet deployments.
+- Use a distributed nonce store for fleet deployments, and set `instances: 'multiple'` so the gate refuses to start without one.
 - Validate all inputs and treat malformed data as failures.
 - Gate on matured score to align with on-chain semantics.
 

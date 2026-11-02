@@ -40,9 +40,9 @@
 This document explains how the Sigvara oracle tests validate reputation scoring, payment verification, metrics collection, epoch scheduling, and chain-scanning behavior. It focuses on adversarial scenarios that simulate malicious actors, sybil rings, wash trading, manipulation attempts against community and propagation factors, and operator disagreement. It also provides guidance for performance testing epoch processing, score computation, API response times, load handling, monitoring coverage, environment setup, and validation of decentralization properties.
 
 The repository includes:
-- Contract-level tests under `test/` and Foundry configuration: 699 tests as of 29 October 2026, including 19 invariants. Without a fork URL 692 run and 7 skip.
-- Oracle Node.js tests under `oracle/`: 784 tests, no network access required.
-- SDK tests under `packages/sdk/test/`: 206 tests, 8 of which skip without a live deployment.
+- Contract-level tests under `test/` and Foundry configuration: 724 tests as of 2 November 2026, including 19 invariants. Without a fork URL 712 run and 12 skip.
+- Oracle Node.js tests under `oracle/`: 852 tests, no network access required.
+- SDK tests under `packages/sdk/test/`: 233 tests, 8 of which skip without a live deployment.
 - Documentation describing protocol architecture, reputation model, and deployment status.
 
 **Section sources**
@@ -57,6 +57,7 @@ The oracle test suite is organized by feature:
 - Metrics tests ensure every counter/gauge is declared, exposed, and structurally valid.
 - Epoch policy tests enforce proposal/finalize timing, checker divergence rules, and safe concurrency.
 - Payment scan tests implement ADR 0003 pull scanning with pacing, batching, canary checks, and checkpoint safety.
+- Payer-signed outcome tests (`payer-outcome.test.js`) check the EIP-712 signature by recovery and through ERC-1271 against the shared vectors in `test/vectors/payment-outcome.json`, the refusal codes, precedence over a token holder's outcome, `GET /outcomes`, and the import from other operators, including forged items, a peer dating an item ahead and the import grace. `evidence-as-of.test.js` covers the checker reading the evidence as it stood at a proposal.
 - Startup and state tests (`config.test.js`, `secrets.test.js`, `store.test.js`, `state-serialize.test.js`) cover the refusal of unusable settings and malformed keys, state loading with `.bak` recovery, and the state file written in pieces.
 - Chain safety tests (`chain-safety.test.js`) cover a transaction that never lands, an absurd fee, an RPC on the wrong chain and a proposal the contract would refuse, using real ethers objects against a fake JSON-RPC endpoint.
 - End-to-end tests (`attest.test.js`, `http.test.js`, `robustness.test.js`, `payer-reads.test.js`, `scan-checkpoint.test.js`) run the real `index.js` and `watcher.js` as child processes against a stubbed chain from `test-support/`, so startup refusals, exit codes, request handling and the order in which an epoch charges and proposes are tested as they happen.
@@ -472,7 +473,7 @@ The oracle test suite rigorously validates scoring economics, payment integrity,
 - Payment validation failures:
   - Split payments summed per sender; largest contributor names attester identity.
   - Timestamps come from block timestamps; NaN timestamps refused.
-  - Pull scanner credits with `success: null`; outcomes remain push-only.
+  - Pull scanner credits with `success: null`; outcomes arrive by push, and payer-signed ones then pass between operators by import.
 
 - Data integrity checks:
   - Both intake paths attribute multi-sender payments identically.

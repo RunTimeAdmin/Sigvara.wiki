@@ -83,7 +83,7 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 - Epoch orchestrator (`index.js`)
   - Loads configuration, initializes chain and external modules, runs periodic epochs, exposes HTTP endpoints for attestations, evidence, divergence, jobs, badges, and scoring previews.
   - Refuses to start on a numeric setting that is set but unusable, and on an `ORACLE_MODE` other than unset, `primary` or `checker`, since a misspelt mode would otherwise run a primary.
-  - Coordinates payment scanning before scoring to ensure both operators converge on the same evidence set.
+  - Coordinates payment scanning before scoring to ensure both operators converge on the same evidence set. Before that, where `PAYER_OUTCOMES_PEERS` is set, it imports the payer-signed outcomes the other operators hold, so each epoch scores every outcome a payer signed, not only those posted to this operator.
 - Epoch policy (`epoch-policy.js`)
   - Pure functions for deciding whether to propose, finalize, skip, or flag divergence.
   - Validates epoch interval and divergence tolerance to prevent misconfiguration from silently breaking checks.
@@ -285,9 +285,9 @@ L --> M["Report metrics and summary"]
   - Otherwise, it skips until the window closes.
 - Checker behavior
   - Re-reads the pending slot immediately before writing to avoid races.
-  - Recomputes the expected score at the proposal’s `proposedAt` time to compare apples-to-apples.
+  - Recomputes the expected score at the proposal’s `proposedAt` time, over the evidence as it stood then, to compare apples-to-apples. A payment that settled after the proposal is one its proposer could not have had, so it is left out, and an outcome a payer signed later reads as unreported when that makes the root match the one the proposal committed to.
   - Only proposes into an empty slot and finalizes when it agrees and the window has elapsed. On main, a proposal whose proposer has lost its authority counts as an empty slot.
-  - Records divergence details including factor deltas and evidence roots for auditability.
+  - Records divergence details including factor deltas and evidence roots for auditability, and whether its evidence as of the proposal matched the proposal's root (`evidenceMatchesProposal`).
 
 ```mermaid
 sequenceDiagram
@@ -397,7 +397,7 @@ F --> G["Return counts, dropped reasons, evidence"]
 ### Scoring Model and Normalized Reputation Scores
 - Factors
   - Fee score: measured volume divided by fee unit, capped.
-  - Success score: decay-weighted success ratio with pseudo-observations, over the outcomes a token holder recorded.
+  - Success score: decay-weighted success ratio with pseudo-observations, over the outcomes a payer signed or a token holder recorded.
   - Age score: tenure-based logarithmic curve weighted by recency; 0 for an agent with no payments when verification is on.
   - External score: normalized ERC-8004 feedback, capped at 25.
   - Community score: penalty based on age-weighted flags.
@@ -525,6 +525,7 @@ Index --> Score["scoring.js"]
 - Divergence investigation
   - Use `/divergence` endpoints to inspect factor deltas, evidence roots, and recommended comparison endpoint.
   - Ensure checker epoch is shorter than half the challenge window to observe proposals.
+  - To follow one agent, the site's Score epochs page (sigvara.xyz/epochs) shows its pending proposal, every past proposal and what became of it, the payments behind its score and whether the checker disagreed, read from the chain, the Arc explorer's event index and both operators' public endpoints.
 - Payment scan canary
   - When no payments are credited, the canary verifies the filter shape; “failed” indicates a broken query, not quietness, and the checkpoint stays where it was so the range is scanned again next epoch.
 

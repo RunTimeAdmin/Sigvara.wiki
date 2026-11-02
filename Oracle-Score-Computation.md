@@ -74,7 +74,7 @@ Watcher["Divergence Watcher<br/>watcher.js"] --> HTTP
 - [watcher.js:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L67)
 
 ## Core Components
-- Epoch scheduler and runner: validates interval, guards against overlapping runs, scans payments, batches agent reads, computes scores, proposes or finalizes on-chain, and tracks outcomes.
+- Epoch scheduler and runner: validates interval, guards against overlapping runs, imports payer-signed outcomes from the other operators, scans payments, batches agent reads, computes scores, proposes or finalizes on-chain, and tracks outcomes.
 - Deterministic scoring engine: pure functions for fee, success, age, external, community, and propagation factors; total score is the sum of clamped factor values.
 - Operator policy: decides whether to propose, finalize-then-propose, skip, or diverge based on pending proposals, challenge window, chain clock, and tolerance.
 - Durable store: persists attestations, flags, links, payment events, divergences, and scan checkpoints with atomic writes and decay-aware pruning.
@@ -190,7 +190,7 @@ Determinism is central to multi-operator agreement:
 - Pure scoring: all six factors are pure functions over inputs.
 - Evidence roots: payment events are committed via Merkle roots; divergences record each side’s evidence root.
 - Payer standing cache: cleared each epoch to avoid stale cross-agent trust. A throttled or dropped read of a payer's standing is retried; one that still fails skips the agent for that epoch instead of reading as no standing, which would lower the proposal and make an honest checker record a divergence.
-- Checker audit reconstruction: when auditing a pending proposal, the checker recomputes at the proposal’s recorded time so comparisons reflect what the primary should have computed.
+- Checker audit reconstruction: when auditing a pending proposal, the checker recomputes at the proposal’s recorded time, over the evidence as it stood then, so comparisons reflect what the primary should have computed. It keeps the payments settled by `proposedAt`, and reads an outcome a payer signed after that as unreported when that is what makes the root match the one the proposal committed to (`evidence-as-of.js`).
 
 ```mermaid
 flowchart TD
@@ -285,8 +285,8 @@ Checker --> Store : "writes"
 ### Challenge Handling and Divergence Detection
 - Divergence detection reports both total difference and per-factor deltas.
 - Tolerance validation prevents silent agreement or meaningless disagreement.
-- Checker re-measures at the proposal’s recorded time to isolate evidence differences from clock drift.
-- Divergences include evidence roots and event counts to diagnose why operators disagree.
+- Checker re-measures at the proposal’s recorded time, over the evidence as it stood then, to isolate evidence differences from clock drift and from payments that settled after the proposal.
+- Divergences include evidence roots and event counts to diagnose why operators disagree, and whether the checker's evidence as of the proposal matched the proposal's root (`evidenceMatchesProposal`, `ownEvidenceRootAtProposal`). A match with different scores is an arithmetic disagreement, the serious kind.
 - The watcher escalates actionable disputes and issues final warnings as windows close.
 
 ```mermaid
@@ -412,15 +412,16 @@ ServeOnly --> Return
 ### API Endpoints Summary
 The following endpoints are referenced by the codebase. Exact route definitions live in the HTTP layer; this section summarizes behavior derived from the implementation.
 
-- `/attest` — Accepts attestation payloads; enforces cooldown and payment verification. A verified payment is credited for any caller sending `success: true`, but an outcome is stored only for a caller holding an oracle token, and anything other than `success: true` needs one.
+- `/attest` — Accepts attestation payloads; enforces cooldown and payment verification. A verified payment is credited for any caller sending `success: true`, but an outcome is stored only for a caller holding an oracle token or when the request carries the payer's signed outcome (`payerOutcome`, which needs no token), and anything other than `success: true` or a `payerOutcome` needs a token.
 - `/flag` — Raises flags against agents (token required); `/flag/resolve` clears them, and flags decay on a half-life.
 - `/evidence/:didHash` — Returns Merkle evidence and proofs for an agent; served from response cache when revision matches.
+- `/outcomes`: Lists the payer-signed outcomes this oracle has taken, oldest first, for other operators to import; 404 unless `PAYER_OUTCOMES` and `PAYER_OUTCOMES_PUBLISH` are on.
 - `/jobs` — Reads ERC-8183 job logs and returns assembled job evidence when configured.
 - `/health` — Reports configuration readiness, state writability, and basic service status. It answers 503 when the state path is not writable, when the last state save failed, or when two epoch intervals pass with no successful epoch (counted from process start until the first one succeeds).
 - `/metrics` — Exposes Prometheus-style counters and gauges.
 - `/divergence` — Returns recent divergences recorded by checker mode.
 - `/score/:didHash` — Retrieves computed score information; may proxy upstream reads and report RPC errors.
-- Token-gated endpoints: `POST /epoch`, `/flag`, `/flag/resolve` and `/link`, plus `/attest` for outcomes. Each credential is a named bearer token: `ORACLE_ADMIN_TOKEN`, which is never restricted, or an `ORACLE_TOKEN_<NAME>`, which `ORACLE_SCOPES_<NAME>` can limit to the scopes `attest`, `flag`, `link` and `epoch`.
+- Token-gated endpoints: `POST /epoch`, `/flag`, `/flag/resolve` and `/link`, plus `/attest` for an outcome the payer did not sign. Each credential is a named bearer token: `ORACLE_ADMIN_TOKEN`, which is never restricted, or an `ORACLE_TOKEN_<NAME>`, which `ORACLE_SCOPES_<NAME>` can limit to the scopes `attest`, `flag`, `link` and `epoch`.
 
 Operational notes:
 - Reads and writes are limited to 60 requests per caller per minute, in a separate bucket for each kind of route, and writes are metered before they are authorised.
@@ -490,7 +491,7 @@ Common operational issues and diagnostics:
 
 - Epoch never advances: check `EPOCH_HOURS`, RPC connectivity, and `epochsStarted` vs `epochsFailed`. An epoch aborts, and is counted as failed, when the RPC serves a different chain from `EXPECTED_CHAIN_ID` or from the state file's, or when the chain clock and the host clock differ by more than `MAX_CLOCK_SKEW_SECONDS`.
 - Payments not reflected: verify payment scan configuration, asset setting, and `paymentScanCanaryFailures`; inspect `paymentsPulled`.
-- Divergences reported: review per-factor deltas, evidence roots, and `compareWith` URL; confirm both operators have the same payment evidence.
+- Divergences reported: review per-factor deltas, evidence roots, `evidenceMatchesProposal`, and `compareWith` URL; confirm both operators have the same payment evidence and the same payer-signed outcomes (`node scripts/check-live.mjs outcomes`).
 - State not persisting: check `isStatePathWritable`, disk space, and `lastPersist.ok`; inspect `getStatePath`.
 - High RPC errors: monitor `scoreRpcErrors`, `paymentRpcErrors`, and throttle counters; consider provider upgrades or backoff tuning.
 - Checker silence: watcher will alert if the checker is unreachable or silent beyond `maxSilenceMs`.

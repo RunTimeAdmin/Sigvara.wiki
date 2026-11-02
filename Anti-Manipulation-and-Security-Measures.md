@@ -195,7 +195,7 @@ Self-payment detection and wash trading prevention rely on:
 - **Diversity caps**: Each counterparty contributes at most `maxPerPayer` points to feeScore and attestations.
 - **Distinct counterparties**: Volume and success ratios are computed per payer and capped, preventing one wallet from simulating many customers. At the default of 4 points per payer, filling the 20-point fee factor takes five payers with no standing of their own, and three if each is fully trusted (a payer's cap rises with its own hard standing, up to double).
 - **Real value only**: A zero-value transfer never counts as a payment, because on a standard ERC-20 anyone can emit one naming any sender. Each sender must also meet `PAYMENT_MIN_AMOUNT` on its own, and in required mode the oracle refuses to start with a minimum of 0.
-- **Outcomes are not open**: A settlement hash is public, so a stranger who submits one has not shown that they paid or that they saw the work. Their attestation credits the payment and records no outcome, and only a caller holding an oracle token records one, which stops an operator filing "success" against its customers’ payments.
+- **Outcomes are not open**: A settlement hash is public, so a stranger who submits one has not shown that they paid or that they saw the work. Their attestation credits the payment and records no outcome, and only the payer's own signature or a caller holding an oracle token records one, which stops an operator filing "success" against its customers’ payments.
 
 ```mermaid
 flowchart TD
@@ -433,7 +433,7 @@ Common issues and mitigations:
 - **Proposal replacement race**: Use `proposeIfEmpty` for backup oracles to avoid overwriting live proposals.
 - **Proposals revert during a pause** (main): A guardian can close new inflows for three days at a time: `registerAgent`, `depositStake`, `proposeReputation`, `proposeIfEmpty` and `depositBond`. Proposals revert with `InflowsPausedUntil` until the pause ends or the guardian or admin lifts it. Withdrawals, disputes, slash execution, and finalizing or rejecting a score already proposed are never paused.
 - **Unbonding vs slash timing**: Queued withdrawals remain slashable; disputes freeze stakes to prevent escape.
-- **Self-payment in slash reporting**: The reporter cannot name itself as victim to prevent self-payment out of slashed stake.
+- **Self-payment in slash reporting**: The committee takes no share of a slash, and neither the reporter nor any other committee member can be named as the victim, so no member can be paid out of slashed stake.
 - **Evidence verification failures**: Consumers should call `verifyEvidence` with leaves built from chain-verified payments.
 
 **Section sources**

@@ -67,7 +67,7 @@ Oracle --> StateVol
 - [package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 
 ## Core Components
-- Oracle service process: Node.js HTTP server exposing read endpoints (/health, /metrics, /score, /evidence, /badge), write endpoints (/attest, /flag, /link, /epoch), and checker-specific endpoints (/divergence).
+- Oracle service process: Node.js HTTP server exposing read endpoints (/health, /metrics, /score, /evidence, /badge, /outcomes), write endpoints (/attest, /flag, /link, /epoch), and checker-specific endpoints (/divergence).
 - Persistent state store: JSON-backed durable store for attestations, flags, links, payment events, cooldowns, divergence records, and scan checkpoints.
 - Blockchain integration: Reads/writes to the primary chain and optional external registry feeds.
 - Reverse proxies: Caddy example for public read surface; Nginx example for checker operator.
@@ -152,7 +152,7 @@ Best practices:
 
 ### Reverse Proxy Configuration: Caddy
 Public read surface:
-- Only explicitly listed paths are proxied: /health, /score/*, /evidence/*, /badge/*.
+- Only explicitly listed paths are proxied: /health, /score/*, /evidence/*, /badge/*, /outcomes. The oracle answers 404 on /outcomes unless `PAYER_OUTCOMES` and `PAYER_OUTCOMES_PUBLISH` are on.
 - POST /attest is proxied with CORS headers and no-store cache policy.
 - Read endpoints set short Cache-Control to absorb bursts without serving stale data.
 - X-Forwarded-For is preserved so per-client rate limiting works behind the proxy. The oracle believes the header only from loopback or from a peer listed in `TRUSTED_PROXIES`. Caddy reaches the oracle from a Docker bridge address, so set `TRUSTED_PROXIES` to the proxy network (for example `172.16.0.0/12`); without it every visitor shares one rate-limit bucket.
@@ -173,6 +173,7 @@ Exposed endpoints:
 - /health: liveness and watcher polling
 - /divergence and /divergence/:didHash: disagreement collection
 - /evidence/: DID-scoped evidence
+- /outcomes: the checker's payer-signed outcomes, which the primary imports (404 unless `PAYER_OUTCOMES` and `PAYER_OUTCOMES_PUBLISH` are on)
 
 Security:
 - Write endpoints (/attest, /flag, /link, /epoch) are not exposed publicly.
@@ -212,6 +213,10 @@ Optional variables:
 - ATTEST_COOLDOWN_MS: Cooldown between attestations
 - FLAG_HALF_LIFE_DAYS: Decay half-life for flags
 - ORACLE_STATE_PATH: Path to state file (default /data/oracle-state.json)
+- PAYER_OUTCOMES: Payer-signed outcomes, `off` (default), `positive` (only "delivered") or `both`. Needs `PAYMENT_VERIFICATION=required`, `EXPECTED_CHAIN_ID` and `REPUTATION_ADDRESS`. Set it the same on every operator
+- PAYER_OUTCOMES_PUBLISH: `on` serves each payer's signed payload in /evidence and lists them at /outcomes. Stays off on mainnet until the retention policy covers copies held by other operators
+- PAYER_OUTCOMES_PEERS: Base URLs of the other operators to import payer-signed outcomes from at the start of each epoch. Off on mainnet for the same reason
+- PAYER_OUTCOMES_IMPORT_GRACE_HOURS, PAYER_OUTCOME_WINDOW_DAYS, PAYER_NEGATIVE_MIN_AMOUNT: How long after its deadline a peer's outcome may still arrive (6 hours), how long after the payment a payer's outcome may replace a token holder's (14 days), and the smallest leg whose "not delivered" counts (`PAYMENT_MIN_AMOUNT`)
 
 Startup validation:
 - Missing required variables cause immediate failure.
@@ -246,7 +251,7 @@ Operational guidance:
 
 ### Persistent State and Backup Strategy
 State contents:
-- Attestations, flags, links, attestation cooldowns, payment events, used payment transactions, divergence records, scan checkpoints, and timestamps.
+- Attestations, flags, links, attestation cooldowns, payment events (with each payer-signed outcome and when this oracle took it, `acceptedAt`), used payment transactions, divergence records, scan checkpoints, and timestamps.
 
 Persistence model:
 - Atomic writes via temp file + rename + fsync to avoid partial corruption. The file is written in pieces of about 1 MB, so a save does not need several copies of it in memory, and the file it replaces is kept as `<state>.bak` (a hard link, so it costs no copy).
@@ -258,13 +263,16 @@ Backup recommendations:
 - Snapshot the named volume or the underlying directory containing oracle-state.json regularly.
 - Copy the state file off the host on a schedule. The `.bak` is always one save behind and sits on the same disk.
 - Include both the state file and any related logs in your backup strategy.
-- Test restore procedures periodically to ensure recoverability.
+- Test restore procedures periodically to ensure recoverability: once a quarter, on a spare machine and never on a live box, with a key that holds no funds or role and new tokens.
+- [operations-runbook.md:46-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L46-L79) is the routine the Arc testnet operators have run since 1 November 2026: a nightly copy of the state volume, encrypted to an `age` key whose private half is on neither host, kept 14 days on the host and pushed to the other operator's host, where copies are kept 90 days. A third host checks every day that each receiver holds a copy less than 25 hours old. The restore drill is at [operations-runbook.md:140-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L140-L171).
 
 Disaster recovery:
-- Restore the state file to the same path and restart the service.
+- Stop the service first: it keeps its state in memory and rewrites the file at every save, so a file put in place while it runs is overwritten. Keep a copy of what is there, put the state file and its `.bak` back together from the newest copy, then start it; it runs an epoch at once.
+- A restore from an older copy loses what is on chain nowhere: a token holder's outcomes, payer-signed outcomes the other operator does not hold, flags, resolves, links, cooldowns and divergence records. Payments come back through the payment scan, and payer-signed outcomes the other operator holds come back through the import at the next epoch, unless their deadline passed more than `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` before it runs.
 - On start, a state file that exists but cannot be read falls back to the `.bak` (the bad file is kept as `<state>.corrupt-<time>` and `/health` reports `stateSource: "backup"`). The process stops instead if there is no usable backup, if the file was written by a newer version, or if it was saved on a different chain from the one the RPC reports.
 - Verify /health indicates statePersisted=true and storeWritable=true.
 - Re-run a manual epoch if needed to catch up after recovery.
+- Once both operators have run an epoch since the restore, compare each agent's `/evidence` count and root with the other operator's, post again any token holder's outcome given after the copy was taken, and run `node scripts/check-live.mjs outcomes`.
 
 **Section sources**
 - [store.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1-L22)
@@ -314,6 +322,7 @@ Network considerations:
   - timeSinceLastEpochMs exceeding EPOCH_HOURS * 2
   - storeWritable=false or statePersisted=false
   - stateSource other than `file` after a restart
+  - `sigvara_oracle_payer_outcome_import_refused_total`, `sigvara_oracle_payer_outcome_import_errors_total` or `sigvara_oracle_payer_outcome_conflicts_total` climbing: a peer serving outcomes this oracle refuses, a peer or this node not answering, or the two operators holding different outcomes for one payment
 - Integrate with log aggregation for structured logs from Caddy and the Oracle service.
 
 **Section sources**
@@ -374,7 +383,8 @@ Common issues and resolutions:
 - Stalled epochs: Check /health timeSinceLastEpochMs and metrics epochsFailed; verify RPC connectivity and fee gating configuration. An epoch does not run while the RPC reports a chain other than `EXPECTED_CHAIN_ID`, or a clock more than `MAX_CLOCK_SKEW_SECONDS` from the host's; the log says which.
 - State persistence failures: Inspect storeWritable and statePersistError in /health; ensure the volume is mounted and has sufficient space. While a save is failing, `/attest`, `/flag`, `/flag/resolve` and `/link` answer 202 with `durable: false`. `sigvara_oracle_attest_total{result="accepted_not_durable"}` counts the attestations and `sigvara_oracle_writes_not_durable_total` counts the other three.
 - Rate limiting: High rateLimitHits indicate excessive requests; adjust client behavior; the oracle's limit is a constant in `http-helpers.js` (60 requests per caller per minute in each route's bucket), not a setting. If every visitor behind a proxy is limited at once, `TRUSTED_PROXIES` is missing.
-- Checker divergence: Review /divergence endpoints and compare evidence roots to identify discrepancies.
+- Checker divergence: Review /divergence endpoints and compare evidence roots to identify discrepancies. A record's `evidenceMatchesProposal` says whether the checker's evidence as it stood at the proposal matched the proposal's root. A payer-signed outcome one operator holds and the other has not imported, or a recent restore, shows up as different roots.
+- Payer-signed outcomes slow to cross between operators: [operations-runbook.md:173-282](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L173-L282) covers the import log lines, the counters, `node scripts/check-live.mjs outcomes`, and what to do for each.
 
 Recovery steps:
 - Restart the service after fixing configuration or permissions.
@@ -422,6 +432,12 @@ Deploying the Oracle service in production requires careful attention to contain
 - ATTEST_COOLDOWN_MS
 - FLAG_HALF_LIFE_DAYS
 - ORACLE_STATE_PATH
+- PAYER_OUTCOMES
+- PAYER_OUTCOMES_PUBLISH
+- PAYER_OUTCOMES_PEERS
+- PAYER_OUTCOMES_IMPORT_GRACE_HOURS
+- PAYER_OUTCOME_WINDOW_DAYS
+- PAYER_NEGATIVE_MIN_AMOUNT
 
 **Section sources**
 - [index.js:91-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L91-L135)

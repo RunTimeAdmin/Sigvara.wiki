@@ -230,7 +230,7 @@ SigvaraStaking manages agent stake and slashing:
 - Implements unbonding periods where queued withdrawals remain slashable.
 - Slash lifecycle: initiate -> challenge period -> dispute or execute -> settlement.
 - On main, an upheld ruling waits for the challenge deadline fixed when the slash was filed and is refused once the dispute can be expired, a dispute nobody rules on expires after 14 days (`expireDispute`), and a pending slash nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`). Every dropped proposal starts a cooldown of one challenge period before the committee can file against the same agent again.
-- Settlement burns half, distributes quarter to victim and quarter to reporter, marks agent Slashed, and zeros reputation.
+- Settlement burns three quarters, credits a quarter to the victim and nothing to the reporter or any other committee member, marks agent Slashed, and zeros reputation.
 
 Access control:
 - `SLASHING_COMMITTEE_ROLE` allows slash initiation and cancellation, and a slash can be executed only while its reporter still holds it. On main it no longer rules on disputes: the admin (`DEFAULT_ADMIN_ROLE`) calls `resolveDispute` and can drop a pending or disputed slash with `vetoSlash`.
@@ -263,7 +263,6 @@ Staking->>Identity : updateStatus(Slashed)
 Staking->>Reputation : zeroReputation(didHash)
 Staking->>Staking : Transfer burn to 0xdead
 Staking-->>Victim : Credit claimable
-Staking-->>Reporter : Credit claimable
 end
 ```
 
@@ -279,7 +278,7 @@ end
 SigvaraReputation stores six-factor reputation scores:
 - Oracle proposes scores within capped factors; a challenge window opens. On main each proposal records its proposer and a `finalizableAt` fixed when it is made, so a later change to the window moves no pending proposal.
 - Anyone finalizes after the window if not rejected by the slashing committee, as long as the proposer still holds `ORACLE_ROLE` and, with an operator set, is still active in it. A stranded proposal is replaced by a new one, or by `proposeIfEmpty` from a checking operator.
-- Scores mature over time at a configurable rate; handovers restart maturity, however mature the score was (on the Arc testnet proxy a score at or below its anchor is still returned whole).
+- Scores mature over time at a configurable rate; handovers restart maturity, however mature the score was.
 - Evidence roots commit to payment leaves; Merkle proofs verify individual payments.
 - Optional bonded operator registry integration ensures proposers are admitted and bonded, or are the signer of an admitted operator.
 
@@ -317,7 +316,7 @@ UpdateReputation --> Maturity["Set anchor and maturedAt"]
 
 ### SigvaraOracleBond
 SigvaraOracleBond manages oracle operator performance bonds:
-- Operators deposit bonds, get admitted by governance, and can exit via unbonding cooldown.
+- Operators deposit bonds, get admitted by governance, and can exit via an unbonding cooldown whose end is fixed when they start to leave.
 - Slashes reduce bond balances and may demote active operators below the required threshold.
 - Provides `isActiveOperator` which checks both status and current bond against the required amount.
 - On main, an Active operator can name one signer (`setSigner`, `clearSigner`). `isActiveOperator` answers for the signer as for the operator, so the key a service signs with need not be the key that owns the bond.

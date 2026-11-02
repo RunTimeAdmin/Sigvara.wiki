@@ -398,7 +398,7 @@ SigvaraStaking --> IReputationZero : "zeros reputation on slash"
 ## Performance Considerations
 - **Balance delta accounting**: Two extra balanceOf calls around the transfer protect against fee-on-transfer tokens; the cost is justified by solvency correctness.
 - **Single queued withdrawal per agent**: Simplifies state and avoids complex multi-queue accounting.
-- **Pull-based slash proceeds**: Victim and reporter shares are credited and pulled later, avoiding failed transfers blocking settlement.
+- **Pull-based slash proceeds**: The victim's share is credited and pulled later, avoiding failed transfers blocking settlement.
 - **Storage layout stability**: New storage variables are appended to preserve mapping slots across upgrades; this avoids costly migration and corruption risks.
 - **Gas-efficient checks**: Early reverts on invalid operator, slash state, and insufficient stake reduce unnecessary computation.
 

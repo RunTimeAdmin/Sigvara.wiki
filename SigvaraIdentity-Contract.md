@@ -324,7 +324,7 @@ Constraints:
 - Transfers are blocked while slash suspension is pending.
 - New operator cannot be zero or the same as the current operator.
 - Acceptance requires sufficient collateral through the stake view.
-- On acceptance, the operator index is updated, ownership metadata is recorded, and `OperatorTransferred` is emitted. The recorded change time (`operatorChangedAt`) restarts the score’s maturity in `SigvaraReputation`, however mature the score was. On the Arc testnet proxy a score at or below its anchor is still returned whole.
+- On acceptance, the operator index is updated, ownership metadata is recorded, and `OperatorTransferred` is emitted. The recorded change time (`operatorChangedAt`) restarts the score’s maturity in `SigvaraReputation`, however mature the score was. The Arc testnet reputation proxy has done this since 26 October 2026.
 
 ```mermaid
 sequenceDiagram

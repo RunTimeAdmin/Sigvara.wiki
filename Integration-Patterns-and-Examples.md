@@ -34,7 +34,7 @@ This document explains how to integrate the Sigvara SDK into web applications, b
 
 The SDK exposes agent identity, challenge-response authentication, reputation reads, stake operations, and a gate that combines proof and standing into a single admission decision. The example MCP server demonstrates a production-style gated tool flow using the SDK’s gate.
 
-SDK behaviour on this page is that of 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+SDK behaviour on this page is that of 1.0.0-alpha.14, published to npm on 2 November 2026. New since 1.0.0-alpha.13: `profile: 'production'` on `SigvaraGate`, which makes the constructor refuse to build the gate until `instances` and `maxScoreAgeSeconds` are both set. New since 1.0.0-alpha.12: `atomicNonceStore`; the gate's `instances` setting, with which a gate set to `'multiple'` refuses to start without a nonce store with an atomic `consume()`; and `signPaymentOutcome` and `verifyPaymentOutcome`, which sign and check a payer's statement of whether one payment's work was delivered. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 At a high level, the repository contains:
@@ -225,7 +225,7 @@ Pattern:
 
 Security considerations:
 - Never trust a challenge payload supplied by the caller; always compare against the one you issued.
-- Use a shared NonceStore (e.g., Redis) when running multiple instances to prevent cross-process replays.
+- Use a shared NonceStore (e.g., Redis) when running multiple instances to prevent cross-process replays, and set `instances: 'multiple'`: the gate then refuses to start unless the store has a `consume`, which must be atomic. `atomicNonceStore` builds such a store from a Redis `SET NX`. In production, `profile: 'production'` makes the gate refuse to start until `instances` and `maxScoreAgeSeconds` are set.
 
 **Section sources**
 - [examples/mcp-gated-tool/server.mjs:46-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L46-L58)
@@ -438,6 +438,8 @@ Sigvara integrates identity, reputation, and accountability into modern applicat
 - SigvaraGate.admit: admit or refuse with detailed reasons.
 - registerAgent: register an agent with proof of control.
 - depositStake: approve and deposit stake in one call.
+- atomicNonceStore: build a NonceStore whose consume() is atomic from any insert-if-absent, for a gate that runs as several processes.
+- signPaymentOutcome and verifyPaymentOutcome: sign, as an agent's payer, whether one payment's work was delivered, and check such a signature as the oracle does.
 
 **Section sources**
 - [packages/sdk/src/agent.ts:43-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L125)

@@ -76,7 +76,7 @@ Sigvara’s reputation is a deterministic 0–100 score composed of six live fac
 | Factor | Max Points | Source | Formula Summary |
 |---|---:|---|---|
 | Fee Activity | 20 | Settled payments to the agent’s own address | `min(20, decayedVolume / PAYMENT_FEE_UNIT)`, capped per payer |
-| Success Rate | 15 | Outcome reported by a credentialed service (CounterAudit today) | `floor(successful / (total + 5) × 15)` on decayed weights |
+| Success Rate | 15 | Outcome signed by the payer (positive only for now), or reported by a credentialed service | `floor(successful / (total + 5) × 15)` on decayed weights |
 | Tenure | 30 | Span of verified trading faded by recency | `min(30, floor(log₂(spanDays+1) × 3)) × recency` |
 | External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Mean of recognized rating tags × 25 |
 | Community | 5 | Unresolved flags | `max(0, 5 − flags × 2)` |
@@ -155,7 +155,7 @@ Anti-sybil measures:
 - [payments.js:539-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L539-L549)
 
 #### Success Rate (15 points)
-Success Rate reflects outcomes reported by credentialed services, such as CounterAudit, which audits the work. It divides successful weight by total weight plus a pseudo-observation prior of 5. This prior prevents one lucky job from matching a long record and ensures decayed records shrink toward zero when activity stops.
+Success Rate reflects outcomes attached to verified payments: signed by the payer itself (positive only for now, on Arc testnet since 31 October 2026), or reported by a credentialed service holding an oracle token. It divides successful weight by total weight plus a pseudo-observation prior of 5. This prior prevents one lucky job from matching a long record and ensures decayed records shrink toward zero when activity stops.
 
 Mathematical summary:
 - Success points = `floor(successful / (total + 5) × 15)`.
@@ -168,13 +168,13 @@ Rationale:
 - Negative outcomes require stronger provenance because they directly lower the score.
 
 Evidence sources:
-- Outcomes come from a caller holding an oracle token, such as CounterAudit, which seals identity and outcome. Each is attached to a verified payment receipt.
+- Outcomes come from the payer, who signs one as EIP-712 typed data over the payment and needs no token, or from a caller holding an oracle token. CounterAudit carries payer-signed outcomes to the operators; its relay of an org's own reported outcome has been off in production since 30 October 2026. Each outcome is attached to a verified payment receipt.
 - A stranger's attestation with a verified payment credits the payment and records no outcome, the same as a payment found by the chain scan.
 
 Anti-sybil measures:
 - Payer identity is taken from chain logs.
 - Per-payer caps apply to success weight similarly to volume.
-- Without an oracle token no outcome is recorded and a negative attestation is refused outright, which prevents cheap downgrade attacks.
+- Without an oracle token or the payer's signature no outcome is recorded, and a negative needs a token (the operators refuse a payer's signed "not delivered" until an agent can contest it), which prevents cheap downgrade attacks.
 
 **Section sources**
 - [reputation-model.md:50-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L92)
@@ -444,7 +444,7 @@ CONSUMERS["Consumers"] --> REP
 
 Key dependencies:
 - ERC-8004 provides canonical identity and raw feedback.
-- CounterAudit provides audited outcomes.
+- Payers provide signed outcomes, which CounterAudit can carry to the operators; a token holder can also report one.
 - Watchdog scanners provide flags.
 - Chain logs provide payment evidence.
 - SigvaraStaking slashes agents and triggers reputation reset.
@@ -480,7 +480,7 @@ Key dependencies:
 When an agent is slashed:
 1. All six factor scores are set to zero.
 2. Status becomes Slashed, which is terminal.
-3. Stake distribution occurs: 50% burned, 25% to victim, 25% to reporter.
+3. Stake distribution occurs: 75% burned, 25% to victim, nothing to the reporter.
 4. The DID cannot be reactivated; a new agent must be registered.
 
 **Section sources**

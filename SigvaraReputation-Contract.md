@@ -135,7 +135,7 @@ participant ORA as "Oracle"
 participant REP as "SigvaraReputation"
 participant STK as "SigvaraStaking"
 participant CONS as "Consumers"
-CA-->>ORA : "Attestations (success/fail)"
+CA-->>ORA : "Payer-signed outcomes (delivered)"
 WD-->>ORA : "Flags"
 EREP-->>ORA : "Feedback"
 ORA->>ORA : "Compute 6-factor score"
@@ -337,7 +337,7 @@ Maturity controls how quickly earned reputation becomes spendable:
 - Earned score is available immediately upon finalization.
 - Spendable score climbs toward earned score at a configured rate per day.
 - Falls apply immediately to protect consumers.
-- Operator transfers restart maturity for the new operator, however mature the score was. A transfer accepted in the same second as a finalize counts too. On the Arc testnet proxy a score at or below its anchor is still returned whole, and a transfer in the same second as a finalize does not count.
+- Operator transfers restart maturity for the new operator, however mature the score was. A transfer accepted in the same second as a finalize counts too. The Arc testnet proxy has done both since 26 October 2026.
 - Slash events reset both score and maturity anchor.
 
 The diagram shows the order, with the handover check before the comparison with the anchor. The Arc testnet proxy has used it since 26 October 2026; the September code compared earned with the anchor first.

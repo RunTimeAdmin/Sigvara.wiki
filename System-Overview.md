@@ -240,7 +240,7 @@ The integration points are:
 - ERC-8004 Identity Registry provides canonical agent identity.
 - ERC-8004 Reputation Registry provides raw signed feedback.
 - Sigvara reads ERC-8004 feedback to compute `externalScore`.
-- CounterAudit publishes outcomes to both the oracle and ERC-8004, but double-counting is prevented because its ERC-8004 feedback carries its own `counteraudit` tag, which the normalizer does not recognise.
+- CounterAudit can publish an org's reported outcomes to both the oracle and ERC-8004 (both paths are limited to orgs it allowlists and have been off in production since 30 October 2026), but double-counting is prevented because its ERC-8004 feedback carries its own `counteraudit` tag, which the normalizer does not recognise.
 
 ```mermaid
 graph TB
@@ -324,7 +324,7 @@ PR["Propagation ≤ 5"] --> SUM
 - [reputation-model.md:279-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L324)
 
 ### Maturity and Spendability
-A score is earned immediately upon finalization but becomes spendable over time. The matured score climbs toward the earned score at a fixed daily rate. Falls are immediate. Transfers restart maturity, however mature the score was, to prevent aged identities from becoming liquid commodities. On the Arc testnet proxy a score at or below its anchor is still returned whole.
+A score is earned immediately upon finalization but becomes spendable over time. The matured score climbs toward the earned score at a fixed daily rate. Falls are immediate. Transfers restart maturity, however mature the score was, to prevent aged identities from becoming liquid commodities. The Arc testnet proxy has done this since 26 October 2026.
 
 ```mermaid
 flowchart TD
@@ -350,7 +350,7 @@ Slashing is the mechanism that makes reputation meaningful:
 - The operator may dispute.
 - If undisputed, anyone can execute the slash.
 - On main the committee files and cancels but does not rule on disputes: the admin rules on a disputed slash (an upheld ruling waits for the challenge deadline fixed at filing and is refused once the dispute can be expired) and can veto a pending or disputed one. A dispute nobody rules on expires after 14 days, and a pending slash nobody executes can be lapsed by anyone 14 days after its deadline, so a bond is never frozen by silence. After any dropped proposal the committee waits one challenge period before it can file against the same agent again.
-- Execution burns part of the stake, rewards the victim and reporter, marks the agent slashed, and zeros reputation.
+- Execution burns 75% of the stake, credits 25% to the victim (the committee that filed it takes nothing), marks the agent slashed, and zeros reputation.
 
 ```mermaid
 stateDiagram-v2

@@ -37,11 +37,12 @@ The repository is organized by layer and purpose:
 - `src/` — Upgradeable Solidity contracts (UUPS proxies).
 - `test/` — Foundry unit, fuzz, invariant, E2E, and fork tests.
 - `script/` — Foundry deployment and upgrade scripts.
-- `scripts/`: Repository checks and tools, including `fetch-deps.sh` (Solidity dependencies) and the three checks CI runs.
+- `scripts/`: Repository checks and tools, including `fetch-deps.sh` (Solidity dependencies) and the checks CI runs.
 - `examples/`: Worked examples, the MCP-gated tool and a gated marketplace contract.
 - `oracle/` — Node.js reputation oracle with tests.
 - `packages/sdk/` — TypeScript protocol SDK with Vitest tests.
-- `site/` — Static website and assets.
+- `site/`: Static website and assets, including the explorer, score epochs and simulation pages.
+- `sim/`: The labelled testnet simulation described in `docs/simulation.md`.
 - `docs/` — Protocol, architecture, token, brand, and security documentation.
 - `.github/workflows/` — CI pipeline configuration.
 - `deployments/` — On-chain proxy implementation records.
@@ -85,6 +86,7 @@ This section summarizes the core components relevant to code quality and contrib
 - Documentation and site:
   - Contract-driven documentation checks run in CI.
   - Response headers and evidence fixtures are validated.
+  - The authorisation matrix is checked against the contracts' modifiers, and the deployed testnet bytecode against the build.
 
 **Section sources**
 - [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L159-L173)
@@ -195,7 +197,7 @@ class VitestConfig {
 }
 class PackageJSON {
 +name @sigvara/protocol-sdk
-+version 1.0.0-alpha.12
++version 1.0.0-alpha.14
 +scripts build,test,typecheck
 +dependencies ethers,tweetnacl
 +devDependencies typescript,vitest
@@ -245,6 +247,7 @@ Documentation must stay synchronized with contracts and site configuration. CI e
 - Contract-to-docs/site consistency in `scripts/check-docs.mjs`: selectors, status labels, deployed addresses, factor caps and launch amounts. A selector name the script cannot resolve against `src/` is a failure, not a skip.
 - Single source of truth for response headers.
 - Evidence fixture parity between oracle and contract tests.
+- A row in `docs/authorisation-matrix.md` for every state-changing function, whose caller and pause-guard columns `scripts/check-authz.mjs` checks against the modifiers.
 
 ```mermaid
 flowchart TD
@@ -352,7 +355,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
   - `main` is the active development target.
   - Feature branches derive from `main`; release branches may be used for coordinated deployments.
 - Versioning:
-  - SDK uses semantic versioning with pre-release tags (e.g., alpha). npm has 1.0.0-alpha.12 as its latest release, and changes made after it are recorded under an Unreleased heading in `packages/sdk/CHANGELOG.md` until the next publish.
+  - SDK uses semantic versioning with pre-release tags (e.g., alpha). npm has 1.0.0-alpha.14 as its latest release, and changes made after it are recorded under an Unreleased heading in `packages/sdk/CHANGELOG.md` until the next publish.
   - Oracle and other Node packages use npm versioning.
   - Contract upgrades are tracked via UUPS proxies and deployment manifests.
 - Releases:

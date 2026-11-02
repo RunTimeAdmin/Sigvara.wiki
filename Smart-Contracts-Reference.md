@@ -30,7 +30,7 @@ This document is a comprehensive reference for Sigvara’s Solidity contracts: t
 
 The system anchors AI agent identities on-chain, enforces slashable bonds, stores computed reputation scores, and optionally gates oracle operators behind a performance bond. All contracts are upgradeable via UUPS proxies and use OpenZeppelin AccessControl roles to separate governance, upgrades, and protocol operations.
 
-This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026, so the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry, the stored proposer and fixed review window on scores, the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence are live there. The one later contract change, the bound on upholding a dispute, is on `main` only and reaches them at their next upgrade. The role administrators were written by the September initialisation, so the timelocked role grants of the shared bases below do not apply to them.
+This page describes the contracts on `main`, which the Arc testnet proxies run. Since 26 October 2026 the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry, the stored proposer and fixed review window on scores, the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence are live there. The staking proxy took the bound on upholding a dispute on 28 October and the split that pays the committee nothing on 2 November, and the oracle bond proxy took the exit time fixed at unbonding on 2 November. The role administrators were written by the September initialisation, so the timelocked role grants of the shared bases below do not apply to them.
 
 ## Project Structure
 The core protocol lives under `src/`:
@@ -71,6 +71,7 @@ Key design principles across all contracts:
 - Fail-closed initialization where unset dependencies block unsafe behavior.
 - Floors and ceilings on the periods, the window and the maturity rate, held in the initializers as well as the setters.
 - A guardian pause on new inflows (`InflowGuard`) that never covers exits, rulings or slash execution.
+- An authorisation matrix, `docs/authorisation-matrix.md`, that lists every state-changing function with its caller, pause guard, requirements and effect. CI (`scripts/check-authz.mjs`) fails when a caller or guard column no longer matches the modifiers.
 
 **Section sources**
 - [SigvaraIdentity.sol:32-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L161)
@@ -209,7 +210,7 @@ Manages agent bonds and slashing.
 - `depositStake(didHash, amount)`. Closed while a guardian pause is running.
 - `initiateWithdrawal(didHash, amount)`. Fixes the claim time when it queues.
 - `claimWithdrawal(didHash)`. Honours the claim time fixed when the withdrawal was queued.
-- `initiateSlash(didHash, victim, evidenceHash)`. Committee only; refused for one challenge period after the last dropped proposal against the agent, and refused for evidence the admin already rejected for the agent.
+- `initiateSlash(didHash, victim, evidenceHash)`. Committee only; refuses a victim that holds the committee role, the filer included; refused for one challenge period after the last dropped proposal against the agent, and refused for evidence the admin already rejected for the agent.
 - `disputeSlash(didHash)`.
 - `resolveDispute(didHash, uphold)`. Admin only; upholding waits for the challenge deadline and, on `main`, is refused once the dispute can be expired (`DisputeResolutionExpired`).
 - `expireDispute(didHash)`. Permissionless once the dispute resolution period (14 days) has passed.
@@ -225,8 +226,8 @@ Manages agent bonds and slashing.
 ```mermaid
 flowchart TD
 Start(["Initiate Slash"]) --> CheckRoles["Check SLASHING_COMMITTEE_ROLE"]
-CheckRoles --> ValidateVictim{"Victim != Reporter?"}
-ValidateVictim --> |No| RevertVictim["Revert VictimIsReporter"]
+CheckRoles --> ValidateVictim{"Victim not on the committee?"}
+ValidateVictim --> |No| RevertVictim["Revert VictimIsReporter or VictimIsCommittee"]
 ValidateVictim --> |Yes| CheckStake{"Total stake > 0?"}
 CheckStake --> |No| RevertNoStake["Revert NoStake"]
 CheckStake --> WriteProposal["Write SlashProposal(Pending)"]
@@ -239,9 +240,8 @@ Resolve --> Uphold["Settle Slash"]
 Resolve --> Drop["Drop Proposal"]
 DisputePath --> |No| Execute["Anyone executes after window"]
 Execute --> Settle["Settle Slash"]
-Settle --> Burn["Burn 50%"]
+Settle --> Burn["Burn 75%"]
 Settle --> PayVictim["Credit 25% to victim"]
-Settle --> PayReporter["Credit 25% to reporter"]
 Settle --> MarkSlashed["Mark Identity Slashed"]
 Settle --> ZeroRep["Zero Reputation"]
 ```
@@ -258,7 +258,7 @@ Settle --> ZeroRep["Zero Reputation"]
 - `MinimumStakeUpdated`, `ChallengePeriodUpdated`, `UnbondingPeriodUpdated`
 
 #### Errors
-- `InsufficientStake`, `NoStake`, `AgentNotActive`, `SlashAlreadyPending`, `NoActivePendingSlash`, `ChallengePeriodActive`, `ChallengePeriodExpired`, `NotOperator`, `ZeroAddress`, `NoWithdrawalPending`, `WithdrawalAlreadyPending`, `UnbondingPeriodActive`, `VictimIsReporter`, `PeriodTooShort`, `PeriodTooLong`, `MinimumStakeZero`, `SlashNotDisputed`, `SlashCooldownActive`, `DisputeResolutionActive`, `DisputeResolutionExpired` (on `main`), `ExecutionPeriodActive`, `NothingClaimable`.
+- `InsufficientStake`, `NoStake`, `AgentNotActive`, `SlashAlreadyPending`, `NoActivePendingSlash`, `ChallengePeriodActive`, `ChallengePeriodExpired`, `NotOperator`, `ZeroAddress`, `NoWithdrawalPending`, `WithdrawalAlreadyPending`, `UnbondingPeriodActive`, `VictimIsReporter`, `VictimIsCommittee`, `PeriodTooShort`, `PeriodTooLong`, `MinimumStakeZero`, `SlashNotDisputed`, `SlashCooldownActive`, `DisputeResolutionActive`, `DisputeResolutionExpired`, `ExecutionPeriodActive`, `NothingClaimable`.
 
 #### Security and economic notes
 - Fee-on-transfer tokens are handled safely by measuring actual received amounts.
@@ -326,15 +326,15 @@ Performance-bond registry for oracle operators.
 
 #### Public interface summary
 - `depositBond(amount)`. Closed while a guardian pause is running, and refused for an address that is some operator's signer.
-- `initiateUnbond()`.
-- `withdrawBond()`. Also releases the operator's signer.
+- `initiateUnbond()`. Fixes when the operator may withdraw (`unbondingClaimableAt`).
+- `withdrawBond()`. Waits for that time, and also releases the operator's signer.
 - `setSigner(signer)`. Active operators only; names the key that signs for the operator, which must be an address nobody else uses in the registry.
 - `clearSigner()`. Any status; takes effect in the same block.
 - `admit(operator)`.
-- `removeOperator(operator)`. Does not release the operator's signer.
+- `removeOperator(operator)`. Fixes the operator's withdrawal time as `initiateUnbond` does; does not release the operator's signer.
 - `slash(operator, amount)`. `SLASHER_ROLE`, which is granted through the timelock; slashing to zero also releases the signer.
-- Admin: `setBondAmount` (above zero), `setUnbondingPeriod` (1 to 90 days), `setSlashBeneficiary` (`UPGRADER_ROLE`; refuses the zero address and any holder of the slasher role).
-- Views: `isActiveOperator` (a registered signer answers for its operator), `bondOf`, `signerOf`, `operatorOfSigner`.
+- Admin: `setBondAmount` (above zero), `setUnbondingPeriod` (1 to 90 days; applies to operators that start to leave afterwards), `setSlashBeneficiary` (`UPGRADER_ROLE`; refuses the zero address and any holder of the slasher role).
+- Views: `isActiveOperator` (a registered signer answers for its operator), `bondOf`, `signerOf`, `operatorOfSigner`, `unbondingClaimableAt`.
 
 #### Operator lifecycle
 ```mermaid
@@ -403,7 +403,7 @@ REP -.-> ORB["SigvaraOracleBond (interface IOperatorSet)"]
 Common issues and resolutions:
 - **Registration fails with signature error**: Ensure the agent address signs the unprefixed `registrationDigest`; wallets apply EIP-191 prefix automatically.
 - **Activation fails with insufficient collateral**: Confirm the agent holds at least `minimumStake` and that `stakeView` is set on identity.
-- **Slash proposal reverts**: Check that the victim is not the reporter, total stake is non-zero, no active slash exists, and no proposal against the agent was dropped less than one challenge period ago.
+- **Slash proposal reverts**: Check that the victim is not the reporter or another committee member, total stake is non-zero, no active slash exists, and no proposal against the agent was dropped less than one challenge period ago.
 - **Dispute cannot be filed**: Ensure the challenge window has not expired and the caller is the operator.
 - **Finalization fails**: Ensure the challenge window elapsed, a pending score exists, and its proposer is still authorized.
 - **Operator cannot propose scores**: If `operatorBond` is set, the caller must be an admitted, bonded operator in `SigvaraOracleBond`, or the signer one has named.
@@ -475,6 +475,7 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 - Reinitializers are `DEFAULT_ADMIN_ROLE`-gated, and the timelock is not the admin, so behind a timelock the upgrade lands with empty data and the Safe calls the reinitializer in a second transaction.
 - Keep storage layout append-only to preserve live state.
 - Record implementations off-chain and verify against chain state.
+- Check that the code behind each proxy is a build of the commit the deployment file records (`node scripts/check-bytecode.mjs`), verify the source on the Arc explorer, and tag that commit (`docs/arc.md`, "Verifying the deployed code").
 
 **Section sources**
 - [SigvaraIdentity.sol:208-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L208-L216)

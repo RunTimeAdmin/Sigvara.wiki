@@ -119,7 +119,7 @@ Parameters that require governance or admin role updates include:
 - Epoch fee and fee distribution stage.
 - Reward pool address.
 
-These setters are `DEFAULT_ADMIN_ROLE` calls, so on mainnet they are Safe transactions and take effect at once. On `main`, only upgrades, the wiring that decides who counts as bonded and where slashed funds go (`setStakeView`, `SigvaraReputation.setOperatorBond`, `setSlashBeneficiary`) and grants of the slasher, committee and staking-core roles wait on the timelock; on the Arc testnet proxies the admin does all of these at once. On `main` the challenge periods, the score window, the unbonding periods and the maturity rate each have a floor and a ceiling (challenge period 3 to 30 days, score window 1 hour to 7 days, unbonding period 1 to 90 days, maturity rate 1 to 100 points a day), and the minimum stake and the bond amount only have to be above zero. A value outside those bounds needs a contract upgrade.
+These setters are `DEFAULT_ADMIN_ROLE` calls, so on mainnet they are Safe transactions and take effect at once. On `main`, only upgrades, the wiring that decides who counts as bonded and where slashed funds go (`setStakeView`, `SigvaraReputation.setOperatorBond`, `setSlashBeneficiary`) and grants of the slasher, committee and staking-core roles wait on the timelock; on the Arc testnet proxies the admin does all of these at once. On `main` the challenge periods, the score window, the unbonding periods and the maturity rate each have a floor and a ceiling (challenge period 3 to 30 days, score window 1 hour to 7 days, unbonding period 1 to 90 days, maturity rate 1 to 100 points a day), and the minimum stake and the bond amount only have to be above zero. A value outside those bounds needs a contract upgrade. A new unbonding period applies only to withdrawals queued, and oracle operator exits started, after the change. One already waiting keeps the time fixed when it started, unless it started before that time was recorded.
 
 Recommended procedure:
 1. Draft proposal with current values, target values, rationale, and impact analysis.
@@ -206,6 +206,7 @@ Pre-upgrade checklist:
 Post-upgrade checklist:
 - Record live implementations via the recording script.
 - Verify artifact matches chain state.
+- Compare the deployed code with a build (`node scripts/check-bytecode.mjs`), verify the source on the Arc explorer, set the implementation's `reproducedAt` in the deployment file and tag the commit it was built from (`docs/arc.md`, "Verifying the deployed code").
 - Monitor contract reads/writes for regressions.
 
 ```mermaid
@@ -236,9 +237,9 @@ Forge-->>Dev : Log old/new impl, success/failure
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Testing Requirements
-- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (699 as of 29 October 2026, 19 of them invariants; 692 run without a fork URL and 7 skip).
-- Oracle: Node.js test suite (784 tests).
-- SDK: Vitest suite (206 tests, 8 of which skip without a live deployment).
+- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (724 as of 2 November 2026, 19 of them invariants; 712 run without a fork URL and 12 skip).
+- Oracle: Node.js test suite (852 tests).
+- SDK: Vitest suite (233 tests, 8 of which skip without a live deployment).
 
 Maintenance gates:
 - All suites must pass before any parameter change or upgrade.
@@ -270,11 +271,11 @@ Operational guidance:
 The Oracle persists state to a file path configured by `ORACLE_STATE_PATH`. Operational maintenance includes:
 - Backups:
   - Schedule periodic snapshots of the state file, and copy it off the host. Each save keeps the file it replaces as `<state>.bak`, but that is one save behind and on the same disk.
-  - Validate backup integrity and restore drills.
+  - Validate backup integrity and restore drills. `docs/operations-runbook.md`, section 1, has the routine the Arc testnet operators run: a nightly copy encrypted with `age` and pushed to the other operator's host, checked every day from a third host, and a restore drill once a quarter on a spare machine.
 - Cleanup:
   - Rotate or archive old state files based on retention policy.
   - Ensure `/attest` idempotency and deduplication remain effective after restarts.
-  - A state file that exists but cannot be read falls back to the `.bak` and is kept aside as `<state>.corrupt-<time>`; with no usable backup the process stops rather than start empty. Deleting the file is the documented way to rescan, but a rescan rebuilds only what the chain holds, so outcomes, flags, links and the record of used settlements are lost with it. Any `.bak` beside it is moved aside as `<state>.bak.orphaned-<time>`.
+  - A state file that exists but cannot be read falls back to the `.bak` and is kept aside as `<state>.corrupt-<time>`; with no usable backup the process stops rather than start empty. Deleting the file is the documented way to rescan, but a rescan rebuilds only what the chain holds, so a token holder's outcomes, flags, links and the record of used settlements are lost with it. Payer-signed outcomes the other operator holds come back through the import at the next epoch, unless their deadline passed more than `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` before it runs. Any `.bak` beside it is moved aside as `<state>.bak.orphaned-<time>`.
   - The oracle holds state in memory and rewrites the file at every save, so edit it only with the oracle stopped.
 - Performance optimization:
   - Tune `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_PACE_MS`, and confirmation depths.
@@ -390,7 +391,7 @@ Operational practices:
 - Weekly:
   - Review agent coverage and top up epoch fees as needed.
   - Rotate integration tokens if suspicious activity detected.
-  - Backup Oracle state and validate restores.
+  - Confirm the nightly off-box copies of the Oracle state are arriving; run the restore drill once a quarter.
 - Monthly:
   - Dependency updates and vulnerability scans.
   - Governance parameter review and proposals.
@@ -406,6 +407,7 @@ Runbooks:
 - Credential rotation for write endpoints.
 - Checker setup and divergence watcher configuration.
 - Payment scan tuning and canary interpretation.
+- State backup and restore, payer-outcome import lag, and the two operators disagreeing (`docs/operations-runbook.md`).
 
 **Section sources**
 - [oracle README.md:1134-1152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1134-L1152)
@@ -472,7 +474,7 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 ### Deployed Contract Addresses and Implementation Records
 - Proxy addresses are stable; implementations are recorded in the deployment artifact.
 - Use the recording script to synchronize artifact with chain state.
-- The four Arc testnet proxies were upgraded in place on 26 October 2026, and `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`.
+- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, and the oracle bond proxy on 2 November. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `76bbc97` (tag `arc-testnet-2026-11-02b`).
 
 **Section sources**
 - [README.md:70-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L79)

@@ -74,7 +74,7 @@ IN --> REP
 ## Core Components
 The current scoring system has six factors:
 - Fee Activity: measures verified payment volume, capped at 20 points.
-- Success Rate: measures outcomes recorded by a credentialed service (CounterAudit today) against total outcome-bearing attestations, capped at 15 points.
+- Success Rate: measures outcomes signed by the payer or recorded by a credentialed service against total outcome-bearing attestations, capped at 15 points.
 - Tenure: measures span of verified paid activity faded by recency, capped at 30 points.
 - External Trust: normalizes ERC-8004 feedback, capped at 25 points.
 - Community: penalizes unresolved flags, capped at 5 points.
@@ -223,7 +223,7 @@ The store persists attestation outcomes, flags with timestamps, links, cooldowns
 Integration steps:
 - Validate and record attestations with cooldowns.
 - Record flags with timestamps and decay weights.
-- Credit payment events with txHash, amount, payer, and outcome. An outcome is recorded only for a caller holding an oracle token; a stranger's attestation, like a payment found by the chain scan, credits the payment with no outcome, and a token holder can add one later, once.
+- Credit payment events with txHash, amount, payer, and outcome. An outcome is recorded only for a caller holding an oracle token or from the payer's own signed outcome; a stranger's attestation, like a payment found by the chain scan, credits the payment with no outcome, and either can add one later, once.
 - Prune old events and flags based on half-life thresholds.
 
 ```mermaid
@@ -473,7 +473,7 @@ Extending Sigvara’s reputation scoring system requires careful integration of 
 | Factor | Max Points | Source | Formula Notes |
 |---|---:|---|---|
 | Fee Activity | 20 | Verified payment volume | Decayed volume per payer, capped |
-| Success Rate | 15 | Outcomes reported by a credentialed service | Ratio with pseudo-observations |
+| Success Rate | 15 | Outcomes signed by the payer or reported by a credentialed service | Ratio with pseudo-observations |
 | Tenure | 30 | Span of verified activity | Logarithmic curve × recency |
 | External Trust | 25 | ERC-8004 feedback | Normalized tag mean scaled to cap |
 | Community | 5 | Unresolved flags | Linear penalty with decay |

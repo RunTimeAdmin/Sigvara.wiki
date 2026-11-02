@@ -31,7 +31,7 @@ This document explains Sigvara’s governance and upgrade model. The system star
 
 The migration is phased and defensive: the deployer never renounces authority until the Safe and timelock are proven to work on-chain. After migration, the deployer cannot upgrade or grant admin roles; only the Safe can propose through the timelock, and anyone can execute after the delay has elapsed.
 
-This page describes the contracts and scripts on `main`. The handover is rehearsed on a fork of the Arc testnet and has not been run on a live deployment. The testnet proxies have run this code since 26 October 2026 (apart from the bound on upholding a dispute, which they take at their next upgrade), but they were initialised by the September code, so there the admin also grants the slasher, committee and staking-core roles and can grant itself `UPGRADER_ROLE`.
+This page describes the contracts and scripts on `main`. The handover is rehearsed on a fork of the Arc testnet and has not been run on a live deployment. The testnet proxies run this code (identity and reputation since 26 October 2026, staking and the oracle bond since their upgrades of 2 November), but they were initialised by the September code, so there the admin also grants the slasher, committee and staking-core roles and can grant itself `UPGRADER_ROLE`.
 
 ## Project Structure
 The governance and upgrade logic lives primarily in two Forge scripts and four core contracts:
@@ -89,7 +89,7 @@ ORB_PROXY --> ORB_IMPL
 - **Upgrade**: A Forge script that deploys a fresh implementation for a given target, calls `upgradeToAndCall` on the UUPS proxy, and verifies that the ERC-1967 implementation slot changed. It also checks dependency ordering between contracts, and refuses a proxy that does not answer a getter only the target has (`ProxyIsNotTheTarget`).
 - **UUPS Proxies**: All registry contracts inherit UUPS upgradeability and gate `_authorizeUpgrade` on `UPGRADER_ROLE`.
 - **TimelockController**: Deployed with the Safe as proposer and open executors; it enforces a minimum delay (default 48 hours). Phases 3 and 5 refuse an address whose code is not this contract (the metadata solc appends is ignored) or that the deployer did not create, because a constructor can set state that the code does not show. `PHASE=renounce` then reads the timelock it is given and refuses a delay under 48 hours, a Safe that cannot propose or cancel, execution that is not open to everyone, and an admin role held by the Safe or the deployer.
-- **Safe Multisig**: Holds `DEFAULT_ADMIN_ROLE` and proposes upgrades through the timelock. `PHASE=renounce` refuses a Safe with a threshold under 2, and one that cannot be asked for its threshold unless `CONFIRM_UNINSPECTABLE_SAFE=yes-i-checked-the-threshold` says the threshold and the owners were read some other way. Phases 2 to 5 refuse a Safe that is an account which has delegated to a contract (EIP-7702), because its own key can still act alone.
+- **Safe Multisig**: Holds `DEFAULT_ADMIN_ROLE` and proposes upgrades through the timelock. `PHASE=renounce` refuses a Safe with a threshold under 2, and believes the Safe's owners and threshold only from a Safe proxy running code Safe published (1.3.0, 1.4.1 or 1.5.0, matched by code hash) that Safe's own factory created with a plain setup, with no module enabled and no guard. Any other multisig is refused. Phases 2 to 5 refuse a Safe that is an account which has delegated to a contract (EIP-7702), because its own key can still act alone.
 
 Key responsibilities:
 - Role management: Admin vs upgrader separation. `UPGRADER_ROLE` administers itself, and the roles that move funds or change an agent's standing are administered by it, so the admin cannot grant them.
@@ -144,7 +144,7 @@ The migration is intentionally phased to avoid bricking proxies:
 4. **Safe Calldata**: Generate the exact call the Safe must make on each target: revoke the deployer's `DEFAULT_ADMIN_ROLE`. It can only land if the Safe holds admin and can really execute on this chain, which is what proves the Safe works.
 5. **Renounce**: Irreversible phase in which the deployer drops `UPGRADER_ROLE`, the one role it still holds, only if all checks pass.
 
-Between phases 4 and 5, check the grant history with `BEFORE_RENOUNCE=1 SAFE=.. TIMELOCK=.. COMMITTEE=.. ORACLE=.. GUARDIAN=.. node scripts/check-role-holders.mjs`, and go on only if it passes. The script's own checks read the contracts it is shown, and AccessControl cannot list holders, so only the history shows a holder nobody expected. Once the deployer is gone the upgrader role answers only to the timelock, so an extra holder is cheap to remove before phase 5 and slow to remove after it. In this mode the deployer is expected to hold `UPGRADER_ROLE` beside the timelock. Run the same command without `BEFORE_RENOUNCE` after phase 5, when the timelock alone should hold it.
+Between phases 4 and 5, run `SAFE=.. TIMELOCK=.. COMMITTEE=.. ORACLE=.. GUARDIAN=.. SAFE_CREATION_BLOCK=.. node scripts/check-before-renounce.mjs`. Phase 5 refuses to run without the report it writes (the owner's decision of 2 November 2026: a hard gate, not a checklist step). It replays the grant history (`scripts/check-role-holders.mjs` with `BEFORE_RENOUNCE=1`) and the Safe's own log from the block it was made in, and fails on a DelegateCall to anything but Safe's MultiSendCallOnly, a module ever enabled or acting, an implementation change after creation, owners or a threshold the log does not explain, an on-chain approval still waiting, or a nonce the logged transactions do not account for. The Safe must be a SafeL2, whose log records each transaction's operation. The report counts for an hour, and only while neither the Safe nor the deployer has made a transaction since. The script's own checks read the contracts it is shown, and AccessControl cannot list holders, so only the history shows a holder nobody expected. Once the deployer is gone the upgrader role answers only to the timelock, so an extra holder is cheap to remove before phase 5 and slow to remove after it. In this mode the deployer is expected to hold `UPGRADER_ROLE` beside the timelock. Run `scripts/check-role-holders.mjs` without `BEFORE_RENOUNCE` after phase 5, when the timelock alone should hold it.
 
 ```mermaid
 flowchart TD
@@ -171,11 +171,13 @@ Key safeguards:
 - Phase 4 requires execution from the Safe to prove it works on-chain.
 - Phase 5 refuses unless:
   - `CONFIRM=yes-drop-the-deployer` is set.
-  - Safe is not the deployer, cannot act alone, has a threshold of 2 or more (or one vouched for with `CONFIRM_UNINSPECTABLE_SAFE`), and is not an EIP-7702 delegated account.
+  - Safe is not the deployer, cannot act alone, has a threshold of 2 or more, and is not an EIP-7702 delegated account.
+  - Safe is a Safe proxy running code Safe published (1.3.0, 1.4.1 or 1.5.0), which Safe's own factory created from the call given in `SAFE_FACTORY` and `SAFE_CREATION_CALL`, whose setup delegated to nothing but Safe's SafeToL2Setup, and which has no module (the deployer included) and no guard.
   - Timelock is the `TimelockController` that phase 2 creates from the deployer (also checked in phase 3), with a delay of at least 48 hours, the Safe as proposer and canceller, open execution and no admin but itself.
   - Every target has granted admin to Safe and upgrader to timelock.
   - The Safe has already removed the deployer's admin on every target, which is the evidence that it can execute there.
   - On every target `UPGRADER_ROLE` administers itself, and the admin cannot grant the slasher, slashing committee or staking-core role. A registry initialized by older code fails these two checks.
+  - A passing report from `scripts/check-before-renounce.mjs` exists for this chain, Safe, timelock and deployer, is under an hour old, and neither the Safe nor the deployer has made a transaction since.
 
 **Section sources**
 - [SplitAuthority.s.sol:8-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L134)
@@ -195,6 +197,7 @@ The upgrade script performs a controlled, verifiable upgrade:
 - Checks dependencies to prevent upgrading one contract while another remains behind.
 - Refuses a proxy that does not answer a getter only the target has, since an implementation of one kind installs cleanly on a proxy of another and would brick it.
 - Broadcasts with the key it is given and cannot act as the timelock. After the handover, deploy the implementation from any funded key, have the Safe schedule `upgradeToAndCall` on the timelock, and let anyone execute it once the delay has run.
+- After an upgrade on Arc testnet, record the implementation (`scripts/record-implementations.mjs`), check that the new code is a build of this repository (`scripts/check-bytecode.mjs`), verify it on the Arc explorer, and tag the commit it was built from (`docs/arc.md`, "Verifying the deployed code").
 
 ```mermaid
 sequenceDiagram
@@ -298,7 +301,7 @@ Contracts append new storage fields at the end to preserve live state across upg
 Examples:
 - Identity appends `slashSuspended`, `stakeView`, transfer tracking, and operator index.
 - Staking appends `unbondingPeriod` and dispute-related fields, then `claimable` and `lastDroppedAt`.
-- Reputation appends `proposer` and `finalizableAt` to the pending score, and the bond registry appends its two signer mappings.
+- Reputation appends `proposer` and `finalizableAt` to the pending score, and the bond registry appends its two signer mappings and then `unbondingClaimableAt` (slot 8), the time an operator that has started to leave may withdraw.
 - `InflowGuard` keeps its state in an ERC-7201 namespaced slot, so adding the pause to a live proxy shifts no existing variable.
 
 **Section sources**
@@ -316,6 +319,7 @@ The fork test rehearses the migration against a live-like chain:
 - Pins that on the live testnet proxies, which were deployed before `UPGRADER_ROLE` administered itself, the Safe can still give itself upgrade rights and skip the timelock.
 - Confirms upgrades require the timelock delay.
 - Confirms other roles remain untouched.
+- Builds Safes through Arc's own 1.3.0, 1.4.1 and 1.5.0 factories and checks that phase 5 recognizes each, and that it refuses a real Safe with a module enabled, one whose creation it cannot show, and one whose setup ran other code.
 - Confirms an in-flight slash drill still settles. The test skips itself once the drill proposal is no longer Pending, which is the case now that the drill was executed on 3 October 2026.
 
 **Section sources**
@@ -391,16 +395,19 @@ Actions:
 
 ### Renounce Refuses the Timelock or the Safe
 Symptoms:
-- `PHASE=grant` or `PHASE=renounce` reverts `TimelockHasNoCode`, `TimelockCodeNotRecognized`, `TimelockNotCreatedByDeployer` or `SafeIsADelegatedAccount`, or `PHASE=renounce` reverts `TimelockDelayTooShort`, `TimelockCannotBeProposedTo`, `TimelockCannotBeCancelledBy`, `TimelockExecutionNotOpen`, `TimelockHasOutsideAdmin`, `DeployerCanActAlone`, `SafeThresholdTooLow` or `SafeNotInspectable`.
+- `PHASE=grant` or `PHASE=renounce` reverts `TimelockHasNoCode`, `TimelockCodeNotRecognized`, `TimelockNotCreatedByDeployer` or `SafeIsADelegatedAccount`, or `PHASE=renounce` reverts `TimelockDelayTooShort`, `TimelockCannotBeProposedTo`, `TimelockCannotBeCancelledBy`, `TimelockExecutionNotOpen`, `TimelockHasOutsideAdmin`, `DeployerCanActAlone`, `SafeThresholdTooLow`, `SafeNotRecognized`, `SafeCreationNotShown`, `SafeFactoryNotRecognized`, `SafeNotCreatedAsShown`, `SafeSetupDelegatedTo`, `SafeSetupRanOtherCode`, `SafeHasModules`, `SafeModulesUnreadable`, `DeployerIsAModule`, `SafeHasGuard` or `ReconciliationRefused`.
 
 Actions:
 - A timelock is built in its constructor, and afterwards only the timelock can change its own delay or roles, so a bad one is replaced and not repaired. Run `PHASE=deploy-timelock` again with the default delay, point `TIMELOCK` at the new address and run `PHASE=grant` so that it receives `UPGRADER_ROLE`. Revoke `UPGRADER_ROLE` from the old timelock on every registry while the deployer still can; `check-role-holders.mjs` with `BEFORE_RENOUNCE=1` fails on a second holder.
 - `TimelockHasNoCode`: the address is a typo, or exists only on another chain. Phases 3 and 5 both refuse it.
 - `TimelockCodeNotRecognized`: the code is not the `TimelockController` this repository compiles, which is what phase 2 deploys. The error prints the hash found and the one expected (`cast codehash` and `forge inspect TimelockController deployedBytecode | cast keccak`). The metadata solc appends is left out of the comparison, so line endings in a checkout do not matter. If phase 2 built the timelock, run the phase from the commit that deployed it. Otherwise use the one phase 2 builds.
 - `TimelockNotCreatedByDeployer`: the code is right but the address is not one the deployer created. A constructor can set state that the code does not show, such as an operation already scheduled, so only a timelock made by `PHASE=deploy-timelock` is accepted. Deploy a new one with that phase.
-- `SafeNotInspectable`: the address cannot be asked for its threshold, so it is not a Safe. Use a Safe. If it is another multisig that was checked some other way, set `CONFIRM_UNINSPECTABLE_SAFE=yes-i-checked-the-threshold` for the renounce run; nothing in the script has looked at it.
+- `SafeNotRecognized`: the address is not a Safe proxy running code Safe published (1.3.0, 1.4.1 or 1.5.0, with the implementation read from the proxy's storage). Any other multisig is refused, and nothing overrides it. Use a Safe.
+- `SafeCreationNotShown`, `SafeFactoryNotRecognized`, `SafeNotCreatedAsShown`, `SafeSetupDelegatedTo`, `SafeSetupRanOtherCode`: the script could not confirm that Safe's own factory made this Safe with a plain setup. Pass the factory (the creation transaction's `to`) as `SAFE_FACTORY` and that transaction's input as `SAFE_CREATION_CALL`. A setup that delegated to anything but Safe's SafeToL2Setup is refused, because it could write owners or modules that no getter lists.
+- `SafeHasModules`, `SafeModulesUnreadable`, `DeployerIsAModule`, `SafeHasGuard`: a module acts as the Safe without its owners, and a guard can refuse every transaction the Safe makes, the ones that schedule upgrades included. Use a Safe with neither.
 - `SafeIsADelegatedAccount`: the address is an account that has delegated to a contract (EIP-7702), 23 bytes of code beginning `0xef0100`. Its own key can act alone whatever threshold the contract reports. Use a Safe.
 - `DeployerCanActAlone` and `SafeThresholdTooLow`: raise the Safe's threshold to 2 or more in the Safe itself before renouncing. A Safe can change its own threshold later, so this is launch policy and not a point of no return, but the refusal stays until it is met.
+- `ReconciliationRefused`: there is no passing report from `scripts/check-before-renounce.mjs` for this chain, Safe, timelock and deployer, it is over an hour old, or the Safe or the deployer has made a transaction since. The message names which. Run the script again and renounce within the hour; a failing run removes any older report.
 - Do not work around a refusal; renouncing cannot be undone.
 
 **Section sources**

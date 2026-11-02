@@ -25,7 +25,7 @@
 This document explains the evidence verification system that uses Merkle proofs to make oracle-computed agent scores auditable without requiring trust in the oracle’s internal records. Each finalized score is backed by a Merkle root stored on-chain. The oracle serves the leaves, per-leaf hashes, and sibling paths for each payment behind an agent’s score. Verifiers independently rebuild leaf hashes from on-chain payment data and verify them against the stored root using `verifyEvidence`.
 
 The design ensures:
-- Leaves commit to the transaction hash, payer, amount and settlement time, all of which can be read off the chain, and to the outcome. The outcome is a credentialed service’s word: nothing on chain can confirm it, and a payment found by the scan or attested without an oracle token carries none.
+- Leaves commit to the transaction hash, payer, amount and settlement time, all of which can be read off the chain, and to the outcome. The outcome is the word of the payer who signed it or of a credentialed service: nothing on chain can confirm it, and a payment found by the scan or attested with neither an oracle token nor the payer's signature carries none.
 - Roots are reproducible from chain data; a dropped or invented payment changes the root. The root does not show that the oracle counted every payment it should have, so catching an omission takes someone watching the chain independently.
 - Oracle computations can be checked without trusting the oracle’s JSON state file.
 
@@ -180,9 +180,10 @@ The oracle builds a single JSON payload per agent and payment set. It includes:
 - `evidenceRoot`
 - `count`
 - `committedFields`
-- `evidence[i]` with `txHash`, `payer`, `amount`, `settledAt`, `success`, `leaf`, `proof`, and optional corroboration metadata such as `counterauditPacketId`
+- `unverifiedFields`, naming `counterauditPacketId`, and, where `PAYER_OUTCOMES_PUBLISH=on`, `payerOutcomeDomain`, the EIP-712 domain payers sign in
+- `evidence[i]` with `txHash`, `payer`, `amount`, `settledAt`, `success`, `outcomeSource` (`payer_signed`, `credentialed` or `null`), `leaf`, `proof`, optional corroboration metadata such as `counterauditPacketId`, and, where publishing is on, the payer's signed `payerOutcome`
 
-Corroboration identifiers are served but deliberately excluded from the leaf and root.
+Corroboration identifiers, `outcomeSource` and the signed payload are served but deliberately excluded from the leaf and root.
 
 ```mermaid
 classDiagram
@@ -263,9 +264,11 @@ E --> F["Include leaf and proof in /evidence"]
 
 #### Example: Verifying a Payment Against the Stored Root
 1. Read the payment receipt and block timestamp from the chain.
-2. Fetch the `/evidence` response for the agent. The outcome in each leaf (0 failed, 1 succeeded, 2 not reported) is not on the chain, so it comes from here.
+2. Fetch the `/evidence` response for the agent. The outcome in each leaf (0 failed, 1 succeeded, 2 not reported) is not on the chain, so it comes from here. Where the oracle publishes a payer-signed outcome's payload, check its signature under `payerOutcomeDomain` as well: that shows the committed outcome is one the payer signed.
 3. Rebuild the leaf using the documented ABI encoding.
 4. Call `verifyEvidence(didHash, leaf, proof)` on-chain or validate locally.
+
+The site's Agents page (sigvara.xyz/agents) does this for any agent on Arc testnet without a wallet: it rebuilds every leaf and the root from the payments `/evidence` lists, compares the root with the one the contract holds, and asks `verifyEvidence` about each payment. It can also check each payment against its transaction.
 
 ```mermaid
 flowchart TD
@@ -291,13 +294,13 @@ Result --> |No| Reject["Reject or investigate mismatch"]
 ### Security Properties and External Trust Integration
 Security benefits:
 - **Auditable inputs**: The root commits to the exact set of payments used in scoring. Dropping or inventing a payment changes the root.
-- **Chain-verifiable leaves**: The transaction hash, payer, amount and settlement time of every leaf can be rebuilt from on-chain data; no hidden oracle-only fields enter the commitment. The outcome is the one field that cannot be checked against the chain. It is committed, so it cannot change once the root is on chain, but it is a credentialed service’s word.
+- **Chain-verifiable leaves**: The transaction hash, payer, amount and settlement time of every leaf can be rebuilt from on-chain data; no hidden oracle-only fields enter the commitment. The outcome is the one field that cannot be checked against the chain. It is committed, so it cannot change once the root is on chain, but it is the word of the payer who signed it or of a credentialed service. `outcomeSource` on `/evidence` says which.
 - **Settlement-time correctness**: Using seconds prevents self-refuting commitments caused by unit mismatches.
 - **Outcome clarity**: Three-state outcome avoids collisions between unreported and failed outcomes.
 - **Set-based commitment**: Sorted-pair hashing commits to membership, not ordering within pairs.
 
 External trust integration:
-- Corroboration metadata such as CounterAudit packet IDs can accompany evidence but is intentionally excluded from the leaf and root. Verifiers fetch and check these records independently.
+- Corroboration metadata such as CounterAudit packet IDs can accompany evidence but is intentionally excluded from the leaf and root. Verifiers fetch and check these records independently. The response lists `counterauditPacketId` under `unverifiedFields`. For a payer-signed outcome the packet's public proof names the EIP-712 hash of what the payer signed (`outcome_claim.signed_outcome_hash`), so the link can be checked exactly.
 - ERC-8004 external feedback contributes to other score factors but is separate from the payment-backed evidence root.
 
 **Section sources**
@@ -342,7 +345,7 @@ Test["test/SigvaraReputation.t.sol"] --> Contract
 ## Troubleshooting Guide
 Common issues and resolutions:
 - **Leaf does not verify**: Ensure the leaf was rebuilt using seconds for `settledAt`, not milliseconds. The leaf must match the documented ABI encoding.
-- **Root changed unexpectedly**: Any change in `txHash`, `payer`, `amount`, `settledAt`, or `outcome` changes the root. A payment credited with no outcome (`2`) that a token holder later gives one (`0` or `1`) changes its leaf, so the root served by `/evidence` moves while the one on chain stays at the last finalized proposal’s. Also confirm that extra fields like `packetId` or `blockNumber` were not included in the leaf.
+- **Root changed unexpectedly**: Any change in `txHash`, `payer`, `amount`, `settledAt`, or `outcome` changes the root. A payment credited with no outcome (`2`) that a token holder or the payer's signature later gives one (`0` or `1`), or a token holder's outcome that the payer's signed one replaces, changes its leaf, so the root served by `/evidence` moves while the one on chain stays at the last finalized proposal’s. Also confirm that extra fields like `packetId` or `blockNumber` were not included in the leaf.
 - **Odd-node behavior**: The implementation promotes odd nodes rather than duplicating them. Do not assume duplication preserves the root.
 - **Outcome mismatch**: Unreported outcomes are encoded as `uint8` value 2, distinct from failed (`0`) and succeeded (`1`).
 - **Fixture drift**: Use the fixture script to regenerate and compare constants between the JavaScript Merkle implementation and the Solidity test fixtures.

@@ -211,11 +211,11 @@ Resolution steps:
    - Operator calls disputeSlash within the challenge deadline.
    - Proposal moves to Disputed; stake remains frozen.
 3. Resolution:
-   - On `main` the admin resolves, not the committee: uphold executes the slash, but only after the challenge deadline fixed when the slash was filed (`ChallengePeriodActive` before then); drop cancels at any time and reinstates if bonded. The admin can also `vetoSlash` a pending or disputed proposal. The Arc testnet contracts have worked this way since 26 October 2026. On `main` an uphold is also refused once the dispute can be expired (`DisputeResolutionExpired`); the testnet takes that at its next upgrade.
+   - On `main` the admin resolves, not the committee: uphold executes the slash, but only after the challenge deadline fixed when the slash was filed (`ChallengePeriodActive` before then); drop cancels at any time and reinstates if bonded. The admin can also `vetoSlash` a pending or disputed proposal. The Arc testnet contracts have worked this way since 26 October 2026. An uphold is also refused once the dispute can be expired (`DisputeResolutionExpired`), on the testnet since the staking upgrade of 28 October 2026.
    - If unresolved, anyone may expireDispute after the resolution period (14 days).
 4. Execution:
    - Anyone may executeSlash after the challenge period without dispute, as long as the reporter still holds the committee role. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly.
-   - Distribution: 50% burn, 25% victim, 25% reporter.
+   - Distribution: 75% burn, 25% victim, nothing to the reporter.
    - Identity marked Slashed; reputation zeroed.
 
 ```mermaid
@@ -256,7 +256,7 @@ Common symptoms:
 Resolution steps:
 1. Gate checks:
    - Verify proof validity, replay protection, active status, and threshold.
-   - Use a shared NonceStore behind load balancers.
+   - Use a shared NonceStore with an atomic `consume` behind load balancers, and set `instances: 'multiple'` so the gate refuses to start without one.
 2. Agent-to-agent auth:
    - Verifier issues a challenge payload including DID, nonce, and timestamp.
    - Prover signs with Ed25519 private key.
@@ -447,7 +447,7 @@ Checklist:
 - Distinguish slot-taken from real failures using isSlotTaken.
 - Classify rate limiting using isRateLimited; do not retry writes.
 - Check operatorStanding at startup; ensure wallet is admitted and bonded.
-- Use proposeIfEmpty for checker mode to avoid overwriting primary proposals. On `main` it also replaces a pending proposal whose proposer has lost its authority; the Arc testnet contracts revert for any pending proposal.
+- Use proposeIfEmpty for checker mode to avoid overwriting primary proposals. It also replaces a pending proposal whose proposer has lost its authority, on the Arc testnet since 26 October 2026 (the September contract reverted for any pending proposal).
 - Tell a transaction the oracle would not sign (a fee above `MAX_FEE_GWEI` or a worst-case cost above `MAX_TX_COST`) or never saw mined from the contract refusing it: they are counted in `sigvara_oracle_tx_refused_total{reason}`, and the cause is the RPC.
 - If the oracle will not start, read the first lines of its log. It names every numeric setting it cannot use, a wrong `ORACLE_MODE`, a key that is not 64 hex characters (the value is never printed), a non-loopback bind with no write credential, a state file it cannot use, and an RPC on a chain other than `EXPECTED_CHAIN_ID`.
 
@@ -481,9 +481,10 @@ Errors to watch:
 - SlashAlreadyPending
 - SlashNotDisputed
 - DisputeResolutionActive
-- DisputeResolutionExpired (on `main`)
-- SlashCooldownActive (on `main`)
-- ExecutionPeriodActive (on `main`)
+- DisputeResolutionExpired
+- SlashCooldownActive
+- ExecutionPeriodActive
+- VictimIsReporter and VictimIsCommittee, when filing
 
 **Section sources**
 - [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L778)
@@ -517,7 +518,7 @@ Conceptual questions:
 - How does staking work?
   - Operators deposit stake to back agents. Bonds enable slashing; withdrawals enter an unbonding queue still subject to slash sweeps.
 - What is the protocol economics model?
-  - Slashed stake is partially burned, with portions awarded to victims and reporters. Fees may gate epoch scoring when configured.
+  - Slashed stake is mostly burned: 75% goes to the burn address and 25% is credited to the victim, and the committee member who filed the slash takes nothing. Fees may gate epoch scoring when configured.
 
 Operational questions:
 - Why is my score not finalizing?

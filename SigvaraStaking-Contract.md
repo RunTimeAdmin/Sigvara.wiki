@@ -37,7 +37,7 @@ Key goals:
 - Slash proposals suspend the agent immediately, allow a challenge window, then distribute proceeds and mark the agent terminal.
 - Disputes freeze the stake until the admin rules on them; unresolved disputes expire after a bounded period.
 
-This page describes the contract on `main`. The Arc testnet proxy has run it since 26 October 2026, apart from the bound on upholding a dispute, which it takes at its next upgrade. Its role administrators and parameters were set by the September initialisation, so the timelocked grant of the committee role described below does not apply there, and the bounds that `initialize` now checks apply only to a fresh deployment. A withdrawal queued before the upgrade follows the live unbonding period until it is claimed.
+This page describes the contract on `main`. The Arc testnet proxy has run it since its upgrade to `25c2d59` on 2 November 2026, where a slash pays the committee nothing; it took the bound on upholding a dispute at its upgrade of 28 October, and the rest at its upgrade of 26 October. Its role administrators and parameters were set by the September initialisation, so the timelocked grant of the committee role described below does not apply there, and the bounds that `initialize` now checks apply only to a fresh deployment. A withdrawal queued before the 26 October upgrade follows the live unbonding period until it is claimed.
 
 **Section sources**
 - [SigvaraStaking.sol:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L32-L45)
@@ -187,7 +187,7 @@ Transfer --> EmitClaim["Emit WithdrawalClaimed"]
 - [SigvaraStaking.t.sol:229-340](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L229-L340)
 
 ### Slashing Lifecycle: Proposal, Challenge Window, Dispute, Finalization
-The slash lifecycle protects victims and reporters while giving operators a chance to contest accusations.
+The slash lifecycle protects victims while giving operators a chance to contest accusations.
 
 Lifecycle states:
 - `None`: no active proposal.
@@ -199,7 +199,7 @@ Lifecycle states:
 Key operations:
 - `initiateSlash`:
   - Requires `SLASHING_COMMITTEE_ROLE`.
-  - Prevents self-victimization by the reporter.
+  - Refuses a victim that is the reporter (`VictimIsReporter`) or any other holder of `SLASHING_COMMITTEE_ROLE` (`VictimIsCommittee`).
   - Checks total slashable balance includes both active stake and queued withdrawal.
   - Refuses while a proposal is `Pending` or `Disputed`, and for one challenge period after the last dropped proposal against the agent (`SlashCooldownActive`).
   - Refuses evidence the admin has already vetoed or ruled against for the agent (`EvidenceAlreadyRejected`), checked after the cooldown.
@@ -230,12 +230,12 @@ Key operations:
 - `executeSlash`:
   - Anyone can call after the challenge deadline, as long as the reporter still holds `SLASHING_COMMITTEE_ROLE` (`ReporterNotAuthorized` otherwise, checked after the window). Revoking a compromised member therefore defuses what it had filed: any current member can cancel such a proposal, and anyone can lapse it. Once `EXECUTION_PERIOD` has passed since the deadline, anyone may lapse the proposal with `expireSlash` instead.
   - Sweeps active stake and queued withdrawal.
-  - Burns 50%, credits 25% to victim, 25% to reporter.
+  - Burns 75% and credits 25% to the victim. The reporter, like every committee member, gets nothing.
   - Marks agent `Slashed` and zeros reputation.
   - Emits `SlashExecuted`.
 
 - `claimSlashProceeds`:
-  - Pull-based payout for victim and reporter.
+  - Pull-based payout for the victim. A reporter's credit left from the earlier split stays claimable.
   - Emits `SlashProceedsClaimed`.
 
 ```mermaid
@@ -350,8 +350,8 @@ Validation examples:
 - Committee calls `initiateSlash`; agent suspended.
 - Operator may dispute within challenge window.
 - If undisputed, anyone calls `executeSlash` after deadline.
-- 50% burned, 25% to victim, 25% to reporter; agent marked `Slashed`; reputation zeroed.
-- Victim and reporter pull proceeds via `claimSlashProceeds`.
+- 75% burned, 25% to victim, nothing to the reporter; agent marked `Slashed`; reputation zeroed.
+- The victim pulls its proceeds via `claimSlashProceeds`.
 
 **Section sources**
 - [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L778)
@@ -360,9 +360,9 @@ Validation examples:
 ### Economic Incentives and Penalties
 - **Honest behavior incentive**: Active agents must maintain at least `minimumStake`; misbehavior risks losing stake.
 - **Deterrence via unbonding**: Queued withdrawals remain slashable, preventing exit-before-discovery.
-- **Reporter incentive**: Reporters receive a share of slashed stake, encouraging detection.
+- **No reporter reward**: The committee member who files a slash takes no share of it, and no member can be named as the victim, so nobody on the committee profits from slashing (ADR 0007).
 - **Victim compensation**: Victims receive a share, aligning incentives for affected parties.
-- **Burn mechanism**: Half of slashed stake is burned, reducing supply and signaling cost.
+- **Burn mechanism**: Three quarters of slashed stake is burned, reducing supply and signaling cost.
 - **Terminal penalty**: Slashed agents become terminal and lose reputation, preventing reuse of compromised identities.
 
 **Section sources**
@@ -375,10 +375,10 @@ Validation examples:
 - `WithdrawalClaimed`: emitted when queued funds are transferred.
 - `SlashInitiated`: emitted when a slash proposal starts.
 - `SlashDisputed`: emitted when an operator disputes.
-- `SlashExecuted`: emitted when slash settles, including burned, victim, and reporter amounts.
+- `SlashExecuted`: emitted when slash settles, with the `burned` and `toVictim` amounts. The event lost its reporter amount at the 2 November 2026 testnet upgrade, so an indexer that decodes it sees a new signature from then on.
 - `SlashCancelled`: emitted when a proposal is cancelled.
 - `SlashVetoed`: emitted alongside `SlashCancelled` when the admin, not the committee, dropped the proposal.
-- `SlashProceedsClaimed`: emitted when victim/reporter pulls proceeds.
+- `SlashProceedsClaimed`: emitted when an account pulls its credited proceeds.
 - Parameter updates: `MinimumStakeUpdated`, `ChallengePeriodUpdated`, `UnbondingPeriodUpdated`.
 - Inflow pause (from `InflowGuard`): `InflowsPaused`, `InflowsResumed`.
 
@@ -510,10 +510,11 @@ Common issues and resolutions:
 - **Agent not active**: Registration alone leaves an agent `PendingBond`; deposit at least `minimumStake` to activate.
 - **Withdrawal blocked by slash**: Wait for slash resolution or expiration; withdrawals are frozen during `Pending` or `Disputed`.
 - **Unbonding not elapsed**: Wait until `claimableAt`; check `getPendingWithdrawal`.
-- **Cannot claim slash proceeds**: Call `claimSlashProceeds` as the victim or reporter; proceeds are pull-based.
+- **Cannot claim slash proceeds**: Call `claimSlashProceeds` as the victim; a slash credits nobody else, and proceeds are pull-based.
 - **Admin period too short**: `setChallengePeriod` and `setUnbondingPeriod` enforce minimums (`PeriodTooShort`) and ceilings (`PeriodTooLong`); adjust within bounds.
 - **Cannot file a slash again**: `SlashCooldownActive` means a proposal against the agent was dropped less than one challenge period ago; wait until `refileAt`.
 - **Cannot file the same evidence again**: `EvidenceAlreadyRejected` means the admin vetoed or ruled against that evidence for this agent; file new evidence.
+- **Victim refused**: `VictimIsReporter` or `VictimIsCommittee` means the victim named is the filing member or another holder of `SLASHING_COMMITTEE_ROLE`; name the harmed party, which may not sit on the committee.
 - **Cannot execute a slash**: `ReporterNotAuthorized` means the member who filed it no longer holds `SLASHING_COMMITTEE_ROLE`; a current member can cancel it, or anyone can lapse it 14 days after its deadline.
 - **Proposal stuck in `Pending`**: once `EXECUTION_PERIOD` has passed since its challenge deadline, anyone can call `expireSlash` (`ExecutionPeriodActive` before then).
 - **Deposit reverts with `InflowsPausedUntil`**: the guardian has paused new deposits; the pause ends by itself after three days. Withdrawals and claims are unaffected.

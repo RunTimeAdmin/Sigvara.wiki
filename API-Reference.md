@@ -52,7 +52,7 @@ Server --> Cache["Response Cache"]
 - [http-helpers.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L1-L21)
 
 ## Core Components
-- **Request router**: Centralized HTTP handler dispatches paths such as `/health`, `/attest`, `/score/:didHash`, `/evidence/:didHash`, `/flag`, `/flag/resolve`, `/link`, `/jobs/<address>`, `/badge/<address>.svg`, `/metrics`, `/epoch`, and divergence endpoints. A request target must be a path in canonical form: `//evidence/metrics`, `/evidence/../metrics`, absolute-form targets and anything the URL parser would rewrite get `400 bad request target`, and an error a route does not handle itself is logged and answered `500 internal error`.
+- **Request router**: Centralized HTTP handler dispatches paths such as `/health`, `/attest`, `/score/:didHash`, `/evidence/:didHash`, `/outcomes`, `/flag`, `/flag/resolve`, `/link`, `/jobs/<address>`, `/badge/<address>.svg`, `/metrics`, `/epoch`, and divergence endpoints. A request target must be a path in canonical form: `//evidence/metrics`, `/evidence/../metrics`, absolute-form targets and anything the URL parser would rewrite get `400 bad request target`, and an error a route does not handle itself is logged and answered `500 internal error`.
 - **Authentication**: Bearer tokens loaded from environment variables; supports a legacy admin token and named per-service tokens, optionally restricted to a list of scopes.
 - **Rate limiting**: In-memory fixed-window limiter keyed by client address and by kind of route, with `X-Forwarded-For` believed only from loopback and from the proxies listed in `TRUSTED_PROXIES`.
 - **Payment verification**: Optional verified-payment path where a transaction hash proves payment to the agent’s own address, read from the identity registry.
@@ -67,7 +67,7 @@ Server --> Cache["Response Cache"]
 - [http-helpers.js:145-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L145-L192)
 
 ## Architecture Overview
-The oracle exposes read-only and write endpoints. Read endpoints (`/score`, `/evidence`) are intentionally unauthenticated but rate-limited. Write endpoints require bearer-token authorization and additional validation, with one exception: `POST /attest` accepts a positive attestation backed by a verified payment without a token, and then records the payment and no outcome.
+The oracle exposes read-only and write endpoints. Read endpoints (`/score`, `/evidence`, `/outcomes`) are intentionally unauthenticated but rate-limited. Write endpoints require bearer-token authorization and additional validation, with one exception: `POST /attest` accepts a positive attestation backed by a verified payment without a token, and then records the payment and no outcome. It also takes an outcome the payer signed (`payerOutcome`) without a token, because the signature is the credential.
 
 ```mermaid
 sequenceDiagram
@@ -102,7 +102,7 @@ S-->>C : 200 { didHash, attester, totals, payment?, outcomeRecorded? }, or 202 w
 ### Endpoint: POST /attest
 Submits an attestation for a Sigvara agent. The endpoint supports two modes:
 
-- **Verified-payment mode** (`PAYMENT_VERIFICATION=required`): Every attestation carries `payment.txHash`, the settlement of a real payment to the agent’s own address. A positive attestation (`success: true`) can be submitted without a bearer token: the verified payment is the credential for the *payment*, and the payer is read from the transfer log. Without a token it is recorded with no outcome (the response says `"outcomeRecorded": false`), because a settlement hash is public and does not show that the caller paid or saw the work. With a token the outcome is recorded: `true`, `false`, or left out for none. Negative attestations, and any whose `success` is missing or not a boolean, still require a bearer token.
+- **Verified-payment mode** (`PAYMENT_VERIFICATION=required`): Every attestation carries `payment.txHash`, the settlement of a real payment to the agent’s own address. A positive attestation (`success: true`) can be submitted without a bearer token: the verified payment is the credential for the *payment*, and the payer is read from the transfer log. Without a token it is recorded with no outcome (the response says `"outcomeRecorded": false`), because a settlement hash is public and does not show that the caller paid or saw the work. With a token the outcome is recorded: `true`, `false`, or left out for none. Negative attestations, and any whose `success` is missing or not a boolean, still require a bearer token, unless the request carries the payer's signed outcome in `payerOutcome` instead of `success` (below).
 - **Token-only mode** (`PAYMENT_VERIFICATION=off`, the default): A bearer token is always required, and the caller must provide an `attester` identifier.
 
 #### Request
@@ -114,20 +114,21 @@ Submits an attestation for a Sigvara agent. The endpoint supports two modes:
 - Body fields:
   - `didHash` (string, required): 32-byte hex identity hash of the agent. Any casing is accepted and it is stored in lowercase.
   - `success` (boolean): Whether the work was successful. Exactly `true` is what lets a caller without a token through. A token holder may send `true`, `false`, or leave it out for no outcome, and any other value is a `400`.
-  - `packetId` (string, optional): An optional UUID-like identifier used as corroboration when payment verification is enabled. It is stored beside the payment and served from `/evidence`, and it is never part of the Merkle leaf. A value that is not 36 hex-or-dash characters is ignored.
+  - `payerOutcome` (object, optional): An outcome the payer signed, in place of `success`, taken only where `PAYER_OUTCOMES` is on. It holds `payer`, `outcome` (`1` delivered, `2` not delivered), an optional `evidence` (32 bytes, zero when left out), `signedAt` and `deadline` (seconds) and `signature`, EIP-712 over `PaymentOutcome(bytes32 didHash, bytes32 txHash, address payer, uint8 outcome, bytes32 evidence, uint64 signedAt, uint64 deadline)` in the domain `Sigvara`, version `1`, on `EXPECTED_CHAIN_ID` with `REPUTATION_ADDRESS` as the verifying contract. It needs no token. Sending both `success` and `payerOutcome` is a `400`.
+  - `packetId` (string, optional): An optional UUID-like identifier used as corroboration when payment verification is enabled. It is kept only from a token holder, or from whoever carries a payer-signed outcome (where it names the CounterAudit packet that sealed that outcome); a stranger's is ignored, as their `success` is. When a token holder gives an outcome to a payment credited without one, their `packetId` goes on with it unless the payment already has one. It is stored beside the payment and served from `/evidence`, and it is never part of the Merkle leaf. A value that is not 36 hex-or-dash characters is ignored.
   - `payment.txHash` (string, required when payment verification is enabled): Transaction hash used to prove payment to the agent’s own address. A missing or malformed value is a `402` with code `bad_tx_hash`.
   - `attester` (string, optional): Unique ID for the attestation source; required when payment verification is disabled, and ignored when it is enabled, because the attester is then the payer taken from the transfer log.
 
 #### Response
 - Success: `200 OK`, the attestation was accepted and saved
-  - Fields include `didHash`, `attester`, updated attestation totals (`successful`, `total`), and, when a payment was credited, `payment.txHash`, `payment.amount` (the total of the qualifying senders, in the asset’s base units) and `outcomeRecorded`.
+  - Fields include `didHash`, `attester`, updated attestation totals (`successful`, `total`), and, when a payment was credited, `payment.txHash`, `payment.amount` (the total of the qualifying senders, in the asset’s base units) and `outcomeRecorded`. The response to a payer-signed outcome also carries `outcomeHash`, the EIP-712 hash of what was recorded.
 - Accepted but not saved: `202 Accepted`, with the same fields and `durable: false`. The oracle could not write its state file, so a restart before its next good save would lose what it just recorded, and `/health` answers 503 until a save works. Do not resend: the attestation is recorded in memory and the next save that works keeps it, and a resend is refused (`409` for a settlement already credited, `429` inside the cooldown). The count is `sigvara_oracle_attest_total{result="accepted_not_durable"}`.
 - Errors:
-  - `400 Bad Request`: Missing or invalid fields, `success` that is not a boolean for a token holder, an unreadable body, or an unknown `didHash`.
+  - `400 Bad Request`: Missing or invalid fields, `success` that is not a boolean for a token holder, an unreadable body, or an unknown `didHash`. For a payer-signed outcome also `bad_payer_outcome` (malformed, or sent with `success`), `payer_outcomes_off`, `negative_not_accepted` (a "not delivered" where only "delivered" is taken), `outcome_window` (timing) and `bad_signature`; after five bad signatures for one leg in an hour the answer is `429` with `bad_signature_throttled`.
   - `401 Unauthorized`: Missing or invalid bearer token when required.
-  - `402 Payment Required`: Invalid payment, self-payment, or other payment-related failure. The `code` field says which (`bad_tx_hash`, `not_found`, `reverted`, `unconfirmed`, `no_transfer`, `below_minimum`, `self_payment`).
+  - `402 Payment Required`: Invalid payment, self-payment, or other payment-related failure. The `code` field says which (`bad_tx_hash`, `not_found`, `reverted`, `unconfirmed`, `no_transfer`, `below_minimum`, `self_payment`), and for a payer-signed outcome `payer_mismatch` when the signer has no leg of its own in the transaction.
   - `403 Forbidden`: The credential is restricted by `ORACLE_SCOPES_<NAME>` to scopes that do not include `attest`.
-  - `409 Conflict`: Settlement already credited (`replayed`), or the credited payment already has an outcome, which is final (`outcome_recorded`).
+  - `409 Conflict`: Settlement already credited (`replayed`), or the credited payment already has an outcome, which is final (`outcome_recorded`), except that a payer's signed outcome can replace a token holder's inside `PAYER_OUTCOME_WINDOW_DAYS` (14 by default). For a payer-signed outcome both carry `sameOutcome`, and `outcome_recorded` also carries the held outcome's `heldOutcomeHash`, so a carrier sending an outcome again can tell its own from a different one.
   - `413 Payload Too Large`: The body is over 1 MB. `/flag`, `/flag/resolve` and `/link` answer the same way. A client still sending has the rest read and dropped, up to 8 MB, so it can read the answer; past that the oracle cuts the connection.
   - `429 Too Many Requests`: Rate limited or attestation cooldown active.
   - `502 Bad Gateway`: Upstream RPC failure while reading agent info or verifying payment. The body is `{ error: "could not read the chain", code: "rpc_error" }`, and the provider’s own message is logged and never sent.
@@ -135,7 +136,8 @@ Submits an attestation for a Sigvara agent. The endpoint supports two modes:
 #### Authentication Rules
 - If payment verification is enabled and `success === true` (exactly `true`, so `"yes"` is not a positive), no bearer token is required because the verified payment is the credential for the payment. Without a token the payment is recorded and the outcome is not.
 - Negative attestations (`success === false`), a missing `success` and any non-boolean value always require a bearer token.
-- A token holder reporting an outcome on a verified payment gets that outcome recorded, and can also give a payment credited without one (by the scan, or by a request with no token) its outcome afterwards, once. An outcome that is already recorded is final.
+- A token holder reporting an outcome on a verified payment gets that outcome recorded, and can also give a payment credited without one (by the scan, or by a request with no token) its outcome afterwards, once. An outcome that is already recorded is final, except that the payer's own signed outcome can replace a token holder's within `PAYER_OUTCOME_WINDOW_DAYS` of the payment when the payer's is the transaction's only paying leg. A token holder's outcome never replaces a payer's.
+- An outcome the payer signed (`payerOutcome`) needs no token, whoever carries it: the signature is the credential. It goes on the signer's own leg and is final for that leg.
 - When payment verification is disabled, a bearer token is always required and `attester` must be provided.
 - A credential restricted with `ORACLE_SCOPES_<NAME>` that does not include `attest` is refused with `403` even for a positive, payment-backed attestation, because it presented a token.
 
@@ -262,7 +264,8 @@ Retrieves the payments behind an agent’s score, including Merkle proofs. This 
 - Consumers can independently recompute the root over the payment events and compare it with the value stored on-chain (`evidenceRoots(didHash)` on `SigvaraReputation`), or check one leaf with `verifyEvidence(didHash, leaf, proof)`. The served `leaf` is a convenience: a verifier should derive it from the payment rather than trust it.
 - The response names the committed fields and leaf order so verifiers do not need to infer them from implementation details.
 - `success` is served as `true`, `false` or `null` and enters the leaf as a uint8: 0 failed, 1 succeeded, 2 not reported. A payment found by the scan, or credited without a token, carries no outcome and so reads `null`.
-- `counterauditPacketId` appears on an event when the attestation carried a `packetId`. It is corroboration, not evidence, and is deliberately not in the leaf.
+- `counterauditPacketId` appears on an event when the attestation carried a `packetId` that was kept (a token holder's, or one beside a payer-signed outcome), and the response lists it under `unverifiedFields`. It is corroboration, not evidence: the oracle checks only that it is UUID-shaped and never fetches the packet, and it is deliberately not in the leaf. For a payer-signed outcome the packet's public proof names the EIP-712 hash of what the payer signed, so the link can be checked.
+- `outcomeSource` says whose word each outcome is: `payer_signed`, `credentialed`, or `null` for none. It is this oracle's label and not part of the leaf. Where `PAYER_OUTCOMES_PUBLISH=on`, a payer-signed entry also carries the signed `payerOutcome`, and the response gives the signing domain as `payerOutcomeDomain`, so a verifier can check that the committed outcome is one the payer signed.
 
 #### Practical Example
 - Request:
@@ -298,6 +301,7 @@ Retrieves the payments behind an agent’s score, including Merkle proofs. This 
 
 ### Additional Endpoints Referenced
 - `/health`: Health check with operational signals for alerting. It answers `200` when healthy and `503` when not.
+- `/outcomes?since=<ms>`: The payer-signed outcomes this oracle has taken, oldest first, 500 to a page, for other operators to import and anyone to check. Unauthenticated; `404` unless `PAYER_OUTCOMES` and `PAYER_OUTCOMES_PUBLISH` are on, and `400` for a `since` that is not a time in milliseconds.
 - `/flag` and `/flag/resolve` — Token-gated flag management affecting scores (scope `flag`). While a save is failing they answer 202 with `durable: false`, as `/attest` and `/link` do; do not resend a flag or a resolve.
 - `/link` — Link a Sigvara agent to an ERC-8004 identity (token-gated, scope `link`).
 - `/jobs/<address>` — Observation-only ERC-8183 jobs data. It answers `501` with code `jobs_disabled` when no registry is configured.
@@ -396,17 +400,19 @@ E --> MR["buildEvidenceBody()"]
   - Unknown `didHash`.
   - `success` that is not `true`, `false` or omitted, from a token holder.
   - A body that is not valid JSON.
+  - A payer-signed outcome that is malformed or sent with `success` (`bad_payer_outcome`), a "not delivered" where only "delivered" is taken (`negative_not_accepted`), timing outside its window (`outcome_window`), or a signature that is not the payer's (`bad_signature`).
 
 - `402 Payment Required`:
   - Invalid payment (`code` is `bad_tx_hash`, `not_found`, `reverted`, `unconfirmed`, `no_transfer` or `below_minimum`).
   - Self-payment detected (`code` is `self_payment`).
+  - A payer-signed outcome whose signer has no leg of its own in the transaction (`code` is `payer_mismatch`).
 
 - `403 Forbidden`:
   - The credential is restricted to scopes that do not include `attest`.
 
 - `409 Conflict`:
   - Settlement already credited (`replayed`).
-  - The credited payment already has an outcome (`outcome_recorded`).
+  - The credited payment already has an outcome (`outcome_recorded`). For a payer-signed outcome the body carries `heldOutcomeHash` and `sameOutcome`; `sameOutcome: true` means the outcome sent is the one already held.
 
 - `413 Payload Too Large`:
   - The body is over 1 MB. The same applies to `/flag`, `/flag/resolve` and `/link`.
@@ -470,7 +476,7 @@ Sigvara’s oracle API provides secure attestation submission, transparent reput
 ### Security Considerations and Best Practices
 - Always set bearer tokens before exposing the oracle publicly.
 - Prefer per-service tokens for better revocation granularity, and restrict each to the scopes it needs.
-- Do not proxy the whole service. The deployment publishes `/health`, `/score/*`, `/evidence/*`, `/badge/*` and `POST /attest`, and answers 404 for everything else, so `/flag`, `/flag/resolve`, `/link`, `/epoch` and `/metrics` are reachable only from the host.
+- Do not proxy the whole service. The deployment publishes `/health`, `/score/*`, `/evidence/*`, `/badge/*`, `/outcomes` and `POST /attest`, and answers 404 for everything else, so `/flag`, `/flag/resolve`, `/link`, `/epoch` and `/metrics` are reachable only from the host.
 - Use `/evidence` to independently verify Merkle roots and payment events.
 - Treat `502` as upstream failures and retry with backoff.
 - Respect `429` responses and implement exponential backoff.

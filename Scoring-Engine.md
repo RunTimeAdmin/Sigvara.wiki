@@ -141,7 +141,7 @@ The score is composed of six capped factors totaling 100:
 | Factor | Maximum Points | Source | Formula Summary |
 |---|---:|---|---|
 | Fee Activity | 20 | Settled payments verified on-chain | `min(20, decayedVolume / PAYMENT_FEE_UNIT)`, capped per payer |
-| Success Rate | 15 | Outcome reported by a credentialed service (CounterAudit today) | `floor(successful / (total + 5) × 15)` on decayed weights |
+| Success Rate | 15 | Outcome signed by the payer (positive only for now), or reported by a credentialed service | `floor(successful / (total + 5) × 15)` on decayed weights |
 | Tenure | 30 | Span between first and last verified payment, faded by recency | `min(30, floor(log₂(spanDays+1) × 3)) × recency` |
 | External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Mean of recognized rating tags scaled to 25 |
 | Community Signals | 5 | Unresolved flags | `max(0, 5 − flags × 2)` |
@@ -233,7 +233,7 @@ Key properties:
 - Divides successful outcomes by `total + prior`.
 - Both numerator and denominator are age-weighted so old success streaks cannot mask recent failures.
 - The full 15 points is approached but not reached due to the prior.
-- Only outcomes recorded by a caller holding an oracle token count. A stranger's attestation, like a payment found by the chain scan, credits the payment with no outcome and stays out of both sides of the ratio.
+- Only outcomes the payer signed, or that a caller holding an oracle token recorded, count. A stranger's attestation, like a payment found by the chain scan, credits the payment with no outcome and stays out of both sides of the ratio.
 
 ```mermaid
 flowchart TD

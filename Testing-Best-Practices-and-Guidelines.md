@@ -33,7 +33,7 @@ The repository uses a layered testing approach:
 - Oracle Node.js tests under `oracle/` using Node’s built-in test runner.
 - TypeScript SDK tests under `packages/sdk/test/` using Vitest.
 
-As of 29 October 2026 the contract suite has 699 tests (each of the 19 invariants counts once), the oracle suite 784 and the SDK suite 206. Without a fork URL, 692 of the contract tests run and 7 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
+As of 2 November 2026 the contract suite has 724 tests (each of the 19 invariants counts once), the oracle suite 852 and the SDK suite 233. Without a fork URL, 712 of the contract tests run and 12 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
 
 ```mermaid
 graph TB
@@ -383,7 +383,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - Default Foundry profile for local runs; CI profile for fuzz intensity.
 - Node test script for oracle suite.
 - Vitest command for SDK suite.
-- `.github/workflows/ci.yml` runs on every push to `main` and every pull request, with read-only repository permissions. It builds the contracts (`forge build --sizes`) and tests them on the `ci` profile with 5,000 fuzz runs, including `SlashDrillFork`. It builds and tests the SDK, runs the oracle tests and three repository checks (`scripts/check-docs.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs`), and runs Slither, which fails the build on High findings only.
+- `.github/workflows/ci.yml` runs on every push to `main` and every pull request, with read-only repository permissions. It builds the contracts (`forge build --sizes`) and tests them on the `ci` profile with 5,000 fuzz runs, including `SlashDrillFork`. After the build it compares the deployed testnet contracts with it (`scripts/check-bytecode.mjs`, which reports rather than fails a mismatch once main's contract sources have moved past the commit the deployment file records). It builds and tests the SDK, runs the oracle tests and the simulation plan tests, and runs the repository checks: `scripts/check-docs.mjs`, `scripts/check-authz.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs`, `scripts/check-outcome-vectors.mjs`, `scripts/check-secrets.mjs` (after its self-test) and `scripts/check-before-renounce.mjs --self-test`. It also runs Slither, which fails the build on High findings only.
 
 **Section sources**
 - [foundry.toml:19-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L19-L23)

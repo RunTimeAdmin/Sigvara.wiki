@@ -25,7 +25,7 @@
 ## Introduction
 This document explains the unbonding period mechanics and withdrawal security model in the Sigvara staking system. It focuses on how the `unbondingPeriod` parameter prevents instant withdrawals, keeps queued stakes slashable during a discovery window, and interacts with slash proposals and challenge periods. It also covers the minimum and maximum unbonding constraints, edge cases such as slashing during unbonding, the sweep behavior that captures both active and unbonding stake, and the upgrade path for adding unbonding to existing deployments.
 
-This page describes the contracts on `main`. The Arc testnet proxies have run them since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade. A withdrawal queued before that upgrade still reads its claim time from the live `unbondingPeriod` at claim; one queued after it has its claim time fixed when it is queued.
+This page describes the contracts on `main`. The Arc testnet proxies run them: staking since its upgrade to `25c2d59` on 2 November 2026 (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. A withdrawal queued before the staking upgrade of 26 October 2026 still reads its claim time from the live `unbondingPeriod` at claim; one queued after it has its claim time fixed when it is queued. An oracle operator that started to leave before 2 November keeps the same older rule.
 
 ## Project Structure
 The unbonding and withdrawal logic lives primarily in the staking contract, while deployment scripts configure the default unbonding duration. Tests provide invariant coverage over deposit, withdrawal, slash, dispute, and claim flows. A related unbonding mechanism exists for oracle bonds, which provides a useful parallel for understanding cooldown-based exit safety.
@@ -100,7 +100,6 @@ participant Staking as "SigvaraStaking"
 participant Identity as "SigvaraIdentity"
 participant Committee as "Slashing Committee"
 participant Admin as "Admin"
-participant Reporter as "Reporter"
 participant Victim as "Victim"
 Operator->>Staking : "initiateWithdrawal(didHash, amount)"
 Staking->>Staking : "Move amount to unbonding queue"
@@ -114,9 +113,8 @@ Note over Staking : "During Pending/Disputed : <br/>- Withdrawal initiation reve
 Admin->>Staking : "resolveDispute(didHash, uphold=true)"
 Staking->>Staking : "_settleSlash()"
 Staking->>Staking : "Sweep active + unbonding stake"
-Staking->>Reporter : "Credit 25%"
 Staking->>Victim : "Credit 25%"
-Staking->>Staking : "Burn 50%"
+Staking->>Staking : "Burn 75%"
 Staking->>Identity : "updateStatus(Slashed)"
 Staking-->>Committee : "Event : SlashExecuted"
 ```
@@ -256,7 +254,7 @@ Slash execution:
 - Sweeps both active stake and queued unbonding stake.
 - Zeros active stake, queued amount, and unbonding timestamp.
 - Marks the slash executed and updates identity status to slashed.
-- Credits 25% to the victim and 25% to the reporter, burns 50%.
+- Credits 25% to the victim and burns the other 75%. The reporter gets nothing.
 
 ```mermaid
 flowchart TD
@@ -269,7 +267,7 @@ StillInWindow --> |Yes| RevertChallengeActive["Revert: ChallengePeriodActive"]
 StillInWindow --> |No| Settle["_settleSlash()"]
 Settle --> Sweep["Sweep active + unbonding stake"]
 Sweep --> ZeroState["Zero stake, unbondingAmount, unbondingAt"]
-ZeroState --> Distribute["Distribute 50% burn, 25% victim, 25% reporter"]
+ZeroState --> Distribute["Distribute 75% burn, 25% victim"]
 Distribute --> MarkSlashed["Mark agent Slashed and zero reputation"]
 MarkSlashed --> EmitSlash["Emit SlashExecuted"]
 ```
@@ -429,8 +427,9 @@ Impl-->>Admin : "Emit UnbondingPeriodUpdated"
 ### Parallel Unbonding Model in Oracle Bonds
 The oracle bond contract implements a similar cooldown pattern:
 - Operators call `initiateUnbond()` to leave the active set.
-- The contract records `unbondingAt`.
-- `withdrawBond()` is blocked until `block.timestamp >= unbondingAt + unbondingPeriod`.
+- The contract records `unbondingAt` and fixes the withdrawal time then (`unbondingClaimableAt`, the start plus the `unbondingPeriod` in force). `removeOperator` fixes it the same way.
+- `withdrawBond()` is blocked until that time. An operator that started to leave before the field existed has none and keeps the older rule, `unbondingAt` plus the period in force at withdrawal.
+- As with staking, changing the period never moves an exit already started, so it cannot release a bond early or hold one back.
 - While unbonding, the bond remains slashable.
 - The cooldown is held between 1 and 90 days, the same bounds as staking's unbonding period.
 
@@ -479,7 +478,7 @@ Common issues and their likely causes:
 | Withdrawal claim reverts with unbonding active | The claim time has not been reached | Wait until the `claimableAt` that `getPendingWithdrawal` reports, which was fixed when the withdrawal was queued |
 | Withdrawal claim reverts with slash-related error | A slash proposal is pending or disputed | Resolve or expire the dispute before claiming |
 | Slash execution reverts with challenge period active | The challenge window has not closed | Wait until the challenge deadline passes |
-| Slash proceeds cannot be withdrawn | No proceeds are owed to the caller | Use the correct victim or reporter address |
+| Slash proceeds cannot be withdrawn | No proceeds are owed to the caller | Use the victim's address; a slash credits nobody else |
 | Active agent cannot withdraw to zero | Remaining active stake would fall below `minimumStake` | Suspend the agent first, then withdraw fully |
 
 **Section sources**

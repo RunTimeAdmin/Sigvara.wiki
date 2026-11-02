@@ -37,7 +37,7 @@ The repository also includes a second operator running in checker mode that inde
 - [oracle/README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 
 ## Project Structure
-The oracle is a Node.js service under `oracle/`. It reads blockchain state through an RPC endpoint, persists attestation and flag state to a mounted volume, and exposes HTTP endpoints for health, metrics, scoring previews, evidence retrieval, attestation submission, flags, links, jobs, and checker diagnostics.
+The oracle is a Node.js service under `oracle/`. It reads blockchain state through an RPC endpoint, persists attestation and flag state to a mounted volume, and exposes HTTP endpoints for health, metrics, scoring previews, evidence retrieval, attestation submission, the payer-signed outcomes other operators import, flags, links, jobs, and checker diagnostics.
 
 ```mermaid
 graph TB
@@ -164,6 +164,12 @@ The oracle validates required variables at startup and exits if they are missing
 | `PAYMENT_HALF_LIFE_DAYS` | Default `90` | Decay half-life for payment evidence |
 | `PAYMENT_MAX_PER_PAYER` | Default `4` | Cap on points per payer |
 | `PAYMENT_TRUST_WEIGHT` | Default `1` | Counterparty standing weight |
+| `PAYER_OUTCOMES` | Default `off` | Payer-signed outcomes: `off`, `positive` (only "delivered") or `both`. Needs `PAYMENT_VERIFICATION=required`, `EXPECTED_CHAIN_ID` and `REPUTATION_ADDRESS`. Set it the same on every operator |
+| `PAYER_OUTCOMES_PUBLISH` | Default `off` | `on` serves each payer's signed payload in `/evidence` and lists them at `GET /outcomes`. Stays off on mainnet until the retention policy covers copies held by other operators |
+| `PAYER_OUTCOMES_PEERS` | Empty | Base URLs of the other operators to import payer-signed outcomes from at the start of each epoch. Off on mainnet for the same reason |
+| `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` | Default `6` | How long after an outcome's deadline an import from a peer may still arrive |
+| `PAYER_OUTCOME_WINDOW_DAYS` | Default `14` | How long after the payment a payer-signed outcome may replace a token holder's |
+| `PAYER_NEGATIVE_MIN_AMOUNT` | Default `PAYMENT_MIN_AMOUNT` | Smallest payment leg whose payer's "not delivered" counts |
 | `PAYMENT_SCAN_ENABLED` | Default `0` | Enable pull-based payment scanning |
 | `PAYMENT_SCAN_FROM_BLOCK` | Default `FROM_BLOCK` | First block for scan catch-up |
 | `PAYMENT_SCAN_CHUNK` | Default `LOG_CHUNK_SIZE` | Blocks per scan request |
@@ -257,7 +263,7 @@ Key behaviors:
 - `HOST`, `PORT`, `ORACLE_STATE_PATH` and `ORACLE_PRIVATE_KEY_FILE` are fixed in the compose file and override `.env`.
 - Publishes `127.0.0.1:${HOST_PORT}` (3030 for the primary, 3031 for the checker). Only the primary joins the external edge network (`EDGE_NETWORK`, default `sigvara-edge`) that it shares with the reverse proxy.
 - The watcher has no key, no volume and no inbound port, and its image health check is switched off.
-- The mainnet examples set `EXPECTED_CHAIN_ID=5042`, `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` and a `TRUSTED_PROXIES` to fill in, and leave the epoch-fee registry, the ERC-8004 feed and the jobs reader unset at launch. The scoring settings must be identical on the primary and the checker.
+- The mainnet examples set `EXPECTED_CHAIN_ID=5042`, `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` and a `TRUSTED_PROXIES` to fill in, and leave the epoch-fee registry, the ERC-8004 feed and the jobs reader unset at launch. They also leave payer-signed outcomes off (`PAYER_OUTCOMES=off`, with publishing and peers off until the retention policy covers copies held elsewhere). The scoring settings must be identical on the primary and the checker.
 
 **Section sources**
 - [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
@@ -312,10 +318,10 @@ Action --> |Skip| Wait["Wait for next epoch"]
 - [oracle/README.md:783-867](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L867)
 
 ### Reverse Proxy and Public Surface
-The example Caddy configuration publishes only the intended public endpoints: `/health`, `/score/*`, `/evidence/*`, `/badge/*`, and `POST /attest`. All other paths return 404. Write endpoints such as `/flag`, `/flag/resolve`, `/link`, and `/epoch` remain loopback-only.
+The example Caddy configuration publishes only the intended public endpoints: `/health`, `/score/*`, `/evidence/*`, `/badge/*`, `/outcomes`, and `POST /attest`. All other paths return 404. Write endpoints such as `/flag`, `/flag/resolve`, `/link`, and `/epoch` remain loopback-only.
 
 Security-relevant proxy behaviors:
-- `/attest` is published but not opened: positive attestations carrying verified payments need no token; negative attestations require a bearer token.
+- `/attest` is published but not opened: positive attestations carrying verified payments need no token, and record no outcome without one; an outcome the payer signed needs no token either; negative attestations require a bearer token.
 - Read endpoints are rate-limited by the oracle using socket address or `X-Forwarded-For`, which it believes only from loopback or from a peer in `TRUSTED_PROXIES`. Behind a proxy in a container, set `TRUSTED_PROXIES` to the proxy network or every visitor shares one bucket.
 - CORS is restricted to the site origin for browser access.
 - Cache headers protect freshness without caching writes.
@@ -328,6 +334,7 @@ Caddy --> Health["GET /health"]
 Caddy --> Score["GET /score/*"]
 Caddy --> Evidence["GET /evidence/*"]
 Caddy --> Badge["GET /badge/*"]
+Caddy --> Outcomes["GET /outcomes"]
 Caddy --> Attest["POST /attest"]
 Caddy --> Deny["404 for everything else"]
 Admin["Loopback Only"] --> Flag["POST /flag"]
@@ -377,6 +384,7 @@ Important fields:
 - Transactions refused for their fee or sent and never seen mined (`sigvara_oracle_tx_refused_total`).
 - Epoch-fee charges, including the ones skipped because the contract would have refused the proposal.
 - Pending proposals stranded behind a proposer that lost its authority.
+- The import of payer-signed outcomes from other operators: imported, refused, stopped early and conflicting (`sigvara_oracle_payer_outcomes_imported_total`, `sigvara_oracle_payer_outcome_import_refused_total`, `sigvara_oracle_payer_outcome_import_errors_total`, `sigvara_oracle_payer_outcome_conflicts_total`).
 
 Recommended alerts:
 - `/health` returning 503.
@@ -423,9 +431,9 @@ Health reporting distinguishes three cases:
 ### Checker Mode Operation
 Checker mode provides independent recomputation and divergence detection. It:
 - Recomputes every agent’s score.
-- Compares its result against the pending on-chain proposal.
+- Compares its result against the pending on-chain proposal, scored at the proposal's `proposedAt` over the evidence as it stood then.
 - Records divergences when disagreement exceeds tolerance.
-- Proposes only when no pending score exists, through `proposeIfEmpty`. On `main` a pending proposal whose proposer has lost its authority counts as empty; the Arc testnet contracts revert for any pending proposal.
+- Proposes only when no pending score exists, through `proposeIfEmpty`. A pending proposal whose proposer has lost its authority counts as empty, on the Arc testnet since 26 October 2026 (the September contract reverted for any pending proposal).
 - Finalizes only when it agrees and the challenge window has elapsed.
 - Never finalizes a disputed score.
 - Never overwrites a disputed proposal.
@@ -481,6 +489,7 @@ Divergence endpoints:
 9. Bond the oracle wallet in `SigvaraOracleBond` if `operatorBond` is set.
 10. Configure a reverse proxy using the example Caddy configuration.
 11. Scrape `/metrics` with Prometheus and alert on `/health`.
+12. Copy the state volume off the host every night and run the restore drill once a quarter ([operations-runbook.md:46-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L46-L171)).
 
 **Section sources**
 - [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L116)
@@ -498,8 +507,9 @@ Divergence endpoints:
 8. Set `EPOCH_HOURS` below half the challenge window.
 9. Use a different RPC provider and host.
 10. Mount a separate state volume.
-11. Deploy with `docker compose -f docker-compose.checker.yml up -d` or the VPS compose file.
-12. Monitor `/divergence` and configure a watcher if needed.
+11. Set `PAYER_OUTCOMES`, `PAYER_OUTCOMES_PUBLISH` and `PAYER_OUTCOMES_PEERS` as the primary does, each operator naming the other in `PAYER_OUTCOMES_PEERS`.
+12. Deploy with `docker compose -f docker-compose.checker.yml up -d` or the VPS compose file.
+13. Monitor `/divergence` and configure a watcher if needed.
 
 **Section sources**
 - [oracle/README.md:783-867](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L867)
@@ -536,7 +546,7 @@ Divergence endpoints:
 #### Token and Credential Management
 - Use distinct bearer tokens for different integrations when configuring admin credentials.
 - Revoking a token means deleting its variable from `.env` and recreating the container with `docker compose up -d`. A plain `restart` keeps the old environment, so the token keeps working.
-- Positive attestations with verified payments do not require a token (without one, the payment is recorded and no outcome); negative attestations do.
+- Positive attestations with verified payments do not require a token (without one, the payment is recorded and no outcome), and neither does an outcome the payer signed; negative attestations do.
 - Avoid sharing a single admin token across services when revocation granularity matters.
 - Restrict an integration's token to the writes it needs with `ORACLE_SCOPES_<NAME>`; a token shorter than 32 characters is named in a startup warning.
 
@@ -615,10 +625,10 @@ Common statuses:
 - 200: accepted and saved.
 - 202: accepted, but the oracle could not write its state file (`durable: false`). Do not resend; `/health` is 503 until a save works.
 - 400: malformed body, unknown agent, or a `success` that is not a boolean.
-- 401: no token, and the attestation is not a positive one backed by a verified payment.
+- 401: no token, and the attestation is neither a positive one backed by a verified payment nor a payer-signed outcome.
 - 402: payment did not check out.
 - 403: the token is restricted to other scopes.
-- 409: settlement already credited, or its outcome already recorded.
+- 409: settlement already credited, or its outcome already recorded. For a payer-signed outcome the body carries `sameOutcome`, and for `outcome_recorded` the held outcome's `heldOutcomeHash`.
 - 429: cooldown active.
 - 502: RPC failure; retry.
 
@@ -636,7 +646,7 @@ Verify:
 Investigate:
 - `DIVERGENCE_TOLERANCE` parsing and value.
 - Whether the checker epoch cadence is shorter than the challenge window.
-- Whether both operators have identical payment evidence.
+- Whether both operators have identical payment evidence and the same payer-signed outcomes (`node scripts/check-live.mjs outcomes`), and whether the record's `evidenceMatchesProposal` is true.
 - Whether the proposal is still within the challenge window.
 - Whether the checker is configured without `FEE_REGISTRY_ADDRESS`.
 

@@ -26,7 +26,7 @@
 ## Introduction
 This document explains the slashing lifecycle and dispute resolution system implemented by the staking contract. It covers how a committee member initiates a slash, how the challenge period protects operators, how an operator disputes and freezes stake, how the admin rules on disputes and can veto a slash, how timeouts and lapses are handled, and how undisputed slashes are executed with token distribution. It also documents the SlashState state machine, security considerations around stake freezing, and complete workflow examples from initiation through execution or cancellation.
 
-This page describes the contract on `main`. The Arc testnet proxies have run it since 26 October 2026, so the admin rules on disputes there too, with the veto, the lapse and the re-file cooldown. One change since is on `main` only: an uphold ruling is refused once the dispute can be expired (`DisputeResolutionExpired`, ADR 0005, decision 2), which the testnet proxies take at their next upgrade. `test/SlashDrillFork.t.sol` rehearses the deployed behaviour.
+This page describes the contract on `main`, which the Arc testnet staking proxy runs. It has had the admin ruling on disputes, the veto, the lapse and the re-file cooldown since 26 October 2026, the refusal of an uphold once the dispute can be expired (`DisputeResolutionExpired`, ADR 0005, decision 2) since its upgrade of 28 October, and the split that pays the committee nothing (ADR 0007) since its upgrade of 2 November. `test/SlashDrillFork.t.sol` rehearses the deployed behaviour, that split included.
 
 ## Project Structure
 The slashing logic is centralized in the staking contract and interacts with identity and reputation contracts. Tests and documentation provide end-to-end workflows and regression coverage for dispute-related edge cases.
@@ -61,7 +61,7 @@ Token["SVR Token (ERC20)"] <--> Staking
   - Execution period: 14 days after the challenge deadline, after which anyone may lapse a `Pending` proposal that nobody executed.
   - Re-file cooldown: one challenge period after any dropped proposal against the agent.
   - Rejected evidence: evidence the admin vetoed or ruled against is refused for that agent from then on (`EvidenceAlreadyRejected`).
-- Settlement: 50% burn to `0xdead`, 25% credited to victim, 25% credited to reporter. Proceeds are claimable rather than pushed.
+- Settlement: 75% burned to `0xdead`, 25% credited to the victim, nothing to the reporter or any other committee member. Proceeds are claimable rather than pushed.
 
 **Section sources**
 - [SigvaraStaking.sol:74-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L74-L99)
@@ -91,8 +91,8 @@ alt Admin upholds
 Note over S : Upholding waits for the challenge deadline and ends when the dispute can be expired
 A->>S : resolveDispute(didHash, true)
 S->>S : _settleSlash()
-S->>T : transfer(0xdead, 50%)
-S->>S : credit victim 25%, reporter 25%
+S->>T : transfer(0xdead, 75%)
+S->>S : credit victim 25%
 S->>I : updateStatus(Slashed)
 S->>R : zeroReputation()
 else Admin rejects
@@ -120,7 +120,7 @@ Purpose:
 Key validations and behaviors:
 - Only callable by an account holding `SLASHING_COMMITTEE_ROLE`.
 - Victim cannot be the zero address.
-- Victim cannot be the same address as the reporter to prevent self-payment.
+- Victim cannot be the reporter (`VictimIsReporter`) or any other holder of `SLASHING_COMMITTEE_ROLE` (`VictimIsCommittee`), so no committee member is paid by a slash. An address that has left the committee can be named again.
 - Slashable balance includes both active stake and queued withdrawal; if total is zero, revert.
 - Prevents re-filing while a Pending or Disputed proposal exists.
 - Refuses to file again until one challenge period has passed since the last dropped proposal against the agent (`SlashCooldownActive`).
@@ -134,7 +134,7 @@ Events:
 - Emits `SlashInitiated` with didHash, reporter, victim, and timestamp.
 
 Security notes:
-- The victim/reporter split prevents one committee signature from becoming a 50% self-payment.
+- The committee takes no share of a slash and no member can be named as the victim, so the member who files is never paid by it (ADR 0007). A victim from outside the committee named in bad faith is what the operator's dispute and the admin's ruling are for.
 - Checking total slashable stake blocks escape attempts using queued withdrawals.
 - The re-file cooldown stops a file, cancel and file-again loop that would keep the agent suspended and its stake frozen for good. It leaves the operator a window to act, and a withdrawal queued in that window stays slashable.
 - Rejected evidence is remembered per agent (`evidenceRejected`), so the committee cannot file the same package every period. It is a speed bump and not a wall, because the committee chooses the evidence bytes. With the launch figures (21 days of unbonding, a cooldown of one 7-day challenge period) a committee that files again as soon as the cooldown allows freezes a queued withdrawal each time, and only the admin's veto and a committee that does not act alone stop it. That is the trust placed in the committee and not a gap in the contract: a limit on refiling would only limit honest filings, since a hostile committee changes the evidence bytes (ADR 0005, decision 3). A proposal the committee cancelled, one that lapsed, and a dispute that expired unruled are not recorded, since none was ruled against.
@@ -196,7 +196,7 @@ Behavior:
 - If rejected, drops the proposal and reinstates the agent where possible. Dropping is open at any time.
 
 Settlement vs drop:
-- Uphold triggers `_settleSlash`, which burns 50%, credits 25% to victim, 25% to reporter, marks the agent Slashed, and zeroes reputation.
+- Uphold triggers `_settleSlash`, which burns 75%, credits 25% to the victim and nothing to the reporter, marks the agent Slashed, and zeroes reputation.
 - Reject triggers `_dropProposal`, which clears the proposal and restores the agent’s status depending on stake level.
 
 **Section sources**
@@ -225,7 +225,7 @@ Constraints:
 ### vetoSlash and expireSlash
 Two more ways a proposal ends without a slash.
 
-- `vetoSlash(didHash)` is admin-only. It drops a `Pending` proposal, including one past its challenge deadline that nobody has executed yet, or a `Disputed` one, and emits `SlashVetoed` alongside `SlashCancelled`. The committee is trusted to file slashes, and a quarter of the bond goes to whoever filed it and a quarter to the victim it names, so a compromised or mistaken committee has a reason to file. The veto is the independent check inside the challenge period, and it needs no role grant, so it is usable in the middle of an incident.
+- `vetoSlash(didHash)` is admin-only. It drops a `Pending` proposal, including one past its challenge deadline that nobody has executed yet, or a `Disputed` one, and emits `SlashVetoed` alongside `SlashCancelled`. The committee is trusted to file slashes. No member is paid by one, but the member who files names the victim that is credited a quarter of the bond, so a compromised or mistaken committee can still do harm by filing. The veto is the independent check inside the challenge period, and it needs no role grant, so it is usable in the middle of an incident.
 - `expireSlash(didHash)` is permissionless. Once the challenge window has closed the operator can no longer dispute, so a `Pending` proposal that nobody executes or cancels would otherwise stay `Pending` for good, with the agent suspended and its withdrawals blocked. Anyone can drop it 14 days (`EXECUTION_PERIOD`) after its challenge deadline (`ExecutionPeriodActive` before then). Until it lapses it can still be executed by anyone.
 - Both drop the proposal like any other: the agent is reinstated where it is still bonded, and the committee waits one challenge period before it can file against the agent again.
 
@@ -246,9 +246,9 @@ Behavior:
 - Calls `_settleSlash` to distribute proceeds and finalize the slash.
 
 Distribution:
-- 50% burned to `0xdead`.
+- 75% burned to `0xdead`.
 - 25% credited to victim.
-- 25% credited to reporter.
+- Nothing to the reporter or any other committee member.
 - Agent marked Slashed; reputation zeroed.
 
 **Section sources**
@@ -260,13 +260,13 @@ Distribution:
 Settlement details:
 - Sweeps both active stake and queued withdrawal into the slashed amount.
 - Zeros stake fields and sets proposal state to Executed.
-- Computes shares: half burned, quarter to victim, remainder to reporter (absorbs rounding dust).
-- Credits victim and reporter balances instead of pushing tokens, preventing recipient blocklists from permanently freezing the bond.
-- Burns the 50% share by transferring to `0xdead`, an unowned address that cannot refuse a standard transfer.
+- Computes shares: a quarter to the victim and the remainder burned (the burn absorbs rounding dust).
+- Credits the victim's balance instead of pushing tokens, preventing recipient blocklists from permanently freezing the bond.
+- Burns the 75% share by transferring to `0xdead`, an unowned address that cannot refuse a standard transfer.
 - Updates agent status to Slashed and zeros reputation.
 
 Claiming proceeds:
-- Victims and reporters call `claimSlashProceeds` to receive their credited amounts.
+- Victims call `claimSlashProceeds` to receive their credited amounts. A reporter's credit left from the earlier split stays claimable the same way.
 
 **Section sources**
 - [SigvaraStaking.sol:744-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L744-L789)
@@ -318,13 +318,13 @@ Cancelled --> [*]
 #### Example 1: Undisputed Slash Through Execution
 - Committee files slash; agent becomes Suspended; proposal enters Pending.
 - Challenge period elapses without dispute.
-- Any user executes slash; stake is swept, 50% burned, 25% credited to victim, 25% to reporter; agent becomes Slashed; reputation zeroed.
+- Any user executes slash; stake is swept, 75% burned, 25% credited to victim, nothing to the reporter; agent becomes Slashed; reputation zeroed.
 
 Verification points:
 - Proposal state transitions from Pending to Executed.
 - Stake becomes zero.
-- Burn increases by half the stake.
-- Claimable balances reflect victim and reporter shares.
+- Burn increases by three quarters of the stake.
+- The victim's claimable balance holds the other quarter; the reporter's does not change.
 
 **Section sources**
 - [SlashDrillFork.t.sol:88-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L88-L159)
@@ -337,7 +337,7 @@ Verification points:
 Verification points:
 - Stake becomes zero.
 - Victim credited quarter of stake.
-- Reporter credited quarter of stake.
+- Reporter credited nothing.
 - Agent becomes Slashed.
 
 **Section sources**
@@ -418,7 +418,7 @@ Staking --> Access["AccessControlUpgradeable"]
 
 ## Performance Considerations
 - Settlement avoids repeated external calls by crediting proceeds rather than pushing tokens to potentially blocklist recipients.
-- Burning the 50% share is the only inline transfer, targeting an unowned address that cannot reject transfers.
+- Burning the 75% share is the only inline transfer, targeting an unowned address that cannot reject transfers.
 - Snapshotting challenge deadlines prevents admin manipulation of in-flight windows.
 - Reading live stake plus queued withdrawal ensures accurate slash accounting even during unbonding.
 ## Troubleshooting Guide
@@ -456,7 +456,7 @@ The slashing lifecycle enforces accountability through a structured process: com
 
 ### Security Considerations Around Stake Freezing and Dispute Abuse Prevention
 - Disputes freeze stake rather than releasing it, preventing operators from escaping accountability by queuing withdrawals and cancelling proposals.
-- The committee cannot pay itself both halves by naming itself as victim; this is enforced at initiation.
+- No committee member is paid by a slash: the reporter takes no share, and neither the reporter nor any other member can be named as the victim. The victim rule is enforced at initiation.
 - Challenge deadlines are snapshotted at initiation, protecting against admin shortening of in-flight windows.
 - Dispute resolution period bounds the freeze; anyone can expire unruled disputes after 14 days.
 - The committee files and the admin rules, so no single key is accuser, judge and payee at once. A dispute can never bring a slash forward, because an upheld ruling waits for the challenge deadline.
@@ -480,7 +480,7 @@ The site demo illustrates the slash lifecycle with a simulated chain that follow
 - The admin upholds or rejects. Upholding is refused until the challenge deadline, so the clock has to be advanced first; the upheld slash then burns and credits the shares. Rejecting reinstates the agent and releases the stake.
 - The admin can veto a pending or disputed proposal, and the committee can cancel a pending one. Either starts a one challenge period cooldown before the committee can file again.
 - Expiring an unresolved dispute, or expiring an unexecuted slash 14 days after its deadline, reinstates the agent and releases the stake.
-- Executing a slash after 7 days shows burn, victim and reporter shares, and the terminal status.
+- Executing a slash after 7 days shows the 75% burn and the victim's 25%, notes that the reporter takes nothing, and shows the terminal status.
 
 **Section sources**
 - [demo-page.js:154-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js#L154-L169)

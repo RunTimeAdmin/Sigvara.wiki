@@ -27,7 +27,7 @@ This document explains how CounterAudit integrates with the Sigvara protocol to 
 
 The integration provides two complementary directions:
 - Enrichment: CounterAudit reads an agent’s Sigvara identity and reputation at ingest time and seals them inside the AES-GCM-protected packet so the values are frozen at the moment of the action.
-- Outcome reporting: When an ingest includes an outcome and a settlement transaction hash, CounterAudit attests that result to the Sigvara oracle, which feeds the agent’s Success Rate and Fee Activity factors. The outcome is recorded because CounterAudit presents an oracle token; a request without one credits the payment and records no outcome.
+- Outcome reporting: CounterAudit can carry an outcome back to the Sigvara oracle, where it feeds the agent’s Success Rate and Fee Activity factors. Since 1 November 2026 it carries outcomes the payer signed, through their own connector (`sigvara-payment-outcome-v1`), which needs no allowlist and no oracle token because each operator checks the payer’s signature itself. Its older relay attests an ingest’s `outcome` and settlement transaction hash with an oracle token, but only for an org listed in `CA_OUTCOME_PUBLISH_ORG_IDS`. That outcome is the ingesting org’s word, so since 30 October 2026 the production deployment lists no org. A request with neither a token nor the payer’s signature credits the payment and records no outcome.
 
 ## Project Structure
 The relevant repository content for this integration spans documentation, web documentation, and the core Sigvara Solidity contracts:
@@ -76,6 +76,7 @@ CounterAudit integration revolves around three main parts:
 1. Ingest API
    - Accepts audit events.
    - Optionally accepts `agent_did`, `outcome`, and `payment_tx_hash`.
+   - Takes payer-signed outcomes through the `sigvara-payment-outcome-v1` connector, whose `raw_event` is the body the oracle’s `POST /attest` takes, and forwards them to the operators.
    - Enriches the event body with Sigvara identity and reputation before sealing.
    - Returns `packet_id`, `entry_hash`, and `created_at`.
 
@@ -91,7 +92,7 @@ CounterAudit integration revolves around three main parts:
 Key behaviors:
 - Enrichment is non-blocking: if Sigvara queries fail, the packet still seals normally with `agent_identity_verified` set to false and an error reason included.
 - Reputation is frozen at seal time: later slashing or score changes do not rewrite historical sealed records.
-- Outcome reporting requires a valid settlement transaction hash because the oracle independently verifies payment rather than trusting the caller. The outcome itself is recorded only because CounterAudit presents an oracle token (`SIGVARA_ORACLE_URL` and `SIGVARA_ORACLE_TOKEN`).
+- Outcome reporting requires a valid settlement transaction hash because the oracle independently verifies payment rather than trusting the caller. A relayed outcome is recorded only because CounterAudit presents an oracle token (`SIGVARA_ORACLE_URL` and `SIGVARA_ORACLE_TOKEN`), and only for an org listed in `CA_OUTCOME_PUBLISH_ORG_IDS`; the production deployment lists none since 30 October 2026. A payer-signed outcome needs no token: the payer’s signature is the credential.
 
 **Section sources**
 - [counteraudit-integration.md:28-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L28-L48)
@@ -118,7 +119,7 @@ REP-->>CA : Total Score
 CA->>CA : Merge Sigvara fields into packet body
 CA->>CA : AES-GCM seal + SHA-256 entry hash + RFC 3161 timestamp
 CA-->>App : { packet_id, entry_hash, created_at }
-alt outcome and payment_tx_hash provided
+alt outcome and payment_tx_hash provided, org listed in CA_OUTCOME_PUBLISH_ORG_IDS (none in production)
 CA->>ORA : POST /attest with its oracle token, the outcome and the settlement hash
 ORA-->>CA : Oracle acknowledgment
 end
@@ -139,11 +140,11 @@ When an ingest call includes `agent_did`, CounterAudit performs these steps:
 
 1. Parse the DID string in the form `did:sigvara:<chainId>:<agentAddress>`.
 2. Compute `didHash` deterministically using the same formula as the on-chain contract.
-3. Query `SigvaraIdentity.getIdentity(didHash)` and `SigvaraReputation.getTotalScore(didHash)` in parallel.
+3. Read one block (the `finalized` block by default, set by `SIGVARA_BLOCK_TAG`), then query `SigvaraIdentity.getIdentity(didHash)` and `SigvaraReputation.getTotalScore(didHash)` in parallel, both at that block.
 4. Spread the returned identity and reputation fields into the packet body before applying AES-GCM sealing.
 5. Seal, hash, and timestamp the full packet, including the Sigvara fields.
 
-This guarantees that the reputation score and identity state are frozen at the exact moment of ingestion.
+This guarantees that the reputation score and identity state are frozen at the exact moment of ingestion. The packet also seals `agent_chain_snapshot`: the chain id, the number and hash of the block both reads used, `finality` (`final` for a finalized block, `provisional` when the node offered only its latest one) and the two contract addresses, so anyone can repeat the reads at that block. Packets sealed before 31 October 2026 carry no snapshot.
 
 ```mermaid
 flowchart TD
@@ -171,7 +172,7 @@ Seal --> Return(["Return packet_id, entry_hash, created_at"])
 - [ecosystem.md:155-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ecosystem.md#L155-L183)
 
 ### Outcome Reporting Mechanism
-Outcome reporting lets audited work feed back into the agent’s live reputation. To enable it:
+The outcome relay lets an org’s reported outcome feed back into the agent’s live reputation. It runs only for orgs listed in CounterAudit’s `CA_OUTCOME_PUBLISH_ORG_IDS`, because the outcome is the ingesting org’s word rather than something CounterAudit checked, and since 30 October 2026 the production deployment lists none. For a listed org:
 
 - Include `outcome` with value `success` or `failure`.
 - Include `payment_tx_hash` identifying the settlement transaction.
@@ -201,6 +202,18 @@ CA-->>App : Sealed packet result
 - [counteraudit-integration.md:12-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L12-L26)
 - [counteraudit.html:159-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L159-L184)
 
+### Payer-Signed Outcomes
+Live on Arc testnet since 1 November 2026. An outcome the payer signed (ADR 0006) goes through its own connector, `sigvara-payment-outcome-v1`. Its `raw_event` is exactly the body the oracle’s `POST /attest` takes: the agent’s `didHash`, the settlement `payment.txHash`, and the `payerOutcome` that `signPaymentOutcome` in `@sigvara/protocol-sdk` returns.
+
+- CounterAudit checks the signature against the payer with the SDK’s `verifyPaymentOutcome`, seals the record whole, and forwards it with no token to each operator listed in its `SIGVARA_PAYER_OUTCOME_OPERATORS`. The ingest response returns each operator’s answer as `forwarded`.
+- Sending the same record again asks only the operators that have not taken it, and CounterAudit posts to any one operator at most 30 times a minute. An operator that already holds the outcome answers 409 with `sameOutcome: true`.
+- CounterAudit sends the packet’s id beside the record as `packetId`, and the operators serve it as `counterauditPacketId`. Each of these packets is sealed with a public proof whose `outcome_claim.signed_outcome_hash` is the EIP-712 hash of what the payer signed, so a reader can recompute that hash from the `payerOutcome` and `payerOutcomeDomain` an operator’s `/evidence` serves and compare.
+- CounterAudit is a courier and a sealer here, not an attester. Each operator checks the payment and the signature again and trusts the payer, not CounterAudit, and the operators import each other’s payer-signed outcomes, so one that takes the post shares it with the rest. They accept "delivered" (`outcome: 1`) only; "not delivered" waits for a challenge process.
+
+**Section sources**
+- [counteraudit-integration.md:171-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L171-L212)
+- [0006-payer-signed-outcomes.md:254-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0006-payer-signed-outcomes.md#L254-L275)
+
 ### Step-by-Step Setup for Connecting CounterAudit Workflows to Sigvara Contracts
 
 #### Self-hosted CounterAudit
@@ -209,8 +222,8 @@ CA-->>App : Sealed packet result
    - `SIGVARA_IDENTITY_ADDRESS`: Deployed `SigvaraIdentity` contract address.
    - `SIGVARA_REPUTATION_ADDRESS`: Deployed `SigvaraReputation` contract address.
    - `SIGVARA_CHAIN_ID`: Target chain ID.
-   - Optional: `SIGVARA_ENRICH_TIMEOUT_MS` to control enrichment query timeout.
-   - To report outcomes back, also set `SIGVARA_ORACLE_URL` (the oracle’s base URL) and `SIGVARA_ORACLE_TOKEN` (a write credential the oracle operator issued for CounterAudit). Both are needed; without them CounterAudit still enriches packets and reports nothing. Optional: `SIGVARA_ORACLE_TIMEOUT_MS`, 4000 by default.
+   - Optional: `SIGVARA_ENRICH_TIMEOUT_MS` to control enrichment query timeout, and `SIGVARA_BLOCK_TAG`, the block both enrichment reads are made at (`finalized` by default; a node that refuses it falls back to `latest`, and the snapshot is sealed as provisional).
+   - To relay an org’s outcomes back, also set `SIGVARA_ORACLE_URL` (the oracle’s base URL) and `SIGVARA_ORACLE_TOKEN` (a write credential the oracle operator issued for CounterAudit), and list the org in `CA_OUTCOME_PUBLISH_ORG_IDS`. All are needed; without them CounterAudit still enriches packets and relays nothing. Optional: `SIGVARA_ORACLE_TIMEOUT_MS`, 4000 by default. Payer-signed outcomes need none of these: CounterAudit forwards them to the operators listed in `SIGVARA_PAYER_OUTCOME_OPERATORS`.
    - On the oracle, the operator issues that credential as an `ORACLE_TOKEN_<NAME>` variable and can limit it with `ORACLE_SCOPES_<NAME>=attest`, so a leaked CounterAudit token records outcomes and can do nothing else.
 
 2. Rebuild and restart the CounterAudit container.
@@ -253,6 +266,7 @@ After ingestion, call the verify endpoint with the returned `packet_id`. The dec
 - `agent_identity_status`
 - `agent_identity_verified`
 - `agent_enriched_at`
+- `agent_chain_snapshot`, the block both reads were made at, when a block was read
 - Optional `agent_enrichment_error` when enrichment fails
 
 **Section sources**
@@ -269,8 +283,9 @@ After ingestion, call the verify endpoint with the returned `packet_id`. The dec
 | Unregistered DID | Enrichment sets `agent_identity_verified=false` and includes `not_registered`. | Require registration before allowing sensitive actions. |
 | RPC timeout | Enrichment sets `agent_identity_verified=false` and includes `rpc_timeout`. | Increase timeout or add retry/backoff logic; treat as unverified. |
 | RPC failure | Enrichment sets `agent_identity_verified=false` and includes `rpc_error`. | Log errors, monitor health, and fall back to unverified mode. |
+| No block readable | Enrichment sets `agent_identity_verified=false` and includes `chain_snapshot_unavailable`; neither contract is queried. | Check the RPC; treat as unverified. |
 | Agent slashed after sealing | Historical sealed packets retain the reputation and status at seal time. | Do not assume current status from historical packets; read current state separately if needed. |
-| Duplicate outcome reporting | Only successfully sealed, non-duplicate events count. The oracle refuses a settlement already credited with an outcome (409 `outcome_recorded`), and the first outcome is final. | Avoid resubmitting identical outcomes; rely on oracle deduplication. |
+| Duplicate outcome reporting | Only successfully sealed, non-duplicate events count. The oracle refuses a settlement already credited with an outcome (409 `outcome_recorded`). A recorded outcome is final, except that the payer’s own signed outcome can replace a token holder’s within `PAYER_OUTCOME_WINDOW_DAYS` (14 by default) when the payer’s is the transaction’s only paying leg. For a payer-signed outcome the 409 carries `heldOutcomeHash` and `sameOutcome`, so a resend can tell its own outcome, taken before, from a different one. | Avoid resubmitting identical outcomes; rely on oracle deduplication. |
 
 **Section sources**
 - [counteraudit-integration.md:263-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L263-L274)
@@ -347,8 +362,8 @@ Key dependencies:
 
 5. **Outcome Not Affecting Reputation**
    - Symptom: Adding `outcome` does not increase Success Rate or Fee Activity.
-   - Cause: Event was rejected, duplicate, or settlement hash could not be verified. Or `SIGVARA_ORACLE_URL` and `SIGVARA_ORACLE_TOKEN` are not both set, in which case CounterAudit reports nothing to the oracle. Or the oracle does not recognise the token, in which case a positive, payment-verified report still credits the payment and no outcome is recorded (`outcomeRecorded: false`). Or the settlement already carries an outcome, which is final.
-   - Resolution: Ensure the event is successfully sealed, the `payment_tx_hash` is valid and verifiable on-chain, and both oracle variables are set.
+   - Cause: Event was rejected, duplicate, or settlement hash could not be verified. Or the ingesting org is not listed in `CA_OUTCOME_PUBLISH_ORG_IDS`, which is the case for every org on the production deployment since 30 October 2026, or `SIGVARA_ORACLE_URL` and `SIGVARA_ORACLE_TOKEN` are not both set; either way CounterAudit relays nothing to the oracle. Or the oracle does not recognise the token, in which case a positive, payment-verified report still credits the payment and no outcome is recorded (`outcomeRecorded: false`). Or the settlement already carries an outcome, which is final.
+   - Resolution: Ensure the event is successfully sealed, the `payment_tx_hash` is valid and verifiable on-chain, and both oracle variables are set. For an outcome that should count without the relay, have the payer sign it and send it through the `sigvara-payment-outcome-v1` connector.
 
 6. **Historical Reputation Appears Stale**
    - Symptom: Old packets show a higher reputation than the agent currently has.
@@ -366,7 +381,7 @@ Key dependencies:
 ### Security
 - **Tamper Evidence**: All Sigvara-enriched fields are sealed inside AES-GCM. Modifying any field invalidates the seal.
 - **Deterministic DID Hash**: Anyone can independently verify `agent_did_hash` using the same formula as the contract.
-- **Oracle Trust Model**: Outcome reporting relies on the oracle verifying the settlement transaction from the chain rather than trusting the caller-provided payment details. Only a caller holding an oracle token records an outcome, because a settlement hash is public and a stranger who submits one has not shown that they saw the work.
+- **Oracle Trust Model**: Outcome reporting relies on the oracle verifying the settlement transaction from the chain rather than trusting the caller-provided payment details. Only the payer’s own signature or a caller holding an oracle token records an outcome, because a settlement hash is public and a stranger who submits one has not shown that they saw the work. For a payer-signed outcome CounterAudit is only the courier: each operator checks the signature against the payer itself.
 - **Threshold Gating**: Use view-based reputation checks to prevent low-reputation agents from performing sensitive actions.
 - **Slash Resilience**: Slashed agents cannot be scored back up; historical records remain truthful snapshots.
 
@@ -382,7 +397,7 @@ Key dependencies:
 - [counteraudit.html:182-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L182-L184)
 
 ## Conclusion
-CounterAudit’s integration with Sigvara turns ordinary audit trails into cryptographically anchored, reputation-aware records. By freezing identity and reputation at seal time and optionally feeding verified outcomes back into the reputation oracle, organizations can build defensible AI audit pipelines that combine staked identity, audited behavior, and time-bound reputation signals. Proper setup, careful handling of edge cases, and strong security and privacy practices ensure that the integration remains reliable, verifiable, and resilient.
+CounterAudit’s integration with Sigvara turns ordinary audit trails into cryptographically anchored, reputation-aware records. By freezing identity and reputation at seal time, and by carrying outcomes the payer signed to every operator, organizations can build defensible AI audit pipelines that combine staked identity, audited behavior, and time-bound reputation signals. Proper setup, careful handling of edge cases, and strong security and privacy practices ensure that the integration remains reliable, verifiable, and resilient.
 ## Appendices
 
 ### Enriched Field Reference Summary
@@ -393,6 +408,7 @@ CounterAudit’s integration with Sigvara turns ordinary audit trails into crypt
 - `agent_identity_status`: Identity state such as Active, PendingBond, Suspended, or Slashed.
 - `agent_identity_verified`: True when registered and Active.
 - `agent_enriched_at`: Timestamp of enrichment.
+- `agent_chain_snapshot`: The chain id, block number and hash, `finality` (`final` or `provisional`) and both contract addresses the reads used, present when a block was read.
 - `agent_enrichment_error`: Error reason when enrichment fails.
 
 **Section sources**

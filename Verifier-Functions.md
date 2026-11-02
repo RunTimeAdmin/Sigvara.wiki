@@ -36,7 +36,7 @@ This document explains the verifier functions in the Sigvara SDK, focusing on ho
 
 The verifier is designed so that unauthenticated input is rejected before any expensive or network-bound operation whenever possible, while still allowing callers to perform full reads when needed.
 
-This page describes the SDK in 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
+This page describes the SDK in 1.0.0-alpha.14, published to npm on 2 November 2026. Neither 1.0.0-alpha.13 nor 1.0.0-alpha.14 changed `SigvaraVerifier`: they added `atomicNonceStore`, the gate's `instances` and `profile` settings, and `signPaymentOutcome` and `verifyPaymentOutcome` beside it. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
 
 ## Project Structure
 The verifier-related functionality lives primarily in the TypeScript SDK package under `packages/sdk/src`. The most relevant files are:
@@ -455,7 +455,7 @@ Batch verification recommendations:
 - Batch independent reputation reads using `Promise.all` at the application layer.
 - Prefer `getTotalScore` or `meetsThreshold` when you do not need the full factor breakdown.
 - Cache nonces and seen challenges at the application layer if you call `verifySignature` directly; the SDK does not maintain nonce state.
-- Use a shared nonce store backed by Redis or a database when running multiple processes behind `SigvaraGate`.
+- Use a shared nonce store backed by Redis or a database when running multiple processes behind `SigvaraGate`. Set `instances: 'multiple'` on the gate as well; it then refuses to start unless the store has a `consume()`, which must be atomic, and `atomicNonceStore` builds such a store.
 ## Troubleshooting Guide
 
 ### Invalid or Malformed Signatures

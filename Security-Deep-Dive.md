@@ -42,7 +42,7 @@ Sigvara is a computed reputation and staked slashing layer built on top of ERC-8
 
 The repository includes a published security policy, site-specific security guidance, and a detailed mainnet readiness review that identifies critical gaps such as missing external audits, centralized oracle operation, and governance hardening requirements.
 
-This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade. They keep the role administrators written by the September initialisation, so the timelocked grants of the fund-moving roles do not apply there, and every privileged role on testnet is a single EOA.
+This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity and reputation since 26 October 2026, staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. Every testnet contract is source-verified on the Arc explorer and matches a build of `76bbc97`, tagged `arc-testnet-2026-11-02b`. They keep the role administrators written by the September initialisation, so the timelocked grants of the fund-moving roles do not apply there, and every privileged role on testnet is a single EOA.
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:96-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L96-L114)
@@ -213,7 +213,7 @@ end
 - [src/SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 
 ### Staking and Slashing Mechanics
-The staking contract manages stake bonds, unbonding queues, slashing initiation, dispute resolution, and proceeds distribution. It enforces minimum stake floors, prevents self-victimization, and ensures slashed agents remain terminal.
+The staking contract manages stake bonds, unbonding queues, slashing initiation, dispute resolution, and proceeds distribution. It enforces minimum stake floors, refuses the reporter or any other committee member as the victim, pays the committee nothing from a slash, and ensures slashed agents remain terminal.
 
 Critical security properties:
 - Dispute-freeze mechanism prevents bond release during disputes.
@@ -314,7 +314,7 @@ The oracle bond contract manages operator performance bonds, active set admissio
 Key security mechanisms:
 - Bond deposits require approval and credit actual received amount.
 - Active operators must maintain minimum bond; slashing below threshold triggers demotion.
-- Unbonding period keeps bonds slashable during exit cooldown.
+- Unbonding period keeps bonds slashable during exit cooldown, and the cooldown's end is fixed when the operator starts to leave, so a later change to the period does not move it.
 - Zero-bond operators are cleared to allow re-registration.
 - The key an oracle service signs with can be separated from the key that holds the bond: an operator names a signer, which answers for it in `isActiveOperator` but cannot start an unbond or withdraw the bond, and the operator clears it in one transaction.
 - The slasher role is granted through the timelock, and the registry never lets one address be both the slasher and the slash beneficiary. Changing the beneficiary is a timelocked call.
@@ -396,11 +396,11 @@ Common security issues and their mitigations:
 - **Sybil Attacks**: Mitigated through per-payer caps, tenure requirements, and external trust factors.
 - **Wash Trading**: Bounded by fee/success caps and time-decayed tenure scoring.
 - **Slashing Dodge**: Fixed by including unbonding amounts in slashable balance.
-- **Self-Victimization**: Prevented by rejecting reporter=victim in slash initiation.
+- **Self-Victimization**: Prevented by rejecting the reporter, or any other holder of the committee role, as the victim in slash initiation (`VictimIsReporter`, `VictimIsCommittee`).
 - **Zero-Bond Operators**: Cleared to allow re-registration after full slash.
-- **Compromised or conflicted committee**: A slash pays a quarter of the bond to whoever filed it, so the admin rules on disputes and can veto, an upheld ruling waits for the challenge deadline, and a dropped proposal starts a one-period re-file cooldown. Revoking a compromised member also stops what it had already filed from being executed, because a slash is executed only while its reporter still holds the role.
+- **Compromised or conflicted committee**: No member is paid by a slash (ADR 0007), but the member who files names the victim that is credited a quarter of the bond, so the admin rules on disputes and can veto, an upheld ruling waits for the challenge deadline, and a dropped proposal starts a one-period re-file cooldown. Revoking a compromised member also stops what it had already filed from being executed, because a slash is executed only while its reporter still holds the role.
 - **Stolen oracle signing key**: The signer cannot move the bond, and the operator clears it at once; finalization refuses what a removed or cleared key proposed.
-- **Admin key compromise**: A compromised admin Safe can still grant itself `ORACLE_ROLE` or `GUARDIAN_ROLE` and move a parameter within its bounds at once (the minimum stake and the bond amount have a floor of one and no ceiling). It cannot upgrade, install a slasher or committee member, or repoint the stake view, reputation's operator registry or the slash beneficiary without 48 hours of public notice. It also cannot shorten a withdrawal that is already queued, because the claim time is fixed when the withdrawal is queued. ADR 0005 records the first part as a stated trust assumption.
+- **Admin key compromise**: A compromised admin Safe can still grant itself `ORACLE_ROLE` or `GUARDIAN_ROLE` and move a parameter within its bounds at once (the minimum stake and the bond amount have a floor of one and no ceiling). It cannot upgrade, install a slasher or committee member, or repoint the stake view, reputation's operator registry or the slash beneficiary without 48 hours of public notice. It also cannot shorten a withdrawal that is already queued, or an oracle operator's exit already started, because each one's claim time is fixed when it starts. ADR 0005 records the first part as a stated trust assumption.
 - **Live bug while a fix is built**: The guardian pauses new registrations, deposits, score proposals and bond deposits for three days, which outlasts the 48 hour upgrade delay.
 
 **Section sources**
@@ -443,7 +443,7 @@ Based on the security review, the following items must be addressed before mainn
 | Operations | Oracle monitoring/alerting | ⚠️ Partial |
 | Operations | Incident response plan | ❌ Not documented |
 
-The table follows the 17 September review. Since then ADR 0005 has recorded the split of upgrade and admin authority, the guardian pause and the launch floors and ceilings, ADR 0004 has recorded the operator signer registry, and a public challenge watcher has run since 20 September, which makes monitoring partial: the watcher alerts when the checker disagrees with the primary, while the primary's own epoch failures show only on `/health` and `/metrics`, which an operator has to scrape and alert on. The governance timelock and the committee multisig are still not deployed on a live network (the handover is rehearsed on a fork of the testnet), and no external audit has been completed.
+The table follows the 17 September review. Since then ADR 0005 has recorded the split of upgrade and admin authority, the guardian pause and the launch floors and ceilings, ADR 0004 has recorded the operator signer registry, and a public challenge watcher has run since 20 September, which makes monitoring partial: the watcher alerts when the checker disagrees with the primary, while the primary's own epoch failures show only on `/health` and `/metrics`, which an operator has to scrape and alert on. Incident response is documented for the operators: a stolen operator key in `docs/incident-operator-key.md` (24 October 2026), and keeping and restoring state and two operators disagreeing in `docs/operations-runbook.md` (1 November 2026). The governance timelock and the committee multisig are still not deployed on a live network (the handover is rehearsed on a fork of the testnet), and no external audit has been completed.
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:619-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L619-L672)

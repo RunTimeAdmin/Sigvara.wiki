@@ -39,7 +39,7 @@ This document explains Sigvara’s TypeScript SDK for agent identity, cryptograp
 
 The SDK is modular: agent operations, verification utilities, and access control are separated into focused modules with a clean public API surface.
 
-This page describes the SDK in 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+This page describes the SDK in 1.0.0-alpha.14, published to npm on 2 November 2026. New since 1.0.0-alpha.13: `profile: 'production'` on `SigvaraGate`, which makes the constructor refuse to build the gate until `instances` and `maxScoreAgeSeconds` are both set. New since 1.0.0-alpha.12: `atomicNonceStore`; the gate's `instances` setting, with which a gate set to `'multiple'` refuses to start without a nonce store with an atomic `consume()`; and `signPaymentOutcome` and `verifyPaymentOutcome`, which sign and check a payer's statement of whether one payment's work was delivered. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 The SDK lives under `packages/sdk/src` and exposes a cohesive API through its index. The main modules are:
@@ -94,6 +94,7 @@ Agent --> Keys
 - DID utilities: Format, parse, and hash DIDs consistently with on-chain logic.
 - Key utilities: Base58 encode/decode, hex conversion, seed-to-keypair, bytes32 conversions, and multibase encoding for DID Documents.
 - Stake helper: Approve token allowance and deposit stake in one flow.
+- Payment outcomes: `signPaymentOutcome` signs, as an agent's payer, whether one payment's work was delivered, over EIP-712 typed data, and `verifyPaymentOutcome` checks such a signature the way the oracle does (from 1.0.0-alpha.13).
 
 Key responsibilities:
 - Agent operations: key generation, DID derivation, challenge issuance and signing
@@ -241,12 +242,13 @@ Responsibilities:
 - Validate signatures, agent activity, and reputation thresholds
 - Return structured admission results with explicit refusal reasons
 - Refuse to be built with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number. A `NaN` threshold, for example `Number(process.env.X)` with `X` unset, would otherwise admit every active agent that can prove its key
+- Refuse to start as `instances: 'multiple'` without a `nonceStore` whose `consume()` is atomic, and, with `profile: 'production'`, until `instances` and `maxScoreAgeSeconds` are both set. Any other `profile` value is refused rather than ignored
 
 Order of work in `admit`: the proof is checked first, the nonce is spent second, and the status, the bond held now and the score are read last. Those reads do not depend on each other and go out together, so an admit costs two round trips and not three (alpha.9 reads the status and the score one after the other, and does not read the bond). Standing is named before score. If `maxScoreAgeSeconds` is set, the time the score was last written is read in the same batch and a score older than the limit, or never written, is refused as `stale_score` after standing and before the number. Checking the proof costs one read of the agent's registered key, because the key lives on chain, so rate-limit callers where the gate is exposed.
 
 Nonce management:
 - Default in-memory store suitable for single-process deployments
-- Optional atomic consume interface for distributed fleets
+- Optional atomic consume interface for distributed fleets. `atomicNonceStore(setIfAbsent)` builds such a store from any atomic insert-if-absent, such as a Redis `SET NX`, and `instances: 'multiple'` makes the gate refuse to start without one (both from 1.0.0-alpha.13). `instances` defaults to `'single'`
 - Pruning strategy bounded by issue rate and TTL
 
 Refusal reasons:
@@ -394,17 +396,17 @@ Stake --> Abis
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Invalid base58 signature: ensure signatures are produced by signChallengeFor and transmitted unchanged; verify character set and length
-- Mismatched audience: pass the same audience string to both generateChallenge and verifySignature; omitting it accepts legacy payloads without relay protection
+- Mismatched audience: pass the same audience string to both generateChallenge and verifySignature; `verifySignature` throws without it, and refuses a v1 payload, which names no audience
 - Expired challenges: ensure clients sign promptly; adjust TTL appropriately for your environment
 - Replay attempts: use SigvaraGate or implement a shared nonce store with atomic consume semantics
 - Unregistered or inactive agents: confirm registration and stake deposit; check status and minimum stake
 - Network connectivity: verify rpcUrl and chainId; handle provider errors gracefully. A read that gets no answer fails after 30 seconds (set `timeoutMs` to change it) and after ethers' default of five minutes on alpha.9
 - Hex seed errors: validate hex strings and length; use SigvaraAgent.generate to avoid manual mistakes
 - `signChallengeFor` throws and signs nothing: the payload is not a v2 Sigvara challenge, names a different prover, or is addressed to a different audience than the one you passed
-- `new SigvaraGate(...)` throws: `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number
+- `new SigvaraGate(...)` throws: `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number; `instances` is neither `'single'` nor `'multiple'`, or is `'multiple'` with a `nonceStore` that has no `consume()`; or `profile` is set to anything but `'production'`, or is `'production'` while `instances` or `maxScoreAgeSeconds` is missing (the message names each one missing)
 
 Operational tips:
-- For multi-instance deployments, provide a NonceStore backed by Redis or database with atomic insert-if-absent
+- For multi-instance deployments, provide a NonceStore backed by Redis or database with atomic insert-if-absent, such as `atomicNonceStore` over a `SET NX`, and set `instances: 'multiple'` so the gate refuses to start without it. In a deployment, `profile: 'production'` makes the gate refuse to start until `instances` and `maxScoreAgeSeconds` are set
 - Log AdmitReason to distinguish cryptographic failures from policy denials
 - Use buildDidDocument to publish verification methods for standard resolvers
 

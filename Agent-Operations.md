@@ -262,7 +262,8 @@ SigvaraGate orchestrates admission decisions:
 
 Nonce store:
 - In-memory default for single-process deployments
-- Optional distributed store with atomic consume for fleet safety
+- Optional distributed store with atomic consume for fleet safety. `atomicNonceStore` builds one from a Redis `SET NX` or a database insert, and `instances: 'multiple'` makes the gate refuse to start without one (1.0.0-alpha.13)
+- `profile: 'production'` (1.0.0-alpha.14) makes the gate refuse to start until `instances` and `maxScoreAgeSeconds` are both set
 - Pruning strategy bounds memory usage by TTL
 
 ```mermaid

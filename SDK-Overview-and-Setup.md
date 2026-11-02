@@ -33,7 +33,7 @@ This document explains the Sigvara TypeScript SDK, its purpose, installation, co
 
 The repository also documents the broader protocol: ERC-8004-based agent identity, computed reputation, staked accountability, slashing, and an oracle-driven scoring system.
 
-This page describes the SDK in 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+This page describes the SDK in 1.0.0-alpha.14, published to npm on 2 November 2026. New since 1.0.0-alpha.13: `profile: 'production'` on `SigvaraGate`, which makes the constructor refuse to build the gate until `instances` and `maxScoreAgeSeconds` are both set. New since 1.0.0-alpha.12: `atomicNonceStore`; the gate's `instances` setting, with which a gate set to `'multiple'` refuses to start without a nonce store with an atomic `consume()`; and `signPaymentOutcome` and `verifyPaymentOutcome`, which sign and check a payer's statement of whether one payment's work was delivered. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 **Section sources**
 - [README.md:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L22)
@@ -153,7 +153,8 @@ These values are passed into `SigvaraVerifier` and `SigvaraGate` configuration o
 ### Module Import Patterns
 The SDK exposes:
 - Classes: `SigvaraAgent`, `SigvaraVerifier`, `SigvaraGate`
-- Functions: `registerAgent`, `depositStake`, `generateChallenge`, `signChallenge`, `verifyChallenge`, `parseChallengePayload`, `isChallengeExpired`
+- Functions: `registerAgent`, `depositStake`, `atomicNonceStore`, `generateChallenge`, `signChallenge`, `verifyChallenge`, `parseChallengePayload`, `isChallengeExpired`
+- Payment outcomes (from 1.0.0-alpha.13): `signPaymentOutcome`, `verifyPaymentOutcome` and `paymentOutcomeDomain`, the constants `PAYMENT_OUTCOME_TYPES`, `OUTCOME_DELIVERED`, `OUTCOME_NOT_DELIVERED` and `MAX_OUTCOME_DEADLINE_SECONDS`, and their types
 - DID helpers: `computeDidHash`, `formatDid`, `parseDid`
 - Key utilities: base58/hex conversion, seed/keypair helpers, bytes32/public-key conversions
 - Types: `ContractAddresses`, `AgentIdentity`, `ReputationData`, `Challenge`, `ParsedChallenge`, `VerifierConfig`, `DidDocument`, `VerificationMethod`, and `AgentStatus`
@@ -257,12 +258,16 @@ Use `getTotalScore` when you only need the number compared against a threshold. 
 
 Nonce handling:
 - Default store is per process
-- For multiple instances, provide a shared `NonceStore` with atomic `consume` semantics
+- For multiple instances, provide a shared `NonceStore` with atomic `consume` semantics and set `instances: 'multiple'`, which refuses to start the gate without one. `atomicNonceStore(setIfAbsent)` builds such a store from any atomic insert-if-absent, such as a Redis `SET NX` (both from 1.0.0-alpha.13)
 
 Construction and reads (new in 1.0.0-alpha.10):
 - `new SigvaraGate(...)` throws when `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number. A `NaN` threshold, such as `Number(process.env.X)` with `X` unset, would otherwise admit every active agent that can prove its key
 - The status, the bond held now and the score are read together once the proof and the nonce have passed, so an admit costs two round trips and not three. Standing is still named before score. An agent whose bond is under the minimum in force now is refused as `not_active`
 - `maxScoreAgeSeconds` (optional, off by default) refuses a score written longer ago than that, or never, as `stale_score`, after standing and before the number. It costs one more read per admit
+
+Deployment settings:
+- `instances` (from 1.0.0-alpha.13) says how many processes serve the gate. It defaults to `'single'`; `'multiple'` makes the constructor throw unless the `nonceStore` has a `consume()`, which must be atomic and shared by every instance
+- `profile: 'production'` (from 1.0.0-alpha.14) makes the constructor throw until `instances` and `maxScoreAgeSeconds` are both set, and names everything missing in one error. Any other `profile` value throws too, so `'prod'` read from an environment variable does not build an unchecked gate
 
 ```mermaid
 flowchart TD
@@ -428,7 +433,9 @@ Gate --> Challenge
   - Confirm the challenge has not expired. A payload dated more than 60 seconds ahead of the verifier's clock is refused as well.
 - Gate returns `replayed`:
   - Issue a fresh challenge; do not reuse a previous response.
-  - Implement a shared nonce store if running multiple instances.
+  - Implement a shared nonce store if running multiple instances, and set `instances: 'multiple'` so the gate refuses to start without one.
+- `new SigvaraGate(...)` throws:
+  - Read the message. It names a `threshold`, `ttlSeconds` or `maxScoreAgeSeconds` that is not a usable number, an `instances` or `profile` value it does not accept, `instances: 'multiple'` with no `consume()` on the `nonceStore`, or, with `profile: 'production'`, each setting still missing.
 - Gate returns `not_active`:
   - The agent is unbonded (or bonded below the minimum stake in force now), suspended, or slashed. Fix the standing issue before adjusting reputation.
 - Gate returns `stale_score` (only when `maxScoreAgeSeconds` is set):

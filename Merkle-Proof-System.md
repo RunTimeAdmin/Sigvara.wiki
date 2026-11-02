@@ -86,7 +86,7 @@ The outcome code distinguishes three states:
 |---|---|---|
 | Failed | Payment recorded but work failed | `0` |
 | Succeeded | Payment recorded and work succeeded | `1` |
-| Not reported | No outcome on record: the payment was found on chain, or attested without an oracle token | `2` |
+| Not reported | No outcome on record: the payment was found on chain, or attested with neither an oracle token nor the payer's signature | `2` |
 
 The leaf is double-hashed using `keccak256`. This prevents an internal node from being mistaken for a leaf and guards against second preimage attacks.
 
@@ -410,6 +410,8 @@ These are optimization opportunities rather than existing features.
 3. Generate the sibling path for the target leaf.
 4. Call `verifyEvidence` with the correct `didHash`, leaf, and proof.
 5. If the result differs, run `scripts/check-evidence-fixture.mjs` to detect drift.
+
+The site's Agents page (sigvara.xyz/agents) runs steps 1 to 4 in the browser for any agent on Arc testnet: it rebuilds each leaf from the fields the primary's `/evidence` lists, rebuilds the root, compares it with the roots on chain (the finalized one, and a pending proposal's if there is one), and calls `verifyEvidence` for every payment. `oracle/explorer-merkle.test.js` holds the page's rebuild and `oracle/merkle.js` to the same leaves, roots and proofs.
 
 **Section sources**
 - [merkle.js:78-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L106)

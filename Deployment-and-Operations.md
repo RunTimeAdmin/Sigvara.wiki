@@ -37,7 +37,7 @@ This document is the production deployment and operations guide for Sigvara’s 
 - Maintenance tasks such as contract upgrades, parameter tuning, and emergency procedures.
 - Security hardening, backup strategy, disaster recovery, governance processes, and upgrade safety mechanisms.
 
-The repository currently documents a live Arc testnet deployment and an explicit mainnet readiness review; mainnet registries are not yet deployed. The testnet proxies were upgraded in place to the contracts on `main` on 26 October 2026, so the contract behaviour described below (the guardian pause, admin-ruled disputes, launch floors and ceilings, operator signers) is live there, apart from the bound on upholding a dispute, which they take at their next upgrade. The timelocked role grants are the exception: they come from role administrators written when a registry is initialised, and the testnet's were written by the 21 September code. The Oracle service is designed for production with token-gated write endpoints, unauthenticated read paths, rate limiting, persistent state, and checker-mode redundancy.
+The repository currently documents a live Arc testnet deployment and an explicit mainnet readiness review; mainnet registries are not yet deployed. The testnet proxies run the contracts on `main`: all four were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, and the oracle bond proxy on 2 November, so the contract behaviour described below (the guardian pause, admin-ruled disputes, launch floors and ceilings, operator signers) is live there. The timelocked role grants are the exception: they come from role administrators written when a registry is initialised, and the testnet's were written by the 21 September code. The Oracle service is designed for production with token-gated write endpoints, unauthenticated read paths, rate limiting, persistent state, and checker-mode redundancy.
 
 **Section sources**
 - [README.md:70-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L116)
@@ -218,7 +218,7 @@ All registries are UUPS proxies. Upgrades are performed via `script/Upgrade.s.so
 
 The deployer key must hold `UPGRADER_ROLE`. After the handover that role belongs to the timelock, which this script cannot act as: it broadcasts with the key it is given and prints no timelock calldata. The upgrade then goes through the timelock. The implementation is deployed from any funded key, the Safe calls `schedule(proxy, 0, upgradeToAndCall(impl, data), predecessor, salt, delay)`, and once the delay has run anyone calls `execute`. Reinitializers are `DEFAULT_ADMIN_ROLE`-gated and the timelock is not the admin, so `data` cannot be one: the upgrade lands with empty data and the Safe calls the reinitializer in a second transaction, which is why a new reinitializer needs an unset state that fails closed.
 
-After an upgrade, record the live implementation addresses so the deployment artifact matches the chain. `scripts/record-implementations.mjs` reads the Arc testnet artifact by default and `CHAIN_ID=5042` selects the mainnet one; it refuses an endpoint that reports a different chain from the artifact's, and `--check` fails if the file and the chain disagree.
+After an upgrade, record the live implementation addresses so the deployment artifact matches the chain. `scripts/record-implementations.mjs` reads the Arc testnet artifact by default and `CHAIN_ID=5042` selects the mainnet one; it refuses an endpoint that reports a different chain from the artifact's, and `--check` fails if the file and the chain disagree. Then check that the new code is a build of this repository (`node scripts/check-bytecode.mjs`), verify it on the Arc explorer with `forge verify-contract`, set the implementation's `reproducedAt` in `deployments/5042002.json` to the commit it was built from, and tag that commit `arc-testnet-<date>` (`docs/arc.md`, "Verifying the deployed code"). Every testnet contract is verified there today and matches a build of `76bbc97`, tagged `arc-testnet-2026-11-02b`.
 
 ```mermaid
 sequenceDiagram
@@ -259,6 +259,7 @@ Production deployment essentials:
 - Configure `.env` with RPC URL, private key (or `ORACLE_PRIVATE_KEY_FILE`), contract addresses, `EXPECTED_CHAIN_ID`, and `ORACLE_ADMIN_TOKEN`; behind a reverse proxy also set `TRUSTED_PROXIES`.
 - Enable `PAYMENT_VERIFICATION=required` and set `PAYMENT_ASSET` for mainnet-grade security.
 - On mainnet use `docker-compose.mainnet.yml`: it builds from a pinned commit (`SIGVARA_REF`), reads the key from a file secret and runs read-only with every capability dropped.
+- Copy the state volume off the host every night and rehearse a restore once a quarter, as `docs/operations-runbook.md` describes; the `.bak` beside the state file is one save behind and on the same disk.
 
 ```mermaid
 flowchart TD
@@ -410,11 +411,11 @@ Security hardening:
 
 Backup strategy:
 - Persist Oracle state to a dedicated volume (`oracle_state`).
-- Back up the state file regularly; attestations not persisted are lost on restart. Copy it off the host: the `<state>.bak` the oracle keeps is one save behind and on the same disk.
+- Back up the state file regularly; attestations not persisted are lost on restart. Copy it off the host: the `<state>.bak` the oracle keeps is one save behind and on the same disk. The Arc testnet operators have run a nightly encrypted copy to the other operator's host since 1 November 2026 (`docs/operations-runbook.md`, section 1).
 - Keep deployment artifacts and recorded implementations synchronized with the chain.
 
 Disaster recovery:
-- Restore state from backups before restarting the Oracle service. A state file that exists but cannot be read falls back to the `.bak`, and with no usable backup the process stops rather than start empty.
+- Restore state from backups with the Oracle service stopped, since it rewrites the file from memory at every save, putting the state file and its `.bak` back together; then start it. A state file that exists but cannot be read falls back to the `.bak`, and with no usable backup the process stops rather than start empty.
 - If the checker becomes unreachable, the watcher alerts; ensure the watcher runs on a separate host.
 - If a proposal is missed by the checker, rely on the slashing committee’s reject capability within the challenge window.
 
@@ -433,6 +434,7 @@ Common operational tasks:
 - Deploy Oracle via Docker Compose: bring up service, mount state volume, expose through reverse proxy. On mainnet a deploy is a change to `SIGVARA_REF` followed by `docker compose up -d`.
 - Add a second operator: fund bond, admit operator, grant `ORACLE_ROLE`, set checker mode, separate state and RPC.
 - Monitor divergence: run watcher, configure webhook (`WEBHOOK_URL`; without it alerts reach the container log only), watch actionable alerts.
+- Keep and restore state, follow payer-signed outcomes between the operators, and triage a disagreement: `docs/operations-runbook.md`.
 
 **Section sources**
 - [deploy-testnet.md:49-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L49-L159)
@@ -533,9 +535,9 @@ Sigvara’s production model combines UUPS-upgradeable contracts with a robust O
   - The Arc testnet proxies have run this code since 26 October 2026, but their role administrators were written by the September code, so the admin also grants the slasher, committee and staking core roles there.
 - Upgrade safety:
   - `Upgrade.s.sol` validates dependency ordering and implementation slot changes, and refuses a proxy that is not the kind its target names.
-  - Post-upgrade, record live implementations and verify with `scripts/record-implementations.mjs --check`.
+  - Post-upgrade, record live implementations and verify with `scripts/record-implementations.mjs --check`, then compare the deployed code with a build (`scripts/check-bytecode.mjs`) and verify the source on the Arc explorer.
 - Mainnet readiness:
-  - Move admin rights to a Safe and upgrade rights to a timelock with `script/SplitAuthority.s.sol` (rehearsed on a fork of the testnet, not yet run on a live deployment).
+  - Move admin rights to a Safe and upgrade rights to a timelock with `script/SplitAuthority.s.sol` (rehearsed on a fork of the testnet, not yet run on a live deployment). Its renounce step refuses to run without a fresh passing report from `scripts/check-before-renounce.mjs`.
   - The documented end-to-end testnet slash is done (executed 3 October 2026). The tier-1 audit is not.
 
 **Section sources**

@@ -37,7 +37,7 @@ This document provides end-to-end integration guides for connecting external sys
 
 The goal is to help you build secure, auditable agent workflows that are tied to on-chain identity and reputation while remaining compatible with common AI frameworks and MCP hosts.
 
-SDK behaviour on this page is that of 1.0.0-alpha.12, published to npm on 29 October 2026. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+SDK behaviour on this page is that of 1.0.0-alpha.14, published to npm on 2 November 2026. New since 1.0.0-alpha.13: `profile: 'production'` on `SigvaraGate`, which makes the constructor refuse to build the gate until `instances` and `maxScoreAgeSeconds` are both set. New since 1.0.0-alpha.12: `atomicNonceStore`; the gate's `instances` setting, with which a gate set to `'multiple'` refuses to start without a nonce store with an atomic `consume()`; and `signPaymentOutcome` and `verifyPaymentOutcome`, which sign and check a payer's statement of whether one payment's work was delivered. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 Sigvara exposes integration points through:
@@ -177,7 +177,8 @@ Outcome reporting:
 - Submit outcomes with settlement transaction hashes
 - Oracle re-reads transfers to determine payer and amount
 - Success rate and fee activity feed into reputation
-- The outcome is recorded because CounterAudit presents an oracle token (`SIGVARA_ORACLE_URL` and `SIGVARA_ORACLE_TOKEN`; without both, CounterAudit still enriches packets and reports nothing). A request without a token credits the payment and records no outcome. `SIGVARA_ORACLE_TIMEOUT_MS` defaults to 4000
+- A relayed outcome is recorded because CounterAudit presents an oracle token (`SIGVARA_ORACLE_URL` and `SIGVARA_ORACLE_TOKEN`; without both, CounterAudit still enriches packets and reports nothing), and only for an org listed in `CA_OUTCOME_PUBLISH_ORG_IDS`. The outcome is the ingesting org's word, so since 30 October 2026 the production deployment lists no org. A request with neither a token nor the payer's signature credits the payment and records no outcome. `SIGVARA_ORACLE_TIMEOUT_MS` defaults to 4000
+- Outcomes the payer signed take their own connector, `sigvara-payment-outcome-v1`, with no allowlist and no oracle token: CounterAudit checks the signature, seals the record and forwards it to each operator, which checks it again. CounterAudit has carried them on Arc testnet since 1 November 2026
 
 Security notes:
 - Settlement hash is required: the oracle re-reads the transaction and takes the payer from the transfer log rather than trusting the caller
@@ -276,7 +277,7 @@ User experience design:
 - Show agent status and score badges
 - Provide actionable feedback for refusals
 - Cache reputation reads where appropriate
-- Surface evidence links for transparency
+- Surface evidence links for transparency. The public explorer at sigvara.xyz/agents rebuilds any Arc testnet agent's evidence root in the browser and asks the reputation contract to confirm each payment, and sigvara.xyz/epochs shows each proposal for one agent and what became of it
 
 Real-time updates:
 - Poll `/score/:didHash` for preview scores
@@ -291,7 +292,7 @@ Real-time updates:
 ### Enterprise Integration Scenarios
 Common enterprise patterns:
 - Multi-service orchestration with consistent audience values
-- Distributed nonce stores for fleet-scale gating
+- Distributed nonce stores for fleet-scale gating, with `instances: 'multiple'` so each gate refuses to start without one, and `profile: 'production'` so it refuses to start until `instances` and `maxScoreAgeSeconds` are set
 - Reverse proxy hardening for oracle endpoints
 - Token-per-service credentials for write endpoints
 - Monitoring and alerting for epoch failures and divergence

@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies have run the code on main since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade, and with the older role administrators described on the Governance and Upgrades page. This page describes that code. The SDK is at 1.0.0-alpha.10, published to npm on 28 October 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what is new since 1.0.0-alpha.9.
+The testnet proxies run the code on main, with the older role administrators described on the Governance and Upgrades page: identity and reputation since 26 October 2026, and staking and the oracle bond since their upgrades of 2 November. This page describes that code. The SDK is at 1.0.0-alpha.14, published to npm on 2 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
 
 **Section sources**
 - [README.md:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L21)
@@ -131,7 +131,8 @@ Sigvara sits above ERC-8004. ERC-8004 owns canonical agent identity and raw feed
 ```mermaid
 graph TB
 subgraph "Signal Sources"
-CA["CounterAudit<br/>work-outcome attestations"]
+PY["Payers<br/>signed outcomes (delivered)"]
+CA["CounterAudit<br/>seals packets, carries payer outcomes"]
 WD["Watchdog scanners<br/>rug / abuse flags"]
 end
 subgraph "ERC-8004"
@@ -144,13 +145,14 @@ REP["SigvaraReputation<br/>computed-score anchor"]
 ST["SigvaraStaking<br/>bonds + slashing"]
 end
 CONS["SDK · consumers · on-chain readers"]
-CA --> |"success / fail"| OR
+PY --> |"payerOutcome"| OR
+CA --> |"payer-signed outcomes"| OR
 WD --> |"flags"| OR
 EID --> |"ownership check"| OR
 EREP --> |"feedback to externalScore"| OR
 OR --> |"propose / finalize"| REP
 ST --> |"slash · zero score"| REP
-CA --> |"giveFeedback"| EREP
+CA -.-> |"giveFeedback (off in production)"| EREP
 REP --> |"getTotalScore · meetsThreshold"| CONS
 ```
 
@@ -188,7 +190,7 @@ forge build
 forge test
 ```
 
-`forge test` runs offline except for two fork suites: `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its seven tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 699 tests, and 692 of them run without a fork URL.
+`forge test` runs offline except for two fork suites: `SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 724 tests, and 712 of them run without a fork URL.
 
 Foundry configuration lives in `foundry.toml`. It sets the source directory, output directory, library remappings, optimizer settings, Solidity version, EVM version (`cancun`), fuzz runs, CI fuzz profile, and RPC endpoints for Arc testnet and Arc mainnet.
 
@@ -254,6 +256,8 @@ Use the SDK verifier to read the agent’s identity status and reputation. Initi
 - The matured score climbs toward the earned score over time.
 
 A freshly bonded agent with no verified work starts at the community baseline and grows only as verified, paid activity accrues.
+
+To watch it from a browser, find the agent on the site's Agents page (sigvara.xyz/agents), which lists every agent on Arc testnet with its score and stake and can recheck the evidence behind the score, or open the Score epochs page (sigvara.xyz/epochs) for each proposal and what became of it. Agents marked "Simulated" there belong to Sigvara's labelled testnet simulation (20 agents, 40 customers, a Sybil ring and two slashes over four weeks), and their activity is not outside demand.
 
 #### Step 7: Sign a Challenge (Agent-to-Agent Authentication)
 Agents authenticate each other using Ed25519 signatures bound to their DID. A verifier issues a challenge, the prover signs it, and the verifier checks both the signature and the agent’s reputation threshold. The prover should sign with `signChallengeFor(payload, audience)`, which signs only a challenge addressed to the verifier it means to prove itself to, and the verifier should pass its own audience to `verifySignature`. `signChallengeFor` is in 1.0.0-alpha.10 and later. On alpha.9 call `signChallenge`, after checking yourself that the payload names the verifier you mean to prove yourself to. From 1.0.0-alpha.12 the agent's `signChallenge` is gone: it throws and names `signChallengeFor`.
@@ -347,14 +351,13 @@ else Challenge period elapses undisputed
 Anyone->>ST : executeSlash(didHash)
 ST->>ID : updateStatus(didHash, Slashed)
 ST->>REP : zeroReputation(didHash)
-ST-->>0xdead : 50% burned
+ST-->>0xdead : 75% burned
 ST-->>V : 25% to victim
-ST-->>CM : 25% to reporter
 Note over ST : Not executed within 14 days of the deadline, anyone may expireSlash()
 end
 ```
 
-This is the flow on main, which the testnet has run since 26 October 2026 (except that on main an uphold is also refused once the dispute can be expired, which the testnet takes at its next upgrade). The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
+This is the flow on main, which the testnet staking proxy runs: the admin ruling since 26 October 2026, the refusal of an uphold once the dispute can be expired since 28 October, and the split that pays the reporter nothing since 2 November. The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
 
 **Diagram sources**
 - [README.md:285-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L314)

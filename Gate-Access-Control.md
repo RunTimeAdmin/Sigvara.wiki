@@ -29,12 +29,12 @@ The gate separates authentication from authorization:
 
 Gates are intended for off-chain services such as web applications, APIs, or tooling that need reputation-based access control without sending an on-chain transaction for every decision. Each admit does make read calls to the chain: one for the agent's registered key, then the status, the bond held now and the score, and the time the score was last written if you set `maxScoreAgeSeconds`.
 
-This page describes the gate in 1.0.0-alpha.12, published to npm on 29 October 2026; the gate itself did not change since 1.0.0-alpha.10. These changes to the gate are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): the constructor refusing a `threshold`, `ttlSeconds` or `maxScoreAgeSeconds` that is not a usable number, the `timeoutMs` option and the 30 second read timeout, the status, the bond held now and the score being read together, the optional `maxScoreAgeSeconds` limit with its `stale_score` refusal, and the refusal of a challenge dated in the future.
+This page describes the gate in 1.0.0-alpha.14, published to npm on 2 November 2026. New since 1.0.0-alpha.13: `profile: 'production'`, which makes the constructor refuse to build the gate until `instances` and `maxScoreAgeSeconds` are both set. New since 1.0.0-alpha.12: `atomicNonceStore`, and the `instances` setting, with which a gate set to `'multiple'` refuses to start without a nonce store with an atomic `consume()`. The gate did not change from 1.0.0-alpha.10 to 1.0.0-alpha.12. These changes to the gate are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): the constructor refusing a `threshold`, `ttlSeconds` or `maxScoreAgeSeconds` that is not a usable number, the `timeoutMs` option and the 30 second read timeout, the status, the bond held now and the score being read together, the optional `maxScoreAgeSeconds` limit with its `stale_score` refusal, and the refusal of a challenge dated in the future.
 
 ## Project Structure
 The gate logic lives in the SDK package under `packages/sdk`. The relevant files are:
 - `packages/sdk/src/gate.ts`: the gate class, nonce store interface, and admission flow.
-- `packages/sdk/test/gate.test.ts`: tests covering admission, refusal reasons, nonce handling, concurrency, store behavior, and configuration that would fail open.
+- `packages/sdk/test/gate.test.ts`: tests covering admission, refusal reasons, nonce handling, concurrency, store behavior, two gates sharing one store, the `instances` and `profile` settings, and configuration that would fail open.
 - `docs/reputation-model.md`: background on how reputation scores are computed, matured, and consumed.
 - `packages/sdk/README.md`: integration notes about audience configuration and shared nonce stores.
 
@@ -57,9 +57,9 @@ Verifier --> Chain["On-chain Reputation Data"]
 
 ## Core Components
 - `SigvaraGate`: the main authorization component. It issues challenges, verifies signatures, tracks nonces, checks agent activity, reads matured reputation, and returns structured admission results.
-- `NonceStore`: an interface for tracking spent nonces. It supports per-process memory storage by default and can be replaced with a distributed store for multi-instance deployments.
+- `NonceStore`: an interface for tracking spent nonces. It supports per-process memory storage by default and can be replaced with a distributed store for multi-instance deployments. `atomicNonceStore(setIfAbsent)` builds such a store from any atomic insert-if-absent, such as a Redis `SET NX` or a database insert that does nothing on a conflict.
 - `AdmitResult` and `AdmitReason`: typed responses describing whether access was granted and why it was refused.
-- `GateConfig`: configuration for RPC connection, contract addresses, chain ID, reputation threshold, audience binding, challenge TTL, optional nonce store, the read timeout `timeoutMs`, and the optional score-age limit `maxScoreAgeSeconds`.
+- `GateConfig`: configuration for RPC connection, contract addresses, chain ID, reputation threshold, audience binding, challenge TTL, optional nonce store, how many processes serve the gate (`instances`), the read timeout `timeoutMs`, the optional score-age limit `maxScoreAgeSeconds`, and the optional `profile: 'production'`.
 
 Key responsibilities:
 - Issue a signed challenge containing a nonce, timestamp, audience, and DID.
@@ -70,6 +70,7 @@ Key responsibilities:
 - Compare the matured score against the configured threshold.
 - Return a clear reason for every refusal.
 - Refuse to be built with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number.
+- Refuse to start as `instances: 'multiple'` without a nonce store whose `consume()` is atomic, and, with `profile: 'production'`, until `instances` and `maxScoreAgeSeconds` are both set.
 
 **Section sources**
 - [gate.ts:55-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L55-L83)
@@ -169,7 +170,7 @@ Important behaviors:
 - Each challenge contains a unique nonce inside the signed payload.
 - The gate spends the nonce only after successful signature verification, so invalid proofs cannot burn nonces.
 - The expiration time comes from the signed timestamp plus the gate’s TTL, not from a caller-supplied wrapper field.
-- The default `MemoryNonceStore` is process-local. For multiple instances behind a load balancer, implement a shared `NonceStore`, preferably with an atomic `consume` method. The SDK README shows a Redis store (one key per nonce, `SET ... NX` with an expiry that outlasts the challenge) and what a SQL one has to do. With only `seen` and `add`, two instances that receive one response at the same moment can both admit it.
+- The default `MemoryNonceStore` is process-local. For multiple instances behind a load balancer, set `instances: 'multiple'` and pass a shared `NonceStore` with an atomic `consume` method; the gate refuses to start as `'multiple'` without one. `atomicNonceStore(setIfAbsent)` builds such a store from any atomic insert-if-absent, such as a Redis `SET ... NX EXAT` or a database insert that does nothing on a conflict, and its `seen` and `add` throw, so the gate cannot fall back to the non-atomic pair. `instances` defaults to `'single'`, so a fleet that leaves out both it and `nonceStore` runs on per-process stores without a warning. The SDK README shows a Redis store (one key per nonce, `SET ... NX` with an expiry that outlasts the challenge) and what a SQL one has to do. With only `seen` and `add`, two instances that receive one response at the same moment can both admit it.
 - Pruning removes expired entries opportunistically; it does not replace the replay check.
 
 ```mermaid
@@ -270,7 +271,7 @@ To integrate reputation-based access control:
 4. Call `admit(did, challenge, signature)` and inspect the result.
 5. If `ok` is false, handle the specific `reason`.
 
-For multi-instance deployments, provide a shared `NonceStore` with an atomic `consume` method.
+For multi-instance deployments, set `instances: 'multiple'` and provide a shared `NonceStore` with an atomic `consume` method, such as `atomicNonceStore`. For a deployment, also pass `profile: 'production'`: the constructor then refuses to build the gate until `instances` and `maxScoreAgeSeconds` are both set, and names everything missing in one error.
 
 **Section sources**
 - [gate.ts:159-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L159-L272)
@@ -308,7 +309,7 @@ Use the gate as an authorization middleware:
 
 #### Distributed Replay Protection
 - The default store is process-local.
-- Behind a load balancer, implement a shared store with atomic `consume`.
+- Behind a load balancer, set `instances: 'multiple'` and share a store with atomic `consume`, such as `atomicNonceStore`. The gate refuses to start as `'multiple'` without one, and `instances` defaults to `'single'`, so a fleet has to say so.
 - Without atomic consume, two concurrent requests with the same nonce could both observe it unspent; the gate adds an in-process guard, but that does not protect across processes.
 
 #### Attack Prevention
@@ -387,7 +388,7 @@ Gate --> Config["GateConfig"]
 - **Unexpected `replayed`**: Ensure the client requests a fresh challenge for each attempt. If using multiple server instances, configure a shared nonce store with atomic `consume`.
 - **Agents stuck at `not_active`**: Investigate bonding, suspension, or slashing status. Do not advise earning points as the fix.
 - **Agents failing at `below_threshold`**: Review the current score and threshold. Consider adjusting the threshold relative to the reachable reputation ceiling.
-- **The constructor throws**: The audience is missing, the `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number. On alpha.9 only the audience is checked.
+- **The constructor throws**: The audience is missing, the `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number. It also throws when `instances` is neither `'single'` nor `'multiple'`, when it is `'multiple'` and the `nonceStore` has no `consume()`, when `profile` is set to anything but `'production'`, and when `profile` is `'production'` while `instances` or `maxScoreAgeSeconds` is missing (the message names each one missing). On alpha.9 only the audience is checked.
 - **`admit` waits a long time**: The RPC has gone quiet. A read is abandoned after 30 seconds, and `timeoutMs` changes that. On alpha.9 ethers waits five minutes.
 
 ### Debugging Tips
@@ -407,7 +408,8 @@ The Sigvara SDK gate provides a focused, secure, and debuggable authorization la
 
 When deploying in production, prioritize:
 - A stable audience per service.
-- A shared nonce store with atomic consume.
+- A shared nonce store with atomic consume, and `instances: 'multiple'` so the gate will not start without it.
+- `profile: 'production'`, so the gate will not start until `instances` and `maxScoreAgeSeconds` are set.
 - Careful threshold selection aligned with the reachable reputation ceiling.
 - Clear handling of each refusal reason in user-facing flows.
 ## Appendices
@@ -421,9 +423,11 @@ When deploying in production, prioritize:
 | `threshold` | Minimum matured score required | Choose against the reachable ceiling. Must be a finite number, 0 or more |
 | `audience` | Stable service identifier | Signed into every challenge to prevent relays |
 | `ttlSeconds` | Challenge validity duration | Default 300 seconds if omitted. Must be a positive number |
-| `nonceStore` | Optional custom nonce store | Required for multi-instance safety |
+| `nonceStore` | Optional custom nonce store | Required for multi-instance safety, with an atomic `consume`; `atomicNonceStore` builds one |
+| `instances` | How many processes serve this gate: `'single'` or `'multiple'` | Default `'single'`. With `'multiple'` the constructor refuses a `nonceStore` without `consume`, which must be atomic and shared by every instance. From 1.0.0-alpha.13 |
 | `timeoutMs` | How long one chain read may take, in milliseconds | Default 30000 (alpha.9 uses ethers' five minutes) |
 | `maxScoreAgeSeconds` | Refuse a score written longer ago than this many seconds, or never, with `stale_score` | Optional and off by default. A positive number; choose a few times your oracle's epoch. Measured against the gate host's clock. Costs one more read per admit |
+| `profile` | `'production'`, or unset | With `'production'` the constructor refuses to build the gate until `instances` and `maxScoreAgeSeconds` are both set, and names each one missing. Any other value is refused. Unset keeps the defaults. From 1.0.0-alpha.14 |
 
 **Section sources**
 - [gate.ts:159-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L159-L196)

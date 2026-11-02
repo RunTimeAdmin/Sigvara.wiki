@@ -31,7 +31,7 @@ This document explains Sigvara’s economic security model: how stake and bonds 
 
 The design intentionally separates these paths so agent-level accountability and oracle-operator accountability are enforced independently.
 
-This page describes the contracts on `main`. The Arc testnet proxies have run these contracts since 26 October 2026, apart from the bound on upholding a dispute, which they take at their next upgrade. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
+This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity and reputation since 26 October 2026, staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
 
 ## Project Structure
 The economic security logic lives primarily in three contracts and supporting documentation:
@@ -68,7 +68,7 @@ Reputation --> Bond
 
 ## Core Components
 - **Agent stake**: Operators deposit SVR to back an agent identity. The stake must meet a minimum to activate the agent. Stake remains slashable even while queued for withdrawal during the unbonding period.
-- **Slash lifecycle**: A committee member initiates a slash; the agent is suspended; a challenge window opens; the operator may dispute; if undisputed, anyone can execute the slash. Execution burns half the stake and credits the other half to victim and reporter. The admin can veto a proposal at any point, and one that nobody executes can be lapsed by anyone 14 days after its deadline.
+- **Slash lifecycle**: A committee member initiates a slash; the agent is suspended; a challenge window opens; the operator may dispute; if undisputed, anyone can execute the slash. Execution burns three quarters of the stake and credits the remaining quarter to the victim; the committee takes nothing. The admin can veto a proposal at any point, and one that nobody executes can be lapsed by anyone 14 days after its deadline.
 - **Dispute resolution**: Disputes freeze the stake and move the proposal to an admin ruling. If the admin does not rule within a bounded period, anyone can expire the dispute to unfreeze the bond.
 - **Unbonding**: Withdrawals are queued and become claimable only after the unbonding period. During this time, they remain slashable.
 - **Oracle operator bond**: Separate from agent stake. Operators post a bond, get admitted by governance, and can be partially slashed. Slashing can demote an operator below the required bond amount. An operator can name a signer, so the key that signs scores need not be the key that holds the bond.
@@ -133,7 +133,7 @@ The staking contract implements a complete slash lifecycle:
 - Let the admin uphold (once the challenge deadline has passed, and on `main` before the dispute can be expired) or reject the dispute.
 - Let the admin veto a pending or disputed proposal, and let anyone lapse one that nobody executes.
 - Execute the slash after the challenge window if undisputed.
-- Distribute proceeds: burn half, credit victim and reporter.
+- Distribute proceeds: burn 75%, credit 25% to the victim.
 
 ```mermaid
 flowchart TD
@@ -153,9 +153,8 @@ Resolve --> |Reject| Drop["_dropProposal()"]
 Resolve --> |Timeout| Expire["expireDispute()"]
 WaitWindow --> Execute["executeSlash()"]
 Execute --> Settle
-Settle --> Burn["Burn 50%"]
+Settle --> Burn["Burn 75%"]
 Settle --> CreditVictim["Credit 25% to victim"]
-Settle --> CreditReporter["Credit 25% to reporter"]
 Settle --> MarkSlashed["Mark agent Slashed<br/>Zero reputation"]
 Drop --> Restore["Restore Active if still bonded"]
 Expire --> Drop
@@ -247,7 +246,7 @@ The oracle bond registry is separate from agent staking:
 - Operators deposit SVR to become Bonded.
 - Governance admits Bonded operators into Active.
 - Operators can initiate unbonding or be removed by governance.
-- After the unbonding cooldown, operators withdraw their remaining bond.
+- After the unbonding cooldown, operators withdraw their remaining bond. The cooldown's end is fixed when the operator starts to leave, so a later change to the period does not move it.
 - A slasher can partially slash an operator’s bond.
 - If an Active operator’s bond drops below the required amount, it is demoted out of the active set.
 - Bonds in the unbonding cooldown remain slashable.
@@ -341,13 +340,13 @@ Slash --> Terminal["Status: Slashed"]
 ### Penalty Structures and Slash Distribution
 Slash penalties are designed to deter misbehavior and compensate harmed parties:
 
-- Half of the slashable stake is burned.
+- Three quarters of the slashable stake is burned.
 - One quarter goes to the victim.
-- One quarter goes to the reporter.
+- The reporter, like every other committee member, gets nothing (ADR 0007).
 - The agent becomes Slashed and its reputation is zeroed.
 - Both active stake and queued withdrawal are swept.
 
-This distribution is enforced in settlement and verified by tests and the slash drill.
+This distribution is enforced in settlement and checked by tests, including `test/SlashDrillFork.t.sol` against the live testnet deployment. The slash drill of 3 October 2026 ran on the earlier split: 50% burned, 25% to the victim and 25% to the reporter.
 
 **Section sources**
 - [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L715-L778)
@@ -376,7 +375,7 @@ Representative operations include:
 - Dispute a slash as the operator.
 - Resolve a dispute as the admin.
 - Execute slash after the challenge window.
-- Claim slash proceeds as victim or reporter.
+- Claim slash proceeds as the victim.
 - Deposit oracle bond and get admitted.
 - Slash an oracle operator’s bond.
 - Remove an operator or let them unbond.
@@ -416,8 +415,8 @@ The system defends against several attack patterns:
 - **Sybil wash trading**: Fee and success factors are capped per payer and decayed; external trust and propagation rely on independent standing.
 - **Exit evasion**: Queued withdrawals remain slashable; slash initiation checks total stake including queued amounts.
 - **Veto abuse**: Disputes freeze rather than cancel slashes; the freeze is bounded by dispute expiration and by the lapse of an unexecuted proposal.
-- **Admin manipulation**: Minimum challenge and unbonding periods prevent instant slashes or instant withdrawals, ceilings stop one value from locking every exit, and the roles that move funds are granted through the timelock.
-- **Committee abuse**: A slash pays a quarter of the bond to whoever filed it, so a compromised or mistaken committee has a reason to file. The admin can veto, the admin and not the committee rules on disputes, after a dropped proposal the committee waits one challenge period before filing again, and the admin can revoke a compromised member at once: a slash is executed only while its reporter still holds the role, so what that member had filed cannot land.
+- **Admin manipulation**: Minimum challenge and unbonding periods prevent instant slashes or instant withdrawals, ceilings stop one value from locking every exit, and the roles that move funds are granted through the timelock. A queued withdrawal and an oracle operator's exit each keep the time fixed when they started, so changing the period moves neither.
+- **Committee abuse**: No member is paid by a slash, but the member who files names the victim that is credited a quarter of the bond, so a compromised or mistaken committee can still do harm by filing. The admin can veto, the admin and not the committee rules on disputes, after a dropped proposal the committee waits one challenge period before filing again, and the admin can revoke a compromised member at once: a slash is executed only while its reporter still holds the role, so what that member had filed cannot land.
 - **Stolen oracle key**: A signer cannot start an unbond or withdraw the bond, and finalization refuses a proposal whose proposer has been removed or had its signer cleared.
 - **Live bug**: A guardian can pause new registrations, deposits, score proposals and bond deposits for three days at a time. Exits, claims, disputes, rulings and slash execution are never covered by the pause.
 - **Fee-on-transfer accounting attacks**: Deposits measure actual received balance delta rather than trusting caller-supplied amounts.
@@ -459,7 +458,7 @@ Staking --> SVR
 - [SigvaraOracleBond.sol:14-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L94)
 
 ## Performance Considerations
-- Slash settlement uses pull-based payouts for victim and reporter shares to avoid blocking settlement on recipient token behavior.
+- Slash settlement uses a pull-based payout for the victim's share to avoid blocking settlement on recipient token behavior.
 - Reputation maturity is computed on read, allowing scores to mature even if oracles stop proposing.
 - Storage layout is append-only across upgrades to preserve live proxy mappings.
 - Tests pin storage slots to detect accidental layout changes.

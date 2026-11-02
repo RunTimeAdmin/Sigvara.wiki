@@ -96,7 +96,7 @@ Sigvara’s reputation is a deterministic 0–100 score composed of six factors:
 | Factor | Max Points | Purpose | Key Inputs | Anti-abuse Controls |
 |---|---:|---|---|---|
 | Fee Activity | 20 | Measures real economic activity settled to the agent | Decayed volume of accepted payments | Decay half-life, per-payer cap, self-payment refusal |
-| Success Rate | 15 | Outcome reported by a credentialed service (CounterAudit today) | Age-weighted successful vs total attestations | Pseudo-observations (`+5`) prevent stale perfect ratios; a stranger's attestation records no outcome |
+| Success Rate | 15 | Outcome signed by the payer (positive only for now), or reported by a credentialed service | Age-weighted successful vs total attestations | Pseudo-observations (`+5`) prevent stale perfect ratios; a stranger's attestation records no outcome |
 | Tenure | 30 | Span of verified paid activity faded by recency | First and last verified payment timestamps | Starts at first activity, not registration; recency fades abandoned history |
 | External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recognized rating tags from ERC-8004 registry | Ownership verification; only recognized tags; CounterAudit uses its own tag, so it is not counted |
 | Community Standing | 5 | Deducted for unresolved flags | Flag count | Linear penalty capped at zero |
@@ -192,13 +192,13 @@ Points --> End(["Return feeScore"])
 - [payments.js:545-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
 
 #### Success Rate
-Success rate is derived from outcomes reported by credentialed services, such as CounterAudit, which audits the work. It divides successful weight by total weight plus pseudo-observations to avoid a single lucky job outscoring a long record and to ensure stale records fade. Both numerator and denominator decay together so a ratio alone does not preserve old success forever.
+Success rate is derived from outcomes attached to verified payments: signed by the payer itself (positive only for now, on Arc testnet since 31 October 2026), or reported by a credentialed service holding an oracle token. It divides successful weight by total weight plus pseudo-observations to avoid a single lucky job outscoring a long record and to ensure stale records fade. Both numerator and denominator decay together so a ratio alone does not preserve old success forever.
 
 Key behaviors:
 - Pseudo-observations stabilize low-volume ratios.
 - Decayed weights pull the score toward zero as evidence ages.
-- Only a caller holding an oracle token records an outcome. A stranger's attestation with a verified payment credits the payment as fee volume and tenure and records no outcome, because a settlement hash is public and says nothing about how the work went. A token holder can add the outcome later, once; a recorded outcome is final.
-- Without a token, anything other than `success: true` is refused, so a negative outcome always needs a credential.
+- Only the payer's own signature or a caller holding an oracle token records an outcome. A stranger's attestation with a verified payment credits the payment as fee volume and tenure and records no outcome, because a settlement hash is public and says nothing about how the work went. Either can add the outcome later, once; a recorded outcome is final, except that the payer's signed outcome can replace a token holder's within 14 days of the payment.
+- Without a token, anything other than `success: true` or a payer-signed outcome is refused, so a negative outcome always needs a credential; the operators also refuse a payer's signed "not delivered" until an agent has a way to contest it.
 
 ```mermaid
 flowchart TD
@@ -317,8 +317,10 @@ CapP --> PEnd(["Return propagationScore"])
 ### Evidence Processing and Normalization
 Evidence enters through two paths:
 
-1. **Pushed attestations**: Clients submit a settlement transaction hash; the oracle verifies the transfer and takes the payer from the chain log. Without an oracle token the payment is credited and no outcome is recorded.
+1. **Pushed attestations**: Clients submit a settlement transaction hash; the oracle verifies the transfer and takes the payer from the chain log. Without an oracle token or the payer's signed outcome the payment is credited and no outcome is recorded.
 2. **Pulled payments**: Operators scan chain Transfer logs for credited payments; these carry no outcome and are excluded from the success ratio.
+
+Outcomes the payer signed also pass between operators: each imports the others' from `GET /outcomes` at the start of an epoch and checks them as if they had been posted to it.
 
 Normalization steps include:
 - Verifying minimum amount and confirmations.
@@ -659,7 +661,7 @@ CHALLENGE --> REP
 Common issues and resolutions:
 
 - **Attestation rejected due to RPC error**: Provider unavailable; retry later. Do not treat as negative outcome.
-- **Attestation accepted but no outcome recorded**: The request carried no oracle token, so only the payment was credited (`outcomeRecorded: false`). Outcomes come from a token holder such as CounterAudit.
+- **Attestation accepted but no outcome recorded**: The request carried neither an oracle token nor the payer's signed outcome, so only the payment was credited (`outcomeRecorded: false`). Outcomes come from the payer's signature, which anyone can carry in `payerOutcome`, or from a token holder.
 - **Settlement hash not found or unconfirmed**: Ensure minimum confirmations met and transaction mined.
 - **Self-payment detected**: Payer equals operator or agent address; use a distinct counterparty.
 - **External trust zero despite ERC-8004 setup**: Verify environment configuration and NFT ownership.
