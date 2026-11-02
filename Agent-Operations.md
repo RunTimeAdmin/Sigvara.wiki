@@ -91,10 +91,10 @@ T --> K
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [stake.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L40)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
-- [index.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L56)
+- [index.ts:1-55](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L56)
 
 **Section sources**
-- [index.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L56)
+- [index.ts:1-55](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L56)
 
 ## Core Components
 - SigvaraAgent: encapsulates an Ed25519 keypair, derives DID and bytes32 public key, issues and signs challenges. It keeps the secret key in a private field, and `signChallengeFor(payload, audience)` signs only a challenge addressed to the audience the caller passes (both are new in 1.0.0-alpha.10).
@@ -148,7 +148,7 @@ Gate-->>Client : AdmitResult(ok, reason, score)
 **Diagram sources**
 - [agent.ts:43-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L123)
 - [verifier.ts:265-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L265-L305)
-- [gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L300-L384)
+- [gate.ts:300-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L300-L384)
 
 ## Detailed Component Analysis
 
@@ -353,7 +353,7 @@ Integration guidance:
 **Section sources**
 - [types.ts:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L7-L17)
 - [verifier.ts:80-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L80-L83)
-- [gate.ts:263-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L347-L382)
+- [gate.ts:347-382](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L347-L382)
 
 ## Dependency Analysis
 The SDK exhibits low coupling and high cohesion:
@@ -407,7 +407,7 @@ Common issues and resolutions:
 - [keys.ts:62-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L62-L80)
 - [registration-signature.test.ts:28-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/registration-signature.test.ts#L28-L49)
 - [verifier.ts:215-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L215-L223)
-- [gate.ts:198-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L282-L298)
+- [gate.ts:282-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L282-L298)
 
 ## Conclusion
 The Sigvara SDK provides a secure, well-structured foundation for agent operations:
@@ -430,7 +430,7 @@ Adopt these patterns to build reliable agent systems with strong security guaran
   - [challenge.ts:49-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L81)
 - Verify signature and admit via gate:
   - [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
-  - [gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L300-L384)
+  - [gate.ts:300-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L300-L384)
 - Deposit stake:
   - [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)
 
@@ -438,5 +438,5 @@ Adopt these patterns to build reliable agent systems with strong security guaran
 - [agent.ts:43-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L123)
 - [verifier.ts:154-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L305)
 - [challenge.ts:49-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L81)
-- [gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L300-L384)
+- [gate.ts:300-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L300-L384)
 - [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)

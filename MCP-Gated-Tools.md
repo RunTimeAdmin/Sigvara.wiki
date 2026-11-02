@@ -142,7 +142,7 @@ Server-->>Client : "tool result or refusal"
 
 **Diagram sources**
 - [server.mjs:107-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L107-L161)
-- [gate.ts:216-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L300-L384)
+- [gate.ts:300-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L300-L384)
 - [verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
 - [verifier.ts:80-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L80-L114)
 
@@ -192,7 +192,7 @@ Unknown --> End
 
 **Section sources**
 - [server.mjs:43-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L181)
-- [README.md:39-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L40-L49)
+- [README.md:40-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L40-L49)
 
 ### SigvaraGate
 Responsibilities:
@@ -241,8 +241,8 @@ MemoryNonceStore ..|> NonceStore
 ```
 
 **Diagram sources**
-- [gate.ts:51-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L55-L196)
-- [gate.ts:143-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L198-L384)
+- [gate.ts:55-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L55-L196)
+- [gate.ts:198-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L198-L384)
 
 **Section sources**
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
@@ -358,14 +358,14 @@ Client["agent.ts"] --> Challenge
 
 **Diagram sources**
 - [server.mjs:26-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L26-L58)
-- [gate.ts:1-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L196)
+- [gate.ts:1-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L196)
 - [verifier.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L54)
 - [challenge.ts:1-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L74)
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 
 **Section sources**
 - [server.mjs:26-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L26-L58)
-- [gate.ts:1-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L196)
+- [gate.ts:1-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L196)
 - [verifier.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L54)
 
 ## Performance Considerations
@@ -393,8 +393,8 @@ Operational tips:
 
 **Section sources**
 - [server.mjs:93-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L93-L105)
-- [gate.ts:28-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L32-L53)
-- [README.md:97-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L101-L113)
+- [gate.ts:32-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L32-L53)
+- [README.md:101-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L101-L113)
 
 ## Conclusion
 The MCP gated tool pattern combines strong authentication with economic accountability. By requiring agents to prove control of an on-chain identity and meet a maturity-aware reputation threshold, servers can refuse low-standing callers without maintaining allowlists. The SDK provides robust primitives for challenge-response, nonce management, and on-chain verification. Production deployments should harden replay protection with distributed nonces, enforce audience binding, validate all inputs, and monitor usage patterns to detect anomalies and maintain service quality.
@@ -421,7 +421,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 
 **Section sources**
 - [server.mjs:43-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L181)
-- [README.md:39-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L40-L49)
+- [README.md:40-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L40-L49)
 
 ### Security Considerations
 - Always bind challenges to an audience to prevent relay attacks. The binding protects an agent only if the agent checks the audience before it signs, which `signChallengeFor` does.
@@ -433,7 +433,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 - Gate on matured score to align with on-chain semantics.
 
 **Section sources**
-- [gate.ts:14-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L14-L53)
+- [gate.ts:14-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L14-L53)
 - [verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L144-L224)
 - [challenge.ts:27-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L27-L47)
 
@@ -443,9 +443,9 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 - Remember that new agents start with no score and must build standing through verified payments and attestations.
 
 **Section sources**
-- [README.md:76-95](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L80-L99)
+- [README.md:80-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L80-L99)
 - [reputation-model.md:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L17)
-- [reputation-model.md:285-313](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L296-L324)
+- [reputation-model.md:296-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L296-L324)
 
 ### Monitoring Strategies
 - Track admission decisions and refusal reasons.

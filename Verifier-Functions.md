@@ -304,7 +304,7 @@ Assemble --> ReturnData["Return ReputationData"]
 
 **Diagram sources**
 - [verifier.ts:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L132)
-- [reputation-model.md:226-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L254)
+- [reputation-model.md:237-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L254)
 
 Practical example pattern:
 
@@ -316,8 +316,8 @@ Practical example pattern:
 - [verifier.ts:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L132)
 - [types.ts:27-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L27-L36)
 - [reputation-model.md:7-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L19)
-- [reputation-model.md:226-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L254)
-- [reputation-model.md:316-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L338)
+- [reputation-model.md:237-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L254)
+- [reputation-model.md:327-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L338)
 
 ### Evidence Verification and Merkle Proofs
 Evidence verification is primarily handled by the oracle and on-chain contracts. The SDK’s verifier does not implement Merkle proof verification itself; instead, it trusts the reputation contract’s exposed reputation data and threshold function.
@@ -335,7 +335,7 @@ For consumers who need to validate evidence independently:
 - Treat the SDK’s reputation APIs as a convenient read layer over on-chain state.
 
 **Section sources**
-- [reputation-model.md:362-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L373-L433)
+- [reputation-model.md:373-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L373-L433)
 - [verifier.ts:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L132)
 
 ### Agent Credential Verification Workflow
@@ -371,12 +371,12 @@ Gate-->>Service : "Admit or refuse with reason"
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
 - [verifier.ts:80-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L80-L132)
-- [README.md:103-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L106-L123)
+- [README.md:106-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L106-L123)
 
 **Section sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L154-L224)
-- [README.md:103-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L106-L123)
+- [README.md:106-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L106-L123)
 
 ### Registration Helper
 The `registerAgent` helper allows an operator to register an agent on-chain. It supports two proof modes:
@@ -570,7 +570,7 @@ Actions:
 **Section sources**
 - [verifier.ts:80-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L80-L142)
 - [types.ts:7-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L7-L25)
-- [reputation-model.md:268-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L300)
+- [reputation-model.md:279-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L300)
 
 ## Conclusion
 The Sigvara SDK verifier provides a secure, layered approach to agent authentication and reputation validation. Its design emphasizes:

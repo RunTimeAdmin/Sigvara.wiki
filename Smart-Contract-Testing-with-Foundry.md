@@ -173,14 +173,14 @@ T->>I : verify status Slashed and reputation zeroed
 ```
 
 **Diagram sources**
-- [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L214)
-- [E2E.t.sol:218-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L216-L254)
-- [E2E.t.sol:258-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L256-L293)
-- [E2E.t.sol:297-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L295-L329)
-- [E2E.t.sol:333-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L331-L359)
-- [E2E.t.sol:363-407](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L361-L405)
-- [E2E.t.sol:409-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L407-L446)
-- [E2E.t.sol:454-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L452-L506)
+- [E2E.t.sol:116-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L214)
+- [E2E.t.sol:216-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L216-L254)
+- [E2E.t.sol:256-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L256-L293)
+- [E2E.t.sol:295-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L295-L329)
+- [E2E.t.sol:331-359](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L331-L359)
+- [E2E.t.sol:361-405](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L361-L405)
+- [E2E.t.sol:407-446](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L407-L446)
+- [E2E.t.sol:452-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L452-L506)
 
 **Section sources**
 - [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
@@ -355,4 +355,4 @@ Sigvara’s Foundry test suite provides comprehensive coverage across unit, inte
 - Fork suites: `forge test --match-contract SlashDrillFork -vv` forks the testnet, and `forge test --match-path test/SplitAuthorityFork.t.sol --fork-url https://rpc.testnet.arc.io -vv` runs the seven tests that are skipped without a fork URL
 
 **Section sources**
-- [README.md:579-679](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L700)
+- [README.md:597-700](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L700)
