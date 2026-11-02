@@ -78,17 +78,17 @@ TST --> REP
 **Diagram sources**
 - [SigvaraReputation.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L76)
 - [reputation-model.md:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L17)
-- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
-- [payment-backed-attestations.md:222-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L239)
+- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
+- [payment-backed-attestations.md:222-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L230-L247)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [merkle.js:78-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L180)
-- [index.js:1226-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1245)
+- [index.js:1226-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1668-L1687)
 - [SigvaraReputation.t.sol:1-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1-L112)
 
 **Section sources**
 - [SigvaraReputation.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L76)
 - [reputation-model.md:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L17)
-- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L40)
+- [architecture.md:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 
 ## Core Components
 The core on-chain component is `SigvaraReputation`, an upgradeable contract implementing:
@@ -148,7 +148,7 @@ CONS->>REP : "verifyEvidence(didHash, leaf, proof)"
 ```
 
 **Diagram sources**
-- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
+- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 - [SigvaraReputation.sol:369-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L557)
 - [SigvaraReputation.sol:696-788](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L788)
 
@@ -321,15 +321,15 @@ Proof --> Verify["Verify Proof Against Root"]
 ```
 
 **Diagram sources**
-- [payment-backed-attestations.md:222-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L239)
+- [payment-backed-attestations.md:222-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L230-L247)
 - [merkle.js:78-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L180)
-- [index.js:1226-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1245)
+- [index.js:1226-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1668-L1687)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 **Section sources**
-- [payment-backed-attestations.md:222-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L239)
+- [payment-backed-attestations.md:222-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L230-L247)
 - [merkle.js:78-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L180)
-- [index.js:1226-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1226-L1245)
+- [index.js:1226-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1668-L1687)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 ### Maturity Mechanism
@@ -361,11 +361,11 @@ Cap --> |No| ReturnReleased["Return Released"]
 
 **Diagram sources**
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
-- [reputation-model.md:226-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L267)
+- [reputation-model.md:226-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L278)
 
 **Section sources**
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
-- [reputation-model.md:226-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L267)
+- [reputation-model.md:226-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L278)
 
 ### Examples of Queries and Operations
 Examples include:
@@ -447,7 +447,7 @@ Common issues and resolutions:
 - [SigvaraReputation.sol:427-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L427-L448)
 - [SigvaraReputation.sol:600-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
-- [payment-backed-attestations.md:222-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L239)
+- [payment-backed-attestations.md:222-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L230-L247)
 
 ## Security Analysis
 Anti-sybil measures:
@@ -477,8 +477,8 @@ Mitigations:
 - The review window is fixed when a score is proposed, so changing `challengeWindow` cannot hurry a pending proposal past the committee or cut the time it has to reject one.
 
 **Section sources**
-- [reputation-model.md:17-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L17-L216)
-- [reputation-model.md:226-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L226-L327)
+- [reputation-model.md:17-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L17-L227)
+- [reputation-model.md:226-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L338)
 - [SigvaraReputation.sol:130-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L168)
 - [SigvaraReputation.sol:427-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L427-L557)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)

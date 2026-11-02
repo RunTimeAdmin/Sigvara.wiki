@@ -64,7 +64,7 @@ IN --> REP
 - [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [index.js:844-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L844-L847)
+- [index.js:844-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L878-L881)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
@@ -118,7 +118,7 @@ Contract-->>Oracle : ReputationUpdated(totalScore)
 ```
 
 **Diagram sources**
-- [index.js:844-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L844-L847)
+- [index.js:844-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L878-L881)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
@@ -188,7 +188,7 @@ Mean --> Result["externalScoreFor returns score"]
 
 **Section sources**
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
-- [architecture.md:63-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L63-L72)
+- [architecture.md:63-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L69-L78)
 
 #### ERC-8183 Job Verdicts
 Job verdicts provide on-chain success/failure signals without self-reporting. The module decodes events, assembles job lifecycles, filters invalid cases, and converts jobs into evidence compatible with the existing merkle leaf format.
@@ -237,8 +237,8 @@ Decay --> ScoreInput["Provide decayed inputs to scoring"]
 ```
 
 **Diagram sources**
-- [store.js:100-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L100-L164)
-- [store.js:598-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L598-L650)
+- [store.js:100-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L107-L171)
+- [store.js:598-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L614-L666)
 
 **Section sources**
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
@@ -255,7 +255,7 @@ Formula characteristics:
 
 **Section sources**
 - [scoring.js:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
-- [reputation-model.md:50-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L75)
+- [reputation-model.md:50-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L80)
 
 #### Tenure Curve and Recency
 Tenure measures the span between first and last verified payment, not calendar age since registration. It applies a logarithmic curve and multiplies by recency to fade abandoned agents.
@@ -268,7 +268,7 @@ Curve characteristics:
 
 **Section sources**
 - [scoring.js:40-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L98)
-- [reputation-model.md:82-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L82-L131)
+- [reputation-model.md:82-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L93-L142)
 
 #### Weight Distribution Strategy
 Weights are distributed to resist wash trading and Sybil attacks:
@@ -280,7 +280,7 @@ Caps ensure the total does not exceed 100 and each factor is validated on-chain.
 
 **Section sources**
 - [SigvaraReputation.sol:110-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L136)
-- [reputation-model.md:108-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L108-L117)
+- [reputation-model.md:108-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L119-L128)
 
 #### Decay Mechanisms
 Decay is applied uniformly across signals:
@@ -291,7 +291,7 @@ Decay is applied uniformly across signals:
 Shared decay functions ensure consistency across components.
 
 **Section sources**
-- [store.js:132-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L132-L150)
+- [store.js:132-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L139-L157)
 - [reputation-model.md:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L38-L45)
 
 ### Implementing Custom Scoring Factors
@@ -432,7 +432,7 @@ Index --> Contract["SigvaraReputation.sol"]
 ```
 
 **Diagram sources**
-- [index.js:844-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L844-L847)
+- [index.js:844-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L878-L881)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
@@ -441,7 +441,7 @@ Index --> Contract["SigvaraReputation.sol"]
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
-- [architecture.md:42-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L93)
+- [architecture.md:42-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L99)
 
 ## Performance Considerations
 - Keep factor functions pure and side-effect-free.
@@ -461,8 +461,8 @@ Common issues and resolutions:
 
 **Section sources**
 - [external.js:102-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L102-L127)
-- [store.js:397-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L397-L525)
-- [store.js:714-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L714-L763)
+- [store.js:397-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L413-L541)
+- [store.js:714-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L844-L893)
 
 ## Conclusion
 Extending Sigvara’s reputation scoring system requires careful integration of evidence sources, pure factor functions, and robust testing. The current architecture supports adding custom factors while maintaining determinism, decay, and on-chain validation. By following the extension patterns and considering performance and security implications, you can implement domain-specific trust signals, social graph analysis, or transaction pattern recognition without compromising the integrity of the scoring pipeline.

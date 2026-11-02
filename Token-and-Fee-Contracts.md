@@ -331,7 +331,7 @@ SVRMain["SVR (mainnet)"] --> ERC20
 
 **Section sources**
 - [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
-- [token.md:203-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L203-L230)
+- [token.md:203-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L206-L233)
 - [SigvaraEpochFees.sol:72-84](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L72-L84)
 
 ## Troubleshooting Guide
@@ -373,8 +373,8 @@ SVR serves as the core bond and fee asset enabling agent activation, oracle part
   - Parameters like minimum stake and epoch fee are tunable by governance; burn activation follows staged thresholds.
 
 **Section sources**
-- [token.md:6-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L6-L14)
-- [token.md:140-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L140-L172)
+- [token.md:6-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L6-L15)
+- [token.md:140-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L141-L175)
 - [tokenomics.md:49-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L49-L67)
 
 ### Examples of Interactions
@@ -401,4 +401,4 @@ SVR serves as the core bond and fee asset enabling agent activation, oracle part
 **Section sources**
 - [SVR.sol:30-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L30-L74)
 - [tokenomics.md:16-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L16-L28)
-- [token.md:166-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L166-L201)
+- [token.md:166-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L169-L204)

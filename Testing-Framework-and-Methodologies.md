@@ -157,10 +157,10 @@ Reinstated --> End
 
 **Diagram sources**
 - [E2E.t.sol:53-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L53-L109)
-- [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L216)
-- [E2E.t.sol:218-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L218-L256)
-- [E2E.t.sol:258-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L258-L331)
-- [E2E.t.sol:333-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L333-L361)
+- [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L214)
+- [E2E.t.sol:218-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L216-L254)
+- [E2E.t.sol:258-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L256-L329)
+- [E2E.t.sol:333-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L331-L359)
 
 **Section sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
@@ -338,7 +338,7 @@ Sigvara’s testing framework combines rigorous Foundry-based Solidity tests (un
 
 **Section sources**
 - [E2E.t.sol:53-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L53-L109)
-- [E2E.t.sol:116-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L508)
+- [E2E.t.sol:116-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L506)
 - [StakingInvariant.t.sol:225-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L225-L268)
 - [StakingInvariant.t.sol:271-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L363)
 - [integration.test.ts:49-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L129)

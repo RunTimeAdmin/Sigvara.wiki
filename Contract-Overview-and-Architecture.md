@@ -268,7 +268,7 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:473-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L776)
+- [SigvaraStaking.sol:473-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L778)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 - [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
@@ -342,7 +342,7 @@ Active --> Bonded : "slash() drops below bondAmount"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:210-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L210-L378)
+- [SigvaraOracleBond.sol:210-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L219-L392)
 
 **Section sources**
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
@@ -435,8 +435,8 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 **Section sources**
 - [SigvaraIdentity.sol:177-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L216)
 - [SigvaraReputation.sol:279-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L279-L363)
-- [SigvaraStaking.sol:237-302](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L237-L302)
-- [SigvaraOracleBond.sol:155-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L155-L199)
+- [SigvaraStaking.sol:237-302](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L238-L303)
+- [SigvaraOracleBond.sol:155-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L164-L208)
 
 ### Migration Considerations for Upgrades
 - Always run slot-pinning tests to ensure storage layout compatibility.

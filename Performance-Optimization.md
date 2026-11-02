@@ -62,12 +62,12 @@ ORB --> REP
 ```
 
 **Diagram sources**
-- [README.md:110-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L162)
-- [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L40)
+- [README.md:110-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L119-L173)
+- [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L42)
 
 **Section sources**
-- [README.md:110-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L162)
-- [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L40)
+- [README.md:110-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L119-L173)
+- [architecture.md:10-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L42)
 
 ## Core Components
 The performance-critical components are:
@@ -84,8 +84,8 @@ Key performance characteristics visible in the code:
 **Section sources**
 - [SigvaraIdentity.sol:32-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L107)
 - [SigvaraReputation.sol:76-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L220)
-- [index.js:348-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
-- [metrics.js:1-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L97)
+- [index.js:348-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L370-L431)
+- [metrics.js:1-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L107)
 
 ## Architecture Overview
 Sigvara’s trust layer sits above ERC-8004 identity and feedback. The oracle consumes signals such as payment-backed attestations, watchdog flags, external feedback, and counterparty standing, then proposes normalized scores. Slashing can zero a score, and consumers gate actions on `meetsThreshold`.
@@ -115,13 +115,13 @@ Staking->>Reputation : zeroReputation() on slash
 ```
 
 **Diagram sources**
-- [README.md:389-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L428)
+- [README.md:389-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
 - [SigvaraReputation.sol:369-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L523)
 
 **Section sources**
-- [README.md:110-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L162)
-- [README.md:389-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L389-L428)
-- [architecture.md:42-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L93)
+- [README.md:110-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L119-L173)
+- [README.md:389-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
+- [architecture.md:42-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L99)
 
 ## Detailed Component Analysis
 
@@ -200,9 +200,9 @@ Tuning recommendations:
 - Each transaction is waited for a bounded time (`TX_WAIT_SECONDS`, then one replacement at the same nonce and twice the fee), so a dropped transaction cannot hold an epoch, and every later tick, for ever.
 
 **Section sources**
-- [index.js:348-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
-- [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
-- [index.js:737-793](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L737-L793)
+- [index.js:348-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L370-L431)
+- [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L715-L748)
+- [index.js:737-793](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L771-L827)
 
 #### Payment Scanning and Decoupled Evidence Intake
 - The oracle can scan chain `Transfer` logs for registered agent addresses, crediting payments even if no attestation was submitted.
@@ -216,7 +216,7 @@ Tuning recommendations:
 - The Arc testnet endpoints limit with a bucket of about 60 requests. Measured on 3 October 2026, back-to-back `getLogs` calls were refused about 60% of the time, 250 ms between calls failed every call after the first 60, and the default 500 ms sustained 72 of 72. Do not lower `LOG_CHUNK_SIZE` to ease throttling: the limit is on request rate, so a smaller chunk means more calls. A mainnet note in `oracle/.env.mainnet.checker.example` records QuickNode refusing 16 of 60 calls at two a second.
 
 **Section sources**
-- [index.js:411-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L411-L596)
+- [index.js:411-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L433-L618)
 
 #### Caching Strategies
 - Payer standing cache avoids repeated RPC calls for the same counterparty within an epoch.
@@ -230,7 +230,7 @@ Tuning recommendations:
 - The evidence response cache is fixed at 32 MiB and the badge cache at 500 entries for 60 seconds; watch memory against the container limit.
 
 **Section sources**
-- [index.js:286-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L286-L324)
+- [index.js:286-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L307-L345)
 - [metrics.js:48-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L48-L53)
 
 #### Database-like Persistence and State Management
@@ -245,7 +245,7 @@ Tuning recommendations:
 - Back up state files alongside chain indices to enable recovery.
 
 **Section sources**
-- [index.js:205-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L205-L244)
+- [index.js:205-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L224-L267)
 
 #### Concurrent Processing Patterns
 - Independent RPC reads are issued concurrently using `Promise.all`, but grouped into chunks to respect provider limits.
@@ -258,8 +258,8 @@ Tuning recommendations:
 - Track `httpRequests`, `rateLimitHits`, and provider-specific throttling metrics.
 
 **Section sources**
-- [index.js:302-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L302-L324)
-- [index.js:749-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L749-L763)
+- [index.js:302-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L323-L345)
+- [index.js:749-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L783-L797)
 
 ### Monitoring and Metrics Collection
 
@@ -286,8 +286,8 @@ Operational guidance:
 - Use `activeAgents` gauge to understand workload scaling.
 
 **Section sources**
-- [metrics.js:1-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L97)
-- [metrics.js:131-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L131-L360)
+- [metrics.js:1-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L107)
+- [metrics.js:131-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L141-L390)
 
 #### Bottleneck Identification
 Common bottlenecks visible in the code:
@@ -304,8 +304,8 @@ Detection strategies:
 - Review `badgeCacheHits` vs `badgeRequests` for cache effectiveness.
 
 **Section sources**
-- [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
-- [index.js:564-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L596)
+- [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L715-L748)
+- [index.js:564-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L586-L618)
 - [metrics.js:48-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L48-L53)
 
 ### Profiling, Benchmarking, and Load Testing
@@ -327,7 +327,7 @@ Load testing guidance:
 - Stress RPC providers with controlled bursts to validate chunking and backoff behavior.
 
 **Section sources**
-- [README.md:556-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L556-L678)
+- [README.md:556-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L699)
 
 ### Scalability Considerations
 
@@ -342,9 +342,9 @@ Recommendations:
 - Ensure the checker epoch cadence is shorter than half the challenge window.
 
 **Section sources**
-- [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L714)
-- [index.js:737-793](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L737-L793)
-- [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
+- [index.js:681-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L715-L748)
+- [index.js:737-793](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L771-L827)
+- [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L101-L134)
 
 #### Memory Management
 - In-memory caches for payer standings and response data must be sized appropriately.
@@ -358,8 +358,8 @@ Recommendations:
 - Separate process memory for heavy computations from long-lived state stores.
 
 **Section sources**
-- [index.js:286-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L286-L324)
-- [metrics.js:342-357](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L342-L357)
+- [index.js:286-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L307-L345)
+- [metrics.js:342-357](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L372-L387)
 
 #### Resource Allocation Across Distributed Components
 - Primary oracle, checker, and watcher run on separate hosts and RPC providers.
@@ -372,7 +372,7 @@ Recommendations:
 - Monitor divergence exposure and escalation paths.
 
 **Section sources**
-- [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
+- [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L101-L134)
 
 ## Dependency Analysis
 
@@ -392,12 +392,12 @@ ORC --> METRICS["metrics.js"]
 **Diagram sources**
 - [SigvaraIdentity.sol:12-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L12-L20)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [index.js:17-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L17-L37)
+- [index.js:17-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L17-L39)
 
 **Section sources**
 - [SigvaraIdentity.sol:12-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L12-L20)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [index.js:17-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L17-L37)
+- [index.js:17-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L17-L39)
 
 ## Performance Considerations
 
@@ -439,10 +439,10 @@ ORC --> METRICS["metrics.js"]
 - Divergence between operators: inspect `checkerDivergences` and compare evidence roots.
 
 **Section sources**
-- [index.js:348-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L348-L409)
-- [index.js:564-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L596)
-- [index.js:855-942](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L855-L942)
-- [metrics.js:71-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L71-L97)
+- [index.js:348-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L370-L431)
+- [index.js:564-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L586-L618)
+- [index.js:855-942](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L889-L992)
+- [metrics.js:71-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L81-L107)
 
 ### Contract-Level Issues
 - Missing identity registry or stake view: initialization must complete before proposals or status changes.
@@ -463,5 +463,5 @@ Sigvara’s performance hinges on careful gas-aware contract design, determinist
 - Payment scanning configuration includes asset, confirmations, chunk size, pace, and from block.
 
 **Section sources**
-- [index.js:86-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L130)
-- [index.js:411-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L411-L513)
+- [index.js:86-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L91-L135)
+- [index.js:411-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L433-L535)

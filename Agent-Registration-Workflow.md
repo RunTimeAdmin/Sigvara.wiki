@@ -373,7 +373,7 @@ Common registration failures and resolutions:
   - References:
     - [SigvaraIdentity.sol:314](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L314)
     - [SigvaraIdentity.sol:382-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L382-L385)
-    - [SigvaraStaking.sol:352-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L352-L358)
+    - [SigvaraStaking.sol:352-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L353-L359)
 
 **Section sources**
 - [SigvaraIdentity.sol:300-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L300-L321)

@@ -61,7 +61,7 @@ ST --> |"zero reputation"| REP
 ```
 
 **Diagram sources**
-- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
+- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 
@@ -126,8 +126,8 @@ ST->>REP : "Zero reputation"
 ```
 
 **Diagram sources**
-- [architecture.md:42-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L81)
-- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
+- [architecture.md:42-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L87)
+- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L531)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 - [watcher.js:125-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L125-L209)
 
@@ -160,11 +160,11 @@ Decision --> |No| Finalize
 ```
 
 **Diagram sources**
-- [architecture.md:42-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L81)
+- [architecture.md:42-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L87)
 - [0003-evidence-intake.md:52-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L90)
 
 **Section sources**
-- [architecture.md:42-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L42-L81)
+- [architecture.md:42-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L87)
 - [0003-evidence-intake.md:52-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L90)
 
 ### Evidence Validation Requirements
@@ -208,14 +208,14 @@ Cancelled --> [*]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
-- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
-- [slash-drill.md:203-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L254)
+- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L531)
+- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L543-L618)
+- [slash-drill.md:203-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L209-L260)
 
 **Section sources**
-- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
-- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
-- [slash-drill.md:203-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L203-L254)
+- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L531)
+- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L543-L618)
+- [slash-drill.md:203-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L209-L260)
 
 ### Slashing Proposal Generation and Economic Penalties
 - **Initiation**: Only the slashing committee role can initiate a slash. The call includes the agent DID hash, victim address, and an evidence hash referencing off-chain evidence. On main it is refused for one challenge period after a proposal against the agent was dropped.
@@ -241,14 +241,14 @@ Split --> Terminal["Identity slashed, reputation zeroed"]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
-- [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
-- [slash-drill.md:268-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L268-L295)
+- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L531)
+- [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L715-L778)
+- [slash-drill.md:268-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L274-L302)
 
 **Section sources**
-- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L473-L528)
-- [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L712-L776)
-- [slash-drill.md:268-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L268-L295)
+- [SigvaraStaking.sol:473-528](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L531)
+- [SigvaraStaking.sol:712-776](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L715-L778)
+- [slash-drill.md:268-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L274-L302)
 
 ### Appeal Process for False Positives
 Appeal mechanisms exist at two levels:
@@ -263,8 +263,8 @@ Important constraints:
 
 **Section sources**
 - [SigvaraReputation.sol:506-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L506-L523)
-- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
-- [slash-drill.md:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L224-L254)
+- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L543-L618)
+- [slash-drill.md:224-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L230-L260)
 
 ### Integration with Watchdog Scanners and Automated Monitoring
 - **Watchdog scanners**: Report flags to the primary oracle, influencing the community factor and potentially lowering the total score.
@@ -290,12 +290,12 @@ WAT-->>CMT : "Alert to reject before window closes"
 ```
 
 **Diagram sources**
-- [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
+- [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L101-L134)
 - [watcher.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L29)
 - [watcher-policy.js:25-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L25-L48)
 
 **Section sources**
-- [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L95-L128)
+- [architecture.md:95-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L101-L134)
 - [watcher.js:125-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L125-L209)
 - [watcher-policy.js:25-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L25-L147)
 
@@ -325,7 +325,7 @@ ST --> REP
 ```
 
 **Diagram sources**
-- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L40)
+- [architecture.md:12-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 
@@ -345,7 +345,7 @@ Recommendations:
 **Section sources**
 - [0003-evidence-intake.md:80-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L80-L86)
 - [watcher.js:41-55](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L41-L55)
-- [store.js:745-780](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L745-L780)
+- [store.js:745-780](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L875-L910)
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -364,7 +364,7 @@ Operational checks:
 
 **Section sources**
 - [SigvaraReputation.sol:454-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L523)
-- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540-L615)
+- [SigvaraStaking.sol:540-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L543-L618)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 - [watcher.js:89-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L89-L118)
 

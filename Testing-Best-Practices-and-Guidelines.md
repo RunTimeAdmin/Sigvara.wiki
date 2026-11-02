@@ -66,7 +66,7 @@ VC --> S1
 - [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
 
 **Section sources**
-- [README.md:556-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L556-L678)
+- [README.md:556-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L699)
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
@@ -255,8 +255,8 @@ VC["packages/sdk/vitest.config.ts"] --> ST["SDK Tests"]
   - Handle “AlreadyRegistered” errors gracefully during setup.
 
 **Section sources**
-- [README.md:579-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L579-L678)
-- [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L216)
+- [README.md:579-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L699)
+- [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L214)
 - [adversarial.test.js:115-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L150)
 - [integration.test.ts:49-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L71)
 
@@ -276,7 +276,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
   - Test names: describe blocks per feature; it blocks describe behavior.
 
 **Section sources**
-- [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L216)
+- [E2E.t.sol:116-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L214)
 - [SigvaraIdentity.t.sol:52-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L52-L139)
 - [adversarial.test.js:96-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L150)
 - [integration.test.ts:73-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L73-L130)
@@ -288,7 +288,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - Gate SDK integration tests behind environment variables.
 
 **Section sources**
-- [README.md:579-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L579-L678)
+- [README.md:579-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L699)
 - [E2E.t.sol:13-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L109)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
 - [integration.test.ts:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L41)
@@ -310,7 +310,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 
 **Section sources**
 - [SigvaraIdentity.t.sol:52-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L52-L139)
-- [E2E.t.sol:454-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L454-L508)
+- [E2E.t.sol:454-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L452-L506)
 - [adversarial.test.js:115-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L194)
 
 ### Maintainability and Reliability
@@ -320,7 +320,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 
 **Section sources**
 - [SigvaraIdentity.t.sol:63-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L63-L69)
-- [E2E.t.sol:409-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L409-L448)
+- [E2E.t.sol:409-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L407-L446)
 
 ### Code Coverage and Continuous Integration
 - Run the contract suite with `forge test`. It runs offline except for the two fork suites described in the Troubleshooting Guide. Fetch the Solidity dependencies first with `sh scripts/fetch-deps.sh`.
@@ -329,7 +329,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - Execute SDK tests with `cd packages/sdk && npx vitest run`.
 
 **Section sources**
-- [README.md:579-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L579-L678)
+- [README.md:579-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L699)
 - [package.json:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L6-L9)
 - [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
 
@@ -358,7 +358,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - Conditional skipping of integration tests when environment variables are missing.
 
 **Section sources**
-- [README.md:637-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L637-L643)
+- [README.md:637-643](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L655-L661)
 - [adversarial.test.js:115-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L115-L150)
 - [integration.test.ts:31-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L31-L41)
 
@@ -369,7 +369,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 
 **Section sources**
 - [E2E.t.sol:53-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L53-L109)
-- [E2E.t.sol:162-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L162-L216)
+- [E2E.t.sol:162-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L162-L214)
 
 ### Environment Variable Handling
 - Oracle: configuration loaded via module-level config reader.

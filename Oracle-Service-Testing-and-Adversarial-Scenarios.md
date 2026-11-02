@@ -46,8 +46,8 @@ The repository includes:
 - Documentation describing protocol architecture, reputation model, and deployment status.
 
 **Section sources**
-- [README.md:23-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L23-L64)
-- [README.md:579-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L579-L589)
+- [README.md:23-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L23-L67)
+- [README.md:579-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L607)
 
 ## Project Structure
 The oracle test suite is organized by feature:
@@ -87,7 +87,7 @@ SCAN --> PAYMENTS
 - [payment-scan.test.js:1-7](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L1-L7)
 
 **Section sources**
-- [README.md:579-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L579-L589)
+- [README.md:579-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L607)
 
 ## Core Components
 This section maps the core components exercised by the tests and their responsibilities.
@@ -133,12 +133,12 @@ Checker->>Reputation : finalize only if agreed
 ```
 
 **Diagram sources**
-- [README.md:393-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L393-L418)
+- [README.md:393-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L407-L432)
 - [epoch-policy.js:138-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L138-L175)
 
 **Section sources**
-- [README.md:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L110-L144)
-- [README.md:393-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L393-L418)
+- [README.md:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L119-L155)
+- [README.md:393-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L407-L432)
 
 ## Detailed Component Analysis
 
@@ -280,8 +280,8 @@ Render --> Output["Prometheus text output"]
 ```
 
 **Diagram sources**
-- [metrics.js:104-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L104-L135)
-- [metrics.js:131-359](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L131-L359)
+- [metrics.js:104-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L114-L145)
+- [metrics.js:131-359](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L141-L389)
 
 **Section sources**
 - [metrics.test.js:9-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L9-L30)
@@ -494,7 +494,7 @@ The oracle test suite rigorously validates scoring economics, payment integrity,
 - Validate decentralization by running primary and checker modes with separate hosts and RPC providers.
 
 **Section sources**
-- [README.md:67-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L67-L106)
-- [README.md:579-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L579-L589)
+- [README.md:67-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L115)
+- [README.md:579-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L607)
 - [epoch-policy.test.js:75-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.test.js#L75-L130)
 - [payment-scan.test.js:242-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L242-L285)
