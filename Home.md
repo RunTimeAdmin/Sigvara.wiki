@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators.
 
-Last checked against the code on 3 November 2026 (main [`b6baabd`](https://github.com/RunTimeAdmin/Sigvara/commit/b6baabd)). The SDK pages describe 1.0.0-alpha.15.
+Last checked against the code on 3 November 2026 (main [`2b4ce3c`](https://github.com/RunTimeAdmin/Sigvara/commit/2b4ce3c)). The SDK pages describe 1.0.0-alpha.15.
 
 ## Start here
 
