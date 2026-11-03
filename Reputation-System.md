@@ -98,7 +98,7 @@ Sigvara’s reputation is a deterministic 0–100 score composed of six factors:
 | Fee Activity | 20 | Measures real economic activity settled to the agent | Decayed volume of accepted payments | Decay half-life, per-payer cap, self-payment refusal |
 | Success Rate | 15 | Outcome signed by the payer (positive only for now), or reported by a credentialed service | Age-weighted successful vs total attestations | Pseudo-observations (`+5`) prevent stale perfect ratios; a stranger's attestation records no outcome |
 | Tenure | 30 | Span of verified paid activity faded by recency | First and last verified payment timestamps | Starts at first activity, not registration; recency fades abandoned history |
-| External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recognized rating tags from ERC-8004 registry | Ownership verification; only recognized tags; CounterAudit uses its own tag, so it is not counted |
+| External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recognized rating tags from ERC-8004 registry, from reviewers that paid the agent and are bonded Sigvara agents | Ownership verification; only recognized tags; reviewer filter and clustering (`reviewers.js`); CounterAudit uses its own tag, so it is not counted |
 | Community Standing | 5 | Deducted for unresolved flags | Flag count | Linear penalty capped at zero |
 | Propagation | 5 | Inherited trust from counterparties’ external standing | Distinct counterparties with non-zero external score | Uses matured external score; damps reflexivity |
 
@@ -249,7 +249,7 @@ Cap --> TEnd(["Return ageScore"])
 - [payments.js:520-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 #### External Trust
-External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags and averages them before scaling to 25 points. Only the nine recognised tags are read, and CounterAudit publishes under its own `counteraudit` tag, so its feedback is not counted a second time.
+External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags and counts them only from reviewers that pass [reviewers.js:3-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L51): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. Only the nine recognised tags are read, and CounterAudit publishes under its own `counteraudit` tag, so its feedback is not counted a second time.
 
 Key behaviors:
 - Ownership verification ties external reputation to the operator.
@@ -580,7 +580,7 @@ Assume:
 - Mean = 0.8
 - externalScore = round(0.8 × 25) = 20.
 
-If no recognized tags exist, externalScore = 0.
+If no recognized tags exist, or no reviewer qualifies, externalScore = 0.
 
 **Section sources**
 - [external.js:35-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L35-L72)

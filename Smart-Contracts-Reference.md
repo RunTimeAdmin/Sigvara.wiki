@@ -328,7 +328,7 @@ Performance-bond registry for oracle operators.
 - `depositBond(amount)`. Closed while a guardian pause is running, and refused for an address that is some operator's signer.
 - `initiateUnbond()`. Fixes when the operator may withdraw (`unbondingClaimableAt`).
 - `withdrawBond()`. Waits for that time, and also releases the operator's signer.
-- `setSigner(signer)`. Active operators only; names the key that signs for the operator, which must be an address nobody else uses in the registry.
+- `setSigner(signer)`. Active operators only; names the key that signs for the operator, which must be an address nobody else uses in the registry and not one bound to another operator (`boundTo`).
 - `clearSigner()`. Any status; takes effect in the same block.
 - `admit(operator)`.
 - `removeOperator(operator)`. Fixes the operator's withdrawal time as `initiateUnbond` does; does not release the operator's signer.

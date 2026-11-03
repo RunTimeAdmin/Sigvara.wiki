@@ -84,7 +84,7 @@ Metrics --> App
 - External trust feed: optional ERC-8004 identity/reputation lookup for the externalScore factor.
 - Jobs feed: optional read-only ERC-8183 job registry observation.
 - Payment scanner: optional pull-based scanning of ERC-20 Transfer logs to credited payments without success outcomes.
-- Checker mode: independent recomputation and comparison against pending on-chain proposals; proposes only into empty slots and finalizes only when it agrees.
+- Checker mode: independent recomputation and comparison against pending on-chain proposals; finalizes an agreed score, or proposes into an empty slot, only once the primary is `CHECKER_GRACE_MINUTES` late.
 - Fee gating: optional gating where only agents with active epoch fee coverage are scored, and uncovered agents are skipped.
 
 **Section sources**
@@ -272,7 +272,7 @@ Key behaviors:
 - [oracle/.env.mainnet.watcher.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.watcher.example)
 
 #### Checker Mode Deployment
-The checker is a second bonded operator that does not race the primary. It recomputes scores, records divergences, proposes only into empty slots, and finalizes only when it agrees with the pending proposal. Empty slots are not rare: the checker sent 35 of the 262 proposals to 3 November 2026, each in the hour after a finalization, and those had no second computation ([divergence-log.md:333-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/divergence-log.md#L333-L392)).
+The checker is a second bonded operator that does not race the primary. It recomputes scores and records divergences, and it finalizes an agreed score, or proposes into an empty slot, only once the primary is `CHECKER_GRACE_MINUTES` late (default twice `EPOCH_HOURS`, two hours on testnet). Until that rule went live on both operators on 3 November 2026, the checker sent 35 of the first 262 proposals, each in the hour after it had finalized the slot itself, and those had no second computation ([epoch-policy.js:147-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L147-L221), [divergence-log.md:333-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/divergence-log.md#L333-L392)).
 
 Development compose:
 - Builds from local source.

@@ -221,7 +221,7 @@ Factors combine additively to produce a total score out of 100. Each factor has 
 | Fee Activity | 20 | Settled payments verified on chain | Volume decayed by half-life, capped per payer |
 | Success Rate | 15 | Attestation outcomes | Floor(successful / (total + 5) × 15) |
 | Tenure | 30 | Span of verified paid activity | min(30, floor(log₂(spanDays+1) × 3)) × recency |
-| External Trust | 25 | ERC-8004 feedback | Normalized mean of recognized tags scaled to 25 |
+| External Trust | 25 | ERC-8004 feedback | Weighted mean of qualifying reviewers' normalized ratings, scaled to 25 (computed off chain) |
 | Community | 5 | Unresolved flags | max(0, 5 − flags × 2) |
 | Propagation | 5 | Counterparty standing | 1 point per trusted counterparty, pro-rated by external score |
 

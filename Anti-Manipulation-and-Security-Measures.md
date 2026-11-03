@@ -258,7 +258,7 @@ DiversifiedAtt --> SuccessRatio["successScore()"]
 Sybil resistance combines:
 - **Bonding requirements**: Agents must hold minimum stake to be Active and scoreable. Operators proposing scores must be admitted and bonded in the operator set.
 - **Slashing mechanisms**: Misbehavior leads to stake slashing, identity marking as Slashed, and reputation zeroing.
-- **Economic disincentives**: Wash rings cost gas and working capital; tenure requires sustained paid operation; external trust cannot be minted within the protocol.
+- **Economic disincentives**: Wash rings cost gas and working capital; tenure requires sustained paid operation; external trust counts only feedback from bonded, tenured Sigvara agents that paid the agent, so each reviewer costs a bond and a month rather than a wallet ([reviewers.js:3-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L51)).
 
 ```mermaid
 classDiagram

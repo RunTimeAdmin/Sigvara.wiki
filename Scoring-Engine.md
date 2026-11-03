@@ -143,7 +143,7 @@ The score is composed of six capped factors totaling 100:
 | Fee Activity | 20 | Settled payments verified on-chain | `min(20, decayedVolume / PAYMENT_FEE_UNIT)`, capped per payer |
 | Success Rate | 15 | Outcome signed by the payer (positive only for now), or reported by a credentialed service | `floor(successful / (total + 5) × 15)` on decayed weights |
 | Tenure | 30 | Span between first and last verified payment, faded by recency | `min(30, floor(log₂(spanDays+1) × 3)) × recency` |
-| External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Mean of recognized rating tags scaled to 25 |
+| External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recency-weighted mean of qualifying reviewers' ratings, scaled to 25 with five independent reviewers |
 | Community Signals | 5 | Unresolved flags | `max(0, 5 − flags × 2)` |
 | Propagation Metrics | 5 | Standing of counterparties that paid | One point per fully trusted counterparty, pro-rated by its external standing |
 
@@ -287,7 +287,7 @@ Key properties:
 
 - Only active when external RPC, identity, and reputation addresses are configured.
 - Verifies that the ERC-8004 NFT owner matches the Sigvara operator.
-- Normalizes recognized tags into a 0–1 rating and scales the mean to 25 points.
+- Normalizes recognized tags into a rating from 0 to 1, counts only reviewers that pass `reviewers.js`, and scales the weighted mean to 25 points, in full only with five independent reviewers.
 - Reads only the nine recognised tags; CounterAudit publishes under its own tag, so its feedback is not counted twice.
 
 ```mermaid

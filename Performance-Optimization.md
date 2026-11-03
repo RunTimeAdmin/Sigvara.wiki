@@ -311,8 +311,8 @@ Detection strategies:
 ### Profiling, Benchmarking, and Load Testing
 
 #### Existing Test Coverage
-- Contract tests include unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant suites (724 tests as of 3 November 2026).
-- Oracle tests (864) cover adversarial scenarios, badges, chain interactions and chain safety (fee caps, transaction replacement, wrong chain), epoch policy, external feeds, HTTP helpers, jobs, merkle proofs, metrics, payments, payments scanning, scoring, startup settings and the signing key, store behavior and the streamed state file, policy watchers, and end-to-end runs of the real `index.js` and `watcher.js` against a stubbed chain.
+- Contract tests include unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant suites (739 tests as of 3 November 2026).
+- Oracle tests (902) cover adversarial scenarios, badges, chain interactions and chain safety (fee caps, transaction replacement, wrong chain), epoch policy, external feeds and the ERC-8004 reviewer filter, HTTP helpers, jobs, merkle proofs, metrics, payments, payments scanning, scoring, startup settings and the signing key, store behavior and the streamed state file, policy watchers, and end-to-end runs of the real `index.js` and `watcher.js` against a stubbed chain.
 - SDK tests cover agent, challenge, DID, gate, keys, stake, verifier, and integration paths.
 
 Benchmarking guidance:

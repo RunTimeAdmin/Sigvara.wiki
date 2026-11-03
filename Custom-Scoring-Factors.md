@@ -161,13 +161,13 @@ Sum --> Return(["Return {factors, total}"])
 ### Evidence Source Integration Patterns
 
 #### ERC-8004 External Feedback
-External trust is normalized from recognized tags in the ERC-8004 registry. The module verifies ownership of the linked identity. CounterAudit feedback uses its own tag, which is not recognised, so it is not counted twice.
+External trust is normalized from recognized tags in the ERC-8004 registry, counted only from reviewers that pass [reviewers.js:3-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L51): bonded Sigvara agents with 30 days of tenure and a matured score of 40 that paid the agent, one vote per cluster of reviewers sharing an operator or a funder. The module verifies ownership of the linked identity. CounterAudit feedback uses its own tag, which is not recognised, so it is not counted twice.
 
 Integration steps:
 - Configure external RPC and contracts.
 - Verify NFT ownership matches expected operator wallet.
 - Read clients, last indices, and feedback rows.
-- Normalize recognized tags to 0–1 and average them.
+- Normalize recognized tags to a rating from 0 to 1, rate each qualifying reviewer by its mean, and weight independent reviewers by how recently each paid.
 - Scale mean to the external score cap.
 
 ```mermaid

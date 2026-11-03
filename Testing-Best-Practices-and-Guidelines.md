@@ -33,7 +33,7 @@ The repository uses a layered testing approach:
 - Oracle Node.js tests under `oracle/` using Node’s built-in test runner.
 - TypeScript SDK tests under `packages/sdk/test/` using Vitest.
 
-As of 3 November 2026 the contract suite has 724 tests (each of the 19 invariants counts once), the oracle suite 864 and the SDK suite 300. Without a fork URL, 712 of the contract tests run and 12 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
+As of 3 November 2026 the contract suite has 739 tests (each of the 21 invariants counts once), the oracle suite 902 and the SDK suite 300. Without a fork URL, 727 of the contract tests run and 12 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment.
 
 ```mermaid
 graph TB
@@ -73,7 +73,7 @@ VC --> S1
 
 ## Core Components
 - Foundry test harness with default and CI profiles, fuzz runs, and RPC endpoints.
-- Five invariant campaigns, `StakingInvariantTest`, `OracleBondInvariantTest`, `ReputationInvariantTest`, `EpochFeesInvariantTest` and `IdentityInvariantTest`, with 19 invariants between them.
+- Five invariant campaigns, `StakingInvariantTest`, `OracleBondInvariantTest`, `ReputationInvariantTest`, `EpochFeesInvariantTest` and `IdentityInvariantTest`, with 21 invariants between them.
 - End-to-end Solidity suite covering full agent lifecycle, slash dispute, reputation challenge, unbonding, and multi-agent isolation.
 - Unit suite for identity contract including operator transfer, key rotation, status transitions, storage layout pinning, and access control.
 - Oracle adversarial scoring tests validating economic resistance to wash rings, sybil payers, decay, and flagging.

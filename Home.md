@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators.
 
-Last checked against the code on 3 November 2026 (main [`2b4ce3c`](https://github.com/RunTimeAdmin/Sigvara/commit/2b4ce3c)). The SDK pages describe 1.0.0-alpha.15.
+Last checked against the code on 3 November 2026 (main [`e8816a3`](https://github.com/RunTimeAdmin/Sigvara/commit/e8816a3)). The SDK pages describe 1.0.0-alpha.15.
 
 ## Start here
 
@@ -33,7 +33,7 @@ standing, so both read zero until linked agents exist.
 | `feeScore` | 20 | Value actually settled to the agent, age-weighted, capped per counterparty |
 | `successScore` | 15 | Reported outcomes, against a prior so one good job is not a perfect record |
 | `ageScore` | 30 | Tenure as *span of paid activity*, faded by how recently it traded |
-| `externalScore` | 25 | Standing in ERC-8004's registry, which this protocol does not control |
+| `externalScore` | 25 | ERC-8004 feedback, counted only from bonded Sigvara agents that paid the agent |
 | `communityScore` | 5 | Absence of unresolved flags |
 | `propagationScore` | 5 | Inherited trust from counterparties, limited to their ERC-8004 standing |
 

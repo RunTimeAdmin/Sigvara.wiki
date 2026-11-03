@@ -259,7 +259,7 @@ Floor --> End
 - [scoring.test.js:160-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L160-L221)
 
 ### External Trust (25 points)
-External Trust carries reputation already held under ERC-8004. The oracle reads recognized rating tags for a linked agent, normalizes them into a 0–1 scale, averages them, and scales to 25 points.
+External Trust carries reputation already held under ERC-8004. The oracle reads recognized rating tags for a linked agent, normalizes them into a scale of 0 to 1, keeps only reviewers that pass [reviewers.js:3-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L51), and scales the recency-weighted mean over independent reviewers to 25 points, in full only with five of them.
 
 Key behavior:
 - Ownership of the ERC-8004 identity NFT is verified against the Sigvara operator.
@@ -276,7 +276,7 @@ Formula:
 - `externalScore = round(mean(normalizedRecognizedTags) × 25)`
 
 Rationale:
-- External standing lives in a registry this protocol does not operate, so it cannot be minted by a Sybil ring controlled by the same attacker.
+- External standing counts only feedback from reviewers that paid the agent and are bonded, tenured Sigvara agents scored 40 or more, clustered by operator and funding, so a Sybil ring of fresh wallets adds nothing; each reviewer it counts costs a bond, a month and an earned score.
 - It is still not unbuyable: an attacker willing to build genuine ERC-8004 reputation can carry it here.
 
 ```mermaid
@@ -401,7 +401,7 @@ Weights balance cheap-to-manufacture signals against hard-to-fake signals:
 
 - Fee Activity and Success Rate were reduced from higher values because wash rings can manufacture activity and self-reported outcomes.
 - Tenure was increased to reward sustained, arm’s-length paid operation that cannot be shortcut.
-- External Trust was increased because ERC-8004 standing lives outside this protocol and cannot be minted by a local Sybil ring.
+- External Trust was increased because ERC-8004 standing lives outside this protocol, which was then taken to mean a local Sybil ring could not mint it. The registry takes feedback from anyone, so since 3 November 2026 the oracle counts it only from reviewers that pass `reviewers.js`.
 - Community and Propagation remain small but important: Community penalizes bad behavior, and Propagation rewards breadth of trusted counterparties without letting wash-traded totals amplify trust.
 
 The design intentionally bounds cheap attacks; expensive attacks are bound by slashing and dispute mechanisms.

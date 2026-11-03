@@ -78,7 +78,7 @@ Sigvara’s reputation is a deterministic 0–100 score composed of six live fac
 | Fee Activity | 20 | Settled payments to the agent’s own address | `min(20, decayedVolume / PAYMENT_FEE_UNIT)`, capped per payer |
 | Success Rate | 15 | Outcome signed by the payer (positive only for now), or reported by a credentialed service | `floor(successful / (total + 5) × 15)` on decayed weights |
 | Tenure | 30 | Span of verified trading faded by recency | `min(30, floor(log₂(spanDays+1) × 3)) × recency` |
-| External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Mean of recognized rating tags × 25 |
+| External Trust | 25 | Normalized ERC-8004 feedback for a linked agent, from reviewers that paid it and are bonded Sigvara agents | Recency-weighted mean of qualifying reviewers' ratings × 25, in full only with five independent reviewers |
 | Community | 5 | Unresolved flags | `max(0, 5 − flags × 2)` |
 | Propagation | 5 | Standing of counterparties that paid | 1 point per fully-trusted counterparty, pro-rated by its external standing |
 
@@ -88,7 +88,7 @@ Key mathematical properties:
 - Decay makes volume and success ratios time-sensitive so idle history does not persist indefinitely.
 - Per-payer caps prevent small rings from masquerading as diverse customer bases.
 - Tenure measures activity span, not calendar age since registration.
-- External trust comes from an independent registry and cannot be minted by the agent itself.
+- External trust comes from an independent registry and counts only reviewers that paid the agent and are bonded, tenured Sigvara agents, so the agent cannot fill it from fresh wallets.
 - Propagation uses only the external part of a counterparty’s score to avoid laundering farmed totals.
 
 **Section sources**
@@ -217,7 +217,7 @@ Mathematical summary:
 - CounterAudit publishes under its own `counteraudit` tag, which is not one of the recognised tags, so its feedback is not counted a second time.
 
 Rationale:
-- External standing lives in a registry Sigvara does not control, so it cannot be minted by the agent itself.
+- External standing counts only feedback from bonded, tenured Sigvara agents that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:153-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L153-L186)).
 - Ownership verification ensures the linked ERC-8004 identity belongs to the operator.
 - Unknown or unreachable external feeds return zero rather than blocking the epoch.
 

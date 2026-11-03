@@ -36,7 +36,7 @@ The contract defines a four-state lifecycle for operators: None, Bonded, Active,
 
 The broader system uses this registry as an optional gate on score proposals: when configured, only an admitted, bonded operator, or the signer it has named, that holds ORACLE_ROLE may propose reputation updates. Oracle scoring itself is off-chain; the on-chain layer stores proposed and finalized scores, evidence roots, maturity, and committee challenges.
 
-This page describes the contract on `main`. The Arc testnet proxy has run it since its upgrade to `76bbc97` on 2 November 2026, which fixes an operator's exit time when it starts to leave; its signer registry has been live since 26 October 2026, though neither operator has named a signer. Its role administrators were written by the September initialisation, so the slasher grant and the slash-beneficiary change are not timelocked there.
+This page describes the contract on `main`. The Arc testnet proxy has run it since its upgrade to `0483a3c` on 3 November 2026, which binds a signer key to the operator that named it, after the upgrade to `76bbc97` on 2 November that fixed an operator's exit time when it starts to leave; its signer registry has been live since 26 October 2026, though neither operator has named a signer. Its role administrators were written by the September initialisation, so the slasher grant and the slash-beneficiary change are not timelocked there.
 
 **Section sources**
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
@@ -219,9 +219,9 @@ EmitAdmit --> End(["Operator can propose scores"])
 ### Operator Signers
 The operator is whoever holds the bond: a cold key or a Safe. The signer is the key an oracle service uses to propose, finalize and charge, and it lives on a host. Before the two were separated they were one address, so whoever took the service's key could also start an unbond and withdraw once the cooldown ran.
 
-- `setSigner(signer)` is callable only by an `Active` operator, one governance has admitted and which still holds its bond. It names one signer and replaces any earlier one. The signer must be an address nobody else uses in the registry: it cannot hold a bond record, name a signer, or be another operator's signer (`SignerNotFree`).
+- `setSigner(signer)` is callable only by an `Active` operator, one governance has admitted and which still holds its bond. It names one signer and replaces any earlier one. The signer must be an address nobody else uses in the registry: it cannot hold a bond record, name a signer, or be another operator's signer (`SignerNotFree`). Nor may it be bound to another operator: a key stays bound to the operator that first named it, and an operator's own address to itself once it bonds (`boundTo`, `SignerBoundElsewhere`), so a key cleared after a theft cannot be named by a second operator to revive its proposals ([SigvaraOracleBond.sol:117-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L117-L127)).
 - `isActiveOperator(signer)` then answers for the operator that named it. Every function that moves the bond stays with the operator, and a signer cannot post a bond of its own (`depositBond` reverts `AlreadySigner`).
-- `clearSigner()` works in any status, `Exiting` included, and takes effect in the same block. The former signer's next propose or charge is refused, and the proposals it still has waiting out their challenge window will no longer finalize.
+- `clearSigner()` works in any status, `Exiting` included, and takes effect in the same block. The former signer's next propose or charge is refused, and the proposals it still has waiting out their challenge window will no longer finalize. No other operator can name the key afterwards.
 - The signer is released when the operator withdraws its bond or is slashed to nothing. `removeOperator` does not release it.
 - Naming a signer grants no role anywhere. `ORACLE_ROLE` stays a separate governance decision on each contract, and the signer needs it as well.
 
@@ -446,7 +446,7 @@ However, collusion is not fully eliminated. The documentation acknowledges that 
 - Live bond checks: `isActiveOperator` enforces current bond level, so raising the requirement binds immediately on the gating call.
 - Admin safeguards: zero bond amount is rejected; zero slash beneficiary address is rejected; the unbonding period is held between 1 and 90 days; the slash beneficiary can only be changed through the timelock.
 - Role separation: the registry refuses one address as both slasher and slash beneficiary, in `initialize`, in every grant of SLASHER_ROLE and in `setSlashBeneficiary`. The deployment script stops on that pairing on every chain before anything is sent (both addresses default to the deployer, so state at least one), and on mainnet also refuses a deployer that holds either role. On testnet it only warns about the deployer.
-- Stolen signing key: a signer cannot start an unbond or withdraw the bond, and the operator ends its access in one transaction with `clearSigner` or `setSigner`.
+- Stolen signing key: a signer cannot start an unbond or withdraw the bond, and the operator ends its access in one transaction with `clearSigner` or `setSigner`. The key stays bound to that operator, so another operator cannot adopt it and revive what it proposed.
 - Seized bonds: the admin cannot install a slasher or repoint the beneficiary without the timelock's delay, so a compromised admin cannot slash every operator and pay itself in one batch.
 
 **Section sources**
@@ -559,6 +559,7 @@ Common issues and resolutions:
 - `setSigner` reverts:
   - `WrongStatus`: the caller is not an Active operator.
   - `SignerNotFree`: the address already has a bond record, names a signer, is another operator's signer, or is the caller.
+  - `SignerBoundElsewhere`: the address is bound to another operator, which named it first, or is an operator's own address.
   - Use `clearSigner` (any status) to drop a signer; it reverts `NoSigner` when there is none.
 - `depositBond` reverts `InflowsPausedUntil`: the guardian has paused new bonds; the pause ends by itself after three days. `depositBond` also reverts `AlreadySigner` for an address that is some operator's signer.
 

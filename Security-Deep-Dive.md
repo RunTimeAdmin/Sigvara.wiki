@@ -316,7 +316,7 @@ Key security mechanisms:
 - Active operators must maintain minimum bond; slashing below threshold triggers demotion.
 - Unbonding period keeps bonds slashable during exit cooldown, and the cooldown's end is fixed when the operator starts to leave, so a later change to the period does not move it.
 - Zero-bond operators are cleared to allow re-registration.
-- The key an oracle service signs with can be separated from the key that holds the bond: an operator names a signer, which answers for it in `isActiveOperator` but cannot start an unbond or withdraw the bond, and the operator clears it in one transaction.
+- The key an oracle service signs with can be separated from the key that holds the bond: an operator names a signer, which answers for it in `isActiveOperator` but cannot start an unbond or withdraw the bond, and the operator clears it in one transaction. Since 3 November 2026 a cleared key stays bound to that operator, so no other operator can name it and revive its pending proposals.
 - The slasher role is granted through the timelock, and the registry never lets one address be both the slasher and the slash beneficiary. Changing the beneficiary is a timelocked call.
 - The unbonding period is held between 1 and 90 days, and a guardian pause closes only new bond deposits.
 

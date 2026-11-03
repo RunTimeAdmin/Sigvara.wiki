@@ -54,7 +54,7 @@ EXT --> EID["ERC-8004 Identity Registry"]
 - [architecture.md:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L8)
 
 ## Core Components
-- ERC-8004 external reader (`external.js`): fetches signed feedback, verifies ownership, normalizes recognized tags, and returns a capped external factor.
+- ERC-8004 external reader (`external.js`): fetches signed feedback, verifies ownership and normalizes recognized tags; `reviewers.js` decides which reviewers count and returns the capped external factor.
 - Oracle epoch controller (`index.js`): links Sigvara agents to ERC-8004 identities, retrieves external scores, and feeds them into the scoring function.
 - Scoring aggregator (`scoring.js`): combines fee, success, tenure, external trust, community, and propagation factors into a total out of 100.
 - Counterparty standing helper (`chain.js`): computes inherited trust using each counterparty’s external standing capped by their matured total.
@@ -140,7 +140,10 @@ ScaleFactor --> End(["Return externalScore"])
 ### Normalization Algorithm and Scaling to Sigvara’s 0-100 System
 - Recognized tags are mapped to 0–1 ratings using predefined normalizers. Examples include percentage-based tags divided by 100, win-rate already in 0–1, and star-like ratings divided by 5.
 - Unrecognized tags are excluded rather than guessed, preserving meaningfulness. A tag is matched against the normalizer table by its own key only, because the tag is text chosen by whoever posts the feedback and a plain object also answers to `constructor` and `__proto__`.
-- The mean of recognized ratings is rounded and scaled to a maximum of 25 points, the external cap kept in `oracle/score-caps.js`.
+- The registry takes feedback from any address, so until 3 November 2026 one fresh wallet posting `quality=100` could carry a linked agent to 25. Feedback now counts only from a reviewer that paid the agent in a payment the oracle verified, is an Active, bonded Sigvara agent registered for 30 days with a matured score of at least 40, and was not funded by the agent's side ([reviewers.js:135-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L135-L178)).
+- One rating per reviewer, the mean of its recognized ratings. Reviewers sharing an operator, or a funder within two hops of them or their operator, are one cluster; a funder is the largest transfer in the first block where the wallet held 1 USDC or sent a transaction, and the zero address and `EXTERNAL_PUBLIC_FUNDERS` end a trace.
+- The factor is the recency-weighted mean over clusters, each reviewer weighted by `0.5^(days since it last paid / 90)`, times `min(1, total weight / 5)`, rounded and scaled to a maximum of 25 points, the external cap kept in `oracle/score-caps.js` ([reviewers.js:210-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L210-L249)). One independent reviewer who paid recently is worth at most 5.
+- Everything is read as of the start of the UTC day, so a checker re-running the filter for a proposal reads what its primary read ([index.js:371-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L371-L410)). A payment or review made today counts from tomorrow. A reviewer read the node cannot answer skips the agent for the epoch.
 - In the overall scoring model, this external factor contributes up to 25 of the 100 total points. Other factors contribute fee activity (up to 20), success rate (up to 15), tenure (up to 30), community (up to 5), and propagation (up to 5).
 
 ```mermaid
@@ -161,6 +164,8 @@ Factor --> Total["Sum with other factors to get total (0-100)"]
 - [external.js:35-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L35-L72)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L191)
+- [reviewers.js:3-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L51)
+- [reviewers.js:210-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L210-L249)
 
 ### Trust Weighting Mechanism and Propagation
 - External trust influences two parts of the score:
@@ -356,6 +361,7 @@ External --> ERC8004Rep["ERC-8004 Reputation"]
 - Unreachable RPC: check `chainState()` for “unreachable” status and inspect the error message. Ensure the RPC endpoint is valid and accessible.
 - Ownership mismatch: ensure the ERC-8004 NFT owner matches the Sigvara operator address. A mismatch results in zero external score.
 - No recognized tags: if feedback uses unrecognized tags, the normalizer excludes them, resulting in zero external score. Add recognized tags or extend the normalizer deliberately.
+- No qualifying reviewers: feedback from wallets that never paid the agent, or that are not bonded Sigvara agents with a month of tenure and a score of 40, is not counted. The epoch log names the reasons, for example `external: 0/25 from 0 reviewer(s) in 0 cluster(s); not counted: unpaid 3`.
 - Epoch failures: external read errors should not abort the epoch. Inspect logs for warnings about external read timeouts or RPC failures.
 
 **Section sources**

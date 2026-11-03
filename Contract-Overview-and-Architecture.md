@@ -319,7 +319,7 @@ SigvaraOracleBond manages oracle operator performance bonds:
 - Operators deposit bonds, get admitted by governance, and can exit via an unbonding cooldown whose end is fixed when they start to leave.
 - Slashes reduce bond balances and may demote active operators below the required threshold.
 - Provides `isActiveOperator` which checks both status and current bond against the required amount.
-- On main, an Active operator can name one signer (`setSigner`, `clearSigner`). `isActiveOperator` answers for the signer as for the operator, so the key a service signs with need not be the key that owns the bond.
+- On main, an Active operator can name one signer (`setSigner`, `clearSigner`). `isActiveOperator` answers for the signer as for the operator, so the key a service signs with need not be the key that owns the bond. A key stays bound to the operator that first named it (`boundTo`), so once cleared no other operator can name it.
 
 Access control:
 - `SLASHER_ROLE` allows slashing. On main it is granted by `UPGRADER_ROLE`, and the address that receives slashed bond cannot hold it.

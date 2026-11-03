@@ -238,7 +238,7 @@ GuardBatch --> SequentialWrites["Sequential propose/finalize per agent"]
 
 ### Multi-Operator Architecture: Primary and Checker
 - Primary operator proposes new scores and finalizes after the challenge window.
-- Checker operator audits pending proposals independently and only proposes into empty slots or finalizes agreed scores.
+- Checker operator audits pending proposals independently, and finalizes an agreed score or proposes into an empty slot only once the primary is `CHECKER_GRACE_MINUTES` late ([epoch-policy.js:147-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L147-L221)).
 - On main, a pending proposal whose proposer has lost its authority cannot be finalized. The primary replaces it with a fresh proposal, and a checker treats it as an empty slot once a dry run of `proposeIfEmpty` shows the contract would accept it (counted as `proposalsStranded`).
 - Divergence detection compares totals and per-factor deltas against a configured tolerance.
 - Divergences are persisted with evidence roots and diagnostic metadata.
