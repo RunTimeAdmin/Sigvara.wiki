@@ -67,8 +67,8 @@ Metrics --> App
 ```
 
 **Diagram sources**
-- [oracle/index.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L41)
-- [oracle/index.js:241-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L247-L292)
+- [oracle/index.js:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L41)
+- [oracle/index.js:247-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L247-L292)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 - [oracle/Caddyfile.oracle.example:37-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L142)
 
@@ -88,12 +88,12 @@ Metrics --> App
 - Fee gating: optional gating where only agents with active epoch fee coverage are scored, and uncovered agents are skipped.
 
 **Section sources**
-- [oracle/index.js:77-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L78-L237)
-- [oracle/index.js:241-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L247-L292)
-- [oracle/index.js:435-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L516-L577)
-- [oracle/index.js:685-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L766-L901)
-- [oracle/index.js:780-834](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L903-L957)
-- [oracle/index.js:952-1089](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1081-L1218)
+- [oracle/index.js:78-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L78-L237)
+- [oracle/index.js:247-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L247-L292)
+- [oracle/index.js:516-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L516-L577)
+- [oracle/index.js:766-901](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L766-L901)
+- [oracle/index.js:903-957](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L903-L957)
+- [oracle/index.js:1081-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1081-L1218)
 
 ## Architecture Overview
 The oracle integrates multiple signal sources and writes computed scores to the protocol’s reputation contract. Production deployments typically place a reverse proxy in front of the service to expose only the intended public surface while keeping write and administrative endpoints loopback-only.
@@ -189,8 +189,8 @@ Checker-specific constraints:
 - `ORACLE_MODE` must be unset, `primary` or `checker` exactly; any other value, `Checker` included, stops the process.
 
 **Section sources**
-- [oracle/index.js:92-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L93-L167)
-- [oracle/index.js:163-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L169-L204)
+- [oracle/index.js:93-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L93-L167)
+- [oracle/index.js:169-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L169-L204)
 - [oracle/README.md:933-1133](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1133)
 
 ### Docker Deployment
@@ -413,9 +413,9 @@ Operational implications:
 - Checker mode enforces no fee registry to prevent duplicate charges.
 
 **Section sources**
-- [oracle/index.js:774-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L897-L901)
-- [oracle/index.js:828-833](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L951-L956)
-- [oracle/index.js:185-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L191-L204)
+- [oracle/index.js:897-901](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L897-L901)
+- [oracle/index.js:951-956](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L951-L956)
+- [oracle/index.js:191-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L191-L204)
 
 ### External Trust Integration
 External trust comes from ERC-8004 identity and reputation registries. When `EXTERNAL_RPC`, `EXTERNAL_IDENTITY_ADDRESS`, and `EXTERNAL_REPUTATION_ADDRESS` are all set, linked agents receive an externalScore derived from recognized feedback tags. If any of these are unset, externalScore remains zero.
@@ -427,7 +427,7 @@ Health reporting distinguishes three cases:
 - `externalChainId` reports the actual chain ID reached by the provider.
 
 **Section sources**
-- [oracle/index.js:109-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L110-L115)
+- [oracle/index.js:110-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L110-L115)
 - [oracle/README.md:162-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L162-L178)
 
 ### Checker Mode Operation
@@ -452,9 +452,9 @@ Divergence endpoints:
 - Returns 404 on a primary because absence means “this oracle does not check,” not “checked and found nothing.”
 
 **Section sources**
-- [oracle/index.js:118-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L124-L148)
-- [oracle/index.js:171-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L177-L204)
-- [oracle/index.js:952-1089](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1081-L1218)
+- [oracle/index.js:124-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L124-L148)
+- [oracle/index.js:177-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L177-L204)
+- [oracle/index.js:1081-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1081-L1218)
 - [oracle/README.md:738-867](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L738-L867)
 
 ### Step-by-Step Deployment Instructions
@@ -492,7 +492,7 @@ Divergence endpoints:
 9. Bond the oracle wallet in `SigvaraOracleBond` if `operatorBond` is set.
 10. Configure a reverse proxy using the example Caddy configuration.
 11. Scrape `/metrics` with Prometheus and alert on `/health`.
-12. Copy the state volume off the host every night and run the restore drill once a quarter ([operations-runbook.md:47-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L48-L173)).
+12. Copy the state volume off the host every night and run the restore drill once a quarter ([operations-runbook.md:48-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L48-L173)).
 
 **Section sources**
 - [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L116)
@@ -531,8 +531,8 @@ Divergence endpoints:
 - On `main` an operator can keep its bond on a cold key and name the oracle's signing key with `setSigner`. `clearSigner()` revokes that key in one transaction: it can no longer propose, and what it proposed cannot be finalized. The Arc testnet contracts have had the signer registry since 26 October 2026, and neither operator uses it yet.
 
 **Section sources**
-- [oracle/index.js:93-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L97)
-- [oracle/index.js:185-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L191-L204)
+- [oracle/index.js:94-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L97)
+- [oracle/index.js:191-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L191-L204)
 
 #### Network Configuration
 - Bind the oracle to `127.0.0.1` unless explicitly exposed through a reverse proxy.
@@ -542,7 +542,7 @@ Divergence endpoints:
 - Exclude `/metrics` from public proxy exposure if it reveals operator-specific telemetry.
 
 **Section sources**
-- [oracle/index.js:98-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L99-L100)
+- [oracle/index.js:99-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L99-L100)
 - [oracle/README.md:42-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L42-L47)
 - [oracle/Caddyfile.oracle.example:37-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L142)
 
@@ -594,12 +594,12 @@ Metrics --> Package
 
 **Diagram sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [oracle/index.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L41)
+- [oracle/index.js:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L41)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 
 **Section sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [oracle/index.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L41)
+- [oracle/index.js:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L41)
 
 ## Performance Considerations
 - Epoch reads are chunked to avoid releasing thousands of concurrent RPC calls at once.
@@ -659,8 +659,8 @@ Use:
 - Review `/health` fields for external feed and payment scan status.
 
 **Section sources**
-- [oracle/index.js:171-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L177-L204)
-- [oracle/index.js:952-1089](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1081-L1218)
+- [oracle/index.js:177-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L177-L204)
+- [oracle/index.js:1081-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1081-L1218)
 - [oracle/README.md:738-867](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L738-L867)
 
 ### Payment Scan Issues
@@ -691,4 +691,4 @@ The Sigvara oracle is a production-grade reputation computation service that int
 
 **Section sources**
 - [oracle/README.md:1134-1151](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1134-L1151)
-- [oracle/index.js:774-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L897-L901)
+- [oracle/index.js:897-901](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L897-L901)

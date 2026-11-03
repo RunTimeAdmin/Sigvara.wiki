@@ -79,8 +79,8 @@ SR --> SI
 **Diagram sources**
 - [SigvaraReputation.sol:12-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L75)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1242-1253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
-- [chain.js:842-854](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
+- [index.js:1371-1382](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
+- [chain.js:844-856](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [epoch-policy.js:82-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L82-L110)
 - [reputation.html:141-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L141-L151)
@@ -145,7 +145,7 @@ Storage pattern:
 - [SigvaraReputation.sol:151-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L151-L168)
 - [SigvaraReputation.sol:427-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L427-L448)
 - [SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
-- [chain.js:842-854](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
+- [chain.js:844-856](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
 
 ## Architecture Overview
 The reputation system uses an optimistic scoring model:
@@ -179,8 +179,8 @@ Contract-->>Consumer : Matured score (climbs toward earned)
 
 **Diagram sources**
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1242-1253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
-- [chain.js:842-854](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
+- [index.js:1371-1382](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
+- [chain.js:844-856](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 - [SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
@@ -313,14 +313,14 @@ Contract-->>Verifier : True if leaf in committed set
 ```
 
 **Diagram sources**
-- [index.js:1242-1253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
+- [index.js:1371-1382](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [merkle.test.js:188-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L188-L270)
 - [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 **Section sources**
-- [index.js:1242-1253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
+- [index.js:1371-1382](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [merkle.test.js:188-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L188-L270)
 - [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
@@ -420,15 +420,15 @@ SC --> SR
 - [SigvaraReputation.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L11)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1242-1253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
-- [chain.js:842-854](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
+- [index.js:1371-1382](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
+- [chain.js:844-856](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
 
 **Section sources**
 - [SigvaraReputation.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L11)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1242-1253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
-- [chain.js:842-854](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
+- [index.js:1371-1382](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1371-L1382)
+- [chain.js:844-856](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
 
 ## Performance Considerations
 The contract implements several gas optimization strategies:

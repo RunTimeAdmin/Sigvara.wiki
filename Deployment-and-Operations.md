@@ -488,9 +488,9 @@ It runs on archipelago-standby from `docker-compose.indexer.vps.yml`, pinned to 
 - [indexer.js:148-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L148-L178)
 - [docker-compose.indexer.vps.yml:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L1-L21)
 - [explorer.js:367-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L367-L406)
-- [operations-runbook.md:334-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L356-L398)
-- [check-live.mjs:155-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L175-L185)
-- [check-live.mjs:189-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L209-L216)
+- [operations-runbook.md:356-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L356-L398)
+- [check-live.mjs:175-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L175-L185)
+- [check-live.mjs:209-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L209-L216)
 
 ## Dependency Analysis
 The deployment and upgrade scripts depend on OpenZeppelin proxies and the protocol contracts. The Oracle service depends on chain RPCs, contract addresses, and optionally external feeds. The checker and watcher depend on independent RPC providers and separate state.

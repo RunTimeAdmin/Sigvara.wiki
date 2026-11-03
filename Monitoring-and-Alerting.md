@@ -72,7 +72,7 @@ SLASH --> STK
 ```
 
 **Diagram sources**
-- [oracle/index.js:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L43)
+- [oracle/index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L43)
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
 - [oracle/chain.js:200-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L200-L225)
 - [oracle/watcher.js:66-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L66-L87)
@@ -80,7 +80,7 @@ SLASH --> STK
 - [src/SigvaraStaking.sol:386-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L386-L409)
 
 **Section sources**
-- [oracle/index.js:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L43)
+- [oracle/index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L43)
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
 - [oracle/README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 
@@ -145,9 +145,9 @@ end
 ```
 
 **Diagram sources**
-- [oracle/index.js:476-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L557-L577)
-- [oracle/index.js:685-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L766-L901)
-- [oracle/index.js:946-1088](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1075-L1217)
+- [oracle/index.js:557-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L557-L577)
+- [oracle/index.js:766-901](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L766-L901)
+- [oracle/index.js:1075-1217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1075-L1217)
 - [oracle/metrics.js:224-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L224-L238)
 - [oracle/README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L872-L931)
 - [oracle/watcher.js:66-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L66-L87)
@@ -199,9 +199,9 @@ ClassifyFailure --> |Error| IncProposeError["Increment proposeErrors"]
 ```
 
 **Diagram sources**
-- [oracle/index.js:476-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L557-L577)
-- [oracle/index.js:894-922](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1017-L1045)
-- [oracle/index.js:1124-1140](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1253-L1269)
+- [oracle/index.js:557-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L557-L577)
+- [oracle/index.js:1017-1045](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1017-L1045)
+- [oracle/index.js:1253-1269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1253-L1269)
 - [oracle/metrics.js:8-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L110)
 - [oracle/metrics.js:151-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L151-L238)
 
@@ -233,7 +233,7 @@ Operational guidance:
 - [oracle/metrics.js:236-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L236-L238)
 - [oracle/metrics.js:245-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L245-L253)
 - [oracle/metrics.js:376-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L376-L379)
-- [oracle/index.js:878-882](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1001-L1005)
+- [oracle/index.js:1001-1005](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1001-L1005)
 
 ### Slash Proposals and Stake Withdrawal Alerts
 Slashing is the primary economic enforcement mechanism. The staking contract freezes bonds during pending or disputed slash proposals, prevents active agents from withdrawing below minimum stake, and zeros reputation when a slash executes.
@@ -315,13 +315,13 @@ CanaryFail --> |No| Normal["Normal operation"]
 **Diagram sources**
 - [oracle/README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle/metrics.js:335-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L335-L363)
-- [oracle/index.js:476-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L557-L577)
-- [oracle/index.js:651-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L732-L753)
+- [oracle/index.js:557-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L557-L577)
+- [oracle/index.js:732-753](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L732-L753)
 
 **Section sources**
 - [oracle/README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle/metrics.js:335-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L335-L363)
-- [oracle/index.js:651-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L732-L753)
+- [oracle/index.js:732-753](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L732-L753)
 
 ### Log Aggregation Strategy
 The oracle writes structured console logs prefixed with `[oracle]`. These logs describe:
@@ -350,10 +350,10 @@ Log retention policy:
 | RPC throttle noise | 7 days | Capacity planning only. |
 
 **Section sources**
-- [oracle/index.js:476-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L557-L577)
-- [oracle/index.js:685-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L766-L901)
-- [oracle/index.js:878-882](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1001-L1005)
-- [oracle/index.js:1056-1088](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1185-L1217)
+- [oracle/index.js:557-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L557-L577)
+- [oracle/index.js:766-901](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L766-L901)
+- [oracle/index.js:1001-1005](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1001-L1005)
+- [oracle/index.js:1185-1217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1185-L1217)
 - [oracle/chain.js:200-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L200-L225)
 
 ### Dashboard Setup
@@ -501,7 +501,7 @@ Prometheus --> Grafana["Grafana"]
 ```
 
 **Diagram sources**
-- [oracle/index.js:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L43)
+- [oracle/index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L43)
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
 - [oracle/chain.js:200-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L200-L225)
 - [oracle/watcher.js:66-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L66-L87)
@@ -548,7 +548,7 @@ Common symptoms and diagnostics:
 **Section sources**
 - [oracle/README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle/metrics.js:335-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L335-L363)
-- [oracle/index.js:651-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L732-L753)
+- [oracle/index.js:732-753](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L732-L753)
 - [src/SigvaraStaking.sol:386-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L386-L409)
 
 ## Conclusion
