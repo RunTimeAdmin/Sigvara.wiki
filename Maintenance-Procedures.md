@@ -237,7 +237,7 @@ Forge-->>Dev : Log old/new impl, success/failure
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Testing Requirements
-- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (724 as of 2 November 2026, 19 of them invariants; 712 run without a fork URL and 12 skip).
+- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (724 as of 3 November 2026, 19 of them invariants; 712 run without a fork URL and 12 skip).
 - Oracle: Node.js test suite (864 tests).
 - SDK: Vitest suite (300 tests, 8 of which skip without a live deployment).
 

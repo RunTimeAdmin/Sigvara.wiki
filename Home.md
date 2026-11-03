@@ -47,7 +47,7 @@ testnet burns 75%, credits 25% to the victim and pays the reporter nothing. The 
 records what it proves and what it does not, including that every one of those 15 points was
 calendar tenure and an unflagged baseline, neither of which costs an attacker anything.
 
-Since 3 November 2026 an adversarial drill has been taking three more agents through the other ways a slash can end: a dispute the admin drops, a veto, and a proposal left to lapse and expire, with the re-file cooldown and every guard checked along the way. Its predictions were written before it ran; day 0 held every one, and it ends on 24 November ([slash-drill.md:330-417](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L330-L417), [slash-drill-log.md:188-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md#L188-L267)).
+Since 3 November 2026 an adversarial drill has been taking three more agents through the other ways a slash can end: a disputed slash the admin drops, a veto, a withdrawal, and a proposal left to lapse and expire, with the re-file cooldown and every guard checked along the way. Its predictions were written before it ran, every day-0 prediction held, and it ends on 24 November. It does not show that the admin rules well or that the committee files in good faith: one person holds both keys on testnet ([slash-drill.md:330-417](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L330-L417), [slash-drill-log.md:188-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md#L188-L267)).
 
 Payment evidence arrives by **pull** as well as push: each operator indexes `Transfer` logs
 itself, so a payment counts because it happened rather than because somebody posted it to
