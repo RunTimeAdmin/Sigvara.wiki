@@ -153,6 +153,7 @@ The oracle validates required variables at startup and exits if they are missing
 | `EXTERNAL_IDENTITY_ADDRESS` | Empty | ERC-8004 Identity contract |
 | `EXTERNAL_REPUTATION_ADDRESS` | Empty | ERC-8004 Reputation contract |
 | `EXTERNAL_PUBLIC_FUNDERS` | Empty | Wallets that fund everyone, such as a faucet or an exchange, comma-separated; they end a reviewer's funding trace. Both operators must list the same ones |
+| `EXTERNAL_LINK_FROM_BLOCK` | Empty | The block to read links made on chain from (the ERC-8004 identity's `sigvara` metadata key), only when the registry is on the chain the oracle scores ([config.js:38-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/config.js#L38-L38)). Both operators must use the same block. While it is set, a registry whose chain cannot be read stops all scoring |
 | `ORACLE_MODE` | Not checker by default | Set to `checker` for the second bonded operator |
 | `CHECKER_GRACE_MINUTES` | Checker default twice `EPOCH_HOURS` | How late the primary must be before a checker finalizes an agreed score or fills an empty slot. Refused when not a number or shorter than the checker's own epoch; set it above the primary's epoch |
 | `ORACLE_ADMIN_TOKEN` | Empty | Bearer token for authenticated endpoints. A non-loopback bind with no write credential at all is refused at startup |

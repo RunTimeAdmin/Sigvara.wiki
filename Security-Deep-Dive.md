@@ -451,6 +451,7 @@ The table follows the 17 September review. Since then ADR 0005 has recorded the 
 ### Cryptographic and Key Management Best Practices
 - Use HSM-backed key management for oracle private keys.
 - Keep the bond off the signing key: have the operator name the key on the host as its signer (`setSigner`), so a stolen server key can speak but cannot start an unbond or withdraw the bond.
+- Keep the ERC-8004 publisher's key off the publisher's host. It signs through a policy signer on another host that signs only Sigvara's own feedback calls and its `agentWallet` message, at the publisher's next nonce, under gas, fee and hourly caps, with every request HMAC-signed, so a compromised publisher host can post wrong scores at the capped rate and nothing else ([signer.js:62-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L62-L127), [signer-auth.js:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer-auth.js#L1-L46)). On testnet the key is an encrypted software keystore; mainnet needs a KMS or HSM ([0008-sigvara-as-erc8004-signal-provider.md:189-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L189-L199)).
 - Implement threshold signatures for critical operations.
 - Rotate keys without service interruption.
 - Validate RPC endpoints and consider running own nodes.

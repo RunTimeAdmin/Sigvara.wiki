@@ -108,6 +108,8 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
   - Builds Merkle trees over payment events and generates proofs for auditors.
 - External feedback (`external.js`)
   - Reads ERC-8004 feedback (as of the start of the UTC day when the registry is on the oracle's own chain, as on Arc testnet), normalizes recognized tags, counts only reviewers that pass `reviewers.js`, and caps the external score at 25. A counterparty's standing, as the web of trust reads it, is further limited by its matured total.
+- ERC-8004 links (`link-scan.js`, `link-claims.js`)
+  - With `EXTERNAL_LINK_FROM_BLOCK` set and the registry on the oracle's own chain, each epoch reads the registry's `sigvara` `MetadataSet` logs since the last scan and keeps the claims made by the agent's operator ([index.js:474-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L474-L486)). An epoch whose scan has not reached the day's snapshot block skips the agents its unchecked logs name; one that cannot list those logs, or read the registry's chain, scores nothing ([index.js:867-895](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L867-L895)).
 - Job registry (`jobs.js`)
   - Observes ERC-8183 escrow lifecycle events and converts them to evidence-compatible records without feeding scores directly.
 - Response cache (`response-cache.js`)

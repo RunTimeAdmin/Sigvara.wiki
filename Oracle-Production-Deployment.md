@@ -206,6 +206,7 @@ Optional variables:
 - MAX_CLOCK_SKEW_SECONDS: How far the chain's clock may be from the host's before an epoch is not run
 - FEE_REGISTRY_ADDRESS: Optional fee gating registry
 - EXTERNAL_RPC, EXTERNAL_IDENTITY_ADDRESS, EXTERNAL_REPUTATION_ADDRESS: ERC-8004 feed configuration
+- EXTERNAL_LINK_FROM_BLOCK: The block to read links made on chain from; the same on both operators
 - ORACLE_MODE=checker: Enable checker mode
 - DIVERGENCE_TOLERANCE: Allowed divergence threshold
 - PRIMARY_EVIDENCE_URL: URL to primary oracle’s evidence endpoint
@@ -425,6 +426,7 @@ Deploying the Oracle service in production requires careful attention to contain
 - EXTERNAL_RPC
 - EXTERNAL_IDENTITY_ADDRESS
 - EXTERNAL_REPUTATION_ADDRESS
+- EXTERNAL_LINK_FROM_BLOCK
 - ORACLE_MODE
 - DIVERGENCE_TOLERANCE
 - PRIMARY_EVIDENCE_URL

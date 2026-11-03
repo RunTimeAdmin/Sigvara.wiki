@@ -303,7 +303,7 @@ Retrieves the payments behind an agent’s score, including Merkle proofs. This 
 - `/health`: Health check with operational signals for alerting. It answers `200` when healthy and `503` when not.
 - `/outcomes?since=<ms>`: The payer-signed outcomes this oracle has taken, oldest first, 500 to a page, for other operators to import and anyone to check. Unauthenticated; `404` unless `PAYER_OUTCOMES` and `PAYER_OUTCOMES_PUBLISH` are on, and `400` for a `since` that is not a time in milliseconds.
 - `/flag` and `/flag/resolve` — Token-gated flag management affecting scores (scope `flag`). While a save is failing they answer 202 with `durable: false`, as `/attest` and `/link` do; do not resend a flag or a resolve.
-- `/link` — Link a Sigvara agent to an ERC-8004 identity (token-gated, scope `link`).
+- `/link` — Link a Sigvara agent to an ERC-8004 identity (token-gated, scope `link`). An agent can also link itself on chain with the identity's `sigvara` metadata key, which needs no credential and applies over a `/link` link ([integration.md:167-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L167-L196)).
 - `/jobs/<address>` — Observation-only ERC-8183 jobs data. It answers `501` with code `jobs_disabled` when no registry is configured.
 - `/badge/<address>.svg` — Embeddable SVG badge showing finalized score state.
 - `/metrics` — Prometheus metrics.

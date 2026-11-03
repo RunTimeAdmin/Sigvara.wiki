@@ -492,6 +492,21 @@ It runs on archipelago-standby from `docker-compose.indexer.vps.yml`, pinned to 
 - [check-live.mjs:175-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L175-L185)
 - [check-live.mjs:209-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L209-L216)
 
+### ERC-8004 publisher and signer
+
+The publisher (`oracle/publisher.js`) posts each linked agent's spendable score to the ERC-8004 Reputation Registry as Sigvara's own feedback ([External Trust Integration](External-Trust-Integration)). It runs on the primary's host only, never on the checker, from `docker-compose.publisher.vps.yml`, pinned to one commit like the watcher ([docker-compose.publisher.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L1-L8)). It holds no key: in live mode it signs through the policy signer (`oracle/signer.js`) on `packrai-vps`, run from `docker-compose.signer.vps.yml` ([docker-compose.signer.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L1-L8)). The signer answers only the publisher's host and checks an HMAC on every request ([signer.js:157-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L157-L251)).
+
+- Shadow mode, the default, reads and logs everything and sends nothing. Each run logs `[publisher] run: N planned, M sent, K skipped`, and a failed live gate logs `posting blocked: ...`.
+- Its state volume holds the record of which 8004 agent each score went to. That record cannot be rebuilt from the chain, and without it a score left on an agent that is no longer linked is not revoked, so the runbook has the primary's nightly backup copy the volume with the oracle state.
+- Going live is a sequence of steps, each needing a go-ahead: the signer and its keystore, the `agentWallet` ceremony, then one end-to-end cycle with `PUBLISH_ALLOW_AGENT_IDS` set to one agent, before the allow list is emptied. `docs/operations-runbook.md`, section 5, covers each step, key rotation and what to do if the publisher's host is compromised.
+
+**Section sources**
+- [publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)
+- [docker-compose.publisher.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L1-L8)
+- [docker-compose.signer.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L1-L8)
+- [signer.js:157-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L157-L251)
+- [operations-runbook.md:400-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L400-L517)
+
 ## Dependency Analysis
 The deployment and upgrade scripts depend on OpenZeppelin proxies and the protocol contracts. The Oracle service depends on chain RPCs, contract addresses, and optionally external feeds. The checker and watcher depend on independent RPC providers and separate state.
 

@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators.
 
-Last checked against the code on 3 November 2026 (main [`e8816a3`](https://github.com/RunTimeAdmin/Sigvara/commit/e8816a3)). The SDK pages describe 1.0.0-alpha.15.
+Last checked against the code on 3 November 2026 (main [`bef1068`](https://github.com/RunTimeAdmin/Sigvara/commit/bef1068)). The SDK pages describe 1.0.0-alpha.15.
 
 ## Start here
 
@@ -24,9 +24,9 @@ Last checked against the code on 3 November 2026 (main [`e8816a3`](https://githu
 ## The score, in one table
 
 Six factors, capped at 100. Each is bounded so no single input can carry a score, and the
-practical ceiling today is 70: `externalScore` needs an agent linked to an ERC-8004 identity
-whose NFT its operator holds, and none is linked, and `propagationScore` inherits only counterparties' ERC-8004
-standing, so both read zero until linked agents exist.
+practical ceiling today is 70 ([reputation-model.md:255-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L255-L260)). `externalScore` needs an agent linked to an
+ERC-8004 identity whose NFT its operator holds, with feedback from reviewers that count, and no agent has
+that yet. `propagationScore` inherits only counterparties' ERC-8004 standing, so both read zero for now.
 
 | Factor | Max | What it measures |
 |---|---|---|
@@ -56,11 +56,23 @@ where nobody had misbehaved and the evidence simply never arrived. Outcomes can 
 same way now: since 31 October 2026 a payer can sign one over its payment, which needs no
 token, and each operator imports the signed outcomes the other took.
 
+Sigvara also publishes to ERC-8004. It is ERC-8004 agent 897764 on Arc testnet ([agent-registration.json:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/.well-known/agent-registration.json#L1-L24)), and a
+publisher posts the spendable score of each agent linked on chain to the ERC-8004 Reputation
+Registry, tagged `sigvara`/`score`, from the address that registration names as its `agentWallet`
+([publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)). A catalog that trusts that address can show the score without reading Sigvara's contracts.
+Sigvara's own scoring ignores the `sigvara` tag, so its posts never count toward a score ([0008-sigvara-as-erc8004-signal-provider.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L68-L83)).
+On 3 November 2026 it posted for the first time, for one allow-listed simulation agent, as the
+end-to-end check that comes before it posts for all ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)).
+
 ## What is not
 
 - **No external security audit.** A precondition for mainnet.
 - **On the testnet, admin and upgrade rights sit on a deployer EOA.** The migration script to
   a Safe and timelock exists and has not been run on a live deployment.
+- **The ERC-8004 publisher signs with a software key.** On testnet the key is an encrypted keystore
+  behind a policy signer on another host, which signs only Sigvara's own feedback calls and its
+  `agentWallet` message; mainnet
+  needs a KMS or HSM behind it ([0008-sigvara-as-erc8004-signal-provider.md:189-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L189-L199)).
 - **Both operators are run by the same party.** The checker provides a real second
   computation on separate hardware and a separate RPC provider, but not independent
   corroboration.

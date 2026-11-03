@@ -3,6 +3,11 @@
 <cite>
 **Referenced Files in This Document**
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
+- [link-scan.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-scan.js)
+- [link-claims.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-claims.js)
+- [publisher.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js)
+- [signer.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js)
+- [ADR 0008](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md)
 - [index.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [chain.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js)
@@ -55,7 +60,7 @@ EXT --> EID["ERC-8004 Identity Registry"]
 
 ## Core Components
 - ERC-8004 external reader (`external.js`): fetches signed feedback, verifies ownership and normalizes recognized tags; `reviewers.js` decides which reviewers count and returns the capped external factor.
-- Oracle epoch controller (`index.js`): links Sigvara agents to ERC-8004 identities, retrieves external scores, and feeds them into the scoring function.
+- Oracle epoch controller (`index.js`, with `link-scan.js` and `link-claims.js` for links made on chain): links Sigvara agents to ERC-8004 identities, retrieves external scores, and feeds them into the scoring function.
 - Scoring aggregator (`scoring.js`): combines fee, success, tenure, external trust, community, and propagation factors into a total out of 100.
 - Counterparty standing helper (`chain.js`): computes inherited trust using each counterparty’s external standing capped by their matured total.
 - On-chain reputation store (`SigvaraReputation.sol`): validates proposed factors, enforces caps, manages proposals, challenges, finalization, and maturity.
@@ -68,7 +73,7 @@ EXT --> EID["ERC-8004 Identity Registry"]
 - [SigvaraReputation.sol:369-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L448)
 
 ## Architecture Overview
-The external trust path begins with an operator linking a Sigvara agent to an ERC-8004 identity it owns, through `POST /link`. That call needs a write credential (scope `link`) and is refused with 403 when the identity is not owned by the agent’s operator. During each oracle epoch, the oracle reads the linked agent’s feedback from the ERC-8004 Reputation Registry, normalizes recognized rating dimensions, and converts them into a single external factor. That factor contributes up to 25 points toward the 100-point total. The contract stores and serves the score; computation remains off-chain.
+The external trust path begins with a link between a Sigvara agent and an ERC-8004 identity its operator owns. The agent makes it on chain, with no credential, by setting that identity's `sigvara` metadata key to its didHash ([integration.md:167-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L167-L196)). An oracle operator can also make one with `POST /link`, which needs a write credential (scope `link`) and is refused with 403 when the identity is not owned by the agent’s operator. When both exist, the link made on chain applies ([index.js:461-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L461-L472)). During each oracle epoch, the oracle reads the linked agent’s feedback from the ERC-8004 Reputation Registry, normalizes recognized rating dimensions, and converts them into a single external factor. That factor contributes up to 25 points toward the 100-point total. The contract stores and serves the score; computation remains off-chain.
 
 ```mermaid
 sequenceDiagram
@@ -102,7 +107,7 @@ Store-->>Oracle : pending proposal
 
 ### ERC-8004 Feedback Retrieval and Ownership Verification
 - The external module initializes only when all three environment variables are set: RPC URL, identity registry address, and reputation registry address. If any are missing, the module is inert and every external score becomes zero.
-- For each linked agent, ownership is verified by checking that the ERC-8004 NFT owner matches the Sigvara operator wallet. Any error or mismatch yields zero. The only call made to the ERC-8004 Identity Registry is `ownerOf(agentId)`; the Reputation Registry is read with `getClients`, `getLastIndex` and `readFeedback`.
+- For each linked agent, ownership is verified by checking that the ERC-8004 NFT owner matches the Sigvara operator wallet. Any error or mismatch yields zero. Scoring calls `ownerOf(agentId)` on the ERC-8004 Identity Registry, and with links made on chain also `getMetadata(agentId, "sigvara")` and the registry's `MetadataSet` logs ([external.js:205-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L205-L235)); the Reputation Registry is read with `getClients`, `getLastIndex` and `readFeedback`.
 - Feedback is fetched per client via `getClients`, then `getLastIndex`, then `readFeedback`. Revoked feedback is skipped, and index gaps are tolerated.
 - Each feedback row contains a value, decimals, and tag(s). The value is scaled by its decimals, and the tag is lowercased before normalization.
 
@@ -137,10 +142,28 @@ ScaleFactor --> End(["Return externalScore"])
 - [external.js:110-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L121)
 - [external.js:169-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L169-L251)
 
+### Links Made on Chain
+The owner of an ERC-8004 agent links it to a Sigvara agent by calling `setMetadata(agentId, "sigvara", didHash)` on the Identity Registry, with the 32-byte didHash as the value. Only that owner, or an address it approved, can set the key, and every operator reads the same logs, so the primary and the checker find the same links ([link-claims.js:24-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-claims.js#L24-L66)).
+
+- **Read only on the oracle's own chain.** An oracle reads these links when `EXTERNAL_LINK_FROM_BLOCK` is set and its ERC-8004 registry is on the chain it scores, as on Arc testnet. Elsewhere `POST /link` is the only way ([index.js:430-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L430-L447)).
+- **Made by the agent's operator.** Each epoch scans the registry's `MetadataSet` logs for the key since the last scan, and keeps a claim only if the didHash is a registered Sigvara agent and, as of the log's block, the 8004 agent names it and is owned by that agent's operator, as it was in the block before. The second test stops a contract from minting an 8004 agent, naming someone else's didHash and handing the NFT to that agent's operator in one transaction ([link-scan.js:26-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-scan.js#L26-L56), [index.js:474-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L474-L486)).
+- **Applied from the next snapshot.** The link that applies is the newest claim made at or before the day's snapshot block that still holds there: the key still returns the didHash, and the operator still owns the NFT. So a link made today applies from the next UTC day, and clearing the key or transferring the NFT undoes it from the next snapshot ([link-scan.js:147-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-scan.js#L147-L168), [reputation-model.md:488-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L488-L505)).
+- **A scan that falls behind costs scoring, on purpose.** An epoch whose scan has not reached the snapshot block skips the agents named by the logs it has not checked, because it could be missing a link the other operator holds. One that cannot list those logs, or read the registry's chain, scores nothing and counts as failed ([index.js:867-895](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L867-L895), [index.js:1048-1052](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1048-L1052)).
+
+**Section sources**
+- [link-claims.js:24-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-claims.js#L24-L66)
+- [link-scan.js:26-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-scan.js#L26-L56)
+- [link-scan.js:147-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-scan.js#L147-L168)
+- [index.js:430-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L430-L447)
+- [index.js:867-895](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L867-L895)
+- [integration.md:167-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L167-L196)
+- [operations-runbook.md:335-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L335-L354)
+
 ### Normalization Algorithm and Scaling to Sigvara’s 0-100 System
-- Recognized tags are mapped to 0–1 ratings using predefined normalizers. Examples include percentage-based tags divided by 100, win-rate already in 0–1, and star-like ratings divided by 5.
+- Thirteen tags are recognized and mapped to a rating from 0 to 1 ([external.js:41-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L41-L67)): `starred`, `successrate`, `uptime`, `quality`, `trustscore`, `reliability`, `accuracy` and `credit` are divided by 100, `reachable` and `win-rate` are used as is, and `rating`, `e2e-test` and `stars` are divided by 5, each clamped to 0 to 1. The first four are examples from the ERC-8004 spec and its guide; the guide's `ownerVerified`, `responseTime`, `blocktimeFreshness`, `revenues` and `tradingYield` are ignored ([reputation-model.md:506-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L506-L513)).
 - Unrecognized tags are excluded rather than guessed, preserving meaningfulness. A tag is matched against the normalizer table by its own key only, because the tag is text chosen by whoever posts the feedback and a plain object also answers to `constructor` and `__proto__`.
 - The registry takes feedback from any address, so until 3 November 2026 one fresh wallet posting `quality=100` could carry a linked agent to 25. Feedback now counts only from a reviewer that paid the agent in a payment the oracle verified, is an Active, bonded Sigvara agent registered for 30 days with a matured score of at least 40, and was not funded by the agent's side ([reviewers.js:135-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L135-L178)).
+- A reviewer is matched to its Sigvara agent by the address it posts from, so it must post from its Sigvara agent address. One that follows the ERC-8004 guide and posts from its `agentWallet` should make that wallet its Sigvara agent address, or its feedback is not matched to it ([reputation-model.md:514-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L514-L517)).
 - One rating per reviewer, the mean of its recognized ratings. Reviewers sharing an operator, or a funder within two hops of them or their operator, are one cluster; a funder is the largest transfer in the first block where the wallet held 1 USDC or sent a transaction, and the zero address and `EXTERNAL_PUBLIC_FUNDERS` end a trace.
 - The factor is the recency-weighted mean over clusters, each reviewer weighted by `0.5^(days since it last paid / 90)`, times `min(1, total weight / 5)`, rounded and scaled to a maximum of 25 points, the external cap kept in `oracle/score-caps.js` ([reviewers.js:210-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L210-L249)). One independent reviewer who paid recently is worth at most 5.
 - Everything is read as of the start of the UTC day (the feedback too when the ERC-8004 registry is on the oracle's own chain, as on Arc testnet; otherwise at its latest block), so a checker re-running the filter for a proposal reads what its primary read ([index.js:379-491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L379-L491)). A payment or review made today counts from tomorrow. A reviewer read the node cannot answer skips the agent for the epoch.
@@ -197,6 +220,7 @@ Cap --> Propagation["Add up to 5 propagation points"]
   - `EXTERNAL_RPC`: RPC endpoint for the ERC-8004 chain.
   - `EXTERNAL_IDENTITY_ADDRESS`: ERC-8004 Identity Registry address.
   - `EXTERNAL_REPUTATION_ADDRESS`: ERC-8004 Reputation Registry address.
+  - `EXTERNAL_LINK_FROM_BLOCK`: the block to read links made on chain from ([config.js:38-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/config.js#L38-L38)). Unset, links come only from `POST /link`. Both operators must use the same block, and while it is set a registry whose chain cannot be read stops all scoring.
 - When all three are set, the external module is enabled. Otherwise, it is disabled and external scores default to zero.
 - Chain health reporting:
   - `configured()` indicates whether the three values are present.
@@ -289,6 +313,7 @@ ExternalReads["External feedback reads"] --> Timeout["withTimeout(promise)"]
 - Ownership verification: before trusting ERC-8004 feedback, the module checks that the ERC-8004 NFT owner matches the Sigvara operator. This prevents claiming another agent’s reputation.
 - Opt-in design: external integration is disabled unless explicitly configured, ensuring no accidental reliance on untrusted data.
 - Avoiding double-counted signals: CounterAudit publishes under its own `counteraudit` tag, which the normalizer does not recognise, so the same signal is not counted twice.
+- Sigvara's own posts never feed back: its publisher posts under `sigvara`/`score`, which the normalizer does not recognise either, and a test fails if any recognised tag starts with `sigvara` ([publisher-policy.test.js:17-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher-policy.test.js#L17-L22)). The publisher is also not a Sigvara agent, so it could never pass `reviewers.js` ([0008-sigvara-as-erc8004-signal-provider.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L68-L83)).
 - Contract-side validation: proposed factors are validated against maximum caps; invalid proposals revert.
 - Maturity and challenge window: scores become spendable over time and can be challenged before finalization, mitigating farm-and-cash-out risks.
 
@@ -317,6 +342,26 @@ Challenge --> Finalize["Finalize + maturity"]
 - [architecture.md:136-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L136-L146)
 - [SigvaraReputation.sol:369-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L448)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
+
+### Publishing Sigvara Scores to ERC-8004
+The other direction. ERC-8004's guide expects catalogs to filter feedback by trusted signal providers, so Sigvara posts its scores as ERC-8004 feedback from one address it names as its own, and any catalog that trusts that address can show them ([0008-sigvara-as-erc8004-signal-provider.md:6-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L6-L31)).
+
+- **Who posts.** Sigvara is ERC-8004 agent 897764 on Arc testnet ([agent-registration.json:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/.well-known/agent-registration.json#L1-L24)). The publisher posts from the address set as that registration's `agentWallet`, which the deployer sets with a signature from the publisher's key, inside the registry's five-minute window ([agent-wallet.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/agent-wallet.js#L1-L21), [SetAgentWallet.s.sol:13-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SetAgentWallet.s.sol#L13-L32)). One publisher runs, beside the primary and never on the checker, so each score appears once ([publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)).
+- **What it posts.** For each agent linked on chain, the spendable score (`getTotalScore`), 0 to 100, tagged `sigvara`/`score`, with a `data:` feedback file that holds the earned score and the block and time it was read at. It posts after a finalized score or a slash, and refreshes every agent once a UTC day because maturity changes without an event. It posts at most once a day per agent, except a zero after a slash, which goes out at once ([publisher-policy.js:59-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher-policy.js#L59-L113)).
+- **Revoke-and-post.** `getSummary` averages every feedback not revoked, so before posting it revokes its own live `sigvara`/`score` feedback on that 8004 agent, among its last eight, and keeps the history. An agent that unlinks has its score revoked where it was posted, and after a slash that 8004 agent is set to 0 whatever the link says by then ([publisher-policy.js:59-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher-policy.js#L59-L113), [operations-runbook.md:400-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L400-L517)).
+- **Gates.** In shadow mode, the default, it reads everything and sends nothing. In live mode it sends only while the registration's `agentWallet` is the publisher, the remote signer signs as the publisher, the balance is above a floor, and none of its transactions is still pending ([publisher-policy.js:59-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher-policy.js#L59-L113)).
+- **The key.** The publisher holds no key. It signs through a policy signer on another host, which signs only `giveFeedback` with Sigvara's tags and a `data:` file, `revokeFeedback`, and the `AgentWalletSet` message for agent 897764. Each transaction must be at the publisher's next nonce, under gas, fee and hourly caps, and each request carries an HMAC over its time and body ([signer.js:62-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L62-L127), [signer-auth.js:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer-auth.js#L1-L46)). On testnet the key is an encrypted keystore; mainnet needs a KMS or HSM behind it ([0008-sigvara-as-erc8004-signal-provider.md:189-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L189-L199)).
+- **Status.** Posting starts after the registration, the `agentWallet` check and one end-to-end cycle on testnet, a revoke and a post on one agent ([0008-sigvara-as-erc8004-signal-provider.md:156-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L156-L164)). On 3 November 2026 the simulation's solo agent linked itself as ERC-8004 agent 897766 ([0xd0a90956...](https://explorer.testnet.arc.io/tx/0xd0a909563bac76257223209a89a760510f78b64ac8f77707f79b1f036706941d)), and the publisher, live for that agent only, posted its spendable score of 3 there ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Mainnet stays behind the audit and the launch gates.
+
+**Section sources**
+- [0008-sigvara-as-erc8004-signal-provider.md:6-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L6-L31)
+- [0008-sigvara-as-erc8004-signal-provider.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L68-L83)
+- [0008-sigvara-as-erc8004-signal-provider.md:156-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L156-L164)
+- [0008-sigvara-as-erc8004-signal-provider.md:189-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L189-L199)
+- [publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)
+- [publisher-policy.js:59-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher-policy.js#L59-L113)
+- [signer.js:62-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L62-L127)
+- [operations-runbook.md:400-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L400-L517)
 
 ## Dependency Analysis
 External trust depends on:
@@ -360,6 +405,8 @@ External --> ERC8004Rep["ERC-8004 Reputation"]
 - External feed disabled: verify all three environment variables are set. If any are missing, external scores will be zero.
 - Unreachable RPC: check `chainState()` for “unreachable” status and inspect the error message. Ensure the RPC endpoint is valid and accessible.
 - Ownership mismatch: ensure the ERC-8004 NFT owner matches the Sigvara operator address. A mismatch results in zero external score.
+- Link made on chain not applied yet: it applies from the next UTC day's snapshot, and only if the operator owned the 8004 agent since a block before the one that set the key. Set the key in a transaction of its own after the NFT is minted, not in the `register` call ([integration.md:167-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L167-L196)).
+- Scoring stopped with `the ERC-8004 registry's chain could not be read` or `its logs could not be listed`: with `EXTERNAL_LINK_FROM_BLOCK` set, an unreadable registry stops scoring on purpose. Follow `docs/operations-runbook.md`, section 3, "ERC-8004 links made on chain" ([operations-runbook.md:335-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L335-L354)).
 - No recognized tags: if feedback uses unrecognized tags, the normalizer excludes them, resulting in zero external score. Add recognized tags or extend the normalizer deliberately.
 - No qualifying reviewers: feedback from wallets that never paid the agent, or that are not bonded Sigvara agents registered for 30 days with a score of at least 40, is not counted, and the factor is 0 on an operator that verifies no payments (`PAYMENT_VERIFICATION` and the pull scanner both off). The epoch log names the reasons, for example `external: 0/25 from 0 reviewer(s) in 0 cluster(s); not counted: unpaid 3`.
 - Epoch failures: external read errors should not abort the epoch. Inspect logs for warnings about external read timeouts or RPC failures.

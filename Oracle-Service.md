@@ -204,7 +204,7 @@ Request/response patterns:
 #### Operator Controls
 - `POST /flag`: Raises community flags; each flag costs points in the community factor.
 - `POST /flag/resolve`: Clears flags raised previously; clamps to zero and reports before/after counts.
-- `POST /link`: Links an agent to an ERC-8004 identity for cross-protocol scoring.
+- `POST /link`: Links an agent to an ERC-8004 identity for cross-protocol scoring. A link the agent makes on chain, with the identity's `sigvara` metadata key, applies over this one ([index.js:461-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L461-L472)).
 - `POST /epoch`: Manually triggers an epoch run; answers `202`, or `409` if one is already running.
 
 All require bearer tokens unless explicitly exempted. A credential restricted with `ORACLE_SCOPES_<NAME>` gets `403` on a write outside its scopes.

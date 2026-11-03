@@ -288,7 +288,7 @@ Key properties:
 - Only active when external RPC, identity, and reputation addresses are configured.
 - Verifies that the ERC-8004 NFT owner matches the Sigvara operator.
 - Normalizes recognized tags into a rating from 0 to 1, counts only reviewers that pass `reviewers.js`, and scales the weighted mean to 25 points, in full only with five independent reviewers.
-- Reads only the nine recognised tags; CounterAudit publishes under its own tag, so its feedback is not counted twice.
+- Reads only the thirteen recognised tags ([external.js:41-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L41-L67)); CounterAudit and Sigvara's own publisher post under tags of their own (`counteraudit`, `sigvara`), so neither is counted.
 
 ```mermaid
 flowchart TD
