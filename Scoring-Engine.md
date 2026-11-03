@@ -458,7 +458,7 @@ Below are representative scenarios. These illustrate how the model behaves; they
 - Fee Activity: 0 because no settled payments exist.
 - Success Rate: 0 because there are no attestations.
 - Tenure: 0 because there is no span of verified payments.
-- External Trust: 0 unless the agent links an ERC-8004 identity with existing feedback.
+- External Trust: 0, linked or not, because feedback counts only from reviewers that paid the agent, and nobody has ([reviewers.js:145-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L145-L157)).
 - Community Signals: 5 because there are no unresolved flags.
 - Propagation Metrics: 0 because there are no counterparties.
 - Total: 5 points, which is also the starting community baseline.

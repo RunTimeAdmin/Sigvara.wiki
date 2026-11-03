@@ -61,8 +61,8 @@ publisher posts the spendable score of each agent linked on chain to the ERC-800
 Registry, tagged `sigvara`/`score`, from the address that registration names as its `agentWallet`
 ([publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)). A catalog that trusts that address can show the score without reading Sigvara's contracts.
 Sigvara's own scoring ignores the `sigvara` tag, so its posts never count toward a score ([0008-sigvara-as-erc8004-signal-provider.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L68-L83)).
-On 3 November 2026 it posted for the first time, for one allow-listed simulation agent, as the
-end-to-end check that comes before it posts for all ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)).
+On 3 November 2026 it posted for the first time, for one allow-listed simulation agent, the first
+half of the end-to-end check that comes before it posts for all ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). The other half, a revoke and a new post when that agent's score changes, had not run on 3 November.
 
 ## What is not
 
@@ -72,7 +72,7 @@ end-to-end check that comes before it posts for all ([0xcb1fe003...](https://exp
 - **The ERC-8004 publisher signs with a software key.** On testnet the key is an encrypted keystore
   behind a policy signer on another host, which signs only Sigvara's own feedback calls and its
   `agentWallet` message; mainnet
-  needs a KMS or HSM behind it ([0008-sigvara-as-erc8004-signal-provider.md:189-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L189-L199)).
+  needs a KMS or HSM behind it ([signer.js:22-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L22-L23)).
 - **Both operators are run by the same party.** The checker provides a real second
   computation on separate hardware and a separate RPC provider, but not independent
   corroboration.

@@ -268,8 +268,8 @@ Key behavior:
 - CounterAudit publishes its feedback under its own `counteraudit` tag, which is not a recognised tag, so it is not counted here as well as in the success factor.
 
 Normalization examples:
-- `quality`, `trustscore`, `reliability`, `accuracy`, `credit`: divide by 100 and clamp to 0–1.
-- `win-rate`: use directly and clamp to 0–1.
+- `starred`, `successrate`, `uptime`, `quality`, `trustscore`, `reliability`, `accuracy`, `credit`: divide by 100 and clamp to 0–1.
+- `reachable`, `win-rate`: use directly and clamp to 0–1.
 - `rating`, `e2e-test`, `stars`: divide by 5 and clamp to 0–1.
 
 Formula:

@@ -219,7 +219,7 @@ Mathematical summary:
 Rationale:
 - External standing counts only feedback from bonded Sigvara agents registered for 30 days that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:155-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L155-L188)).
 - Ownership verification ensures the linked ERC-8004 identity belongs to the operator.
-- Unknown or unreachable external feeds return zero rather than blocking the epoch.
+- An unconfigured or unreachable external feed returns zero rather than blocking the epoch, except with `EXTERNAL_LINK_FROM_BLOCK` set: then an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:869-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L869-L880)).
 
 Evidence sources:
 - ERC-8004 Reputation Registry feedback rows.
@@ -388,7 +388,7 @@ A brand-new bonded agent has:
 - Fee Activity: 0
 - Success Rate: 0
 - Tenure: 0
-- External Trust: 0 unless linked ERC-8004 feedback exists
+- External Trust: 0, even with linked ERC-8004 feedback, since feedback counts only from reviewers that paid the agent
 - Community: 5
 - Propagation: 0
 
@@ -402,7 +402,7 @@ An agent with:
 - 2,000 USDC settled volume → 20 fee points
 - 100 successes out of 105 observations → 13 success points (the prior of 5 keeps it below 15)
 - 2-year span with recent activity → 28 tenure points
-- Linked ERC-8004 feedback averaging 80% → 20 external points
+- Linked ERC-8004 feedback averaging 80%, from five independent reviewers that qualify and each paid it in the last three days → 20 external points
 - No flags → 5 community points
 - Five counterparties with strong external standing → 5 propagation points
 
