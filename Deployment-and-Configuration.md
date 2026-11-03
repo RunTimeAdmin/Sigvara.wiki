@@ -272,7 +272,7 @@ Key behaviors:
 - [oracle/.env.mainnet.watcher.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.watcher.example)
 
 #### Checker Mode Deployment
-The checker is a second bonded operator that does not race the primary. It recomputes scores, records divergences, proposes only into empty slots, and finalizes only when it agrees with the pending proposal.
+The checker is a second bonded operator that does not race the primary. It recomputes scores, records divergences, proposes only into empty slots, and finalizes only when it agrees with the pending proposal. Empty slots are not rare: the checker sent 35 of the 262 proposals to 3 November 2026, each in the hour after a finalization, and those had no second computation ([divergence-log.md:333-370](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/divergence-log.md#L333-L370)).
 
 Development compose:
 - Builds from local source.

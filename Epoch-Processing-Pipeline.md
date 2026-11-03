@@ -525,7 +525,7 @@ Index --> Score["scoring.js"]
 - Divergence investigation
   - Use `/divergence` endpoints to inspect factor deltas, evidence roots, and recommended comparison endpoint.
   - Ensure checker epoch is shorter than half the challenge window to observe proposals.
-  - To follow one agent, the site's Score epochs page (sigvara.xyz/epochs) shows its pending proposal, every past proposal and what became of it, the payments behind its score and whether the checker disagreed, read from the chain, the Arc explorer's event index and both operators' public endpoints.
+  - To follow one agent, the site's Score epochs page (sigvara.xyz/epochs) shows its pending proposal, every past proposal and what became of it, the payments behind its score and whether the checker disagreed, read from the chain, Sigvara's event index (the Arc explorer's when the index does not answer) and both operators' public endpoints.
 - Payment scan canary
   - When no payments are credited, the canary verifies the filter shape; “failed” indicates a broken query, not quietness, and the checkpoint stays where it was so the range is scanned again next epoch.
 

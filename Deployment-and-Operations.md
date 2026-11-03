@@ -469,6 +469,28 @@ Common operational tasks:
 - [oracle README.md:738-781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L738-L781)
 - [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L872-L931)
 
+### Event index
+
+The explorer pages on sigvara.xyz read the contracts' history from an event index the team runs at `https://index.sigvara.xyz`, live since 3 November 2026. It reads every log of identity, reputation, staking and the oracle bond from the block they were created in, through Alchemy's Arc testnet RPC, and serves them at `/events`, filtered by contract, topic and block, with `/health` beside it. It exists because the Arc explorer's per-contract log index stopped at block 70,337,205 on 2 November 2026 and allows ten requests an hour, while the public RPC answers 10,000 blocks a call.
+
+- It reads finalized blocks less a 20-block margin, in order, and refuses a batch whose node does not have the batch's last block, so the index has no holes.
+- A request never reaches the RPC, and the RPC URL, which carries the provider's key, is never logged or served.
+- It holds no key that signs. Each log names its transaction, so any entry can be checked against the chain, and the pages still read every score, stake and root from the contracts.
+- When it does not answer, the pages fall back to the Arc explorer and the newest blocks from the chain, and say so.
+
+It runs on archipelago-standby from `docker-compose.indexer.vps.yml`, pinned to one commit, with the RPC URL as a compose secret. `docs/operations-runbook.md`, section 4, covers checking, redeploying and recovering it, and `scripts/check-live.mjs services` watches its `/health` and certificate.
+
+**Section sources**
+- [event-index.md:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L1-L31)
+- [event-index.md:54-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L54-L64)
+- [indexer.js:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L3-L21)
+- [indexer.js:84-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L84-L90)
+- [indexer.js:148-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L148-L178)
+- [docker-compose.indexer.vps.yml:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L1-L21)
+- [explorer.js:367-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L367-L406)
+- [operations-runbook.md:334-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L334-L376)
+- [check-live.mjs:155-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L155-L165)
+
 ## Dependency Analysis
 The deployment and upgrade scripts depend on OpenZeppelin proxies and the protocol contracts. The Oracle service depends on chain RPCs, contract addresses, and optionally external feeds. The checker and watcher depend on independent RPC providers and separate state.
 
