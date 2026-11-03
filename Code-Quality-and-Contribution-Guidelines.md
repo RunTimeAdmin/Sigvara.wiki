@@ -209,12 +209,12 @@ VitestConfig --> PackageJSON : "tests"
 **Diagram sources**
 - [packages/sdk/tsconfig.json:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/tsconfig.json#L1-L19)
 - [packages/sdk/vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L8)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
+- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
 
 **Section sources**
 - [packages/sdk/tsconfig.json:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/tsconfig.json#L1-L19)
 - [packages/sdk/vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L8)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
+- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
 
 ### Oracle Service
 Code quality expectations:
@@ -364,7 +364,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 
 **Section sources**
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
+- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
 - [README.md:70-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L79)
 
 ### Documentation Requirements
@@ -383,7 +383,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 
 **Section sources**
 - [README.md:23-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L23-L67)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
+- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
 - [.github/workflows/ci.yml:97-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L97-L126)
 
 ### Security Considerations in Code Reviews

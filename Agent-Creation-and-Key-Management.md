@@ -285,13 +285,13 @@ Tests["keys.test.ts"] --> Keys
 **Diagram sources**
 - [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L5)
 - [keys.ts:1](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L1)
-- [types.ts:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L79-L86)
+- [types.ts:79-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L79-L86)
 - [keys.test.ts:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L1-L12)
 
 **Section sources**
 - [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L5)
 - [keys.ts:1](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L1)
-- [types.ts:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L79-L86)
+- [types.ts:79-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L79-L86)
 - [keys.test.ts:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/keys.test.ts#L1-L12)
 
 ## Performance Considerations

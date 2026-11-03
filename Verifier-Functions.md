@@ -74,7 +74,7 @@ A --> T
 ```
 
 **Diagram sources**
-- [verifier.ts:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L17)
+- [verifier.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L17)
 - [did.ts:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L1-L29)
 - [challenge.ts:1-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L16)
 - [keys.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L10)
@@ -82,7 +82,7 @@ A --> T
 - [types.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L1-L10)
 
 **Section sources**
-- [verifier.ts:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L47)
+- [verifier.ts:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L47)
 - [did.ts:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L1-L29)
 - [challenge.ts:1-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L16)
 - [keys.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L10)
@@ -120,8 +120,8 @@ Key responsibilities by method:
 | `registerAgent(...)` | Registers an agent on-chain and returns the resulting DID hash and transaction hash |
 
 **Section sources**
-- [verifier.ts:22-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L26-L338)
-- [verifier.ts:265-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L353-L393)
+- [verifier.ts:26-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L26-L338)
+- [verifier.ts:353-393](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L353-L393)
 
 ## Architecture Overview
 At a high level, verification flows through these layers:
@@ -160,7 +160,7 @@ Verifier-->>Caller : "boolean result"
 ```
 
 **Diagram sources**
-- [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L242-L312)
+- [verifier.ts:242-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L242-L312)
 - [challenge.ts:84-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L84-L93)
 - [challenge.ts:95-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L95-L165)
 - [keys.ts:108-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L108-L112)
@@ -212,7 +212,7 @@ VerifyCrypto --> Result(["Return boolean"])
 ```
 
 **Diagram sources**
-- [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L242-L312)
+- [verifier.ts:242-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L242-L312)
 - [challenge.ts:95-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L95-L165)
 - [keys.ts:108-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L108-L112)
 
@@ -224,7 +224,7 @@ Practical example pattern:
 - Combine the result with `isActive`, `hasMinimumStake` and `meetsThreshold` to decide whether to admit the request.
 
 **Section sources**
-- [verifier.ts:144-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L232-L312)
+- [verifier.ts:232-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L232-L312)
 - [challenge.ts:49-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L74)
 - [challenge.ts:84-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L84-L93)
 - [challenge.ts:95-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L95-L165)
@@ -260,8 +260,8 @@ SigvaraVerifier --> DidHelpers : "uses"
 
 **Diagram sources**
 - [did.ts:3-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L3-L28)
-- [verifier.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L68-L71)
-- [verifier.ts:226-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L314-L337)
+- [verifier.ts:68-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L68-L71)
+- [verifier.ts:314-337](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L314-L337)
 
 Practical example pattern:
 
@@ -271,8 +271,8 @@ Practical example pattern:
 
 **Section sources**
 - [did.ts:3-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L3-L28)
-- [verifier.ts:63-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L68-L71)
-- [verifier.ts:226-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L314-L337)
+- [verifier.ts:68-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L68-L71)
+- [verifier.ts:314-337](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L314-L337)
 - [agent.ts:57-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L57-L63)
 
 ### Reputation Checking
@@ -303,7 +303,7 @@ Assemble --> ReturnData["Return ReputationData"]
 ```
 
 **Diagram sources**
-- [verifier.ts:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
+- [verifier.ts:90-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
 - [reputation-model.md:237-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L254)
 
 Practical example pattern:
@@ -313,7 +313,7 @@ Practical example pattern:
 - Always combine reputation with signature validity, active status and the bond (`hasMinimumStake`).
 
 **Section sources**
-- [verifier.ts:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
+- [verifier.ts:90-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
 - [types.ts:27-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L27-L36)
 - [reputation-model.md:7-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L19)
 - [reputation-model.md:237-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L254)
@@ -336,7 +336,7 @@ For consumers who need to validate evidence independently:
 
 **Section sources**
 - [reputation-model.md:373-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L373-L433)
-- [verifier.ts:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
+- [verifier.ts:90-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
 
 ### Agent Credential Verification Workflow
 A typical agent credential verification flow involves three parties:
@@ -369,13 +369,13 @@ Gate-->>Service : "Admit or refuse with reason"
 
 **Diagram sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
-- [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L242-L312)
-- [verifier.ts:80-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L137)
+- [verifier.ts:242-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L242-L312)
+- [verifier.ts:85-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L137)
 - [README.md:106-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L106-L123)
 
 **Section sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
-- [verifier.ts:154-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L242-L312)
+- [verifier.ts:242-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L242-L312)
 - [README.md:106-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L106-L123)
 
 ### Registration Helper
@@ -401,10 +401,10 @@ ParseLogs --> Result(["Return didHash and txHash"])
 ```
 
 **Diagram sources**
-- [verifier.ts:265-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L353-L393)
+- [verifier.ts:353-393](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L353-L393)
 
 **Section sources**
-- [verifier.ts:252-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L340-L393)
+- [verifier.ts:340-393](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L340-L393)
 
 ## Dependency Analysis
 The verifier depends on several lower-level modules:
@@ -425,14 +425,14 @@ Types["types.ts"] --> Verifier
 ```
 
 **Diagram sources**
-- [verifier.ts:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L17)
+- [verifier.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L17)
 - [did.ts:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L1-L29)
 - [challenge.ts:1-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L16)
 - [keys.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L10)
 - [types.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L1-L10)
 
 **Section sources**
-- [verifier.ts:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L17)
+- [verifier.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L17)
 - [did.ts:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L1-L29)
 - [challenge.ts:1-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L16)
 - [keys.ts:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L10)
@@ -477,7 +477,7 @@ Actions:
 - Verify that the agent’s public key was registered correctly.
 
 **Section sources**
-- [verifier.ts:197-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L285-L311)
+- [verifier.ts:285-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L285-L311)
 - [keys.ts:24-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L24-L45)
 
 ### Expired Challenges
@@ -500,7 +500,7 @@ Actions:
 
 **Section sources**
 - [challenge.ts:153-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
-- [verifier.ts:195](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L283-L283)
+- [verifier.ts:283](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L283-L283)
 
 ### Audience Mismatch or Relay Attack Prevention
 Symptoms:
@@ -523,7 +523,7 @@ Actions:
 **Section sources**
 - [challenge.ts:27-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L27-L47)
 - [challenge.ts:49-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L74)
-- [verifier.ts:185-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L273-L281)
+- [verifier.ts:273-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L273-L281)
 
 ### Network Failures and RPC Errors
 Symptoms:
@@ -545,8 +545,8 @@ Actions:
 - Log the failing method and parameters for debugging.
 
 **Section sources**
-- [verifier.ts:32-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L37-L66)
-- [verifier.ts:68-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L73-L147)
+- [verifier.ts:37-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L37-L66)
+- [verifier.ts:73-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L73-L147)
 
 ### Expired or Invalid Credentials
 Symptoms:
@@ -568,7 +568,7 @@ Actions:
 - Confirm the agent has bonded at least the minimum stake.
 
 **Section sources**
-- [verifier.ts:80-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L147)
+- [verifier.ts:85-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L147)
 - [types.ts:7-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L7-L25)
 - [reputation-model.md:279-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L300)
 
