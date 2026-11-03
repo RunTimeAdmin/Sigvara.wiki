@@ -51,6 +51,8 @@ The SDK lives under `packages/sdk/src` and exposes a cohesive API through its in
 - DID formatting and hashing
 - Challenge payload generation, parsing, and expiry checks
 - Stake deposit helper
+- Evidence roots: leaves, trees, proofs and root matching (from 1.0.0-alpha.15)
+- `sigvara-mcp`, a read-only MCP trust server, in `dist/mcp` and as a bin (from 1.0.0-alpha.15)
 - Contract ABIs and shared types
 
 ```mermaid

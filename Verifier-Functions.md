@@ -115,6 +115,14 @@ Key responsibilities by method:
 | `meetsThreshold(did, threshold)` | Delegates threshold check to the reputation contract |
 | `getStake(did)` | Reads current stake amount |
 | `hasMinimumStake(did)` | Delegates minimum-stake check to the staking contract |
+| `getEarnedScore(did)` | Reads the earned score, the factors summed before maturity (from 1.0.0-alpha.15) |
+| `getPendingScore(did)` | Reads a proposal waiting out its challenge window: factors, times, proposer and evidence root (from 1.0.0-alpha.15) |
+| `getMinimumStake()` | Reads the minimum stake the staking contract asks now (from 1.0.0-alpha.15) |
+| `getPendingWithdrawal(did)` | Reads stake queued for withdrawal and when it can be claimed (from 1.0.0-alpha.15) |
+| `getSlashProposal(did)` | Reads the agent's most recent slash proposal and its state (from 1.0.0-alpha.15) |
+| `getStakeTokenDecimals()` | Reads the staking token's decimals, once (from 1.0.0-alpha.15) |
+| `getEvidenceRoot(did)` | Reads the evidence root of the finalized score, zero if none (from 1.0.0-alpha.15) |
+| `verifyEvidence(did, leaf, proof)` | Asks the reputation contract whether one leaf is in the finalized root (from 1.0.0-alpha.15) |
 | `verifySignature(...)` | Validates challenge payload, audience, freshness, signature width, on-chain identity, and Ed25519 signature |
 | `buildDidDocument(did)` | Builds a W3C DID document with controller, verification method, authentication, and assertion methods |
 | `registerAgent(...)` | Registers an agent on-chain and returns the resulting DID hash and transaction hash |
@@ -320,7 +328,7 @@ Practical example pattern:
 - [reputation-model.md:327-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L338)
 
 ### Evidence Verification and Merkle Proofs
-Evidence roots are committed by the oracle and checked by the reputation contract. From 1.0.0-alpha.15 the SDK can check them too: `evidenceLeaf`, `evidenceRoot` and `matchEvidenceRoot` rebuild an oracle's root from the payments its `/evidence` lists, held to the contract test's fixture, and `SigvaraVerifier.getEvidenceRoot` and `verifyEvidence` read the finalized root and ask the contract about one payment. `sigvara-mcp`'s `sigvara_verify_evidence` puts these together.
+Evidence roots are proposed by the oracle with each score and stored by the reputation contract when the score is finalized; the contract's `verifyEvidence` checks one payment's leaf and proof against the stored root. From 1.0.0-alpha.15 the SDK can check them too: `evidenceLeaf`, `evidenceRoot` and `matchEvidenceRoot` rebuild an oracle's root from the payments its `/evidence` lists, held to the contract test's fixture, and `SigvaraVerifier.getEvidenceRoot` and `verifyEvidence` read the finalized root and ask the contract about one payment. `sigvara-mcp`'s `sigvara_verify_evidence` puts these together.
 
 Key points:
 
@@ -337,6 +345,8 @@ For consumers who need to validate evidence independently:
 **Section sources**
 - [reputation-model.md:373-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L373-L433)
 - [verifier.ts:90-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
+- [evidence.ts:47-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/evidence.ts#L47-L157)
+- [verifier.ts:182-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L182-L192)
 
 ### Agent Credential Verification Workflow
 A typical agent credential verification flow involves three parties:

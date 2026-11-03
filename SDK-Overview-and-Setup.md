@@ -84,7 +84,7 @@ Key responsibilities:
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
 ## Architecture Overview
-The SDK sits between your application and the Sigvara protocol contracts. It does not compute reputation itself; it reads on-chain state and performs local cryptographic operations.
+The SDK sits between your application and the Sigvara protocol contracts. It does not compute reputation itself; it reads on-chain state and performs local cryptographic operations. The one exception is `sigvara-mcp`'s `sigvara_verify_evidence`, which also fetches an oracle's public `/evidence` list to check it against the chain.
 
 ```mermaid
 graph TB
@@ -157,9 +157,10 @@ The SDK exposes:
 - Payment outcomes (from 1.0.0-alpha.13): `signPaymentOutcome`, `verifyPaymentOutcome` and `paymentOutcomeDomain`, the constants `PAYMENT_OUTCOME_TYPES`, `OUTCOME_DELIVERED`, `OUTCOME_NOT_DELIVERED` and `MAX_OUTCOME_DEADLINE_SECONDS`, and their types
 - DID helpers: `computeDidHash`, `formatDid`, `parseDid`
 - Key utilities: base58/hex conversion, seed/keypair helpers, bytes32/public-key conversions
-- Types: `ContractAddresses`, `AgentIdentity`, `ReputationData`, `Challenge`, `ParsedChallenge`, `VerifierConfig`, `DidDocument`, `VerificationMethod`, and `AgentStatus`
+- Evidence roots (from 1.0.0-alpha.15): `evidenceLeaf`, `evidenceLayers`, `evidenceRoot`, `evidenceProof`, `matchEvidenceRoot` and `outcomeCode`
+- Types: `ContractAddresses`, `AgentIdentity`, `ReputationData`, `Challenge`, `ParsedChallenge`, `VerifierConfig`, `DidDocument`, `VerificationMethod`, `AgentStatus`, and from 1.0.0-alpha.15 `SlashState`, `PendingScore`, `PendingWithdrawal`, `SlashProposal`, `EvidenceRecord` and `RootMatch`
 
-Import from the package root rather than internal files. The two newer constants, `MAX_FUTURE_SKEW_SECONDS` (60, in `challenge.ts`) and `DEFAULT_RPC_TIMEOUT_MS` (30000, in `verifier.ts`), are exported from their modules but not re-exported from the package root.
+Import from the package root rather than internal files. The exception is the trust server: `createTrustServer` and `serveStdio` are only in `@sigvara/protocol-sdk/dist/mcp`, kept out of the main entry because they use Node's `readline`. The two newer constants, `MAX_FUTURE_SKEW_SECONDS` (60, in `challenge.ts`) and `DEFAULT_RPC_TIMEOUT_MS` (30000, in `verifier.ts`), are exported from their modules but not re-exported from the package root.
 
 **Section sources**
 - [index.ts:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L67)
