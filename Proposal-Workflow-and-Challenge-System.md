@@ -45,7 +45,7 @@ StakeView["Stake View<br/>Minimum stake check"] --> Identity
 **Diagram sources**
 - [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
 - [SigvaraReputation.sol:174-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L174-L197)
-- [reputation-model.md:373-390](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L404-L421)
+- [reputation-model.md:404-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L404-L421)
 
 **Section sources**
 - [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
@@ -396,7 +396,7 @@ Operational notes:
 - [SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
 - [SigvaraReputation.sol:513-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L513-L523)
 - [SigvaraReputation.sol:600-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
-- [index.js:1141-1180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1256-L1295)
+- [index.js:1256-1295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1256-L1295)
 - [chain.test.js:198-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L198-L223)
 
 ## Conclusion

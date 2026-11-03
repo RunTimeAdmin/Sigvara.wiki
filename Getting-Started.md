@@ -123,7 +123,7 @@ Any move into `Active` requires the agent to hold `minimumStake`, including the 
 
 **Section sources**
 - [README.md:226-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L226-L251)
-- [reputation-model.md:279-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L310-L369)
+- [reputation-model.md:310-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L310-L369)
 
 ## Architecture Overview
 Sigvara sits above ERC-8004. ERC-8004 owns canonical agent identity and raw feedback; Sigvara computes a normalized score and enforces bonds and slashing.
@@ -475,7 +475,7 @@ Practical implications:
 - Operators should monitor oracle health, payment scanning progress, and divergence endpoints.
 
 **Section sources**
-- [reputation-model.md:237-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
+- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
 - [arc.md:121-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L202)
 
 ## Troubleshooting Guide

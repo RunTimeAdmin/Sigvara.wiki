@@ -165,7 +165,7 @@ Implementation notes:
 
 **Section sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [docs/reputation-model.md:373-394](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L404-L425)
+- [docs/reputation-model.md:404-425](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L404-L425)
 - [packages/sdk/src/verifier.ts:90-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
 
 ### User Experience Design Patterns
@@ -368,5 +368,5 @@ Integrating Sigvara into web applications involves setting up the SDK, initializ
 
 **Section sources**
 - [docs/reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [docs/reputation-model.md:237-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
-- [docs/reputation-model.md:327-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L369)
+- [docs/reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
+- [docs/reputation-model.md:358-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L369)

@@ -341,7 +341,7 @@ Active --> Bonded : "slash() drops below bondAmount"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:219-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L421)
+- [SigvaraOracleBond.sol:236-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L421)
 
 **Section sources**
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
@@ -435,7 +435,7 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 - [SigvaraIdentity.sol:177-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L216)
 - [SigvaraReputation.sol:279-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L279-L363)
 - [SigvaraStaking.sol:238-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L238-L303)
-- [SigvaraOracleBond.sol:164-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L181-L225)
+- [SigvaraOracleBond.sol:181-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L181-L225)
 
 ### Migration Considerations for Upgrades
 - Always run slot-pinning tests to ensure storage layout compatibility.

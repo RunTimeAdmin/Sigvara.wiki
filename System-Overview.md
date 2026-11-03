@@ -79,7 +79,7 @@ CLIENTS --> REP
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 - [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
-- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
+- [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 
 **Section sources**
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
@@ -108,7 +108,7 @@ Key responsibilities:
 - [SigvaraIdentity.sol:22-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L64)
 - [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
-- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
+- [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 
 ## Architecture Overview
 The signal flow starts with payment attestations and ends with a finalized, matured reputation score.
@@ -168,7 +168,7 @@ Live --> End
 **Diagram sources**
 - [SigvaraReputation.sol:31-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L31-L75)
 - [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
-- [reputation-model.md:373-390](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L404-L421)
+- [reputation-model.md:404-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L404-L421)
 
 **Section sources**
 - [architecture.md:83-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L83-L99)
@@ -223,12 +223,12 @@ SigvaraReputation --> SigvaraOracleBond : "checks isActiveOperator"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:214-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L231-L421)
+- [SigvaraOracleBond.sol:231-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L231-L421)
 - [SigvaraReputation.sol:600-604](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L604)
 
 **Section sources**
-- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
-- [SigvaraOracleBond.sol:214-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L231-L421)
+- [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
+- [SigvaraOracleBond.sol:231-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L231-L421)
 - [SigvaraReputation.sol:600-604](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L604)
 
 ## Detailed Component Analysis
@@ -317,11 +317,11 @@ PR["Propagation ≤ 5"] --> SUM
 
 **Diagram sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [reputation-model.md:279-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L310-L355)
+- [reputation-model.md:310-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L310-L355)
 
 **Section sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [reputation-model.md:279-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L310-L355)
+- [reputation-model.md:310-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L310-L355)
 
 ### Maturity and Spendability
 A score is earned immediately upon finalization but becomes spendable over time. The matured score climbs toward the earned score at a fixed daily rate. Falls are immediate. Transfers restart maturity, however mature the score was, to prevent aged identities from becoming liquid commodities. The Arc testnet proxy has done this since 26 October 2026.
@@ -337,11 +337,11 @@ Transfer["Agent Transfer"] --> Reset["Restart Maturity Clock"]
 
 **Diagram sources**
 - [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L686-L752)
-- [reputation-model.md:237-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
+- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
 
 **Section sources**
 - [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L686-L752)
-- [reputation-model.md:237-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
+- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
 
 ### Slashing and Economic Finality
 Slashing is the mechanism that makes reputation meaningful:
@@ -366,11 +366,11 @@ Slashed --> [*]
 
 **Diagram sources**
 - [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L778)
-- [reputation-model.md:327-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L369)
+- [reputation-model.md:358-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L369)
 
 **Section sources**
 - [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L778)
-- [reputation-model.md:327-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L369)
+- [reputation-model.md:358-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L369)
 
 ## Dependency Analysis
 The system has clear dependency boundaries:
