@@ -489,7 +489,7 @@ Divergence endpoints:
 9. Bond the oracle wallet in `SigvaraOracleBond` if `operatorBond` is set.
 10. Configure a reverse proxy using the example Caddy configuration.
 11. Scrape `/metrics` with Prometheus and alert on `/health`.
-12. Copy the state volume off the host every night and run the restore drill once a quarter ([operations-runbook.md:46-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L47-L172)).
+12. Copy the state volume off the host every night and run the restore drill once a quarter ([operations-runbook.md:47-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L47-L172)).
 
 **Section sources**
 - [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L116)
