@@ -68,8 +68,8 @@ Reputation --> OracleBond
 - [SigvaraIdentity.sol:22-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L107)
 - [SigvaraStaking.sol:31-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
-- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
-- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L285-L305)
+- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
+- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L302-L322)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
@@ -79,8 +79,8 @@ Reputation --> OracleBond
 - [SigvaraIdentity.sol:22-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L107)
 - [SigvaraStaking.sol:31-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
-- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
-- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L285-L305)
+- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
+- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L302-L322)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
@@ -104,7 +104,7 @@ Key anti-manipulation properties:
 - [SigvaraIdentity.sol:47-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L107)
 - [SigvaraStaking.sol:31-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
-- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
+- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 
@@ -181,7 +181,7 @@ CapCheck --> |No| ReturnReleased["Return Released"]
 - [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
 
 **Section sources**
-- [reputation-model.md:237-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L267)
+- [reputation-model.md:237-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L298)
 - [SigvaraReputation.sol:560-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L560-L577)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 - [scoring.js:57-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L57-L98)
@@ -303,8 +303,8 @@ SigvaraReputation --> SigvaraOracleBond : "require bonded operator"
 - [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L715-L778)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 - [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
-- [SigvaraOracleBond.sol:219-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L219-L243)
-- [SigvaraOracleBond.sol:364-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L364-L392)
+- [SigvaraOracleBond.sol:219-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L263)
+- [SigvaraOracleBond.sol:364-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L392-L421)
 
 **Section sources**
 - [SigvaraIdentity.sol:47-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L107)
@@ -313,8 +313,8 @@ SigvaraReputation --> SigvaraOracleBond : "require bonded operator"
 - [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L715-L778)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 - [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
-- [SigvaraOracleBond.sol:219-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L219-L243)
-- [SigvaraOracleBond.sol:364-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L364-L392)
+- [SigvaraOracleBond.sol:219-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L263)
+- [SigvaraOracleBond.sol:364-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L392-L421)
 
 ### Score Manipulation Defenses
 Score manipulation is addressed through:
@@ -374,14 +374,14 @@ Propose --> Challenge["challengeWindow"]
 ```
 
 **Diagram sources**
-- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L285-L305)
+- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L302-L322)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 
 **Section sources**
-- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L285-L305)
+- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L302-L322)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
@@ -409,7 +409,7 @@ Adversarial --> Payments
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 - [SigvaraStaking.sol:27-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L27-L29)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L285-L305)
+- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L302-L322)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
@@ -418,7 +418,7 @@ Adversarial --> Payments
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 - [SigvaraStaking.sol:27-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L27-L29)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L285-L305)
+- [index.js:285-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L302-L322)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)

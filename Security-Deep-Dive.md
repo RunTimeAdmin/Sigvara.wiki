@@ -88,7 +88,7 @@ Fixes --> OracleBond
 - [src/SigvaraIdentity.sol:22-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L32)
 - [src/SigvaraReputation.sol:14-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L76)
 - [src/SigvaraStaking.sol:31-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L52)
-- [src/SigvaraOracleBond.sol:14-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L46)
+- [src/SigvaraOracleBond.sol:14-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L48)
 - [oracle/adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
 - [test/StakingInvariant.t.sol:18-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L18-L23)
 - [test/SecurityFixes.t.sol:21-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L21-L28)
@@ -121,7 +121,7 @@ Security properties include:
 - [src/SigvaraIdentity.sol:22-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L64)
 - [src/SigvaraReputation.sol:14-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L76)
 - [src/SigvaraStaking.sol:31-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L52)
-- [src/SigvaraOracleBond.sol:14-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L46)
+- [src/SigvaraOracleBond.sol:14-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L48)
 
 ## Architecture Overview
 The architecture follows an optimistic scoring model where off-chain computation proposes scores that are anchored on-chain after a challenge period. Slashing and reputation zeroing are coordinated through role-gated interactions.
@@ -337,14 +337,14 @@ ExitCooldown --> Withdraw["withdrawBond()"]
 ```
 
 **Diagram sources**
-- [src/SigvaraOracleBond.sol:219-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L219-L243)
-- [src/SigvaraOracleBond.sol:249-262](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L249-L262)
-- [src/SigvaraOracleBond.sol:364-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L364-L392)
+- [src/SigvaraOracleBond.sol:219-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L263)
+- [src/SigvaraOracleBond.sol:249-262](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L269-L282)
+- [src/SigvaraOracleBond.sol:364-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L392-L421)
 
 **Section sources**
-- [src/SigvaraOracleBond.sol:14-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L46)
-- [src/SigvaraOracleBond.sol:219-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L219-L243)
-- [src/SigvaraOracleBond.sol:364-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L364-L392)
+- [src/SigvaraOracleBond.sol:14-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L48)
+- [src/SigvaraOracleBond.sol:219-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L263)
+- [src/SigvaraOracleBond.sol:364-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L392-L421)
 
 ## Dependency Analysis
 The contracts have carefully managed dependencies to avoid circular imports while maintaining necessary cross-contract interactions.

@@ -56,14 +56,14 @@ Tests --> Reputation
 - [SigvaraIdentity.sol:23-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L23-L106)
 - [SigvaraStaking.sol:31-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L142)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
-- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
+- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 - [StakingInvariant.t.sol:18-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L18-L44)
 
 **Section sources**
 - [SigvaraIdentity.sol:23-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L23-L106)
 - [SigvaraStaking.sol:31-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L142)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
-- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
+- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 - [StakingInvariant.t.sol:18-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L18-L44)
 
 ## Core Components
@@ -85,7 +85,7 @@ These components together prevent sybil-style free entry, make dishonest reporti
 - [SigvaraStaking.sol:309-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L309-L364)
 - [SigvaraStaking.sol:366-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L366-L462)
 - [SigvaraStaking.sol:468-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L468-L778)
-- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
+- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 
 ## Architecture Overview
 The end-to-end economic flow connects identity, stake, attestation, reputation, and consequences.
@@ -281,16 +281,16 @@ Operator --> Status : "has"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:77-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L77-L94)
-- [SigvaraOracleBond.sol:219-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L219-L283)
-- [SigvaraOracleBond.sol:334-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L334-L392)
-- [SigvaraOracleBond.sol:452-464](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L452-L464)
+- [SigvaraOracleBond.sol:77-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L79-L96)
+- [SigvaraOracleBond.sol:219-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L304)
+- [SigvaraOracleBond.sol:334-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L362-L421)
+- [SigvaraOracleBond.sol:452-464](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L481-L493)
 
 **Section sources**
-- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
-- [SigvaraOracleBond.sol:219-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L219-L283)
-- [SigvaraOracleBond.sol:334-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L334-L392)
-- [SigvaraOracleBond.sol:452-464](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L452-L464)
+- [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
+- [SigvaraOracleBond.sol:219-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L304)
+- [SigvaraOracleBond.sol:334-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L362-L421)
+- [SigvaraOracleBond.sol:452-464](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L481-L493)
 
 ### Bond-to-Reputation Relationship
 Reputation is not just a score; it is a spendable trust signal backed by collateral:
@@ -374,7 +374,7 @@ The admin tunes these values within fixed bounds: the slash challenge period bet
 - [SigvaraStaking.sol:715-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L715-L789)
 - [SigvaraReputation.sol:600-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
-- [SigvaraOracleBond.sol:359-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L359-L392)
+- [SigvaraOracleBond.sol:359-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L387-L421)
 
 ## Dependency Analysis
 The contracts form a directed dependency graph where identity is the anchor, staking controls collateral and status transitions, reputation depends on both identity and staking, and oracle bonding is optional but strengthens oracle accountability.
@@ -394,13 +394,13 @@ Reputation --> OracleBond
 - [SigvaraStaking.sol:105-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L105-L142)
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [SigvaraOracleBond.sol:89-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L89-L94)
+- [SigvaraOracleBond.sol:89-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L91-L96)
 
 **Section sources**
 - [SigvaraStaking.sol:105-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L105-L142)
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [SigvaraOracleBond.sol:89-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L89-L94)
+- [SigvaraOracleBond.sol:89-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L91-L96)
 
 ## Performance Considerations
 Economic security also has gas and liveness implications:
@@ -430,7 +430,7 @@ Common economic-security issues and their likely causes:
 - [SigvaraStaking.sol:783-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L783-L789)
 - [SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
 - [SigvaraReputation.sol:600-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
-- [SigvaraOracleBond.sol:334-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L334-L392)
+- [SigvaraOracleBond.sol:334-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L362-L421)
 
 ## Conclusion
 Sigvara’s economic security model ties agent credibility to real capital. Registration is cheap, but operation is not: agents must stake, operate under slash risk, and face terminal consequences when slashed. Reputation is meaningful because it is backed by stake, delayed by maturity, and verifiable through evidence roots. Oracle operators face a separate accountability layer through bonded operator status and governance slashing.

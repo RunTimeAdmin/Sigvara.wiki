@@ -478,4 +478,4 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 
 **Section sources**
 - [README.md:70-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L70-L79)
-- [5042002.json:1-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L92)
+- [5042002.json:1-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L98)

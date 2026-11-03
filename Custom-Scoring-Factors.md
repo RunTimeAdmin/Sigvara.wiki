@@ -64,7 +64,7 @@ IN --> REP
 - [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [index.js:878-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L878-L881)
+- [index.js:878-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L937-L944)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
@@ -118,7 +118,7 @@ Contract-->>Oracle : ReputationUpdated(totalScore)
 ```
 
 **Diagram sources**
-- [index.js:878-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L878-L881)
+- [index.js:878-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L937-L944)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
@@ -184,7 +184,7 @@ Mean --> Result["externalScoreFor returns score"]
 ```
 
 **Diagram sources**
-- [external.js:83-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L83-L180)
+- [external.js:83-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L94-L202)
 
 **Section sources**
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
@@ -332,7 +332,7 @@ ScoringModule --> CustomFactor : "calls"
 
 **Diagram sources**
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [external.js:49-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L49-L61)
+- [external.js:49-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L52-L72)
 
 **Section sources**
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
@@ -367,7 +367,7 @@ Implementation notes:
 - Clamp scores to avoid dominating other factors.
 
 **Section sources**
-- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
+- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L35-L72)
 - [jobs.js:276-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L276-L316)
 
 ### Testing Strategies
@@ -389,7 +389,7 @@ Existing tests demonstrate these patterns for fee, success, age, community, and 
 Test external feedback normalization, ownership verification, and error handling. Test job decoding, assembly, filtering, and conversion to evidence.
 
 **Section sources**
-- [external.js:83-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L83-L180)
+- [external.js:83-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L94-L202)
 - [jobs.js:155-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L155-L316)
 
 #### On-Chain Validation Tests
@@ -432,7 +432,7 @@ Index --> Contract["SigvaraReputation.sol"]
 ```
 
 **Diagram sources**
-- [index.js:878-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L878-L881)
+- [index.js:878-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L937-L944)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
@@ -460,7 +460,7 @@ Common issues and resolutions:
 - State persistence failures: monitor health endpoint and file system permissions.
 
 **Section sources**
-- [external.js:102-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L102-L127)
+- [external.js:102-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L113-L138)
 - [store.js:413-541](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L413-L541)
 - [store.js:844-893](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L844-L893)
 

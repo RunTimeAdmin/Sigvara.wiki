@@ -56,13 +56,13 @@ OracleBondTest --> OracleBond
 - [SigvaraStaking.sol:31-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L51)
 - [Deploy.s.sol:48-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L48-L73)
 - [StakingInvariant.t.sol:207-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L268)
-- [SigvaraOracleBond.sol:22-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L22-L91)
+- [SigvaraOracleBond.sol:22-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L22-L93)
 
 **Section sources**
 - [SigvaraStaking.sol:31-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L51)
 - [Deploy.s.sol:48-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L48-L73)
 - [StakingInvariant.t.sol:207-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L268)
-- [SigvaraOracleBond.sol:22-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L22-L91)
+- [SigvaraOracleBond.sol:22-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L22-L93)
 
 ## Core Components
 - **Stake state**: Active stake, queued unbonding amount, and the timestamp when unbonding started.
@@ -436,8 +436,8 @@ The oracle bond contract implements a similar cooldown pattern:
 This reinforces the broader design principle: unbonding is a cooldown, not an immediate exit.
 
 **Section sources**
-- [SigvaraOracleBond.sol:22-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L22-L91)
-- [SigvaraOracleBond.sol:247-282](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L247-L282)
+- [SigvaraOracleBond.sol:22-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L22-L93)
+- [SigvaraOracleBond.sol:247-282](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L267-L303)
 - [SigvaraOracleBond.t.sol:169-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L169-L200)
 
 ## Dependency Analysis

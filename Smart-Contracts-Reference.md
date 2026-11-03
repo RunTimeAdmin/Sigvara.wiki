@@ -53,7 +53,7 @@ REP --> CONSUMERS["On-chain consumers"]
 - [SigvaraIdentity.sol:32-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L140)
 - [SigvaraStaking.sol:46-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L183)
 - [SigvaraReputation.sol:76-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L233)
-- [SigvaraOracleBond.sol:46-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L46-L127)
+- [SigvaraOracleBond.sol:46-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L48-L141)
 
 **Section sources**
 - [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L159-L173)
@@ -77,7 +77,7 @@ Key design principles across all contracts:
 - [SigvaraIdentity.sol:32-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L161)
 - [SigvaraStaking.sol:46-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L219)
 - [SigvaraReputation.sol:76-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L260)
-- [SigvaraOracleBond.sol:46-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L46-L154)
+- [SigvaraOracleBond.sol:46-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L48-L171)
 
 ## Architecture Overview
 The architecture layers ERC-8004 identity with Sigvara’s trust layer:
@@ -108,7 +108,7 @@ REP-->>REP : finalizeReputation(didHash) after challenge window
 - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
 - [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L321-L364)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
-- [SigvaraOracleBond.sol:335-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L335-L343)
+- [SigvaraOracleBond.sol:335-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L363-L371)
 
 ## Detailed Component Analysis
 
@@ -349,9 +349,9 @@ Bonded --> None : slash() reduces bond to 0
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:77-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L77-L83)
-- [SigvaraOracleBond.sol:219-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L219-L283)
-- [SigvaraOracleBond.sol:335-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L335-L392)
+- [SigvaraOracleBond.sol:77-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L79-L85)
+- [SigvaraOracleBond.sol:219-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L304)
+- [SigvaraOracleBond.sol:335-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L363-L421)
 
 #### Events
 - `BondDeposited`, `OperatorAdmitted`, `OperatorSlashed`, `UnbondInitiated`, `BondWithdrawn`, `OperatorRemoved`
@@ -362,10 +362,10 @@ Bonded --> None : slash() reduces bond to 0
 - `ZeroAddress`, `ZeroAmount`, `PeriodTooShort`, `PeriodTooLong`, `WrongStatus`, `InsufficientBond`, `SlashExceedsBond`, `UnbondingActive`, `NoBond`, `SignerNotFree`, `AlreadySigner`, `NoSigner`, `SlasherIsBeneficiary`.
 
 **Section sources**
-- [SigvaraOracleBond.sol:46-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L46-L154)
-- [SigvaraOracleBond.sol:219-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L219-L283)
-- [SigvaraOracleBond.sol:335-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L335-L436)
-- [SigvaraOracleBond.sol:452-519](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L452-L519)
+- [SigvaraOracleBond.sol:46-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L48-L171)
+- [SigvaraOracleBond.sol:219-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L304)
+- [SigvaraOracleBond.sol:335-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L363-L465)
+- [SigvaraOracleBond.sol:452-519](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L481-L556)
 
 ## Dependency Analysis
 Contract-level dependencies:
@@ -413,7 +413,7 @@ Common issues and resolutions:
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
 - [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L531)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
-- [SigvaraOracleBond.sol:335-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L335-L343)
+- [SigvaraOracleBond.sol:335-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L363-L371)
 
 ## Conclusion
 Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: deterministic DID anchoring, slashable bonds, computed reputation with maturity, and optional operator bonding. The design emphasizes safe upgrades, role separation, fail-closed configuration, and robust economic incentives. Consumers should rely on `getTotalScore` and `meetsThreshold` for decisions, and integrate identity checks alongside reputation thresholds.

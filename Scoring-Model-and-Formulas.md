@@ -120,7 +120,7 @@ Contract-->>Client : getTotalScore() returns matured value
 
 **Diagram sources**
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
-- [external.js:171-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L171-L180)
+- [external.js:171-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L186-L202)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 - [SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
@@ -294,11 +294,11 @@ Round --> End(["Return externalScore"])
 ```
 
 **Diagram sources**
-- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
-- [external.js:171-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L171-L180)
+- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L35-L72)
+- [external.js:171-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L186-L202)
 
 **Section sources**
-- [reputation-model.md:143-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L160)
+- [reputation-model.md:143-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L191)
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
 
 ### Community (5 points)
@@ -318,7 +318,7 @@ Rationale:
 - The formula floors fractional age-weighted flags so penalties persist until the flag genuinely decays.
 
 **Section sources**
-- [reputation-model.md:162-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L162-L175)
+- [reputation-model.md:162-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L193-L206)
 - [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 - [scoring.test.js:85-102](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L85-L102)
 
@@ -354,7 +354,7 @@ Floor --> End(["Return propagationScore"])
 - [payments.js:432-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
 **Section sources**
-- [reputation-model.md:177-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L177-L236)
+- [reputation-model.md:177-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L208-L267)
 - [payments.js:408-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
 - [payments.js:432-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
@@ -385,7 +385,7 @@ Scale --> End(["Factor Scores"])
 - [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
 - [payments.js:331-346](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 - [payments.js:520-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
-- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
+- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L35-L72)
 
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
@@ -394,7 +394,7 @@ Scale --> End(["Factor Scores"])
 - [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
 - [payments.js:331-346](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L331-L346)
 - [payments.js:520-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
-- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L31-L61)
+- [external.js:31-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L35-L72)
 
 ### Rationale Behind Weight Assignments
 Weights balance cheap-to-manufacture signals against hard-to-fake signals:
@@ -407,7 +407,7 @@ Weights balance cheap-to-manufacture signals against hard-to-fake signals:
 The design intentionally bounds cheap attacks; expensive attacks are bound by slashing and dispute mechanisms.
 
 **Section sources**
-- [reputation-model.md:119-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L119-L155)
+- [reputation-model.md:119-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L119-L186)
 - [SigvaraReputation.sol:110-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L128)
 
 ### Concrete Score Calculation Examples
@@ -434,7 +434,7 @@ Maturity:
 - Spendable score starts below the earned score and climbs at the configured maturity rate per day.
 
 **Section sources**
-- [reputation-model.md:296-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L296-L323)
+- [reputation-model.md:296-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L354)
 - [scoring.test.js:104-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L104-L116)
 
 #### Example 2: Active Agent With Diverse Payers
@@ -457,7 +457,7 @@ Expected behavior:
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
 - [reputation-model.md:50-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L91)
 - [reputation-model.md:93-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L93-L142)
-- [reputation-model.md:177-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L177-L236)
+- [reputation-model.md:177-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L208-L267)
 - [scoring.test.js:118-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L118-L151)
 
 #### Example 3: Stale Agent That Stopped Working
@@ -503,12 +503,12 @@ Slashed --> [*]
 ```
 
 **Diagram sources**
-- [reputation-model.md:279-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L294)
+- [reputation-model.md:279-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L310-L325)
 - [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
 **Section sources**
-- [reputation-model.md:237-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L237-L278)
-- [reputation-model.md:296-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L296-L323)
+- [reputation-model.md:237-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
+- [reputation-model.md:296-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L354)
 - [SigvaraReputation.sol:560-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L560-L577)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 
@@ -579,9 +579,9 @@ Common issues and diagnostics:
   - Remember rises are gradual; falls are immediate.
 
 **Section sources**
-- [reputation-model.md:296-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L296-L323)
+- [reputation-model.md:296-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L354)
 - [payments.js:46-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L104)
-- [external.js:171-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L171-L180)
+- [external.js:171-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L186-L202)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 
 ## Conclusion

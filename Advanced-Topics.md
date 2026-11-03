@@ -403,7 +403,7 @@ Recommendations:
 
 **Section sources**
 - [architecture.md:101-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L101-L134)
-- [reputation-model.md:373-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L373-L434)
+- [reputation-model.md:373-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L404-L465)
 - [scoring.js:116-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L116-L129)
 
 ## Troubleshooting Guide

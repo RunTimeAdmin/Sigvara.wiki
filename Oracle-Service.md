@@ -74,7 +74,7 @@ HTTP --> PaymentScan["Payment Scanner"]
 ```
 
 **Diagram sources**
-- [index.js:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L65)
+- [index.js:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L66)
 - [http-helpers.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L1-L21)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [epoch-policy.js:1-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L1-L15)
@@ -82,7 +82,7 @@ HTTP --> PaymentScan["Payment Scanner"]
 - [metrics.js:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L5)
 
 **Section sources**
-- [index.js:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L65)
+- [index.js:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L66)
 - [package.json:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L19)
 
 ## Core Components
@@ -93,11 +93,11 @@ HTTP --> PaymentScan["Payment Scanner"]
 - Metrics: Prometheus-format exposition includes epoch lifecycle, proposal/finalization outcomes, attestations, flags, links, badges, jobs, payment scans, throttling, refused or unconfirmed transactions, epoch-fee charges, stranded proposals, refused HTTP requests, evidence cache statistics, and the import of payer-signed outcomes from other operators.
 
 **Section sources**
-- [index.js:76-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L76-L209)
+- [index.js:76-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L77-L226)
 - [http-helpers.js:61-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L61-L113)
 - [http-helpers.js:145-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L145-L361)
 - [store.js:503-541](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L503-L541)
-- [metrics.js:8-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L107)
+- [metrics.js:8-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L110)
 - [config.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/config.js)
 - [state-serialize.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/state-serialize.js)
 
@@ -148,12 +148,12 @@ API --> Metrics
 
 **Diagram sources**
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
-- [index.js:370-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L370-L431)
+- [index.js:370-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L435-L496)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 
 **Section sources**
 - [architecture.md:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L99)
-- [index.js:370-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L370-L431)
+- [index.js:370-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L435-L496)
 
 ## Detailed Component Analysis
 
@@ -165,7 +165,7 @@ API --> Metrics
 
 **Section sources**
 - [README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
-- [metrics.js:141-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L141-L389)
+- [metrics.js:141-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L144-L398)
 
 #### Attestation Submission
 - `POST /attest`: Submits work-outcome attestations. With payment verification required, a positive attestation needs no token because the verified payment is the credential for the payment, but without a token it is stored with no outcome (`outcomeRecorded: false`); recording an outcome takes a bearer token or the payer's signature, and a negative attestation always requires a token. An outcome the payer signed goes in `payerOutcome` instead of `success` and needs no token, where `PAYER_OUTCOMES` is on; the operators take "delivered" only for now. The endpoint verifies the settlement against the chain, credits the payer from transfer logs, enforces cooldowns, and returns standardized error codes for rejected payments, already-credited settlements, cooldowns, and RPC failures. While the oracle cannot write its state file it answers 202 with `durable: false` instead of 200.
@@ -185,7 +185,7 @@ Request/response patterns:
 
 **Section sources**
 - [README.md:433-469](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L469)
-- [index.js:860-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L860-L881)
+- [index.js:860-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L925-L944)
 
 #### Evidence Access
 - `GET /evidence/:didHash`: Serves the Merkle root, count, and evidence entries with leaf hashes and Merkle proofs. Unauthenticated and rate-limited. Includes committed fields so verifiers know exactly what is covered. Each entry names its `outcomeSource` (`payer_signed` or `credentialed`, this oracle's label and not part of the leaf), and where `PAYER_OUTCOMES_PUBLISH=on` a payer-signed entry carries the signed payload, with the signing domain served as `payerOutcomeDomain`. `counterauditPacketId` is listed under `unverifiedFields`: a pointer this oracle checks only for shape.
@@ -199,7 +199,7 @@ Request/response patterns:
 
 **Section sources**
 - [README.md:552-612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L552-L612)
-- [index.js:2227-2250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2227-L2250)
+- [index.js:2227-2250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2342-L2365)
 
 #### Operator Controls
 - `POST /flag`: Raises community flags; each flag costs points in the community factor.
@@ -274,9 +274,9 @@ All require bearer tokens unless explicitly exempted. A credential restricted wi
 
 **Section sources**
 - [http-helpers.js:36-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L36-L59)
-- [index.js:370-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L370-L431)
-- [index.js:709-748](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L709-L748)
-- [metrics.js:155-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L155-L229)
+- [index.js:370-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L435-L496)
+- [index.js:709-748](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L774-L813)
+- [metrics.js:155-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L158-L238)
 
 ### Epoch Processing Pipeline
 The epoch pipeline transforms raw attestations and chain observations into normalized reputation scores:
@@ -318,15 +318,15 @@ Persist --> End(["Epoch Complete"])
 ```
 
 **Diagram sources**
-- [index.js:620-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L620-L881)
+- [index.js:620-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L685-L944)
 - [epoch-policy.js:16-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L21)
-- [epoch-policy.js:157-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L157-L175)
+- [epoch-policy.js:157-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L159-L221)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 
 **Section sources**
-- [index.js:620-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L620-L881)
+- [index.js:620-881](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L685-L944)
 - [epoch-policy.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L1-L21)
-- [epoch-policy.js:138-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L138-L175)
+- [epoch-policy.js:138-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L138-L221)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 
 ### Scoring Algorithms
@@ -381,16 +381,16 @@ Scorer --> Inputs : "reads"
 - External integrations: ERC-8004 external score for linked identities; ERC-8183 job registry observation.
 
 **Section sources**
-- [index.js:209-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L209-L214)
-- [index.js:499-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L499-L617)
+- [index.js:209-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L226-L231)
+- [index.js:499-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L682)
 - [README.md:933-1133](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1133)
 
 ### Metrics Collection
 Prometheus-style metrics cover epoch lifecycle, proposal/finalization outcomes, attestations, flags, links, badges, jobs, payment scans, throttling, evidence cache, and checker comparisons. Others cover `sigvara_oracle_tx_refused_total{reason}` (a transaction refused for its fee, or sent and never seen mined), `sigvara_oracle_fee_charges_total{result}`, `sigvara_oracle_proposals_stranded_total`, `sigvara_oracle_http_refused_total{reason}`, and the payer-outcome import (`sigvara_oracle_payer_outcomes_imported_total`, `sigvara_oracle_payer_outcome_import_refused_total`, `sigvara_oracle_payer_outcome_import_errors_total` and `sigvara_oracle_payer_outcome_conflicts_total`). All are exposed at `/metrics` and should be scraped by Prometheus or compatible tools.
 
 **Section sources**
-- [metrics.js:8-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L107)
-- [metrics.js:141-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L141-L389)
+- [metrics.js:8-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L110)
+- [metrics.js:141-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L144-L398)
 - [README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L226)
 
 ## Dependency Analysis
@@ -413,7 +413,7 @@ App --> Metrics["metrics.js"]
 
 **Diagram sources**
 - [package.json:10-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L10-L15)
-- [index.js:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L65)
+- [index.js:1-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L66)
 
 **Section sources**
 - [package.json:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L19)
@@ -442,10 +442,10 @@ Common issues and diagnostics:
 - Payer-signed outcome on one operator only: the other normally imports it at its next epoch, within about an hour. After two hours, read the `payer outcomes from` log line and the import counters and run `node scripts/check-live.mjs outcomes`; `docs/operations-runbook.md`, section 2, says what each refusal and stall means.
 
 **Section sources**
-- [index.js:151-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L151-L186)
+- [index.js:151-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L158-L198)
 - [README.md:119-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L119-L160)
 - [README.md:992-1133](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L992-L1133)
-- [metrics.js:206-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L206-L229)
+- [metrics.js:206-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L209-L238)
 
 ## Conclusion
 Sigvara’s oracle service provides a transparent, auditable reputation system anchored on chain. Its REST API supports secure attestation submission, public score and evidence access, and operator controls. The epoch pipeline combines payment-backed attestations, optional chain-scanned payments, flags, external feedback, counterparty standing, and tenure into a normalized score. Checker mode adds independent recomputation and divergence reporting, enabling the slashing committee to act within challenge windows. Docker deployment, environment configuration, and Prometheus metrics support production operations.
@@ -482,7 +482,7 @@ Service --> Network["sigvara-mesh"]
 
 ### Decentralization Strategy and Operator Coordination
 - Primary operator proposes and finalizes scores.
-- Checker operator recomputes pending scores, records divergences, and finalizes only when it agrees and the challenge window has elapsed. It proposes only into an empty slot, through `proposeIfEmpty`, to cover a silent primary. In practice it also fills the hour after a finalization leaves the slot empty: the checker sent 35 of the 262 score proposals to 3 November 2026, and nothing recomputed those, since a primary never compares ([divergence-log.md:333-370](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/divergence-log.md#L333-L370)). That call also replaces a pending proposal whose proposer has lost its authority, on the Arc testnet since 26 October 2026 (the September contract reverted for any pending proposal).
+- Checker operator recomputes pending scores, records divergences, and finalizes only when it agrees and the challenge window has elapsed. It proposes only into an empty slot, through `proposeIfEmpty`, to cover a silent primary. In practice it also fills the hour after a finalization leaves the slot empty: the checker sent 35 of the 262 score proposals to 3 November 2026, and nothing recomputed those, since a primary never compares ([divergence-log.md:333-370](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/divergence-log.md#L333-L392)). That call also replaces a pending proposal whose proposer has lost its authority, on the Arc testnet since 26 October 2026 (the September contract reverted for any pending proposal).
 - Watcher monitors checker availability and divergence alerts, re-checking live chain state before escalation. It also alerts when the checker is unreachable, cannot be read, is not a checker, or has not completed an epoch within `MAX_SILENCE_MINUTES` (counted from its start if it never has), and when its own polls keep failing.
 - Separation of hosts and RPC providers reduces shared failure modes.
 - Each operator lists the other in `PAYER_OUTCOMES_PEERS` and imports its payer-signed outcomes, so an outcome posted to one reaches both. A token holder's outcome stays with the operator it was posted to.
