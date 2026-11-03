@@ -268,7 +268,7 @@ E --> F["Include leaf and proof in /evidence"]
 3. Rebuild the leaf using the documented ABI encoding.
 4. Call `verifyEvidence(didHash, leaf, proof)` on-chain or validate locally.
 
-The site's Agents page (sigvara.xyz/agents) does this for any agent on Arc testnet without a wallet: it rebuilds every leaf and the root from the payments `/evidence` lists, compares the root with the one the contract holds, and asks `verifyEvidence` about each payment the finalized root covers. It can also check each payment against its transaction.
+The site's Agents page (sigvara.xyz/agents) does this for any agent on Arc testnet without a wallet: it rebuilds every leaf and the root from the payments `/evidence` lists, compares the root with the one the contract holds, and asks `verifyEvidence` about each payment the finalized root covers. It can also check each payment against its transaction. The SDK rebuilds roots the same way from 1.0.0-alpha.15 (`evidenceLeaf`, `evidenceRoot`, `matchEvidenceRoot`), and `sigvara-mcp`'s `sigvara_verify_evidence` runs this check for an agent's MCP host.
 
 ```mermaid
 flowchart TD

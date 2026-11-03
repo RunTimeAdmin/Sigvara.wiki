@@ -22,8 +22,9 @@
 6. [Dependency Analysis](#dependency-analysis)
 7. [Performance Considerations](#performance-considerations)
 8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
-10. [Appendices](#appendices)
+9. [The other direction: sigvara-mcp](#the-other-direction-sigvara-mcp)
+10. [Conclusion](#conclusion)
+11. [Appendices](#appendices)
 
 ## Introduction
 This document explains how to implement Model Context Protocol (MCP) gated tools using Sigvara’s reputation system. It covers the MCP server pattern shown in the example, the authentication flow based on Ed25519 challenge-response, reputation threshold enforcement, and session management. It also provides guidance for building custom MCP servers that gate tool access by agent reputation, plus security considerations, client integration patterns, scalability advice, and monitoring strategies.
@@ -396,13 +397,35 @@ Operational tips:
 - [gate.ts:32-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L32-L53)
 - [README.md:101-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L101-L113)
 
+## The other direction: `sigvara-mcp`
+The gated tool above refuses work to callers without standing. `sigvara-mcp`, in the SDK from 1.0.0-alpha.15, is the other side: an MCP server that lets an agent check another agent on chain before paying or relying on it. Every tool reads, none signs or sends a transaction, and it speaks MCP over stdio with no dependency beyond the SDK's own.
+
+```bash
+claude mcp add sigvara -- npx -y -p @sigvara/protocol-sdk sigvara-mcp
+```
+
+| Tool | What it answers |
+|---|---|
+| `sigvara_check_agent` | Registered, Active and holding the minimum stake now; the agent's and operator's addresses on chain; matured and earned score and when it was written; what a slash could take; and anything pending. With `threshold`, the yes or no `SigvaraGate` gives, without the proof |
+| `sigvara_score`, `sigvara_stake`, `sigvara_identity` | The detail behind that check |
+| `sigvara_verify_evidence` | Whether the payments the oracle lists are the ones the finalized root on chain committed to, with each covered payment confirmed by the contract's `verifyEvidence` |
+| `sigvara_challenge`, `sigvara_verify_proof` | That the agent's key signed a challenge naming you. Offered only with `SIGVARA_AUDIENCE` |
+
+The yes or no applies the gate's order: Active with the minimum stake now, then a score written recently enough if `maxScoreAgeSeconds` is set, then the matured score against the threshold. A test runs both over 96 chain states. The proof tools need an audience the checked agent can verify about you, such as your own DID or origin, because a proof resists relay only when the agent checks the audience before it signs, which `SigvaraAgent.signChallengeFor` does. A check names the on-chain `agentAddress` and `operator`, the addresses to pay, never one the counterparty supplies. The server reads Arc testnet unless `SIGVARA_RPC_URL`, `SIGVARA_CHAIN_ID` and the registry addresses say otherwise, and refuses to read if the RPC serves another chain.
+
+**Section sources**
+- [README.md:317-408](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L317-L408)
+- [mcp.ts:204-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L204-L287)
+- [mcp.ts:309-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L309-L322)
+- [mcp.ts:691-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L691-L811)
+
 ## Conclusion
 The MCP gated tool pattern combines strong authentication with economic accountability. By requiring agents to prove control of an on-chain identity and meet a maturity-aware reputation threshold, servers can refuse low-standing callers without maintaining allowlists. The SDK provides robust primitives for challenge-response, nonce management, and on-chain verification. Production deployments should harden replay protection with distributed nonces, enforce audience binding, validate all inputs, and monitor usage patterns to detect anomalies and maintain service quality.
 ## Appendices
 
 ### Step-by-Step: Creating a Custom MCP Server
 1. Initialize your MCP server with JSON-RPC over stdio.
-2. Import `SigvaraGate` from the SDK. It ships in `@sigvara/protocol-sdk` from 1.0.0-alpha.9; earlier versions do not contain it, so an older install fails on the import. The example's README asks for 1.0.0-alpha.12 or later; 1.0.0-alpha.14 is current and is the first with `profile: 'production'`.
+2. Import `SigvaraGate` from the SDK. It ships in `@sigvara/protocol-sdk` from 1.0.0-alpha.9; earlier versions do not contain it, so an older install fails on the import. The example's README asks for 1.0.0-alpha.12 or later; 1.0.0-alpha.15 is current, and 1.0.0-alpha.14 was the first with `profile: 'production'`.
 3. Configure:
    - `rpcUrl`, `chainId`, and contract addresses for identity, reputation, and staking.
    - `threshold` from environment.

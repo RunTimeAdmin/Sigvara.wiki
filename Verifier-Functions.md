@@ -36,7 +36,7 @@ This document explains the verifier functions in the Sigvara SDK, focusing on ho
 
 The verifier is designed so that unauthenticated input is rejected before any expensive or network-bound operation whenever possible, while still allowing callers to perform full reads when needed.
 
-This page describes the SDK in 1.0.0-alpha.14, published to npm on 2 November 2026. Neither 1.0.0-alpha.13 nor 1.0.0-alpha.14 changed `SigvaraVerifier`: they added `atomicNonceStore`, the gate's `instances` and `profile` settings, and `signPaymentOutcome` and `verifyPaymentOutcome` beside it. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
+This page describes the SDK in 1.0.0-alpha.15, published to npm on 3 November 2026. New since 1.0.0-alpha.14: reads on `SigvaraVerifier` for a trust check, `getEarnedScore`, `getPendingScore`, `getMinimumStake`, `getPendingWithdrawal`, `getSlashProposal`, `getStakeTokenDecimals`, `getEvidenceRoot` and `verifyEvidence`, which `sigvara-mcp` is built on. Neither 1.0.0-alpha.13 nor 1.0.0-alpha.14 changed `SigvaraVerifier`: they added `atomicNonceStore`, the gate's `instances` and `profile` settings, and `signPaymentOutcome` and `verifyPaymentOutcome` beside it. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
 
 ## Project Structure
 The verifier-related functionality lives primarily in the TypeScript SDK package under `packages/sdk/src`. The most relevant files are:
@@ -320,17 +320,17 @@ Practical example pattern:
 - [reputation-model.md:327-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L338)
 
 ### Evidence Verification and Merkle Proofs
-Evidence verification is primarily handled by the oracle and on-chain contracts. The SDK’s verifier does not implement Merkle proof verification itself; instead, it trusts the reputation contract’s exposed reputation data and threshold function.
+Evidence roots are committed by the oracle and checked by the reputation contract. From 1.0.0-alpha.15 the SDK can check them too: `evidenceLeaf`, `evidenceRoot` and `matchEvidenceRoot` rebuild an oracle's root from the payments its `/evidence` lists, held to the contract test's fixture, and `SigvaraVerifier.getEvidenceRoot` and `verifyEvidence` read the finalized root and ask the contract about one payment. `sigvara-mcp`'s `sigvara_verify_evidence` puts these together.
 
 Key points:
 
 - The oracle recomputes factors, proposes scores, and commits evidence roots.
 - Finalization remains permissionless, and divergence between operators is recorded for governance or checker modes.
-- Consumers relying on strict evidence proofs should consult the oracle implementation and related documentation rather than assuming the SDK verifies Merkle proofs directly.
+- A reproduced root shows the oracle scored on the payments it lists. It does not show each transaction happened as listed; read a payment's `txHash` on chain for that.
 
 For consumers who need to validate evidence independently:
 
-- Use the oracle’s Merkle utilities and scoring modules.
+- Use the SDK's evidence functions, or the oracle's Merkle utilities, which share one encoding.
 - Validate settlement transactions, payment attestations, and decay calculations according to the oracle’s rules.
 - Treat the SDK’s reputation APIs as a convenient read layer over on-chain state.
 

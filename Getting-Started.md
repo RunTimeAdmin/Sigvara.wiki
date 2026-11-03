@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies run the code on main, with the older role administrators described on the Governance and Upgrades page: identity and reputation since 26 October 2026, and staking and the oracle bond since their upgrades of 2 November. This page describes that code. The SDK is at 1.0.0-alpha.14, published to npm on 2 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
+The testnet proxies run the code on main, with the older role administrators described on the Governance and Upgrades page: identity and reputation since 26 October 2026, and staking and the oracle bond since their upgrades of 2 November. This page describes that code. The SDK is at 1.0.0-alpha.15, published to npm on 3 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
 
 **Section sources**
 - [README.md:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L21)
