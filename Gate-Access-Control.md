@@ -252,14 +252,14 @@ Matured --> ThresholdCheck["Gate compares matured score to threshold"]
 ```
 
 **Diagram sources**
-- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L285)
+- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L287)
 - [gate.ts:380-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L380-L383)
 
 **Section sources**
 - [gate.ts:380-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L380-L383)
-- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L285)
-- [reputation-model.md:327-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L355)
-- [reputation-model.md:373-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L373-L401)
+- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L287)
+- [reputation-model.md:327-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L329-L357)
+- [reputation-model.md:373-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L375-L403)
 
 ### Practical Examples
 
@@ -326,8 +326,8 @@ Use the gate as an authorization middleware:
 - [gate.test.ts:137-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L137-L147)
 - [gate.test.ts:198-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L198-L225)
 - [gate.test.ts:347-375](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L347-L375)
-- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L285)
-- [reputation-model.md:373-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L373-L401)
+- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L287)
+- [reputation-model.md:373-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L375-L403)
 
 ### Integration Patterns for Web Applications
 Recommended pattern:

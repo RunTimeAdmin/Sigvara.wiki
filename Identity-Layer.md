@@ -324,7 +324,7 @@ Finalize --> Mature["Matured score over time"]
 
 **Section sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L191)
+- [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
 - [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 

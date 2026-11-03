@@ -44,11 +44,11 @@ Server --> Cache["Response Cache"]
 ```
 
 **Diagram sources**
-- [index.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L40)
+- [index.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L41)
 - [http-helpers.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L1-L21)
 
 **Section sources**
-- [index.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L40)
+- [index.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L41)
 - [http-helpers.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L1-L21)
 
 ## Core Components
@@ -60,9 +60,9 @@ Server --> Cache["Response Cache"]
 - **Evidence and Merkle proofs**: Payment events are exposed with a Merkle root and leaf structure suitable for on-chain verification.
 
 **Section sources**
-- [index.js:1983-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1983-L2284)
-- [index.js:2591-2666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2591-L2666)
-- [index.js:2368-2395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2368-L2395)
+- [index.js:1983-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2112-L2413)
+- [index.js:2591-2666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2720-L2795)
+- [index.js:2368-2395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2497-L2524)
 - [http-helpers.js:61-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L61-L113)
 - [http-helpers.js:145-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L145-L192)
 
@@ -94,7 +94,7 @@ S-->>C : 200 { didHash, attester, totals, payment?, outcomeRecorded? }, or 202 w
 ```
 
 **Diagram sources**
-- [index.js:1983-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1983-L2284)
+- [index.js:1983-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2112-L2413)
 - [http-helpers.js:61-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L61-L113)
 
 ## Detailed Component Analysis
@@ -180,7 +180,7 @@ Submits an attestation for a Sigvara agent. The endpoint supports two modes:
   ```
 
 **Section sources**
-- [index.js:1983-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1983-L2284)
+- [index.js:1983-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2112-L2413)
 - [http-helpers.js:115-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L115-L135)
 
 ---
@@ -239,7 +239,7 @@ Returns a preview of the computed score for an agent without writing to chain. T
   ```
 
 **Section sources**
-- [index.js:2591-2666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2591-L2666)
+- [index.js:2591-2666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2720-L2795)
 
 ---
 
@@ -294,7 +294,7 @@ Retrieves the payments behind an agent’s score, including Merkle proofs. This 
   ```
 
 **Section sources**
-- [index.js:2368-2395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2368-L2395)
+- [index.js:2368-2395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2497-L2524)
 - [README.md:433-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L472)
 
 ---
@@ -313,11 +313,11 @@ Retrieves the payments behind an agent’s score, including Merkle proofs. This 
 These endpoints share the same authentication and rate-limiting patterns described below.
 
 **Section sources**
-- [index.js:2397-2491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2397-L2491)
-- [index.js:2493-2550](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2493-L2550)
-- [index.js:2552-2589](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2552-L2589)
-- [index.js:1963-1981](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1963-L1981)
-- [index.js:2287-2340](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2287-L2340)
+- [index.js:2397-2491](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2526-L2620)
+- [index.js:2493-2550](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2622-L2679)
+- [index.js:2552-2589](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2681-L2718)
+- [index.js:1963-1981](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2092-L2110)
+- [index.js:2287-2340](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2416-L2469)
 
 ## Dependency Analysis
 The following diagram shows how the core endpoints depend on shared modules.
@@ -338,16 +338,16 @@ E --> MR["buildEvidenceBody()"]
 ```
 
 **Diagram sources**
-- [index.js:1983-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1983-L2284)
-- [index.js:2591-2666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2591-L2666)
-- [index.js:2368-2395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2368-L2395)
+- [index.js:1983-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2112-L2413)
+- [index.js:2591-2666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2720-L2795)
+- [index.js:2368-2395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2497-L2524)
 - [http-helpers.js:61-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L61-L113)
 - [http-helpers.js:145-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L145-L192)
 
 **Section sources**
-- [index.js:1983-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1983-L2284)
-- [index.js:2591-2666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2591-L2666)
-- [index.js:2368-2395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2368-L2395)
+- [index.js:1983-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2112-L2413)
+- [index.js:2591-2666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2720-L2795)
+- [index.js:2368-2395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2497-L2524)
 - [http-helpers.js:61-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L61-L113)
 - [http-helpers.js:145-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L145-L192)
 
@@ -376,7 +376,7 @@ E --> MR["buildEvidenceBody()"]
 - Tokens are matched using constant-time comparison against `Authorization: Bearer <token>`. A token shorter than 32 characters still works but is named in a startup warning.
 
 **Section sources**
-- [index.js:2032-2043](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2032-L2043)
+- [index.js:2032-2043](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2161-L2172)
 - [http-helpers.js:61-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L61-L113)
 
 ### Rate Limiting
@@ -425,7 +425,7 @@ E --> MR["buildEvidenceBody()"]
   - RPC failure reading agent info or verifying payment. It is counted separately from rejected attestations, because a node having a bad minute must not read as a caller trying it on. Retry.
 
 **Section sources**
-- [index.js:2071-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2071-L2284)
+- [index.js:2071-2284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2200-L2413)
 
 ### Score Endpoint Errors
 - `502 Bad Gateway`:
@@ -434,7 +434,7 @@ E --> MR["buildEvidenceBody()"]
   - Unexpected computation failure; generic message returned to avoid leaking upstream details.
 
 **Section sources**
-- [index.js:2598-2666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2598-L2666)
+- [index.js:2598-2666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2727-L2795)
 
 ### Evidence Endpoint Errors
 - `400 Bad Request`:
@@ -443,7 +443,7 @@ E --> MR["buildEvidenceBody()"]
   - Rate limited.
 
 **Section sources**
-- [index.js:2375-2395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2375-L2395)
+- [index.js:2375-2395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2504-L2524)
 
 ## Conclusion
 Sigvara’s oracle API provides secure attestation submission, transparent reputation scoring, and auditable evidence with Merkle proofs. Authentication is flexible, supporting both legacy admin tokens and per-service bearer tokens. Public read endpoints are intentionally open but rate-limited. Consumers should handle `429`, `401`, `402`, `403`, `409`, `502`, and `500` responses appropriately, validate inputs, and use `/evidence` for independent verification of the oracle’s claims.

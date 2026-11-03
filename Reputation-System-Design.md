@@ -217,7 +217,7 @@ Mathematical summary:
 - CounterAudit publishes under its own `counteraudit` tag, which is not one of the recognised tags, so its feedback is not counted a second time.
 
 Rationale:
-- External standing counts only feedback from bonded Sigvara agents registered for 30 days that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:153-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L153-L186)).
+- External standing counts only feedback from bonded Sigvara agents registered for 30 days that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:153-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L155-L188)).
 - Ownership verification ensures the linked ERC-8004 identity belongs to the operator.
 - Unknown or unreachable external feeds return zero rather than blocking the epoch.
 
@@ -231,9 +231,9 @@ Anti-sybil measures:
 - Ownership mismatch yields zero.
 
 **Section sources**
-- [reputation-model.md:143-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L192)
-- [external.js:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L72)
-- [external.js:176-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L176-L202)
+- [reputation-model.md:143-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L194)
+- [external.js:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L89)
+- [external.js:176-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L193-L253)
 
 #### Community (5 points)
 Community score starts at the full 5 points and is reduced by unresolved flags. Flags are raised by credentialed services through `POST /flag`, separate from slashing.
@@ -251,7 +251,7 @@ Evidence sources:
 - Token holders raise flags with `POST /flag` and clear them with `POST /flag/resolve`; a flag decays on a 30-day half-life by default.
 
 **Section sources**
-- [reputation-model.md:193-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L193-L206)
+- [reputation-model.md:193-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L195-L208)
 - [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 - [architecture.md:67-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L67-L68)
 
@@ -279,7 +279,7 @@ Anti-sybil measures:
 - A counterparty the node cannot get an answer for (throttled, timed out or dropped) is retried; if the read still fails the agent is skipped for that epoch, because a failed read says nothing about the counterparty.
 
 **Section sources**
-- [reputation-model.md:208-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L208-L267)
+- [reputation-model.md:208-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L210-L269)
 - [payments.js:408-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
 - [payments.js:432-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L432-L444)
 
@@ -298,7 +298,7 @@ Maturity mechanics:
 - Agent transfers restart maturity for the buyer.
 
 **Section sources**
-- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
+- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L311)
 - [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L686-L752)
 
 #### Self-Payment Detection
@@ -341,7 +341,7 @@ Maturity controls spendability:
 - Transfers restart maturity to prevent buying aged scored identities.
 
 **Section sources**
-- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
+- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L311)
 - [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L686-L752)
 
 ### Oracle Role, Challenge Windows, and Finalization
@@ -350,7 +350,7 @@ Maturity controls spendability:
 The oracle recomputes every factor each epoch, scans agent registrations, and proposes a score plus a Merkle root over evidence. Two bonded operators run: one proposes, another checks independently without overwriting live proposals.
 
 **Section sources**
-- [reputation-model.md:404-425](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L404-L425)
+- [reputation-model.md:404-425](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L406-L427)
 - [architecture.md:101-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L101-L134)
 
 #### Proposal and Challenge Window
@@ -395,7 +395,7 @@ A brand-new bonded agent has:
 Starting earned score: 5. Matured score climbs toward 5 at the configured maturity rate.
 
 **Section sources**
-- [reputation-model.md:327-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L327-L355)
+- [reputation-model.md:327-355](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L329-L357)
 
 #### Example 2: Diverse Active Agent
 An agent with:
@@ -409,7 +409,7 @@ An agent with:
 Earned score is 91 of 100. Consumers should gate on matured score, not just earned score.
 
 **Section sources**
-- [reputation-model.md:21-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L215)
+- [reputation-model.md:21-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L217)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 
 #### Example 3: Threshold Validation
@@ -420,7 +420,7 @@ A consumer contract gates access using:
 This ensures thresholds reflect spendable reputation, not instantly claimable peaks. `meetsThreshold` does not check the agent's status or bond, so a suspended agent passes it; on main, `SigvaraReader.isTrusted` (not deployed on any chain yet) adds both checks.
 
 **Section sources**
-- [reputation-model.md:373-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L373-L401)
+- [reputation-model.md:373-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L375-L403)
 - [SigvaraReputation.sol:786-788](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L786-L788)
 
 ## Dependency Analysis
@@ -473,7 +473,7 @@ Key dependencies:
 
 **Section sources**
 - [SigvaraReputation.sol:239-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L239-L255)
-- [external.js:134-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L134-L138)
+- [external.js:134-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L151-L155)
 - [payment-backed-attestations.md:230-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L230-L248)
 
 ### Slashing Behavior
@@ -484,7 +484,7 @@ When an agent is slashed:
 4. The DID cannot be reactivated; a new agent must be registered.
 
 **Section sources**
-- [reputation-model.md:358-370](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L358-L370)
+- [reputation-model.md:358-370](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L360-L372)
 - [SigvaraReputation.sol:536-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L536-L557)
 
 ## Conclusion

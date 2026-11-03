@@ -43,14 +43,14 @@ EXT --> EID["ERC-8004 Identity Registry"]
 ```
 
 **Diagram sources**
-- [index.js:92-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L92-L142)
-- [external.js:22-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L22-L33)
+- [index.js:92-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L93-L148)
+- [external.js:22-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L24-L39)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L463-L472)
+- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L465-L474)
 - [SigvaraReputation.sol:130-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L135)
 
 **Section sources**
-- [index.js:92-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L92-L142)
+- [index.js:92-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L93-L148)
 - [architecture.md:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L8)
 
 ## Core Components
@@ -61,10 +61,10 @@ EXT --> EID["ERC-8004 Identity Registry"]
 - On-chain reputation store (`SigvaraReputation.sol`): validates proposed factors, enforces caps, manages proposals, challenges, finalization, and maturity.
 
 **Section sources**
-- [external.js:1-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L33)
-- [index.js:925-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L925-L944)
+- [external.js:1-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L39)
+- [index.js:925-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1054-L1073)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L463-L472)
+- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L465-L474)
 - [SigvaraReputation.sol:369-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L448)
 
 ## Architecture Overview
@@ -93,8 +93,8 @@ Store-->>Oracle : pending proposal
 ```
 
 **Diagram sources**
-- [index.js:925-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L925-L944)
-- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L176-L200)
+- [index.js:925-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1054-L1073)
+- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L193-L251)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:369-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L448)
 
@@ -130,12 +130,12 @@ ScaleFactor --> End(["Return externalScore"])
 ```
 
 **Diagram sources**
-- [external.js:93-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L93-L104)
-- [external.js:152-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L152-L200)
+- [external.js:93-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L121)
+- [external.js:152-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L169-L251)
 
 **Section sources**
-- [external.js:93-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L93-L104)
-- [external.js:152-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L152-L200)
+- [external.js:93-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L121)
+- [external.js:152-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L169-L251)
 
 ### Normalization Algorithm and Scaling to Sigvara’s 0-100 System
 - Recognized tags are mapped to 0–1 ratings using predefined normalizers. Examples include percentage-based tags divided by 100, win-rate already in 0–1, and star-like ratings divided by 5.
@@ -143,7 +143,7 @@ ScaleFactor --> End(["Return externalScore"])
 - The registry takes feedback from any address, so until 3 November 2026 one fresh wallet posting `quality=100` could carry a linked agent to 25. Feedback now counts only from a reviewer that paid the agent in a payment the oracle verified, is an Active, bonded Sigvara agent registered for 30 days with a matured score of at least 40, and was not funded by the agent's side ([reviewers.js:135-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L135-L178)).
 - One rating per reviewer, the mean of its recognized ratings. Reviewers sharing an operator, or a funder within two hops of them or their operator, are one cluster; a funder is the largest transfer in the first block where the wallet held 1 USDC or sent a transaction, and the zero address and `EXTERNAL_PUBLIC_FUNDERS` end a trace.
 - The factor is the recency-weighted mean over clusters, each reviewer weighted by `0.5^(days since it last paid / 90)`, times `min(1, total weight / 5)`, rounded and scaled to a maximum of 25 points, the external cap kept in `oracle/score-caps.js` ([reviewers.js:210-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L210-L249)). One independent reviewer who paid recently is worth at most 5.
-- Everything is read as of the start of the UTC day (the feedback too when the ERC-8004 registry is on the oracle's own chain, as on Arc testnet; otherwise at its latest block), so a checker re-running the filter for a proposal reads what its primary read ([index.js:371-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L371-L410)). A payment or review made today counts from tomorrow. A reviewer read the node cannot answer skips the agent for the epoch.
+- Everything is read as of the start of the UTC day (the feedback too when the ERC-8004 registry is on the oracle's own chain, as on Arc testnet; otherwise at its latest block), so a checker re-running the filter for a proposal reads what its primary read ([index.js:371-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L379-L491)). A payment or review made today counts from tomorrow. A reviewer read the node cannot answer skips the agent for the epoch.
 - In the overall scoring model, this external factor contributes up to 25 of the 100 total points. Other factors contribute fee activity (up to 20), success rate (up to 15), tenure (up to 30), community (up to 5), and propagation (up to 5).
 
 ```mermaid
@@ -157,13 +157,13 @@ Factor --> Total["Sum with other factors to get total (0-100)"]
 ```
 
 **Diagram sources**
-- [external.js:35-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L35-L72)
+- [external.js:35-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L41-L89)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 
 **Section sources**
-- [external.js:35-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L35-L72)
+- [external.js:35-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L41-L89)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L191)
+- [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
 - [reviewers.js:3-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L51)
 - [reviewers.js:210-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L210-L249)
 
@@ -185,12 +185,12 @@ Cap --> Propagation["Add up to 5 propagation points"]
 ```
 
 **Diagram sources**
-- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L463-L472)
-- [reputation-model.md:208-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L208-L266)
+- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L465-L474)
+- [reputation-model.md:208-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L210-L268)
 
 **Section sources**
-- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L463-L472)
-- [reputation-model.md:208-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L208-L266)
+- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L465-L474)
+- [reputation-model.md:208-266](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L210-L268)
 
 ### Configuration Options for External Providers
 - Environment variables:
@@ -223,12 +223,12 @@ ExternalModule --> Config : "reads"
 ```
 
 **Diagram sources**
-- [external.js:93-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L93-L138)
-- [index.js:109-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L109-L114)
+- [external.js:93-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L155)
+- [index.js:109-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L110-L115)
 
 **Section sources**
-- [external.js:93-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L93-L138)
-- [index.js:109-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L109-L114)
+- [external.js:93-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L155)
+- [index.js:109-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L110-L115)
 
 ### Fallback Mechanisms When External Data Is Unavailable
 - Disabled feed: if `EXTERNAL_*` is unset, `externalScoreFor` returns zero without throwing.
@@ -249,14 +249,14 @@ Fetch --> Result["externalScore (0-25)"]
 ```
 
 **Diagram sources**
-- [external.js:93-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L93-L104)
-- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L176-L200)
-- [index.js:925-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L925-L944)
+- [external.js:93-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L121)
+- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L193-L251)
+- [index.js:925-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1054-L1073)
 
 **Section sources**
-- [external.js:93-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L93-L104)
-- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L176-L200)
-- [index.js:925-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L925-L944)
+- [external.js:93-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L121)
+- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L193-L251)
+- [index.js:925-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1054-L1073)
 
 ### Caching Strategies for Performance Optimization
 - Chain ID caching: `refreshChainId()` resolves and caches the chain ID once per initialization, avoiding repeated network calls.
@@ -274,16 +274,16 @@ ExternalReads["External feedback reads"] --> Timeout["withTimeout(promise)"]
 ```
 
 **Diagram sources**
-- [external.js:113-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L113-L127)
-- [index.js:324-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L324-L369)
-- [index.js:780-813](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L780-L813)
-- [external.js:142-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L142-L150)
+- [external.js:113-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L130-L144)
+- [index.js:324-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L332-L377)
+- [index.js:780-813](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L903-L936)
+- [external.js:142-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L159-L167)
 
 **Section sources**
-- [external.js:113-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L113-L127)
-- [index.js:324-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L324-L369)
-- [index.js:780-813](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L780-L813)
-- [external.js:142-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L142-L150)
+- [external.js:113-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L130-L144)
+- [index.js:324-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L332-L377)
+- [index.js:780-813](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L903-L936)
+- [external.js:142-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L159-L167)
 
 ### Security Considerations Around External Data Sources
 - Ownership verification: before trusting ERC-8004 feedback, the module checks that the ERC-8004 NFT owner matches the Sigvara operator. This prevents claiming another agent’s reputation.
@@ -305,15 +305,15 @@ Challenge --> Finalize["Finalize + maturity"]
 ```
 
 **Diagram sources**
-- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L176-L200)
-- [external.js:35-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L35-L72)
+- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L193-L251)
+- [external.js:35-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L41-L89)
 - [architecture.md:136-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L136-L146)
 - [SigvaraReputation.sol:369-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L448)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
 
 **Section sources**
-- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L176-L200)
-- [external.js:35-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L35-L72)
+- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L193-L251)
+- [external.js:35-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L41-L89)
 - [architecture.md:136-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L136-L146)
 - [SigvaraReputation.sol:369-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L448)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
@@ -337,17 +337,17 @@ External --> ERC8004Rep["ERC-8004 Reputation"]
 ```
 
 **Diagram sources**
-- [index.js:92-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L92-L142)
-- [external.js:22-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L22-L33)
+- [index.js:92-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L93-L148)
+- [external.js:22-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L24-L39)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L463-L472)
+- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L465-L474)
 - [SigvaraReputation.sol:130-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L135)
 
 **Section sources**
-- [index.js:92-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L92-L142)
-- [external.js:22-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L22-L33)
+- [index.js:92-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L93-L148)
+- [external.js:22-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L24-L39)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L463-L472)
+- [chain.js:463-472](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L465-L474)
 - [SigvaraReputation.sol:130-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L135)
 
 ## Performance Considerations
@@ -365,9 +365,9 @@ External --> ERC8004Rep["ERC-8004 Reputation"]
 - Epoch failures: external read errors should not abort the epoch. Inspect logs for warnings about external read timeouts or RPC failures.
 
 **Section sources**
-- [external.js:93-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L93-L138)
-- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L176-L200)
-- [index.js:925-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L925-L944)
+- [external.js:93-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L155)
+- [external.js:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L193-L251)
+- [index.js:925-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1054-L1073)
 
 ## Conclusion
 Sigvara’s external trust integration leverages ERC-8004 to bring cross-protocol reputation into its scoring model. The system retrieves signed feedback, verifies ownership, normalizes recognized rating dimensions, and scales them into a bounded external factor. That factor contributes up to 25 points to the 100-point total and also influences counterparty evidence and propagation. The design is opt-in, resilient to failures, and secured by ownership checks, contract-side validation, and maturity/challenge mechanisms. Operators can configure external providers, monitor feed health, and rely on caching and batching for performance.

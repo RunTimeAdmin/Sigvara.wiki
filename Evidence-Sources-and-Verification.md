@@ -89,9 +89,9 @@ STAKING --> REP
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
 - [payment-backed-attestations.md:187-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L205)
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L191)
-- [reputation-model.md:193-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L193-L215)
-- [reputation-model.md:219-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L219-L267)
+- [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
+- [reputation-model.md:193-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L195-L217)
+- [reputation-model.md:219-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L221-L269)
 - [merkle.js:78-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L204)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
@@ -216,11 +216,11 @@ EXCLUDE --> SCORE
 
 **Diagram sources**
 - [0001-erc8004-as-identity-layer.md:22-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
-- [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L191)
+- [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
 - [architecture.md:136-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L136-L146)
 
 **Section sources**
-- [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L191)
+- [reputation-model.md:143-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
 - [architecture.md:136-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L136-L146)
 - [0001-erc8004-as-identity-layer.md:22-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 
@@ -238,10 +238,10 @@ Cap --> Community["communityScore = max(0, floor(5 - penalty))"]
 
 **Diagram sources**
 - [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
-- [reputation-model.md:193-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L193-L206)
+- [reputation-model.md:193-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L195-L208)
 
 **Section sources**
-- [reputation-model.md:193-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L193-L206)
+- [reputation-model.md:193-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L195-L208)
 - [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 
 ### Merkle Tree Proof System for Evidence Commitment
@@ -301,7 +301,7 @@ D --> G["Gate propagation on external trust"]
 
 **Section sources**
 - [payment-backed-attestations.md:187-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L205)
-- [reputation-model.md:219-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L219-L267)
+- [reputation-model.md:219-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L221-L269)
 - [payments.js:402-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L430)
 
 ## Dependency Analysis

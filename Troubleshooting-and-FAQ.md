@@ -347,13 +347,13 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 - [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L468)
 - [SigvaraStaking.sol:321-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L321-L778)
 - [SigvaraReputation.sol:369-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L769)
-- [chain.js:842-1003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L842-L1003)
+- [chain.js:842-1003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L1005)
 
 **Section sources**
 - [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L468)
 - [SigvaraStaking.sol:321-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L321-L778)
 - [SigvaraReputation.sol:369-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L769)
-- [chain.js:842-1003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L842-L1003)
+- [chain.js:842-1003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L1005)
 
 ## Performance Considerations
 Gas optimization tips:
@@ -375,7 +375,7 @@ Caching strategies:
 **Section sources**
 - [chain.js:211-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L211-L276)
 - [chain.js:292-325](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L292-L325)
-- [chain.js:512-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L512-L532)
+- [chain.js:512-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L514-L534)
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
 - [response-cache.js:35-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L99)
 
@@ -459,8 +459,8 @@ Errors to watch:
 - Provider throttling (-32005, 429)
 
 **Section sources**
-- [chain.js:842-949](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L842-L949)
-- [chain.js:356-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L356-L371)
+- [chain.js:842-949](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L951)
+- [chain.js:356-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L358-L373)
 
 ### Slash Lifecycle Problems
 Symptoms:

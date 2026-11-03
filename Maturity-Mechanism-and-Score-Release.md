@@ -44,12 +44,12 @@ Reputation --> Tests
 
 **Diagram sources**
 - [SigvaraReputation.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L76)
-- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
+- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L311)
 - [SigvaraReputation.t.sol:962-1065](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L962-L1065)
 
 **Section sources**
 - [SigvaraReputation.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L76)
-- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L309)
+- [reputation-model.md:268-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L311)
 
 ## Core Components
 The maturity mechanism is centered around these storage fields and functions:
@@ -164,11 +164,11 @@ ImmediateUse --> |Yes| Risk["Trust exploited before penalties apply"]
 ```
 
 **Diagram sources**
-- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L285)
+- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L287)
 - [SigvaraReputation.sol:68-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L68-L75)
 
 **Section sources**
-- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L285)
+- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L287)
 - [SigvaraReputation.sol:68-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L68-L75)
 - [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L686-L752)
 - [SigvaraReputation.t.sol:972-980](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L972-L980)
@@ -203,7 +203,7 @@ end
 
 **Section sources**
 - [SigvaraReputation.sol:701-736](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L701-L736)
-- [reputation-model.md:287-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L309)
+- [reputation-model.md:287-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L289-L311)
 - [SigvaraReputation.t.sol:1059-1065](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1059-L1065)
 
 ### Asymmetric Behavior: Immediate Falls vs Gradual Rises
@@ -291,8 +291,8 @@ The delayed availability of reputation serves economic security goals:
 The documentation states that maturity puts a floor under how fast trust can be acquired, turning a farm-and-cash-out opportunity into a longer, costlier process.
 
 **Section sources**
-- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L268-L285)
-- [reputation-model.md:287-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L309)
+- [reputation-model.md:268-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L287)
+- [reputation-model.md:287-309](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L289-L311)
 - [SigvaraReputation.sol:68-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L68-L75)
 
 ## Dependency Analysis

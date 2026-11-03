@@ -329,13 +329,13 @@ Slash --> Terminal["Status: Slashed"]
 - [SigvaraReputation.sol:369-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L557)
 - [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
-- [reputation-model.md:310-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L310-L369)
+- [reputation-model.md:310-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L312-L371)
 
 **Section sources**
 - [SigvaraReputation.sol:369-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L557)
 - [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 - [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
-- [reputation-model.md:310-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L310-L369)
+- [reputation-model.md:310-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L312-L371)
 
 ### Penalty Structures and Slash Distribution
 Slash penalties are designed to deter misbehavior and compensate harmed parties:
