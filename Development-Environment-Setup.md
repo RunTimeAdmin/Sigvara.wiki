@@ -126,7 +126,7 @@ The SDK provides:
 Its `package.json` defines build, test, and typecheck scripts, a `prepublishOnly` hook that builds the package and runs the tests before a release, and depends on `ethers` and `tweetnacl`. The README shows how to install and use the SDK for gating, agent-to-agent verification, registration, and DID resolution.
 
 **Section sources**
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
 - [README.md:459-571](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L459-L571)
 
 ### Tests (`test/` and per-package tests)
@@ -202,7 +202,7 @@ The Oracle requires `dotenv` and `ethers`. The SDK depends on `ethers` and `twee
 
 **Section sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
 
 ### Environment Variables and Configuration
 There are two major configuration surfaces:
@@ -293,7 +293,7 @@ Run the SDK test suite with Vitest.
 - [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
 - [oracle/README.md:16-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L16-L31)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
 
 ## Dependency Analysis
 This section maps the most important development-time dependencies.
@@ -318,12 +318,12 @@ Sdk --> Vitest["vitest"]
 **Diagram sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
 
 **Section sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L48)
+- [packages/sdk/package.json:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
 
 ## Performance Considerations
 For local development, performance considerations are mostly about toolchain speed and test scope:
@@ -394,7 +394,7 @@ If the SDK build fails:
 - Confirm that the SDK’s source files compile into the expected `dist/` output.
 
 **Section sources**
-- [packages/sdk/package.json:11-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L11-L25)
+- [packages/sdk/package.json:11-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L14-L28)
 
 ### Arc-Specific Issues
 Arc uses USDC as native gas, which differs from typical Ethereum setups. Keep these points in mind:

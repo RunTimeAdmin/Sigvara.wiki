@@ -40,14 +40,14 @@ Tests["SigvaraStaking tests<br/>test/SigvaraStaking.t.sol"] --> Contract
 **Diagram sources**
 - [SigvaraStaking.sol:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L1-L13)
 - [SigvaraStaking.sol:120-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L120-L135)
-- [abis.ts:19-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L19-L29)
+- [abis.ts:19-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L23-L34)
 - [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)
 - [SigvaraStaking.t.sol:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L1-L12)
 
 **Section sources**
 - [SigvaraStaking.sol:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L1-L13)
 - [SigvaraStaking.sol:120-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L120-L135)
-- [abis.ts:19-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L19-L29)
+- [abis.ts:19-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L23-L34)
 - [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)
 - [SigvaraStaking.t.sol:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L1-L12)
 

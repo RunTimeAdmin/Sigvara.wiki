@@ -100,7 +100,7 @@ SDK --> |"Read Scores + Verify Evidence"| REP
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [SigvaraOracleBond.sol:14-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L45)
 - [index.js:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L39)
-- [index.ts:1-55](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L56)
+- [index.ts:1-55](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L68)
 
 ## Architecture Overview
 The high-level signal topology connects signal sources to ERC-8004 registries, Sigvara’s trust layer, and consumers:

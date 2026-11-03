@@ -92,7 +92,7 @@ TS_SDK --> STK
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
 - [Upgrade.s.sol:176-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L176-L199)
 - [external.js:82-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L82-L116)
-- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L17)
+- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 
 **Section sources**
 - [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L119-L173)
@@ -294,7 +294,7 @@ SigvaraReputation --> SigvaraOracleBond : "requires bonded operator"
 **Diagram sources**
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
 - [Upgrade.s.sol:176-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L176-L199)
-- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L17)
+- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 
 **Section sources**
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
@@ -490,12 +490,12 @@ STK --> ID
 ```
 
 **Diagram sources**
-- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L17)
+- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 - [external.js:82-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L82-L116)
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
 
 **Section sources**
-- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L17)
+- [abis.ts:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 - [external.js:82-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L82-L116)
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
 
