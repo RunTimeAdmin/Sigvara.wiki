@@ -409,7 +409,7 @@ Common security issues and their mitigations:
 - [test/SecurityFixes.t.sol:155-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L155-L183)
 
 ### Formal Verification Approaches
-- **Invariant Testing**: Solvency, conservation, and collateralization invariants. There are 11 invariant tests: six on staking and five on the operator bond registry's signer mappings and accounting.
+- **Invariant Testing**: Solvency, conservation, and collateralization invariants. There are 21 invariants across five campaigns: six on staking, seven on the operator bond registry's signer mappings, bindings and accounting, and eight on the score store, the fee registry and the identity registry.
 - **Fuzzing**: 1000/5000 runs for contract tests.
 - **Adversarial Scoring Tests**: Measure attack costs against scoring caps.
 - **Regression Tests**: Pin specific security fixes.

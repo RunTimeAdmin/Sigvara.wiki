@@ -265,8 +265,8 @@ VerifyOwner --> OwnerOK{"Owner matches?"}
 OwnerOK --> |No| ZeroE
 OwnerOK --> |Yes| ReadFeedback["Read clients and feedback rows"]
 ReadFeedback --> Normalize["Normalize recognized tags to 0..1"]
-Normalize --> Mean["Mean of recognized ratings"]
-Mean --> ScaleE["Scale to 25"]
+Normalize --> Mean["Qualifying reviewers only, recency-weighted mean over clusters"]
+Mean --> ScaleE["Scale to 25, in full with five independent reviewers"]
 ScaleE --> EEnd(["Return externalScore"])
 ```
 
@@ -575,10 +575,10 @@ If last payment was 365 days ago:
 
 #### Example 4: External Trust
 Assume:
-- Recognized tags: quality=80/100, rating=4/5, win-rate=0.8
-- Normalized values: 0.8, 0.8, 0.8
-- Mean = 0.8
-- externalScore = round(0.8 × 25) = 20.
+- Five independent reviewers, each a bonded Sigvara agent that paid the agent today, each rating it quality=80/100, rating=4/5 and win-rate=0.8
+- Normalized values: 0.8, 0.8, 0.8, so each reviewer's rating is 0.8
+- Total weight = 5 (weight 1 each, paid today), so the scale is min(1, 5/5) = 1
+- externalScore = round(0.8 × 1 × 25) = 20. With one such reviewer, round(0.8 × 1/5 × 25) = 4.
 
 If no recognized tags exist, or no reviewer qualifies, externalScore = 0.
 

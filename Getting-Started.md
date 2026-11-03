@@ -492,7 +492,7 @@ Common issues and how to diagnose them:
 
 Key diagnostics:
 
-- Use `forge test` for contract testing. It is offline apart from the two fork suites described under installation.
+- Use `forge test` for contract testing. It is offline apart from the three fork suites described under installation.
 - Use `npx vitest run` in `packages/sdk` for SDK tests.
 - Use `pwsh scripts/check-arc.ps1` to verify Arc setup.
 - Check `/health`, `/score/:didHash`, and `/evidence/:didHash` for oracle status.

@@ -166,7 +166,7 @@ The Solidity dependencies are fetched into `lib/` before the first build with `s
 - [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L51)
 
 ### Unit Tests
-Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Two fork suites are the exception: `test/SlashDrillFork.t.sol` forks Arc testnet on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
+Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Three fork suites are the exception: `test/SlashDrillFork.t.sol` and `test/SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
 - Run all contract tests: `forge test`
 - Increase fuzz density: `FOUNDRY_PROFILE=ci forge test`
 
@@ -233,7 +233,7 @@ Important invariants:
 - Disputed agents stay bonded
 - Active agents are collateralized (at least minimum stake)
 
-The handler rules on disputes as the admin and also drives `expireSlash`. A second campaign, `OracleBondInvariantTest`, covers the operator bond registry with five more invariants: signer mappings stay symmetric, a signer is never also an operator, an address has standing only through a bonded Active operator, nobody is left signing for nobody, and the active count and custody still add up. Run it with `forge test --match-contract OracleBondInvariantTest`.
+The handler rules on disputes as the admin and also drives `expireSlash`. A second campaign, `OracleBondInvariantTest`, covers the operator bond registry with seven more invariants: signer mappings stay symmetric, a signer is never also an operator, an address has standing only through a bonded Active operator, nobody is left signing for nobody, the active count and custody still add up, a named signer is bound to its operator, and a bonded address is bound to itself. Run it with `forge test --match-contract OracleBondInvariantTest`.
 
 Three more suites cover the score store, the fee registry and the identity registry. Each handler keeps a model of what its contract should hold, and fails a campaign both when a call the model says must be refused goes through and when one it says must work is refused, which is how funds or scores get stuck.
 

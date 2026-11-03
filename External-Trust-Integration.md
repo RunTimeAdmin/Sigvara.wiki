@@ -124,8 +124,8 @@ Revoked --> |No| NormalizeRow["Normalize value by decimals + tag"]
 NormalizeRow --> Accumulate["Accumulate recognized rows"]
 Accumulate --> NextIndex
 NextIndex --> LoopIndices
-LoopIndices --> ComputeMean["Compute mean of recognized ratings"]
-ComputeMean --> ScaleFactor["Scale mean to 0-25"]
+LoopIndices --> ComputeMean["Keep qualifying reviewers (reviewers.js), weighted mean over clusters"]
+ComputeMean --> ScaleFactor["Scale to at most 25, in full with five independent reviewers"]
 ScaleFactor --> End(["Return externalScore"])
 ```
 
@@ -143,15 +143,15 @@ ScaleFactor --> End(["Return externalScore"])
 - The registry takes feedback from any address, so until 3 November 2026 one fresh wallet posting `quality=100` could carry a linked agent to 25. Feedback now counts only from a reviewer that paid the agent in a payment the oracle verified, is an Active, bonded Sigvara agent registered for 30 days with a matured score of at least 40, and was not funded by the agent's side ([reviewers.js:135-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L135-L178)).
 - One rating per reviewer, the mean of its recognized ratings. Reviewers sharing an operator, or a funder within two hops of them or their operator, are one cluster; a funder is the largest transfer in the first block where the wallet held 1 USDC or sent a transaction, and the zero address and `EXTERNAL_PUBLIC_FUNDERS` end a trace.
 - The factor is the recency-weighted mean over clusters, each reviewer weighted by `0.5^(days since it last paid / 90)`, times `min(1, total weight / 5)`, rounded and scaled to a maximum of 25 points, the external cap kept in `oracle/score-caps.js` ([reviewers.js:210-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L210-L249)). One independent reviewer who paid recently is worth at most 5.
-- Everything is read as of the start of the UTC day, so a checker re-running the filter for a proposal reads what its primary read ([index.js:371-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L371-L410)). A payment or review made today counts from tomorrow. A reviewer read the node cannot answer skips the agent for the epoch.
+- Everything is read as of the start of the UTC day (the feedback too when the ERC-8004 registry is on the oracle's own chain, as on Arc testnet; otherwise at its latest block), so a checker re-running the filter for a proposal reads what its primary read ([index.js:371-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L371-L410)). A payment or review made today counts from tomorrow. A reviewer read the node cannot answer skips the agent for the epoch.
 - In the overall scoring model, this external factor contributes up to 25 of the 100 total points. Other factors contribute fee activity (up to 20), success rate (up to 15), tenure (up to 30), community (up to 5), and propagation (up to 5).
 
 ```mermaid
 flowchart TD
 Rows["Raw feedback rows"] --> Filter["Filter recognized tags"]
 Filter --> MapNorm["Map each value to 0-1 via TAG_NORMALIZERS"]
-MapNorm --> Mean["Compute arithmetic mean"]
-Mean --> Clamp["Clamp to 0-25"]
+MapNorm --> Mean["Per reviewer mean; keep qualifying reviewers; recency-weighted mean over clusters"]
+Mean --> Clamp["Scale by min(1, weight / 5), at most 25"]
 Clamp --> Factor["externalScore factor (0-25)"]
 Factor --> Total["Sum with other factors to get total (0-100)"]
 ```
@@ -298,7 +298,7 @@ Input["External feedback"] --> Verify["Verify NFT ownership"]
 Verify --> TagCheck{"Tag recognized?"}
 TagCheck --> |No| Exclude["Exclude from normalization"]
 TagCheck --> |Yes| Normalize["Normalize to 0-1"]
-Normalize --> Aggregate["Aggregate mean → 0-25"]
+Normalize --> Aggregate["Filter reviewers, weighted mean → 0-25"]
 Aggregate --> Validate["Contract validates caps"]
 Validate --> Challenge["Challenge window"]
 Challenge --> Finalize["Finalize + maturity"]
@@ -361,7 +361,7 @@ External --> ERC8004Rep["ERC-8004 Reputation"]
 - Unreachable RPC: check `chainState()` for “unreachable” status and inspect the error message. Ensure the RPC endpoint is valid and accessible.
 - Ownership mismatch: ensure the ERC-8004 NFT owner matches the Sigvara operator address. A mismatch results in zero external score.
 - No recognized tags: if feedback uses unrecognized tags, the normalizer excludes them, resulting in zero external score. Add recognized tags or extend the normalizer deliberately.
-- No qualifying reviewers: feedback from wallets that never paid the agent, or that are not bonded Sigvara agents with a month of tenure and a score of 40, is not counted. The epoch log names the reasons, for example `external: 0/25 from 0 reviewer(s) in 0 cluster(s); not counted: unpaid 3`.
+- No qualifying reviewers: feedback from wallets that never paid the agent, or that are not bonded Sigvara agents registered for 30 days with a score of at least 40, is not counted, and the factor is 0 on an operator that verifies no payments (`PAYMENT_VERIFICATION` and the pull scanner both off). The epoch log names the reasons, for example `external: 0/25 from 0 reviewer(s) in 0 cluster(s); not counted: unpaid 3`.
 - Epoch failures: external read errors should not abort the epoch. Inspect logs for warnings about external read timeouts or RPC failures.
 
 **Section sources**

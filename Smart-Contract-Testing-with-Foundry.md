@@ -194,7 +194,7 @@ StakingInvariant.t.sol defines a handler that randomly drives staking operations
 - Disputed agents stay bonded: disputed proposals cannot release stake.
 - Active agents are collateralized: active agents must hold at least minimum stake including queued withdrawals.
 
-The handler rules on disputes as the admin, and it also drives `expireSlash`, so a proposal nobody executes or cancels can lapse in the fuzzed state space. `OracleBondInvariant.t.sol` is a second campaign, over the operator bond registry, with five more invariants: signer mappings stay symmetric, a signer is never also an operator, an address has standing only through a bonded Active operator, nobody is left signing for nobody, and the active count and custody still add up. Together the two campaigns hold the 11 invariants.
+The handler rules on disputes as the admin, and it also drives `expireSlash`, so a proposal nobody executes or cancels can lapse in the fuzzed state space. `OracleBondInvariant.t.sol` is a second campaign, over the operator bond registry, with seven more invariants: signer mappings stay symmetric, a signer is never also an operator, an address has standing only through a bonded Active operator, nobody is left signing for nobody, the active count and custody still add up, a named signer is bound to its operator, and a bonded address is bound to itself. Together the two campaigns hold 13 of the 21 invariants.
 
 ```mermaid
 classDiagram
@@ -352,7 +352,7 @@ Sigvara’s Foundry test suite provides comprehensive coverage across unit, inte
 - Invariant tests: `forge test --match-contract StakingInvariantTest`
 - Operator bond invariants: `forge test --match-contract OracleBondInvariantTest`
 - E2E integration tests: `forge test --match-contract E2EIntegrationTest -vvv`
-- Fork suites: `forge test --match-contract SlashDrillFork -vv` forks the testnet, and `forge test --match-path test/SplitAuthorityFork.t.sol --fork-url https://rpc.testnet.arc.io -vv` runs the twelve tests that are skipped without a fork URL
+- Fork suites: `forge test --match-contract SlashDrillFork -vv` and `forge test --match-contract SlashDrillAdversarialFork -vv` fork the testnet, and `forge test --match-path test/SplitAuthorityFork.t.sol --fork-url https://rpc.testnet.arc.io -vv` runs the twelve tests that are skipped without a fork URL
 
 **Section sources**
 - [README.md:597-700](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L700)

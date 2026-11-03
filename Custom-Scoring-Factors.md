@@ -161,7 +161,7 @@ Sum --> Return(["Return {factors, total}"])
 ### Evidence Source Integration Patterns
 
 #### ERC-8004 External Feedback
-External trust is normalized from recognized tags in the ERC-8004 registry, counted only from reviewers that pass [reviewers.js:3-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L51): bonded Sigvara agents with 30 days of tenure and a matured score of 40 that paid the agent, one vote per cluster of reviewers sharing an operator or a funder. The module verifies ownership of the linked identity. CounterAudit feedback uses its own tag, which is not recognised, so it is not counted twice.
+External trust is normalized from recognized tags in the ERC-8004 registry, counted only from reviewers that pass [reviewers.js:3-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L51): bonded Sigvara agents registered for 30 days, with a matured score of at least 40, that paid the agent, one vote per cluster of reviewers sharing an operator or a funder. The module verifies ownership of the linked identity. CounterAudit feedback uses its own tag, which is not recognised, so it is not counted twice.
 
 Integration steps:
 - Configure external RPC and contracts.
@@ -179,7 +179,7 @@ Verify --> Valid{"Owner matches?"}
 Valid --> |No| Zero
 Valid --> |Yes| Read["readFeedbackRows(agentId)"]
 Read --> Normalize["normalize recognized tags"]
-Normalize --> Mean["mean(normalized) * MAX_EXTERNAL_SCORE"]
+Normalize --> Mean["reviewers.scoreFeedback: qualifying reviewers, weighted mean, at most MAX_EXTERNAL_SCORE"]
 Mean --> Result["externalScoreFor returns score"]
 ```
 

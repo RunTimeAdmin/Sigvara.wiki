@@ -143,7 +143,7 @@ The score is composed of six capped factors totaling 100:
 | Fee Activity | 20 | Settled payments verified on-chain | `min(20, decayedVolume / PAYMENT_FEE_UNIT)`, capped per payer |
 | Success Rate | 15 | Outcome signed by the payer (positive only for now), or reported by a credentialed service | `floor(successful / (total + 5) × 15)` on decayed weights |
 | Tenure | 30 | Span between first and last verified payment, faded by recency | `min(30, floor(log₂(spanDays+1) × 3)) × recency` |
-| External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recency-weighted mean of qualifying reviewers' ratings, scaled to 25 with five independent reviewers |
+| External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recency-weighted mean of qualifying reviewers' ratings, scaled to 25, in full only with five independent reviewers that paid recently |
 | Community Signals | 5 | Unresolved flags | `max(0, 5 − flags × 2)` |
 | Propagation Metrics | 5 | Standing of counterparties that paid | One point per fully trusted counterparty, pro-rated by its external standing |
 
@@ -154,7 +154,7 @@ flowchart TD
 Start(["Compute Score"]) --> Fee["Fee Activity<br/>decayedVolume / feeUnit"]
 Start --> Success["Success Rate<br/>successful / (total + prior) × 15"]
 Start --> Tenure["Tenure<br/>log2(spanDays+1) × 3 × recency"]
-Start --> External["External Trust<br/>normalized ERC-8004 mean × 25"]
+Start --> External["External Trust<br/>qualifying reviewers' weighted mean × 25"]
 Start --> Community["Community Signals<br/>max(0, 5 - flags × 2)"]
 Start --> Propagation["Propagation Metrics<br/>sum of counterparty external standing"]
 Fee --> Sum["Sum all six factors"]
@@ -295,8 +295,8 @@ flowchart TD
 Link["Linked ERC-8004 Identity"] --> Ownership["Verify Owner Matches Operator"]
 Ownership --> Feedback["Read Feedback Rows"]
 Feedback --> Normalize["Normalize Recognized Tags to 0–1"]
-Normalize --> Mean["Compute Mean of Recognized Ratings"]
-Mean --> Scale["Scale to MAX_EXTERNAL_SCORE = 25"]
+Normalize --> Mean["Keep Qualifying Reviewers, Weighted Mean over Clusters"]
+Mean --> Scale["Scale by min(1, weight / 5) to MAX_EXTERNAL_SCORE = 25"]
 ```
 
 **Diagram sources**

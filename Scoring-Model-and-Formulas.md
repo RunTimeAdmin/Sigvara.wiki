@@ -273,11 +273,11 @@ Normalization examples:
 - `rating`, `e2e-test`, `stars`: divide by 5 and clamp to 0–1.
 
 Formula:
-- `externalScore = round(mean(normalizedRecognizedTags) × 25)`
+- `externalScore` = `round(Σ W·R / Σ W × min(1, Σ W / 5) × 25)` over clusters of independent reviewers, R a cluster's recency-weighted mean rating and W its most recent member's weight `0.5^(days since it paid / 90)`.
 
 Rationale:
-- External standing counts only feedback from reviewers that paid the agent and are bonded, tenured Sigvara agents scored 40 or more, clustered by operator and funding, so a Sybil ring of fresh wallets adds nothing; each reviewer it counts costs a bond, a month and an earned score.
-- It is still not unbuyable: an attacker willing to build genuine ERC-8004 reputation can carry it here.
+- External standing counts only feedback from reviewers that paid the agent and are bonded Sigvara agents registered for 30 days and scored 40 or more, clustered by operator and funding, so a Sybil ring of fresh wallets adds nothing; each reviewer it counts costs a bond, a month and an earned score.
+- It is still not unbuyable: a party that builds five qualifying reviewers once can point them at any number of its own agents, and funding laundered through a public source or more than two wallets is not traced ([reviewers.js:30-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L30-L34)).
 
 ```mermaid
 flowchart TD
@@ -287,8 +287,8 @@ Enabled --> |Yes| Verify["Verify NFT Ownership by Operator"]
 Verify --> |Fail| Zero
 Verify --> |Pass| Read["Read Feedback Rows"]
 Read --> Normalize["Normalize Recognized Tags to 0–1"]
-Normalize --> Mean["Average Recognized Ratings"]
-Mean --> Scale["Scale to 0–25"]
+Normalize --> Mean["Keep Qualifying Reviewers, Weighted Mean over Clusters"]
+Mean --> Scale["Scale to at most 25, in full with five independent reviewers"]
 Scale --> Round["Round to Integer"]
 Round --> End(["Return externalScore"])
 ```

@@ -152,7 +152,9 @@ The oracle validates required variables at startup and exits if they are missing
 | `EXTERNAL_RPC` | Empty | RPC for ERC-8004 external score lookups |
 | `EXTERNAL_IDENTITY_ADDRESS` | Empty | ERC-8004 Identity contract |
 | `EXTERNAL_REPUTATION_ADDRESS` | Empty | ERC-8004 Reputation contract |
+| `EXTERNAL_PUBLIC_FUNDERS` | Empty | Wallets that fund everyone, such as a faucet or an exchange, comma-separated; they end a reviewer's funding trace. Both operators must list the same ones |
 | `ORACLE_MODE` | Not checker by default | Set to `checker` for the second bonded operator |
+| `CHECKER_GRACE_MINUTES` | Checker default twice `EPOCH_HOURS` | How late the primary must be before a checker finalizes an agreed score or fills an empty slot. Refused when not a number or shorter than the checker's own epoch; set it above the primary's epoch |
 | `ORACLE_ADMIN_TOKEN` | Empty | Bearer token for authenticated endpoints. A non-loopback bind with no write credential at all is refused at startup |
 | `ORACLE_STATE_PATH` | Default `/data/oracle-state.json` | Path to persistent state file |
 | `ATTEST_COOLDOWN_MS` | Default `3600000` | Minimum time before same attester can re-attest same agent |
@@ -272,7 +274,7 @@ Key behaviors:
 - [oracle/.env.mainnet.watcher.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.watcher.example)
 
 #### Checker Mode Deployment
-The checker is a second bonded operator that does not race the primary. It recomputes scores and records divergences, and it finalizes an agreed score, or proposes into an empty slot, only once the primary is `CHECKER_GRACE_MINUTES` late (default twice `EPOCH_HOURS`, two hours on testnet). Until that rule went live on both operators on 3 November 2026, the checker sent 35 of the first 262 proposals, each in the hour after it had finalized the slot itself, and those had no second computation ([epoch-policy.js:147-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L147-L221), [divergence-log.md:333-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/divergence-log.md#L333-L392)).
+The checker is a second bonded operator that does not race the primary. It recomputes scores and records divergences, and it finalizes an agreed score, or proposes into an empty slot, only once the primary is `CHECKER_GRACE_MINUTES` late (default twice `EPOCH_HOURS`, two hours on testnet). Until that rule went live on both operators on 3 November 2026, the checker sent 35 of the first 262 proposals, each within about an hour after a finalization had emptied the slot, 33 of them the checker's own, and those had no second computation ([epoch-policy.js:147-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L147-L221), [divergence-log.md:333-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/divergence-log.md#L333-L392)).
 
 Development compose:
 - Builds from local source.
@@ -302,7 +304,7 @@ Role --> NoFee["Unset FEE_REGISTRY_ADDRESS"]
 NoFee --> Cadence["Set EPOCH_HOURS below half challenge window"]
 Cadence --> Compare["Compare scores with tolerance"]
 Compare --> Action{"Decision"}
-Action --> |Agree| Finalize["Finalize if window elapsed"]
+Action --> |Agree| Finalize["Finalize once the window has passed by CHECKER_GRACE_MINUTES"]
 Action --> |Disagree| Record["Record divergence"]
 Action --> |Skip| Wait["Wait for next epoch"]
 ```
@@ -433,14 +435,15 @@ Checker mode provides independent recomputation and divergence detection. It:
 - Recomputes every agent’s score.
 - Compares its result against the pending on-chain proposal, scored at the proposal's `proposedAt` over the evidence as it stood then.
 - Records divergences when disagreement exceeds tolerance.
-- Proposes only when no pending score exists, through `proposeIfEmpty`. A pending proposal whose proposer has lost its authority counts as empty, on the Arc testnet since 26 October 2026 (the September contract reverted for any pending proposal).
-- Finalizes only when it agrees and the challenge window has elapsed.
+- Finalizes an agreed score, or proposes into an empty slot through `proposeIfEmpty`, only once the primary is `CHECKER_GRACE_MINUTES` late: the window past by that long, or the slot empty that long, counted from the latest of the last finalized score, registration and the first epoch it found the slot empty. A pending proposal whose proposer has lost its authority counts as empty and is covered at once, on the Arc testnet since 26 October 2026 (the September contract reverted for any pending proposal).
+- Counts what it leaves to the primary in `sigvara_oracle_checker_deferred_total{action}`.
 - Never finalizes a disputed score.
 - Never overwrites a disputed proposal.
 
 Startup validation:
 - Rejects invalid `DIVERGENCE_TOLERANCE`.
 - Refuses checker mode with `FEE_REGISTRY_ADDRESS`.
+- Refuses a `CHECKER_GRACE_MINUTES` that is not a number or is shorter than the checker's own epoch.
 - Warns if checker epoch cadence is too slow relative to the challenge window.
 
 Divergence endpoints:

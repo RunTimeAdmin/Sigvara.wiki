@@ -314,7 +314,7 @@ Pending --> Skip : "challenge window open"
 Skip --> Skip : "still within window"
 Skip --> FinalizeThenPropose : "window elapsed"
 FinalizeThenPropose --> Pending : "new proposal"
-Pending --> Finalize : "checker agrees and window elapsed"
+Pending --> Finalize : "checker agrees and the primary is a grace late"
 Pending --> Diverged : "checker disagrees"
 Diverged --> Pending : "committee action"
 ```

@@ -246,7 +246,7 @@ VC["packages/sdk/vitest.config.ts"] --> ST["SDK Tests"]
   - Use verbose output for E2E: `forge test --match-contract E2EIntegrationTest -vvv`.
   - Check expected revert selectors match contract errors.
   - Verify proxy initialization and role grants in `setUp()`.
-  - Two suites fork Arc testnet. `SlashDrillFork.t.sol` forks it on every run, so it needs the `arc_testnet` endpoint in `foundry.toml` to answer. `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`.
+  - Three suites fork Arc testnet. `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork it on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer. `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`.
 - Oracle:
   - Confirm configuration values like `PAYMENT_VERIFICATION` and asset addresses.
   - Inspect console logs from adversarial scenarios to understand score ceilings.
@@ -323,7 +323,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - [E2E.t.sol:407-446](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L407-L446)
 
 ### Code Coverage and Continuous Integration
-- Run the contract suite with `forge test`. It runs offline except for the two fork suites described in the Troubleshooting Guide. Fetch the Solidity dependencies first with `sh scripts/fetch-deps.sh`.
+- Run the contract suite with `forge test`. It runs offline except for the three fork suites described in the Troubleshooting Guide. Fetch the Solidity dependencies first with `sh scripts/fetch-deps.sh`.
 - Increase fuzz intensity with `FOUNDRY_PROFILE=ci forge test`.
 - Execute oracle tests with `cd oracle && node --test`.
 - Execute SDK tests with `cd packages/sdk && npx vitest run`.

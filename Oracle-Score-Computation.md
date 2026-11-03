@@ -295,9 +295,9 @@ Pending["Pending proposal"] --> Audit["Recompute at proposedAt"]
 Audit --> Compare["scoreDivergence(pending, own)"]
 Compare --> Tolerance{"Within tolerance?"}
 Tolerance --> |No| Record["recordDivergence(evidence)"]
-Tolerance --> |Yes| FinalizeOrSkip{"Window elapsed?"}
+Tolerance --> |Yes| FinalizeOrSkip{"Window passed by the grace?"}
 FinalizeOrSkip --> |Yes| Finalize["finalizeScore()"]
-FinalizeOrSkip --> |No| Skip["skip"]
+FinalizeOrSkip --> |No| Skip["skip, or defer to the primary"]
 ```
 
 **Diagram sources**

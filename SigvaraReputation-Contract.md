@@ -454,7 +454,7 @@ Anti-sybil measures:
 - Bond requirement prevents bulk registration without collateral.
 - Only bonded agents can be scored.
 - Tenure measures verified paid activity, not idle time.
-- External trust requires standing in an independent registry.
+- External trust counts only ERC-8004 feedback from bonded Sigvara agents that paid the agent.
 - Propagation relies on counterparties’ external score, preventing bootstrapping.
 - Maturity prevents immediate spending of newly earned reputation.
 - Slash resets score and maturity anchor.

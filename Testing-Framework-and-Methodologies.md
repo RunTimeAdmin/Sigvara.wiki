@@ -127,7 +127,7 @@ Node-->>Node : Validate caps, decay, community impact
   - Default profile sets source, output, libraries, remappings, optimizer, solc version, EVM version, and fuzz runs (1,000).
   - CI profile increases fuzz runs to 5,000 for stricter coverage.
   - RPC endpoints for Arc testnet/mainnet are defined for script/test usage.
-  - Two suites fork Arc testnet. `SlashDrillFork.t.sol` forks it on every run, so it needs the `arc_testnet` endpoint to answer. `SplitAuthorityFork.t.sol` skips its twelve tests unless `--fork-url https://rpc.testnet.arc.io` is passed.
+  - Three suites fork Arc testnet. `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork it on every run, so they need the `arc_testnet` endpoint to answer. `SplitAuthorityFork.t.sol` skips its twelve tests unless `--fork-url https://rpc.testnet.arc.io` is passed.
 - End-to-end tests:
   - Deploy mock ERC20 token and proxy-backed implementations for Identity, Reputation, and Staking.
   - Wire roles between contracts and fund operators.

@@ -107,7 +107,7 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 - Evidence commitment (`merkle.js`)
   - Builds Merkle trees over payment events and generates proofs for auditors.
 - External feedback (`external.js`)
-  - Reads ERC-8004 feedback as of the start of the UTC day, normalizes recognized tags, counts only reviewers that pass `reviewers.js`, and caps the external score at 25. A counterparty's standing, as the web of trust reads it, is further limited by its matured total.
+  - Reads ERC-8004 feedback (as of the start of the UTC day when the registry is on the oracle's own chain, as on Arc testnet), normalizes recognized tags, counts only reviewers that pass `reviewers.js`, and caps the external score at 25. A counterparty's standing, as the web of trust reads it, is further limited by its matured total.
 - Job registry (`jobs.js`)
   - Observes ERC-8183 escrow lifecycle events and converts them to evidence-compatible records without feeding scores directly.
 - Response cache (`response-cache.js`)
@@ -160,7 +160,7 @@ Index->>Chain : getChallengeWindow(), getLatestBlockTimestamp()
 Index->>Policy : decideAction(pending, window, now)
 alt Primary proposes
 Index->>Contract : proposeReputation(scores, evidenceRoot)
-else Checker agrees and window elapsed
+else Checker agrees and the window passed by the grace
 Index->>Contract : finalizeReputation(didHash)
 end
 ```
@@ -215,9 +215,9 @@ Charge --> Propose["proposeReputation"]
 Decision --> |Checker| Audit["Audit against proposedAt clock"]
 Audit --> Compare{"Agree within tolerance?"}
 Compare --> |No| RecordDivergence["Record divergence"]
-Compare --> |Yes| FinalizeCheck{"Window elapsed?"}
+Compare --> |Yes| FinalizeCheck{"Window passed by the grace?"}
 FinalizeCheck --> |Yes| Finalize["finalizeReputation"]
-FinalizeCheck --> |No| Skip["Skip"]
+FinalizeCheck --> |No| Skip["Skip, or leave it to the primary"]
 Propose --> End(["Epoch done"])
 Finalize --> End
 RecordDivergence --> End
@@ -298,10 +298,12 @@ participant Policy as "epoch-policy.js"
 participant Contract as "SigvaraReputation"
 Checker->>Chain : getPendingScore(didHash)
 Chain-->>Checker : {exists, proposedAt, finalizableAt, data, evidenceRoot}
-Checker->>Policy : decideCheckerAction(pending, own, window, now, tolerance)
+Checker->>Policy : decideCheckerAction(pending, own, window, now, tolerance, grace)
 alt Agrees and window open
 Policy-->>Checker : skip
-else Agrees and window elapsed
+else Agrees, window passed, primary not yet late
+Policy-->>Checker : defer-finalize
+else Agrees and window passed by the grace
 Policy-->>Checker : finalize
 Checker->>Contract : finalizeReputation(didHash)
 else Disagrees beyond tolerance

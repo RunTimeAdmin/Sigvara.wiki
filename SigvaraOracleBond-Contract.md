@@ -53,7 +53,7 @@ The relevant codebase parts are:
   - `DeployOracleBond.s.sol`: deploys the proxy, initializes parameters, validates role separation, and records the proxy address. On chain 5042 it also refuses the default bond amount or one under 2,500,000 SVR, an unbonding period outside 1 to 90 days, and a missing or unseparated guardian.
 - Tests under `test/`:
   - `SigvaraOracleBond.t.sol`: covers initialization, deposit/admit, slashing, unbonding, admin setters, signers, incumbent behavior, and storage layout pinning.
-  - `OracleBondInvariant.t.sol`: five stateful invariants over arbitrary sequences of deposits, signers, slashes and exits.
+  - `OracleBondInvariant.t.sol`: seven stateful invariants over arbitrary sequences of deposits, signers, slashes and exits.
 - Documentation:
   - `docs/reputation-model.md`: describes the six-factor score, maturity, oracle epochs, and multi-operator design.
   - `docs/arc.md`: deployment runbook notes and operational guidance around bonding, admission order, and live behavior.
@@ -559,7 +559,7 @@ Common issues and resolutions:
 - `setSigner` reverts:
   - `WrongStatus`: the caller is not an Active operator.
   - `SignerNotFree`: the address already has a bond record, names a signer, is another operator's signer, or is the caller.
-  - `SignerBoundElsewhere`: the address is bound to another operator, which named it first, or is an operator's own address.
+  - `SignerBoundElsewhere`: the address is bound to another operator, which named it first, or is an address that has bonded and since left (a current operator gets `SignerNotFree`).
   - Use `clearSigner` (any status) to drop a signer; it reverts `NoSigner` when there is none.
 - `depositBond` reverts `InflowsPausedUntil`: the guardian has paused new bonds; the pause ends by itself after three days. `depositBond` also reverts `AlreadySigner` for an address that is some operator's signer.
 
@@ -608,7 +608,7 @@ Operators must post meaningful collateral, maintain active status, and face econ
 - Admin-only setters and zero-value guards.
 - Incumbent behavior under bond changes.
 - Signer registry: naming, replacing, clearing, and the conflicts it refuses.
-- Five stateful invariants in `OracleBondInvariant.t.sol`: signer mappings stay symmetric, a signer is never also an operator, standing comes only from a bonded Active operator, no signer outlives its operator's record, and `activeCount` and custody still add up.
+- Seven stateful invariants in `OracleBondInvariant.t.sol`: signer mappings stay symmetric, a signer is never also an operator, standing comes only from a bonded Active operator, no signer outlives its operator's record, `activeCount` and custody still add up, a named signer is bound to its operator, and a bonded address is bound to itself.
 - Storage layout pinning for upgrade safety.
 
 **Section sources**
