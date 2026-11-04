@@ -64,7 +64,7 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 ```
 
 **Diagram sources**
-- [index.js:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L68)
+- [index.js:1-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L68)
 - [epoch-policy.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L1-L21)
 - [chain.js:1-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1-L187)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
@@ -77,7 +77,7 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
 
 **Section sources**
-- [index.js:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L68)
+- [index.js:1-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L68)
 
 ## Core Components
 - Epoch orchestrator (`index.js`)
@@ -109,14 +109,14 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 - External feedback (`external.js`)
   - Reads ERC-8004 feedback (as of the start of the UTC day when the registry is on the oracle's own chain, as on Arc testnet), normalizes recognized tags, counts only reviewers that pass `reviewers.js`, and caps the external score at 25. A counterparty's standing, as the web of trust reads it, is further limited by its matured total.
 - ERC-8004 links (`link-scan.js`, `link-claims.js`)
-  - With `EXTERNAL_LINK_FROM_BLOCK` set and the registry on the oracle's own chain, each epoch reads the registry's `sigvara` `MetadataSet` logs since the last scan and keeps the claims made by the agent's operator ([index.js:474-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L556-L568)). An epoch whose scan has not reached the day's snapshot block skips the agents its unchecked logs name; one that cannot list those logs, or read the registry's chain, scores nothing ([index.js:867-895](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1114-L1179)).
+  - With `EXTERNAL_LINK_FROM_BLOCK` set and the registry on the oracle's own chain, each epoch reads the registry's `sigvara` `MetadataSet` logs since the last scan and keeps the claims made by the agent's operator ([index.js:556-568](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L556-L568)). An epoch whose scan has not reached the day's snapshot block skips the agents its unchecked logs name; one that cannot list those logs, or read the registry's chain, scores nothing ([index.js:1114-1179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1114-L1179)).
 - Job registry (`jobs.js`)
   - Observes ERC-8183 escrow lifecycle events and converts them to evidence-compatible records without feeding scores directly.
 - Response cache (`response-cache.js`)
   - Byte-bounded LRU cache keyed by revision token to avoid recomputing expensive evidence payloads.
 
 **Section sources**
-- [index.js:78-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L79-L278)
+- [index.js:79-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L79-L278)
 - [epoch-policy.js:16-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L68)
 - [chain.js:166-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L166-L187)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
@@ -168,22 +168,22 @@ end
 ```
 
 **Diagram sources**
-- [index.js:557-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L642-L662)
-- [index.js:766-901](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1000-L1185)
-- [index.js:925-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1209-L1220)
-- [index.js:971-1046](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1255-L1337)
-- [index.js:1327-1386](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1655-L1715)
+- [index.js:642-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L642-L662)
+- [index.js:1000-1185](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1000-L1185)
+- [index.js:1209-1220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1209-L1220)
+- [index.js:1255-1337](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1255-L1337)
+- [index.js:1655-1715](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1655-L1715)
 - [payment-scan.js:384-404](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L384-L404)
-- [store.js:620-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L647-L702)
+- [store.js:647-702](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L647-L702)
 - [epoch-policy.js:16-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L21)
 - [chain.js:844-856](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
 
 **Section sources**
-- [index.js:557-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L642-L662)
-- [index.js:766-901](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1000-L1185)
-- [index.js:925-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1209-L1220)
-- [index.js:971-1046](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1255-L1337)
-- [index.js:1327-1386](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1655-L1715)
+- [index.js:642-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L642-L662)
+- [index.js:1000-1185](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1000-L1185)
+- [index.js:1209-1220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1209-L1220)
+- [index.js:1255-1337](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1255-L1337)
+- [index.js:1655-1715](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1655-L1715)
 
 ## Detailed Component Analysis
 
@@ -227,16 +227,16 @@ Skip --> End
 ```
 
 **Diagram sources**
-- [index.js:903-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
-- [index.js:959-1046](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1243-L1337)
-- [index.js:1314-1386](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1628-L1715)
+- [index.js:1187-1220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
+- [index.js:1243-1337](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1243-L1337)
+- [index.js:1628-1715](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1628-L1715)
 - [epoch-policy.js:16-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L21)
 - [chain.js:844-856](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L844-L856)
 
 **Section sources**
-- [index.js:903-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
-- [index.js:959-1046](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1243-L1337)
-- [index.js:1314-1386](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1628-L1715)
+- [index.js:1187-1220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
+- [index.js:1243-1337](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1243-L1337)
+- [index.js:1628-1715](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1628-L1715)
 
 ### Payment Scanning and Chain Synchronization
 - Backfilling
@@ -271,14 +271,14 @@ L --> M["Report metrics and summary"]
 - [payment-scan.js:190-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L255)
 - [payment-scan.js:339-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L339-L371)
 - [payment-scan.js:384-404](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L384-L404)
-- [store.js:595-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L617-L702)
+- [store.js:617-702](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L617-L702)
 
 **Section sources**
 - [payment-scan.js:122-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L122-L136)
 - [payment-scan.js:190-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L190-L255)
 - [payment-scan.js:339-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L339-L371)
 - [payment-scan.js:384-404](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L384-L404)
-- [store.js:595-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L617-L702)
+- [store.js:617-702](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L617-L702)
 
 ### Challenge Window Coordination Between Primary and Checker
 - Primary behavior
@@ -315,12 +315,12 @@ end
 ```
 
 **Diagram sources**
-- [index.js:1081-1217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1387-L1531)
+- [index.js:1387-1531](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1387-L1531)
 - [epoch-policy.js:159-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L159-L221)
 - [chain.js:958-998](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L958-L998)
 
 **Section sources**
-- [index.js:1081-1217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1387-L1531)
+- [index.js:1387-1531](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1387-L1531)
 - [epoch-policy.js:159-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L159-L221)
 - [chain.js:958-998](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L958-L998)
 
@@ -353,14 +353,14 @@ Store --> DivergenceRecord : "persists"
 ```
 
 **Diagram sources**
-- [index.js:1185-1217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1499-L1531)
+- [index.js:1499-1531](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1499-L1531)
 - [epoch-policy.js:91-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L91-L110)
-- [store.js:867-899](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L897-L929)
+- [store.js:897-929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L897-L929)
 
 **Section sources**
-- [index.js:1185-1217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1499-L1531)
+- [index.js:1499-1531](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1499-L1531)
 - [epoch-policy.js:91-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L91-L110)
-- [store.js:867-899](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L897-L929)
+- [store.js:897-929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L897-L929)
 
 ### ERC-8183 Job Registry Integration
 - Read-only observation
@@ -388,7 +388,7 @@ F --> G["Return counts, dropped reasons, evidence"]
 - [jobs.js:182-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L182-L253)
 - [jobs.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L288-L316)
 - [jobs.js:328-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L328-L343)
-- [index.js:2627-2679](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2983-L3035)
+- [index.js:2983-3035](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2983-L3035)
 
 **Section sources**
 - [jobs.js:121-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L121-L137)
@@ -396,7 +396,7 @@ F --> G["Return counts, dropped reasons, evidence"]
 - [jobs.js:182-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L182-L253)
 - [jobs.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L288-L316)
 - [jobs.js:328-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L328-L343)
-- [index.js:2627-2679](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2983-L3035)
+- [index.js:2983-3035](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2983-L3035)
 
 ### Scoring Model and Normalized Reputation Scores
 - Factors
@@ -470,7 +470,7 @@ Index --> Score["scoring.js"]
 ```
 
 **Diagram sources**
-- [index.js:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L68)
+- [index.js:1-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L68)
 - [chain.js:1-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1-L187)
 - [payment-scan.js:42-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L42-L46)
 - [store.js:19-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L19-L21)
@@ -480,7 +480,7 @@ Index --> Score["scoring.js"]
 - [response-cache.js:35-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L43)
 
 **Section sources**
-- [index.js:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L68)
+- [index.js:1-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L68)
 - [chain.js:1-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1-L187)
 - [payment-scan.js:42-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L42-L46)
 - [store.js:19-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L19-L21)
@@ -507,10 +507,10 @@ Index --> Score["scoring.js"]
   - A sent transaction is waited for `TX_WAIT_SECONDS` (60 by default), replaced once at twice the fee with the same nonce, and then given up on (counted as `txUnconfirmed`). The oracle will not sign a fee above `MAX_FEE_GWEI` or a worst-case cost above `MAX_TX_COST`.
 
 **Section sources**
-- [index.js:332-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L412-L457)
-- [index.js:903-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
-- [index.js:1461-1468](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1797-L1804)
-- [index.js:2681-2718](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3037-L3074)
+- [index.js:412-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L412-L457)
+- [index.js:1187-1220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
+- [index.js:1797-1804](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1797-L1804)
+- [index.js:3037-3074](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3037-L3074)
 - [chain.js:211-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L211-L225)
 - [chain.js:263-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L263-L276)
 - [response-cache.js:35-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L43)
@@ -534,12 +534,12 @@ Index --> Score["scoring.js"]
   - When no payments are credited, the canary verifies the filter shape; “failed” indicates a broken query, not quietness, and the checkpoint stays where it was so the range is scanned again next epoch.
 
 **Section sources**
-- [index.js:557-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L642-L662)
-- [index.js:827-832](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1067-L1072)
-- [index.js:1392-1424](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1721-L1754)
-- [index.js:2023-2090](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2372-L2446)
-- [store.js:508-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
-- [index.js:2416-2469](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2772-L2825)
+- [index.js:642-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L642-L662)
+- [index.js:1067-1072](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1067-L1072)
+- [index.js:1721-1754](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1721-L1754)
+- [index.js:2372-2446](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2372-L2446)
+- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
+- [index.js:2772-2825](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2772-L2825)
 - [payment-scan.js:261-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L261-L329)
 
 ## Conclusion

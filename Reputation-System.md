@@ -78,7 +78,7 @@ REP --> CHAL
 - [architecture.md:10-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L42)
 - [payment-backed-attestations.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L1-L20)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
-- [index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L44)
+- [index.js:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L44)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [merkle.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L17)
 - [challenge.ts:1-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L16)
@@ -88,7 +88,7 @@ REP --> CHAL
 - [architecture.md:10-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L42)
 - [payment-backed-attestations.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L1-L20)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
-- [index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L44)
+- [index.js:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L44)
 
 ## Core Components
 Sigvara’s reputation is a deterministic 0–100 score composed of six factors:
@@ -136,16 +136,16 @@ Contract-->>Client : meetsThreshold / getTotalScore
 ```
 
 **Diagram sources**
-- [index.js:303-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L380-L410)
+- [index.js:380-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L380-L410)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [external.js:238-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L238-L251)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [merkle.js:178-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
+- [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 
 **Section sources**
 - [architecture.md:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L99)
-- [index.js:303-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L380-L410)
+- [index.js:380-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L380-L410)
 
 ## Detailed Component Analysis
 
@@ -346,14 +346,14 @@ Merkle --> Commit["Commit root on-chain"]
 **Diagram sources**
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
 - [payment-backed-attestations.md:149-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L185)
-- [merkle.js:78-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
-- [merkle.js:178-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
+- [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
+- [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
 
 **Section sources**
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
 - [payment-backed-attestations.md:149-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L185)
-- [merkle.js:78-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
-- [merkle.js:178-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
+- [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
+- [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
 
 ### Merkle Tree Proof System
 Each proposal commits a Merkle root over the evidence set. Leaves encode:
@@ -388,15 +388,15 @@ MerkleModule --> LeafEncoding : "encodes"
 ```
 
 **Diagram sources**
-- [merkle.js:78-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
-- [merkle.js:164-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L206)
-- [merkle.js:206-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
+- [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
+- [merkle.js:178-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L206)
+- [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
 
 **Section sources**
 - [payment-backed-attestations.md:214-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L214-L268)
-- [merkle.js:78-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
-- [merkle.js:164-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L206)
-- [merkle.js:206-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
+- [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
+- [merkle.js:178-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L206)
+- [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
 
 ### Challenge-Response Mechanism for Score Disputes
 The challenge mechanism has two layers:
@@ -639,7 +639,7 @@ CHALLENGE --> REP
 ```
 
 **Diagram sources**
-- [index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L44)
+- [index.js:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L44)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [external.js:1-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L23)
@@ -648,7 +648,7 @@ CHALLENGE --> REP
 - [challenge.ts:1-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L16)
 
 **Section sources**
-- [index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L44)
+- [index.js:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L44)
 - [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
 
 ## Performance Considerations

@@ -59,7 +59,7 @@ Oracle --> StateVol
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 - [Caddyfile.oracle.example:37-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L155)
 - [nginx-checker.conf.example:23-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/nginx-checker.conf.example#L23-L96)
-- [index.js:93-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
+- [index.js:94-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
 
 **Section sources**
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
@@ -79,10 +79,10 @@ Key responsibilities:
 - Expose metrics for Prometheus scraping.
 
 **Section sources**
-- [index.js:93-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
-- [index.js:1968-2096](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2317-L2452)
+- [index.js:94-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
+- [index.js:2317-2452](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2317-L2452)
 - [store.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1-L22)
-- [store.js:508-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
+- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
 
 ## Architecture Overview
 The Oracle runs inside a container bound to host loopback. A reverse proxy exposes only the necessary public paths while keeping administrative endpoints private. State persists to a named volume. The service communicates with one or more blockchain RPCs and optionally an external RPC for ERC-8004 data.
@@ -106,8 +106,8 @@ Note over Oracle,Store : Attestations, flags, payments, divergences persisted to
 
 **Diagram sources**
 - [Caddyfile.oracle.example:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L85-L132)
-- [index.js:2720-2749](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3076-L3105)
-- [store.js:508-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
+- [index.js:3076-3105](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3076-L3105)
+- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
 
 ## Detailed Component Analysis
 
@@ -227,8 +227,8 @@ Startup validation:
 - Checker mode rejects fee gating configuration to prevent double-charging.
 
 **Section sources**
-- [index.js:93-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
-- [index.js:164-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L165-L250)
+- [index.js:94-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
+- [index.js:165-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L165-L250)
 - [store.js:22-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L22-L46)
 - [config.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/config.js)
 - [secrets.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/secrets.js)
@@ -248,7 +248,7 @@ Operational guidance:
 - Track externalFeed status and externalChainId to detect misconfiguration.
 
 **Section sources**
-- [index.js:2022-2096](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2371-L2452)
+- [index.js:2371-2452](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2371-L2452)
 
 ### Persistent State and Backup Strategy
 State contents:
@@ -265,7 +265,7 @@ Backup recommendations:
 - Copy the state file off the host on a schedule. The `.bak` is always one save behind and sits on the same disk.
 - Include both the state file and any related logs in your backup strategy.
 - Test restore procedures periodically to ensure recoverability: once a quarter, on a spare machine and never on a live box, with a key that holds no funds or role and new tokens.
-- [operations-runbook.md:48-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L49-L82) is the routine the Arc testnet operators have run since 1 November 2026: a nightly copy of the state volume, encrypted to an `age` key whose private half is on neither host, kept 14 days on the host and pushed to the other operator's host, where copies are kept 90 days. A third host checks every day that each receiver holds a copy less than 25 hours old. The restore drill is at [operations-runbook.md:142-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L143-L174).
+- [operations-runbook.md:49-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L49-L82) is the routine the Arc testnet operators have run since 1 November 2026: a nightly copy of the state volume, encrypted to an `age` key whose private half is on neither host, kept 14 days on the host and pushed to the other operator's host, where copies are kept 90 days. A third host checks every day that each receiver holds a copy less than 25 hours old. The restore drill is at [operations-runbook.md:143-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L143-L174).
 
 Disaster recovery:
 - Stop the service first: it keeps its state in memory and rewrites the file at every save, so a file put in place while it runs is overwritten. Keep a copy of what is there, put the state file and its `.bak` back together from the newest copy, then start it; it runs an epoch at once.
@@ -277,9 +277,9 @@ Disaster recovery:
 
 **Section sources**
 - [store.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1-L22)
-- [store.js:508-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
-- [store.js:836-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L866-L877)
-- [store.js:890-899](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L920-L929)
+- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
+- [store.js:866-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L866-L877)
+- [store.js:920-929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L920-L929)
 
 ### Scaling Considerations and Load Balancing
 Horizontal scaling:
@@ -297,7 +297,7 @@ Network considerations:
 
 **Section sources**
 - [Caddyfile.oracle.example:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L85-L132)
-- [index.js:903-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
+- [index.js:1187-1220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
 
 ### Security Hardening
 - Restrict public paths to read-only endpoints; keep write endpoints behind authentication and loopback.
@@ -310,7 +310,7 @@ Network considerations:
 
 **Section sources**
 - [Caddyfile.oracle.example:144-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L144-L155)
-- [index.js:2115-2413](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2471-L2769)
+- [index.js:2471-2769](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2471-L2769)
 
 ### Monitoring and Observability
 - Scrape /metrics with Prometheus.
@@ -327,8 +327,8 @@ Network considerations:
 - Integrate with log aggregation for structured logs from Caddy and the Oracle service.
 
 **Section sources**
-- [index.js:2092-2096](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2448-L2452)
-- [index.js:2022-2096](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2371-L2452)
+- [index.js:2448-2452](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2448-L2452)
+- [index.js:2371-2452](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2371-L2452)
 
 ## Dependency Analysis
 The Oracle service depends on:
@@ -352,10 +352,10 @@ Index --> ResponseCache["response-cache.js"]
 ```
 
 **Diagram sources**
-- [index.js:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L42)
+- [index.js:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L42)
 
 **Section sources**
-- [index.js:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L42)
+- [index.js:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L42)
 - [package.json:10-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L10-L13)
 
 ## Performance Considerations
@@ -373,10 +373,10 @@ Tuning guidelines:
 - Monitor RPC throttling and adjust pacing or provider tier accordingly.
 
 **Section sources**
-- [index.js:903-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
-- [index.js:1461-1468](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1797-L1804)
-- [store.js:836-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L866-L877)
-- [store.js:162-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L164-L176)
+- [index.js:1187-1220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
+- [index.js:1797-1804](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1797-L1804)
+- [store.js:866-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L866-L877)
+- [store.js:164-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L164-L176)
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -385,7 +385,7 @@ Common issues and resolutions:
 - State persistence failures: Inspect storeWritable and statePersistError in /health; ensure the volume is mounted and has sufficient space. While a save is failing, `/attest`, `/flag`, `/flag/resolve` and `/link` answer 202 with `durable: false`. `sigvara_oracle_attest_total{result="accepted_not_durable"}` counts the attestations and `sigvara_oracle_writes_not_durable_total` counts the other three.
 - Rate limiting: High rateLimitHits indicate excessive requests; adjust client behavior; the oracle's limit is a constant in `http-helpers.js` (60 requests per caller per minute in each route's bucket), not a setting. If every visitor behind a proxy is limited at once, `TRUSTED_PROXIES` is missing.
 - Checker divergence: Review /divergence endpoints and compare evidence roots to identify discrepancies. A record's `evidenceMatchesProposal` says whether the checker's evidence as it stood at the proposal matched the proposal's root. A payer-signed outcome one operator holds and the other has not imported, or a recent restore, shows up as different roots.
-- Payer-signed outcomes slow to cross between operators: [operations-runbook.md:175-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L176-L285) covers the import log lines, the counters, `node scripts/check-live.mjs outcomes`, and what to do for each.
+- Payer-signed outcomes slow to cross between operators: [operations-runbook.md:176-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L176-L285) covers the import log lines, the counters, `node scripts/check-live.mjs outcomes`, and what to do for each.
 
 Recovery steps:
 - Restart the service after fixing configuration or permissions.
@@ -393,9 +393,9 @@ Recovery steps:
 - Restore state from backups if corruption is detected.
 
 **Section sources**
-- [index.js:164-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L165-L250)
-- [index.js:2022-2096](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2371-L2452)
-- [store.js:508-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
+- [index.js:165-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L165-L250)
+- [index.js:2371-2452](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2371-L2452)
+- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
 
 ## Conclusion
 Deploying the Oracle service in production requires careful attention to container orchestration, reverse proxy exposure, environment configuration, state persistence, and observability. By following the guidance above—binding to loopback, exposing only safe public paths, enabling robust health checks and metrics, and implementing disciplined backup and recovery—you can operate a resilient, auditable, and scalable Oracle service.
@@ -442,5 +442,5 @@ Deploying the Oracle service in production requires careful attention to contain
 - PAYER_NEGATIVE_MIN_AMOUNT
 
 **Section sources**
-- [index.js:93-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
+- [index.js:94-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
 - [store.js:22-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L22-L46)
