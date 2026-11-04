@@ -80,7 +80,7 @@ A leaf represents one verified payment. It commits to:
 - Settlement time in seconds
 - Outcome code
 
-A payment that settled on a payment chain ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md)) commits to its chain id as well, first, as a sixth word, so it cannot be mistaken for a scored-chain leaf and every scored-chain leaf keeps its bytes ([merkle.js:102-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L102-L109)). Payment chains are off by default, and the checker's Elysium testnet chain runs in shadow, which credits nothing ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39), [0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
+A payment that settled on a payment chain ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md)) commits to its chain id as well, first, as a sixth word, so it cannot be mistaken for a scored-chain leaf and every scored-chain leaf keeps its bytes ([merkle.js:102-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L102-L109)). Payment chains are off by default, and on 4 November 2026 the checker's Elysium testnet chain ran in shadow, which credits nothing ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39), [0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
 
 The outcome code distinguishes three states:
 
@@ -184,7 +184,7 @@ The JavaScript module implements the canonical Merkle logic used by the oracle.
 |---|---|---|
 | `settledSeconds(event)` | Converts millisecond timestamps to block-aligned seconds | Prevents mismatch between off-chain milliseconds and on-chain seconds |
 | `outcomeCode(success)` | Maps boolean or null success to `uint8` | Three-state encoding avoids collapsing “not reported” into “failed” |
-| `leafFor(event)` | Encodes and double-hashes a payment event | Requires a settlement transaction hash. Builds the five 32-byte words by hand and caches the leaf against a frozen event |
+| `leafFor(event)` | Encodes and double-hashes a payment event | Requires a settlement transaction hash. Builds the five 32-byte words by hand and caches the leaf against a frozen event. A payment chain's leaf takes the ABI path ([merkle.js:143-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L143-L144)) |
 | `leafByAbi(event)` | Produces the same leaf through the ABI coder | The definition of the encoding, and the fallback for anything `leafFor` does not recognise |
 | `hashPair(a, b)` | Sorted-pair keccak256 hash | Matches OpenZeppelin’s Merkle proof semantics |
 | `buildTree(events)` | Builds layered Merkle tree | Promotes odd nodes instead of duplicating them |
@@ -405,7 +405,7 @@ These are optimization opportunities rather than existing features.
 | Different operators publish different roots | Outcome encoding changed, inconsistent timestamp handling, or one operator holds a payment or an outcome the other lacks. The order each credited them in is not a cause. A payer-signed outcome one has taken and the other has not yet imported is a real difference until the next import ([README.md:475-479](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L475-L479)) | Confirm `outcomeCode` and `settledSeconds` are consistent, then diff the two `/evidence` bodies |
 | The root from `/evidence` differs from the one on chain | Payments were credited, given an outcome or pruned after the last finalized proposal | Compare with the root of the proposal that was finalized, not the live set |
 | A rebuilt root misses on a list with a `chainId` entry | The leaf was built with five words, as the SDK's `evidenceLeaf` writes it | Put `chainId` first, as six words ([merkle.js:105-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L105-L109), [evidence.ts:61-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/evidence.ts#L61-L67)) |
-| A root committed before evidence had a fixed order cannot be rebuilt | It is over the payments as stored, and `/evidence` now serves them in the fixed order | The agent's next proposal can be rebuilt ([README.md:479-480](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L479-L480)) |
+| A root committed before evidence had a fixed order, over payments stored in another order, cannot be rebuilt | It is over the payments as stored, and `/evidence` now serves them in the fixed order | The agent's next proposal can be rebuilt ([README.md:479-480](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L479-L480)) |
 | Proof for one agent verifies against another agent’s root | Using wrong `didHash` | Bind proofs to the correct agent identity |
 | Old evidence remains usable after slash | Evidence root should have been cleared | Verify `zeroReputation` clears `evidenceRoots` |
 
