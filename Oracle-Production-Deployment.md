@@ -134,7 +134,7 @@ Mainnet:
 - [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
 
 ### Container Image Build
-- Base image: Node 24 Alpine, pinned by digest (of the VPS compose files, which fetch one pinned commit at container start, the publisher's, the signer's and the event index's use that digest, and the oracle's, the checker's and the watcher's still run `node:20-alpine`).
+- Base image: Node 24 Alpine, pinned by digest (the VPS compose files, which fetch one pinned commit at container start, use the same digest).
 - Deterministic dependency installation using package-lock.json (`npm ci --omit=dev --ignore-scripts`).
 - Source copied wholesale; .dockerignore excludes secrets, local state, tests and probe scripts.
 - Build-time static check validates that all local requires resolve, preventing runtime MODULE_NOT_FOUND errors.

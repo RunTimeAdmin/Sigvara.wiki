@@ -196,7 +196,7 @@ The Oracle and SDK are Node.js projects with different responsibilities:
 | Package | Main purpose | Node.js requirement | Key scripts |
 |---|---|---:|---|
 | `oracle/` | Reputation oracle service | 18+ | `start`, `test` |
-| `packages/sdk/` | TypeScript SDK for clients | Not declared in `package.json`; the SDK README says Node 18 or newer, and CI runs Node 20 | `build`, `test`, `typecheck`, `prepublishOnly` |
+| `packages/sdk/` | TypeScript SDK for clients | Not declared in `package.json`; the SDK README says Node 18 or newer, and CI runs Node 24 | `build`, `test`, `typecheck`, `prepublishOnly` |
 
 The Oracle requires `dotenv` and `ethers`. The SDK depends on `ethers` and `tweetnacl`, and uses TypeScript and Vitest for building and testing.
 

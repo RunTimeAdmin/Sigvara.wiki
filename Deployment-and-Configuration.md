@@ -240,7 +240,7 @@ Volume --> Store["State survives restarts"]
 Production uses a compose file that fetches one pinned commit of the repository inside the container, copies only the oracle source files, installs dependencies with `npm ci`, and runs `node index.js`. This ensures the running artifact matches a reviewed commit rather than a host-side checkout, and a restart runs the same commit again.
 
 Key behaviors:
-- Uses `node:20-alpine`.
+- Uses `node:24-alpine`, pinned by digest.
 - Fetches the one commit named by `SIGVARA_COMMIT` in the environment file into `/src` and refuses to start unless the checkout equals it. `/health` reports that commit.
 - Copies `oracle/*.js`, `package.json`, and `package-lock.json` into `/app`.
 - Removes test files.
