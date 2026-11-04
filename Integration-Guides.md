@@ -287,7 +287,7 @@ Real-time updates:
 **Section sources**
 - [sdk README.md:84-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L84-L167)
 - [sdk README.md:245-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L245-L270)
-- [oracle README.md:433-673](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L681)
+- [oracle README.md:433-681](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L681)
 
 ### Enterprise Integration Scenarios
 Common enterprise patterns:
@@ -313,7 +313,7 @@ Performance optimization:
 - [gate.ts:198-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L198-L272)
 - [gate.ts:282-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L282-L298)
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
-- [oracle README.md:487-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L495-L518)
+- [oracle README.md:495-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L495-L518)
 
 ## Dependency Analysis
 The SDK exports core classes and utilities used across integrations.
@@ -387,7 +387,7 @@ Operational tips:
 - [counteraudit-integration.md:263-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L263-L274)
 - [mcp-gated-tool README.md:101-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L101-L113)
 - [oracle README.md:87-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L160)
-- [oracle README.md:738-781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
+- [oracle README.md:746-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
 
 ## Conclusion
 Sigvara provides a robust foundation for integrating external systems with on-chain identity, reputation, and auditability. By combining CounterAudit enrichment, AI framework adapters, MCP gating, and the TypeScript SDK, you can build secure, transparent agent workflows. Follow best practices for audience binding, nonce management, payment verification, and monitoring to ensure reliable enterprise-grade integrations.

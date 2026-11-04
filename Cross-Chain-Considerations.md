@@ -36,7 +36,7 @@
 ## Introduction
 This document explains how to deploy Sigvara across multiple blockchain networks and how cross-chain operations should be designed around the current codebase. The repository currently implements a single-chain trust layer on top of ERC-8004 identity, with an off-chain oracle that computes reputation scores and writes them to `SigvaraReputation`. Cross-chain state mirroring is planned for Solana and Base via LayerZero, but no bridge contracts or cross-chain message-passing logic are present in this repository today.
 
-One thing already reads a second chain: a payment chain ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md)). Identities, bonds, proposals and scores stay on the scored chain, and the oracle only reads payments from the other ([payment-chains.js:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L9)). It is off by default ([payment-chains.js:36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). Base Sepolia is the first chain the ADR names, and its rollout has reached step 1, the build ([0009-payments-on-base.md:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L3-L6)). Elysium testnet runs in shadow on the checker only, which credits nothing ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
+One thing already reads a second chain: a payment chain ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md)). Identities, bonds, proposals and scores stay on the scored chain, and the oracle only reads payments from the other ([payment-chains.js:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L9)). It is off by default ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). Base Sepolia is the first chain the ADR names, and its rollout has reached step 1, the build ([0009-payments-on-base.md:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L3-L6)). Elysium testnet runs in shadow on the checker only, which credits nothing ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
 
 The key design constraint for any future cross-chain deployment is that agent identities are chain-scoped: the DID method embeds the source chain ID into the identifier and its hash. That makes direct identity reuse across chains unsafe without explicit bridging rules. Reputation scores are also anchored per chain because they depend on on-chain payments, feedback, slashing history, maturity time, and operator handovers.
 
@@ -214,11 +214,11 @@ REP_DST-->>SRC : Destination score is independent
 
 **Diagram sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [architecture.md:83-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L83-L100)
+- [architecture.md:83-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L83-L100)
 
 **Section sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [architecture.md:83-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L83-L100)
+- [architecture.md:83-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L83-L100)
 
 ### Multi-Chain Deployment Patterns
 The repository already supports deploying to multiple EVM networks through Foundry scripts and environment-driven configuration. The Arc deployment guide shows how chain-specific facts such as gas tokens, RPC endpoints, explorer behavior, and bond token decimals affect deployment.
@@ -308,7 +308,7 @@ Arc demonstrates how network differences matter:
 - Bond token configuration: the contracts take the bond token by address at initialization, and decimals must match the intended economic model.
 - RPC providers: production oracle indexing should use a dedicated provider rather than the public endpoint, and the provider has to be measured, not assumed. On Arc testnet only QuickNode worked among the alternatives: dRPC accepts `eth_getLogs` ranges of only about 100 blocks, and Blockdaemon returns nothing for older transactions.
 - External feeds: the oracle can read an external ERC-8004 feed on another chain (Base Sepolia historically), but that is a read-only signal, not a bridge.
-- Payment chains: the oracle can read payments from another chain with an RPC, asset, start block and fee unit of its own, up to that chain's `finalized` block rather than a block count ([payment-chains.js:113-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L116-L127), [payment-chains.js:13-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L13-L14)). An address derived from a key is the same account on every chain and a contract is not, so a payment to an agent registered at a contract is skipped as `contract_recipient` ([payment-chains.js:15-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L15-L17)). This reads and never writes that chain, so it is not a bridge either ([payment-chains.js:6-7](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L7)).
+- Payment chains: the oracle can read payments from another chain with an RPC, asset, start block and fee unit of its own, up to that chain's `finalized` block rather than a block count ([payment-chains.js:116-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L116-L127), [payment-chains.js:13-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L13-L14)). An address derived from a key is the same account on every chain and a contract is not, so a payment to an agent registered at a contract is skipped as `contract_recipient` ([payment-chains.js:15-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L15-L17)). This reads and never writes that chain, so it is not a bridge either ([payment-chains.js:6-7](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L7)).
 
 ```mermaid
 flowchart TD
@@ -511,7 +511,7 @@ Multi-chain performance depends on oracle scalability, RPC reliability, and chai
 - Keep external feed failures fail-safe so missing ERC-8004 feedback reduces a factor rather than breaking an epoch.
 
 **Section sources**
-- [architecture.md:101-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
+- [architecture.md:102-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
 - [arc.md:121-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L171)
 - [arc.md:174-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L174-L202)
 

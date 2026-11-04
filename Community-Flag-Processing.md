@@ -290,12 +290,12 @@ WAT-->>CMT : "Alert to reject before window closes"
 ```
 
 **Diagram sources**
-- [architecture.md:101-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
+- [architecture.md:102-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
 - [watcher.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L29)
 - [watcher-policy.js:25-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L25-L48)
 
 **Section sources**
-- [architecture.md:101-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
+- [architecture.md:102-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
 - [watcher.js:125-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L125-L209)
 - [watcher-policy.js:25-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L25-L147)
 

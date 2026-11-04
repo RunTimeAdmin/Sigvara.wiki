@@ -114,7 +114,7 @@ Its `package.json` declares Node.js 18 or newer, `dotenv`, and `ethers`. The Ora
 **Section sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [oracle/README.md:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L31)
-- [oracle/README.md:933-1056](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1064)
+- [oracle/README.md:941-1064](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1064)
 
 ### TypeScript SDK (`packages/sdk/`)
 The SDK provides:
@@ -240,12 +240,12 @@ TestVars --> RunSdkTests["Run SDK integration tests"]
 ```
 
 **Diagram sources**
-- [oracle/README.md:933-1056](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1064)
+- [oracle/README.md:941-1064](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1064)
 - [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
 - [docs/arc.md:245-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L245-L277)
 
 **Section sources**
-- [oracle/README.md:933-1056](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1064)
+- [oracle/README.md:941-1064](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1064)
 - [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
 - [docs/arc.md:245-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L245-L277)
 
@@ -366,7 +366,7 @@ Checklist:
 - SDK integration tests: `SIGVARA_RPC_URL`, `SIGVARA_CHAIN_ID`, and contract addresses
 
 **Section sources**
-- [oracle/README.md:933-944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L952)
+- [oracle/README.md:941-952](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L952)
 - [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
 - [docs/arc.md:245-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L245-L277)
 
@@ -375,7 +375,7 @@ If the Oracle appears to lose attestations or flags after restarts, check the st
 
 **Section sources**
 - [oracle/README.md:40-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L40-L47)
-- [oracle/README.md:945-953](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L953-L961)
+- [oracle/README.md:953-961](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L953-L961)
 
 ### Payment Verification Misconfiguration
 If attestations are rejected unexpectedly, verify:
@@ -385,7 +385,7 @@ If attestations are rejected unexpectedly, verify:
 - Whether the settlement transaction actually transfers to the agent’s address
 
 **Section sources**
-- [oracle/README.md:992-1015](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1000-L1023)
+- [oracle/README.md:1000-1023](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1000-L1023)
 
 ### SDK Build or Type Errors
 If the SDK build fails:

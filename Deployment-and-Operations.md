@@ -122,7 +122,7 @@ Key operational properties:
 - [README.md:279-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L279-L345)
 - [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L701-L727)
 - [oracle README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
-- [oracle README.md:933-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
+- [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 
 ## Architecture Overview
 The production system consists of on-chain registries and an off-chain Oracle that proposes scores backed by verifiable evidence. A second operator can run in checker mode, and a watcher alerts the slashing committee while proposals remain actionable.
@@ -159,9 +159,9 @@ end
 **Diagram sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
 - [oracle README.md:228-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L228-L364)
-- [oracle README.md:734-781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L742-L789)
-- [oracle README.md:783-871](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L791-L879)
-- [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
+- [oracle README.md:742-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L742-L789)
+- [oracle README.md:791-879](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L791-L879)
+- [oracle README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
 
 ## Detailed Component Analysis
 
@@ -279,14 +279,14 @@ Epoch --> Propose["proposeReputation on chain"]
 
 **Diagram sources**
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
-- [oracle README.md:933-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
+- [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 
 **Section sources**
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 - [oracle README.md:85-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L85-L186)
 - [oracle README.md:228-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L228-L364)
-- [oracle README.md:933-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
+- [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 
 ### Environment Configuration and Scaling Considerations
@@ -316,18 +316,18 @@ Watcher --> Checker
 **Diagram sources**
 - [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
 - [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
-- [oracle README.md:783-871](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L791-L879)
-- [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
-- [oracle README.md:1025-1093](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1033-L1101)
+- [oracle README.md:791-879](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L791-L879)
+- [oracle README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
+- [oracle README.md:1033-1101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1033-L1101)
 
 **Section sources**
-- [oracle README.md:933-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
+- [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 - [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
 - [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
 
 ### Monitoring and Alerting Setup
 Monitoring relies on:
-- `/health`: Operational signals including epoch freshness (a primary that has never completed an epoch reports 503 once it has been up two epoch intervals), store writability, persistence status, where the state was loaded from (`stateSource`), the chain the RPC is on, external feed reachability, payment scan progress, and, with a payment chain configured, each chain's mode, cursor and last scan ([index.js:2435-2441](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2454-L2460)).
+- `/health`: Operational signals including epoch freshness (a primary that has never completed an epoch reports 503 once it has been up two epoch intervals), store writability, persistence status, where the state was loaded from (`stateSource`), the chain the RPC is on, external feed reachability, payment scan progress, and, with a payment chain configured, each chain's mode, cursor and last scan ([index.js:2454-2460](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2454-L2460)).
 - `/metrics`: Prometheus-format counters for epochs, proposals, attestations, flags, links, evidence cache hits, checker comparisons, and payment chain scans and the epochs they held ([metrics.js:350-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L350-L363)).
 - Divergence endpoint: Exposes disagreements for checker-mode operators.
 - Watcher: Polls checker divergence, re-verifies against chain, and alerts while proposals remain actionable. It also alerts when the checker is unreachable, unreadable, not a checker, or has not completed an epoch within `MAX_SILENCE_MINUTES`, and when its own polls fail three times in a row.
@@ -357,14 +357,14 @@ Classify --> Alert["Send webhook/alert"]
 **Diagram sources**
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L226)
-- [oracle README.md:738-781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
-- [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
+- [oracle README.md:746-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
+- [oracle README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
 
 **Section sources**
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L226)
-- [oracle README.md:738-781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
-- [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
+- [oracle README.md:746-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
+- [oracle README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
 
 ### Maintenance Tasks: Contract Upgrades, Parameter Tuning, Emergency Procedures
 - Contract upgrades: Use `script/Upgrade.s.sol` with `TARGET` and optional `INIT_CALLDATA`; verify dependency ordering and implementation slot change; commit live implementations afterward. After the handover the upgrade goes through the timelock instead (see above).
@@ -392,13 +392,13 @@ Recover --> HealthCheck["Validate /health and /metrics"]
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
-- [oracle README.md:933-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
+- [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 
 **Section sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
-- [oracle README.md:933-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
+- [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 
 ### Security Hardening, Backup Strategy, Disaster Recovery
 Security hardening:
@@ -423,7 +423,7 @@ Disaster recovery:
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
-- [oracle README.md:933-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
+- [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 - [Deploy.s.sol:214-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L214-L232)
 - [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L701-L727)
 
@@ -440,8 +440,8 @@ Common operational tasks:
 - [deploy-testnet.md:49-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L49-L159)
 - [oracle README.md:16-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L16-L31)
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
-- [oracle README.md:783-871](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L791-L879)
-- [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
+- [oracle README.md:791-879](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L791-L879)
+- [oracle README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
 
 ### Troubleshooting Guide for Production Issues
 - `/health` returns 503:
@@ -465,9 +465,9 @@ Common operational tasks:
 **Section sources**
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle README.md:228-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L228-L364)
-- [oracle README.md:433-550](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L558)
-- [oracle README.md:738-781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
-- [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
+- [oracle README.md:433-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L558)
+- [oracle README.md:746-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
+- [oracle README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
 
 ### Event index
 
@@ -497,18 +497,18 @@ It runs on archipelago-standby from `docker-compose.indexer.vps.yml`, pinned to 
 
 ### Payment chains
 
-A payment chain is a chain the oracle only reads payments from ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), [operations-runbook.md:556](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L556-L556)). Payment chains are off by default: with `PAYMENT_CHAIN_IDS` unset nothing runs ([payment-chains.js:36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). On 4 November 2026 the primary's `/health` listed no payment chain, so Base Sepolia runs on neither operator, and the checker's listed one, Elysium testnet (chain 99801), in `shadow`, which scans beside the epoch, reports what it would credit and credits nothing. No score, proposal or evidence root changes ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237), [operations-runbook.md:557-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L557-L559)).
+A payment chain is a chain the oracle only reads payments from ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), [operations-runbook.md:556](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L556-L556)). Payment chains are off by default: with `PAYMENT_CHAIN_IDS` unset nothing runs ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). On 4 November 2026 the primary's `/health` listed no payment chain, so Base Sepolia runs on neither operator, and the checker's listed one, Elysium testnet (chain 99801), in `shadow`, which scans beside the epoch, reports what it would credit and credits nothing. No score, proposal or evidence root changes ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237), [operations-runbook.md:557-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L557-L559)).
 
 - **Adding one in shadow.** One operator is enough, and the checker is the one to use: nothing needs the two to agree while a chain counts for nothing, and a bad endpoint then reaches only one of them. Set the chain's lines in the `.env` and run `docker compose up -d`, since a plain restart does not read `.env` again. It also needs `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` and `EXPECTED_CHAIN_ID`, or the process refuses to start ([operations-runbook.md:561-579](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L561-L579)).
-- **Checking it.** `curl -s https://checker.sigvara.xyz/health | jq .paymentChains` reports `mode`, `lastBlock`, `lastBlockTs` and `lastScan`. `canary: "unavailable"` is what a shadow scan with nothing to credit reports. `/health` moves only as each step of at most `MAX_BLOCKS` completes, so also check that `lastBlockTs` moves between epochs ([operations-runbook.md:581-585](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L581-L585), [index.js:902-916](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L906-L920)).
+- **Checking it.** `curl -s https://checker.sigvara.xyz/health | jq .paymentChains` reports `mode`, `lastBlock`, `lastBlockTs` and `lastScan`. `canary: "unavailable"` is what a shadow scan with nothing to credit reports. `/health` moves only as each step of at most `MAX_BLOCKS` completes, so also check that `lastBlockTs` moves between epochs ([operations-runbook.md:581-585](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L581-L585), [index.js:906-920](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L906-L920)).
 - **When a scan fails.** The log says `payment chain 99801 scan failed`, and `sigvara_oracle_payment_chain_scan_errors_total` counts it. In shadow, scoring carries on, and the next epoch resumes from the last block saved ([operations-runbook.md:587-590](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L587-L590)).
 - **Removing one.** Delete its lines from the `.env` and run `docker compose up -d`. Its cursor stays in the state file under `99801/shadow`, where only a later scan of that chain reads it ([operations-runbook.md:592-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L592-L593)).
 - **Rolling back the code.** A shadow cursor leaves the state file at format 1, so a build from before payment chains still loads it and drops the cursor. A chain that has been `on` writes format 2, which such a build refuses ([operations-runbook.md:595-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L595-L596), [store.js:178-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L178-L194)).
-- **Going `on`.** Both operators need the same values first, and switching on or back has an order ([operations-runbook.md:562-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L562-L563), [README.md:1155-1164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1164-L1173)). A chain that is `on` is scanned inside the epoch and holds it while its scan is behind ([index.js:1059-1062](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1063-L1066), [index.js:1116-1151](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1120-L1155)). Still open before Elysium could go `on`: a bound on a flood of payments, which Base Sepolia needs too, whether bridged USDC counts, and a provider for each operator ([0009-payments-on-base.md:257-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L257-L264)).
+- **Going `on`.** Both operators need the same values first, and switching on or back has an order ([operations-runbook.md:562-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L562-L563), [README.md:1164-1173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1164-L1173)). A chain that is `on` is scanned inside the epoch and holds it while its scan is behind ([index.js:1063-1066](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1063-L1066), [index.js:1120-1155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1120-L1155)). Still open before Elysium could go `on`: a bound on a flood of payments, which Base Sepolia needs too, whether bridged USDC counts, and a provider for each operator ([0009-payments-on-base.md:257-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L257-L264)).
 
 **Section sources**
 - [operations-runbook.md:554-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L554-L596)
-- [README.md:1099-1181](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1107-L1186)
+- [README.md:1107-1186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1107-L1186)
 - [0009-payments-on-base.md:234-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L234-L267)
 
 ### ERC-8004 publisher and signer
@@ -553,14 +553,14 @@ Watcher["Watcher"] --> RPC
 - [Deploy.s.sol:111-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L111-L212)
 - [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [oracle README.md:933-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
+- [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 
 **Section sources**
 - [Deploy.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L4-L10)
 - [Deploy.s.sol:111-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L111-L212)
 - [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [oracle README.md:933-1218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
+- [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 
 ## Performance Considerations
 - Oracle epoch cadence should be shorter than half the reputation challenge window so the checker can observe proposals before they expire.
@@ -574,9 +574,9 @@ See the detailed troubleshooting section above for common error codes, divergenc
 **Section sources**
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle README.md:228-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L228-L364)
-- [oracle README.md:433-550](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L558)
-- [oracle README.md:738-781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
-- [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
+- [oracle README.md:433-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L558)
+- [oracle README.md:746-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
+- [oracle README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
 
 ## Conclusion
 Sigvara’s production model combines UUPS-upgradeable contracts with a robust Oracle service, checker-mode redundancy, and divergence alerting. Testnet deployment is straightforward, while mainnet requires strict role separation, governance controls, and payment-verified attestations. Operators should treat upgrades as high-risk operations, back up Oracle state, monitor health and metrics closely, and maintain independent RPC providers across primary, checker, and watcher components. Governance and upgrade safety are central: only authorized roles can upgrade, and the slashing committee retains the ability to reject bad proposals within the challenge window.

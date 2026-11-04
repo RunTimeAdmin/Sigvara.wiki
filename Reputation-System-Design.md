@@ -116,7 +116,7 @@ Consumer->>Rep : Query matured score
 ```
 
 **Diagram sources**
-- [architecture.md:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L100)
+- [architecture.md:44-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L100)
 - [payment-backed-attestations.md:70-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L70-L86)
 - [SigvaraReputation.sol:369-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L448)
 
@@ -149,7 +149,7 @@ Anti-sybil measures:
 
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [payment-backed-attestations.md:149-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L210)
+- [payment-backed-attestations.md:149-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L210)
 - [payments.js:274-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L303)
 - [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
 - [payments.js:539-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L539-L549)
@@ -219,7 +219,7 @@ Mathematical summary:
 Rationale:
 - External standing counts only feedback from bonded Sigvara agents registered for 30 days that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:155-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L155-L188)).
 - Ownership verification ensures the linked ERC-8004 identity belongs to the operator.
-- An unconfigured or unreachable external feed returns zero rather than blocking the epoch, except with `EXTERNAL_LINK_FROM_BLOCK` set: then an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1153-1164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1157-L1168)).
+- An unconfigured or unreachable external feed returns zero rather than blocking the epoch, except with `EXTERNAL_LINK_FROM_BLOCK` set: then an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1157-1168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1157-L1168)).
 
 Evidence sources:
 - ERC-8004 Reputation Registry feedback rows.
@@ -313,7 +313,7 @@ Per-payer caps limit how much any single counterparty can contribute to fee acti
 
 **Section sources**
 - [reputation-model.md:42-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L42-L45)
-- [payment-backed-attestations.md:197-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L202-L210)
+- [payment-backed-attestations.md:202-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L202-L210)
 - [payments.js:80-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L80-L103)
 
 ### Maturity Mechanism and Decay Algorithms
@@ -351,7 +351,7 @@ The oracle recomputes every factor each epoch, scans agent registrations, and pr
 
 **Section sources**
 - [reputation-model.md:406-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L406-L427)
-- [architecture.md:101-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
+- [architecture.md:102-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
 
 #### Proposal and Challenge Window
 Proposals open a challenge window during which:
@@ -378,7 +378,7 @@ Leaf encoding:
 - Sorted pairing matches OpenZeppelin’s Merkle proof.
 
 **Section sources**
-- [payment-backed-attestations.md:214-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L219-L273)
+- [payment-backed-attestations.md:219-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L219-L273)
 - [SigvaraReputation.sol:755-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L755-L769)
 
 ### Concrete Score Calculation Examples
@@ -474,7 +474,7 @@ Key dependencies:
 **Section sources**
 - [SigvaraReputation.sol:239-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L239-L255)
 - [external.js:151-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L151-L155)
-- [payment-backed-attestations.md:230-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L235-L253)
+- [payment-backed-attestations.md:235-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L235-L253)
 
 ### Slashing Behavior
 When an agent is slashed:
