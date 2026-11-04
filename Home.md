@@ -62,7 +62,7 @@ Registry, tagged `sigvara`/`score`, from the address that registration names as 
 ([publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)). A catalog that trusts that address can show the score without reading Sigvara's contracts.
 Sigvara's own scoring ignores the `sigvara` tag, so its posts never count toward a score ([0008-sigvara-as-erc8004-signal-provider.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L68-L83)).
 On 3 November 2026 it posted for the first time, for one allow-listed simulation agent, the first
-half of the end-to-end check that comes before it posts for all ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). The other half, a revoke and a new post when that agent's score changes, had not run on 3 November.
+half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Since 4 November it posts for every agent linked on chain, and that agent is still the only one. The other half of the check, a revoke and a new post when that agent's score changes, had not run by then ([operations-runbook.md:519-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L519-L537)).
 
 ## What is not
 

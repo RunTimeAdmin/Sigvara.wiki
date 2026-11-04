@@ -498,7 +498,7 @@ The publisher (`oracle/publisher.js`) posts the spendable score of each agent li
 
 - Shadow mode, the default, reads and logs everything and sends nothing. Each run logs `[publisher] run: N planned, M sent, K skipped`, and a failed live gate logs `posting blocked: ...`.
 - Its state volume holds the record of which 8004 agent each score went to. That record cannot be rebuilt from the chain, and without it a score left on an agent that is no longer linked is not revoked, so the runbook has the primary's nightly backup copy the volume with the oracle state.
-- Going live is a sequence of steps, each needing a go-ahead: the signer and its keystore, the `agentWallet` ceremony, then one end-to-end cycle with `PUBLISH_ALLOW_AGENT_IDS` set to one agent, before the allow list is emptied. `docs/operations-runbook.md`, section 5, covers each step, key rotation and what to do if the publisher's host is compromised.
+- Going live is a sequence of steps, each needing a go-ahead: the signer and its keystore, the `agentWallet` ceremony, then one end-to-end cycle with `PUBLISH_ALLOW_AGENT_IDS` set to one agent, before the allow list is emptied. On testnet the allow list was emptied on 4 November 2026, before that cycle's revoke had run ([operations-runbook.md:519-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L519-L537)). `docs/operations-runbook.md`, section 5, covers each step, key rotation and what to do if the publisher's host is compromised.
 
 **Section sources**
 - [publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)
