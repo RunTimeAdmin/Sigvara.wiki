@@ -292,8 +292,8 @@ Health and monitoring:
 - [oracle README.md:33-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L47)
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle README.md:187-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L227)
-- [oracle README.md:933-1056](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1056)
-- [oracle README.md:1218-1236](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1218-L1236)
+- [oracle README.md:933-1056](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1064)
+- [oracle README.md:1218-1236](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1223-L1241)
 
 ### Security Maintenance
 - Key rotation:
@@ -314,8 +314,8 @@ Operational safeguards:
 **Section sources**
 - [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
-- [oracle README.md:433-511](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L511)
-- [oracle README.md:651-673](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L651-L673)
+- [oracle README.md:433-511](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L519)
+- [oracle README.md:651-673](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L659-L681)
 
 ### Emergency Maintenance Procedures
 Critical incident response:
@@ -411,9 +411,9 @@ Runbooks:
 - State backup and restore, payer-outcome import lag, and the two operators disagreeing (`docs/operations-runbook.md`).
 
 **Section sources**
-- [oracle README.md:1218-1236](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1218-L1236)
-- [oracle README.md:783-868](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L868)
-- [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L872-L931)
+- [oracle README.md:1218-1236](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1223-L1241)
+- [oracle README.md:783-868](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L791-L876)
+- [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
 
 ## Dependency Analysis
 Contract dependencies and interactions:
@@ -465,7 +465,7 @@ Common issues and resolutions:
 **Section sources**
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle README.md:187-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L227)
-- [oracle README.md:783-868](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L868)
+- [oracle README.md:783-868](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L791-L876)
 - [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
 
 ## Conclusion

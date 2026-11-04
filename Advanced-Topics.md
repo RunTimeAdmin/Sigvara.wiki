@@ -402,7 +402,7 @@ Recommendations:
 - Use Merkle proofs for evidence verification to keep on-chain verification cheap.
 
 **Section sources**
-- [architecture.md:101-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L101-L134)
+- [architecture.md:101-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
 - [reputation-model.md:406-467](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L406-L467)
 - [scoring.js:116-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L116-L129)
 
@@ -420,7 +420,7 @@ Operational steps:
 
 **Section sources**
 - [README.md:71-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L71-L79)
-- [architecture.md:101-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L101-L134)
+- [architecture.md:101-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
 ## Conclusion

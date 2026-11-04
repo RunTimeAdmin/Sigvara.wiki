@@ -79,7 +79,7 @@ STAKING --> REP
 ## Core Components
 - **Payment verification**: Validates settlement transactions, extracts payer from transfer logs, enforces minimum amount and confirmations, and timestamps events by block time.
 - **Pulled payments**: When `PAYMENT_SCAN_ENABLED=1`, each operator scans `Transfer` logs to registered agent addresses itself and credits what it finds with no outcome ([ADR 0003](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md)). `/attest` stays as a hint and as the way outcomes arrive at an operator. Outcomes the payer signed then pass between operators, which serve them at `GET /outcomes` and import each other's (ADR 0006); a token holder's outcome stays with the operator it was posted to.
-- **Payment chains**: A payment can also count from a chain other than the scored one, read by the same scan, once it is older than that chain's delay ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), [payment-chains.js:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L9), [payment-chains.js:209-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L209-L217)). This is off by default: with `PAYMENT_CHAIN_IDS` unset nothing here runs ([payment-chains.js:36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L36-L36)). A chain's default mode, `shadow`, reports what it would credit and credits nothing ([payment-chains.js:147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L147-L147), [payment-chains.js:487](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L487-L487)). Elysium testnet runs that way on the checker only, and changes no score ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
+- **Payment chains**: A payment can also count from a chain other than the scored one, read by the same scan, once it is older than that chain's delay ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), [payment-chains.js:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L9), [payment-chains.js:209-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L212-L220)). This is off by default: with `PAYMENT_CHAIN_IDS` unset nothing here runs ([payment-chains.js:36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). A chain's default mode, `shadow`, reports what it would credit and credits nothing ([payment-chains.js:147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L150-L150), [payment-chains.js:487](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L489-L489)). Elysium testnet runs that way on the checker only, and changes no score ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
 - **Anti-fraud controls**: Rejects self-payments, limits per-payer contribution, decays volume and success evidence, and uses maturity to prevent farm-and-cash-out.
 - **External trust**: Normalizes ERC-8004 feedback into a capped external score. CounterAudit's own tag is not recognised, so its feedback is not counted twice.
 - **Community flags**: Unresolved flags reduce the community factor; flags are raised by credentialed services through `POST /flag`, separate from slashing.
@@ -88,7 +88,7 @@ STAKING --> REP
 
 **Section sources**
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
-- [payment-backed-attestations.md:187-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L205)
+- [payment-backed-attestations.md:187-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L210)
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
 - [reputation-model.md:143-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
 - [reputation-model.md:195-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L195-L217)
@@ -191,10 +191,10 @@ E --> F["Aggregate diversified volume and attestations"]
 **Diagram sources**
 - [payments.js:370-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L370-L389)
 - [payments.js:453-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L453-L504)
-- [payment-backed-attestations.md:187-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L205)
+- [payment-backed-attestations.md:187-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L210)
 
 **Section sources**
-- [payment-backed-attestations.md:187-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L205)
+- [payment-backed-attestations.md:187-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L210)
 - [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
@@ -218,11 +218,11 @@ EXCLUDE --> SCORE
 **Diagram sources**
 - [0001-erc8004-as-identity-layer.md:22-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 - [reputation-model.md:143-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
-- [architecture.md:136-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L136-L146)
+- [architecture.md:136-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L137-L147)
 
 **Section sources**
 - [reputation-model.md:143-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
-- [architecture.md:136-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L136-L146)
+- [architecture.md:136-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L137-L147)
 - [0001-erc8004-as-identity-layer.md:22-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 
 ### Community Flag Processing and Governance
@@ -276,7 +276,7 @@ Merkle --> SigvaraReputation : "verifies leaves against root"
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 **Section sources**
-- [payment-backed-attestations.md:214-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L214-L268)
+- [payment-backed-attestations.md:214-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L219-L273)
 - [merkle.js:78-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L218)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
@@ -301,7 +301,7 @@ D --> G["Gate propagation on external trust"]
 - [payments.js:419-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L430)
 
 **Section sources**
-- [payment-backed-attestations.md:187-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L205)
+- [payment-backed-attestations.md:187-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L210)
 - [reputation-model.md:221-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L221-L269)
 - [payments.js:402-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L430)
 

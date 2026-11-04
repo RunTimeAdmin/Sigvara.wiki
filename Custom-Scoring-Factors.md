@@ -64,7 +64,7 @@ IN --> REP
 - [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [index.js:1357-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1357-L1379)
+- [index.js:1357-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1361-L1383)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
@@ -118,7 +118,7 @@ Contract-->>Oracle : ReputationUpdated(totalScore)
 ```
 
 **Diagram sources**
-- [index.js:1357-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1357-L1379)
+- [index.js:1357-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1361-L1383)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
@@ -432,7 +432,7 @@ Index --> Contract["SigvaraReputation.sol"]
 ```
 
 **Diagram sources**
-- [index.js:1357-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1357-L1379)
+- [index.js:1357-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1361-L1383)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
@@ -441,7 +441,7 @@ Index --> Contract["SigvaraReputation.sol"]
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
-- [architecture.md:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L99)
+- [architecture.md:44-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L100)
 
 ## Performance Considerations
 - Keep factor functions pure and side-effect-free.

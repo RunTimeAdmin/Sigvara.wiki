@@ -122,8 +122,8 @@ Contract-->>Consumers : "getTotalScore / meetsThreshold"
 ```
 
 **Diagram sources**
-- [index.js:380-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L380-L410)
-- [index.js:1345-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1345-L1379)
+- [index.js:380-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L383-L413)
+- [index.js:1345-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1349-L1383)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
 - [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
@@ -523,14 +523,14 @@ External --> Scoring
 
 **Diagram sources**
 - [index.js:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L42)
-- [index.js:380-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L380-L410)
+- [index.js:380-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L383-L413)
 - [payments.js:551-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [external.js:255-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L255-L259)
 
 **Section sources**
 - [index.js:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L42)
-- [index.js:380-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L380-L410)
+- [index.js:380-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L383-L413)
 - [payments.js:551-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [external.js:255-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L255-L259)
@@ -551,9 +551,9 @@ Trade-offs:
 - Float drift tolerance allows minor differences between operators while preserving auditability.
 
 **Section sources**
-- [index.js:1187-1220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
-- [index.js:1243-1294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1243-L1294)
-- [index.js:1381-1531](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1381-L1531)
+- [index.js:1187-1220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1191-L1224)
+- [index.js:1243-1294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1247-L1298)
+- [index.js:1381-1531](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1385-L1535)
 - [payments.js:274-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
 
 ## Troubleshooting Guide
@@ -576,8 +576,8 @@ Recommended steps:
 
 **Section sources**
 - [index.js:165-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L165-L250)
-- [index.js:649-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L649-L662)
-- [index.js:1381-1531](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1381-L1531)
+- [index.js:649-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L652-L665)
+- [index.js:1381-1531](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1385-L1535)
 - [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 - [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
@@ -600,7 +600,7 @@ The following parameters influence scoring behavior and security trade-offs:
 | `PAYMENT_HALF_LIFE_DAYS` | 90 days | Controls decay speed | Shorter half-life favors recent activity; longer half-life rewards history |
 | `PAYMENT_MAX_PER_PAYER` | 4 points per payer, so five payers with no standing of their own fill the fee factor; 0 disables the cap | Limits Sybil concentration | Lower cap increases diversity requirements |
 | `PAYMENT_TRUST_WEIGHT` | Configurable multiplier | Raises caps for trusted counterparties | Higher weight amplifies external standing but risks collusion if external trust is weak |
-| `PAYMENT_CHAIN_IDS` | Unset, so only the scored chain's payments count | With a chain listed and switched `on`, its payments enter the score once older than its delay, converted into the scored chain's fee units under one per-payer cap ([payment-chains.js:321-335](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L321-L335), [index.js:387-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L387-L389)) | One more provider to keep up: a scan that falls behind holds the epoch. A chain's default mode, `shadow`, credits nothing ([payment-chains.js:147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L147-L147), [payment-chains.js:487](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L487-L487)) |
+| `PAYMENT_CHAIN_IDS` | Unset, so only the scored chain's payments count | With a chain listed and switched `on`, its payments enter the score once older than its delay, converted into the scored chain's fee units under one per-payer cap ([payment-chains.js:321-335](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L323-L337), [index.js:387-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L390-L392)) | One more provider to keep up: a scan that falls behind holds the epoch. A chain's default mode, `shadow`, credits nothing ([payment-chains.js:147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L150-L150), [payment-chains.js:487](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L489-L489)) |
 | `EPOCH_HOURS` | 24 hours | Oracle epoch interval | Shorter intervals improve freshness but increase RPC load |
 | `LOG_CHUNK_SIZE` | 2000 blocks | Event scan chunk size | Larger chunks improve throughput but risk RPC limits |
 | `DIVERGENCE_TOLERANCE` | Configurable tolerance | Allows minor float drift between operators | Higher tolerance hides disagreements; lower tolerance demands fixed-point arithmetic |
