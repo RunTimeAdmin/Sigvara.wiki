@@ -220,7 +220,7 @@ The README documents running fuzz at higher intensity.
 
 **Section sources**
 - [README.md:591-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L591-L595)
-- [foundry.toml:19-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L19-L23)
+- [foundry.toml:19-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L23-L27)
 
 ### Invariant Testing
 Invariant tests assert properties that must hold after any reachable sequence of actions. The suite targets the staking contract with handlers that exercise deposits, withdrawals, slash initiation/dispute/execution, status changes, and time progression.

@@ -80,7 +80,7 @@ VC --> S1
 - SDK integration tests that optionally run against a live chain when environment variables are present.
 
 **Section sources**
-- [foundry.toml:19-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L19-L23)
+- [foundry.toml:19-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L23-L27)
 - [E2E.t.sol:13-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L109)
 - [SigvaraIdentity.t.sol:27-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L27-L50)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
@@ -386,6 +386,6 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - `.github/workflows/ci.yml` runs on every push to `main` and every pull request, with read-only repository permissions. It builds the contracts (`forge build --sizes`) and tests them on the `ci` profile with 5,000 fuzz runs, including `SlashDrillFork`. After the build it compares the deployed testnet contracts with it (`scripts/check-bytecode.mjs`, which reports rather than fails a mismatch once main's contract sources have moved past the commit the deployment file records). It builds and tests the SDK, runs the oracle tests and the simulation plan tests, and runs the repository checks: `scripts/check-docs.mjs`, `scripts/check-authz.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs`, `scripts/check-outcome-vectors.mjs`, `scripts/check-secrets.mjs` (after its self-test) and `scripts/check-before-renounce.mjs --self-test`. It also runs Slither, which fails the build on High findings only.
 
 **Section sources**
-- [foundry.toml:19-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L19-L23)
+- [foundry.toml:19-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L23-L27)
 - [package.json:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L6-L9)
 - [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)

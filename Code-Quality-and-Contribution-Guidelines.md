@@ -285,12 +285,12 @@ E --> H["GitHub Actions"]
 
 **Diagram sources**
 - [.github/workflows/ci.yml:32-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L32-L36)
-- [.github/workflows/ci.yml:157-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L157-L158)
+- [.github/workflows/ci.yml:157-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L158-L159)
 - [.github/dependabot.yml:6-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/dependabot.yml#L6-L36)
 
 **Section sources**
 - [.github/workflows/ci.yml:32-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L32-L36)
-- [.github/workflows/ci.yml:157-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L157-L158)
+- [.github/workflows/ci.yml:157-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L158-L159)
 - [.github/dependabot.yml:6-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/dependabot.yml#L6-L36)
 
 ## Performance Considerations

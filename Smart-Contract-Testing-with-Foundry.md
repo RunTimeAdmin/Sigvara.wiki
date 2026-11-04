@@ -315,7 +315,7 @@ Recommendations:
 - Prefer delta-based accounting and bounded inputs in fuzz handlers.
 
 **Section sources**
-- [foundry.toml:10-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L10-L23)
+- [foundry.toml:10-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L10-L27)
 - [FeeOnTransfer.t.sol:114-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L114-L195)
 - [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
 
