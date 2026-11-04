@@ -294,6 +294,7 @@ Evidence roots commit to the set of payments used to compute the score:
 Key behaviors:
 - Empty evidence sets produce a zero hash root.
 - Any change in payment fields changes the root.
+- Payments go in one fixed order, so the order an operator credited them in does not change it ([README.md:474-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L474-L477)).
 - Omission detection is possible because dropping a payment changes the root.
 - Block numbers are intentionally excluded from leaf hashing to maintain reproducibility.
 

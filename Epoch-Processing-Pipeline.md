@@ -242,6 +242,7 @@ Skip --> End
 - Backfilling
   - Scans ERC-20 Transfer logs for agent addresses in configurable chunks and recipient batches (50 recipients to a call), with `PAYMENT_SCAN_PACE_MS` (500 ms by default) between calls so a long catch-up finishes instead of looping on refusals.
   - Plans credits using pure logic, then persists via store with deduplication keyed by transaction, recipient, and payer.
+  - Skips a payment in a block before the one the agent registered in as `before_registration`; the registration's own block counts ([payment-scan.js:244-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L244-L248)).
   - Off by default (`PAYMENT_SCAN_ENABLED=1`), and it must be on for every operator or for none.
 - Safety and canary
   - Stays behind chain head by minimum confirmations (at least 6) to avoid reorg issues.
@@ -292,7 +293,7 @@ L --> M["Report metrics and summary"]
   - Otherwise, it skips until the window closes.
 - Checker behavior
   - Re-reads the pending slot immediately before writing to avoid races.
-  - Recomputes the expected score at the proposal’s `proposedAt` time, over the evidence as it stood then, to compare apples-to-apples. A payment that settled after the proposal is one its proposer could not have had, so it is left out, and an outcome a payer signed later reads as unreported when that makes the root match the one the proposal committed to. With a payment chain `on`, it also tries each whole-minute cut-off in the half hour before the proposal, and waits until its own scans have passed the proposal's time ([evidence-as-of.js:32-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L38), [index.js:1453-1460](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1453-L1460)).
+  - Recomputes the expected score at the proposal’s `proposedAt` time, over the evidence as it stood then, to compare apples-to-apples. A payment that settled after the proposal is one its proposer could not have had, so it is left out, and an outcome a payer signed later reads as unreported when that makes the root match the one the proposal committed to. For a proposal made before evidence had a fixed order, it tries the operator's stored order too, since that proposal committed to its proposer's ([evidence-as-of.js:40-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L40-L44), [index.js:351-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L351-L362)). With a payment chain `on`, it also tries each whole-minute cut-off in the half hour before the proposal, and waits until its own scans have passed the proposal's time ([evidence-as-of.js:32-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L38), [index.js:1453-1460](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1453-L1460)).
   - Finalizes an agreed score, or proposes into an empty slot, only once the primary is `CHECKER_GRACE_MINUTES` late: the window past by that long, or the slot empty that long. On main, a proposal whose proposer has lost its authority counts as an empty slot and is covered at once.
   - Records divergence details including factor deltas and evidence roots for auditability, and whether its evidence as of the proposal matched the proposal's root (`evidenceMatchesProposal`).
 

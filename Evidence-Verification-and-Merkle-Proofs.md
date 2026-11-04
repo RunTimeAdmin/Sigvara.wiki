@@ -121,7 +121,7 @@ Contract-->>Verifier : bool (root exists and proof verifies)
 ## Detailed Component Analysis
 
 ### Merkle Tree Construction and Proof Generation
-The oracle constructs a Merkle tree over verified payment events. Each event becomes a double-hashed leaf. Internal nodes are computed by hashing sorted pairs, matching OpenZeppelin’s `MerkleProof`. Odd nodes are promoted rather than duplicated to prevent malleability.
+The oracle constructs a Merkle tree over verified payment events, in one fixed order: by settlement time, then transaction and payer, with a payment chain's after the scored chain's. Two operators credit the same payments in different orders and the order of the leaves changes the root, so the order they were credited in does not count ([payment-chains.js:271-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L271-L280), [README.md:474-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L474-L477)). Each event becomes a double-hashed leaf. Internal nodes are computed by hashing sorted pairs, matching OpenZeppelin’s `MerkleProof`. Odd nodes are promoted rather than duplicated to prevent malleability.
 
 ```mermaid
 flowchart TD
@@ -300,7 +300,7 @@ Security benefits:
 - **Chain-verifiable leaves**: The transaction hash, payer, amount and settlement time of every leaf can be rebuilt from on-chain data; no hidden oracle-only fields enter the commitment. The outcome is the one field that cannot be checked against the chain. It is committed, so it cannot change once the root is on chain, but it is the word of the payer who signed it or of a credentialed service. `outcomeSource` on `/evidence` says which.
 - **Settlement-time correctness**: Using seconds prevents self-refuting commitments caused by unit mismatches.
 - **Outcome clarity**: Three-state outcome avoids collisions between unreported and failed outcomes.
-- **Set-based commitment**: Sorted-pair hashing commits to membership, not ordering within pairs.
+- **Set-based commitment**: Sorted-pair hashing commits to membership, not ordering within pairs. The order of the leaves still changes the root, which is why evidence is kept in one fixed order ([README.md:475-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L475-L477)).
 
 External trust integration:
 - Corroboration metadata such as CounterAudit packet IDs can accompany evidence but is intentionally excluded from the leaf and root. Verifiers fetch and check these records independently. The response lists `counterauditPacketId` under `unverifiedFields`. For a payer-signed outcome the packet's public proof names the EIP-712 hash of what the payer signed (`outcome_claim.signed_outcome_hash`), so the link can be checked exactly.
@@ -349,7 +349,7 @@ Test["test/SigvaraReputation.t.sol"] --> Contract
 Common issues and resolutions:
 - **Leaf does not verify**: Ensure the leaf was rebuilt using seconds for `settledAt`, not milliseconds. The leaf must match the documented ABI encoding. An entry with a `chainId` has six words, not five.
 - **Root changed unexpectedly**: Any change in `txHash`, `payer`, `amount`, `settledAt`, or `outcome` changes the root. A payment credited with no outcome (`2`) that a token holder or the payer's signature later gives one (`0` or `1`), or a token holder's outcome that the payer's signed one replaces, changes its leaf, so the root served by `/evidence` moves while the one on chain stays at the last finalized proposal’s. Also confirm that extra fields like `packetId` or `blockNumber` were not included in the leaf.
-- **Root order**: With no payment chain `on`, a root is over the scored chain's payments in the order stored. With one `on`, it is over the scored chain's payments and then the payment chains', each in a fixed order, so a proposal made before the switch, over payments stored in another order, can no longer be rebuilt from what `/evidence` serves. The next proposal for that agent can ([README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md), [payment-chains.js:271-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L271-L280)).
+- **Root order**: A root is over the payments in the fixed order `/evidence` serves them, so rebuild it in that order. A root committed before this order was fixed, over payments stored in another order, cannot be rebuilt from what is served; the agent's next proposal can ([README.md:474-480](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L474-L480), [payment-chains.js:271-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L271-L280)).
 - **Odd-node behavior**: The implementation promotes odd nodes rather than duplicating them. Do not assume duplication preserves the root.
 - **Outcome mismatch**: Unreported outcomes are encoded as `uint8` value 2, distinct from failed (`0`) and succeeded (`1`).
 - **Fixture drift**: Use the fixture script to regenerate and compare constants between the JavaScript Merkle implementation and the Solidity test fixtures.
