@@ -81,8 +81,8 @@ TST --> REP
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 - [payment-backed-attestations.md:230-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L230-L247)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [merkle.js:78-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L180)
-- [index.js:1912-1931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1912-L1931)
+- [merkle.js:78-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L194)
+- [index.js:1912-1931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2248-L2267)
 - [SigvaraReputation.t.sol:1-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1-L112)
 
 **Section sources**
@@ -322,14 +322,14 @@ Proof --> Verify["Verify Proof Against Root"]
 
 **Diagram sources**
 - [payment-backed-attestations.md:230-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L230-L247)
-- [merkle.js:78-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L180)
-- [index.js:1912-1931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1912-L1931)
+- [merkle.js:78-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L194)
+- [index.js:1912-1931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2248-L2267)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 **Section sources**
 - [payment-backed-attestations.md:230-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L230-L247)
-- [merkle.js:78-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L180)
-- [index.js:1912-1931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1912-L1931)
+- [merkle.js:78-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L194)
+- [index.js:1912-1931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2248-L2267)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 
 ### Maturity Mechanism

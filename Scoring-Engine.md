@@ -51,7 +51,7 @@ OracleIndex --> Contract
 
 **Diagram sources**
 - [reputation-model.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L20)
-- [index.js:1-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L148)
+- [index.js:1-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L149)
 - [payments.js:42-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [external.js:1-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L23)
@@ -59,7 +59,7 @@ OracleIndex --> Contract
 
 **Section sources**
 - [reputation-model.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L20)
-- [index.js:1-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L148)
+- [index.js:1-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L149)
 
 ## Core Components
 The scoring engine consists of:
@@ -84,7 +84,7 @@ Key responsibilities:
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [payments.js:42-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
 - [external.js:1-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L23)
-- [index.js:93-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L93-L148)
+- [index.js:93-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
 - [SigvaraReputation.sol:110-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L135)
 
 ## Architecture Overview
@@ -122,8 +122,8 @@ Contract-->>Consumers : "getTotalScore / meetsThreshold"
 ```
 
 **Diagram sources**
-- [index.js:303-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L303-L330)
-- [index.js:1054-1073](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1054-L1073)
+- [index.js:303-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L380-L410)
+- [index.js:1054-1073](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1345-L1379)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
 - [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
@@ -522,15 +522,15 @@ External --> Scoring
 ```
 
 **Diagram sources**
-- [index.js:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L41)
-- [index.js:303-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L303-L330)
+- [index.js:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L42)
+- [index.js:303-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L380-L410)
 - [payments.js:551-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [external.js:255-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L255-L259)
 
 **Section sources**
-- [index.js:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L41)
-- [index.js:303-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L303-L330)
+- [index.js:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L42)
+- [index.js:303-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L380-L410)
 - [payments.js:551-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [external.js:255-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L255-L259)
@@ -551,9 +551,9 @@ Trade-offs:
 - Float drift tolerance allows minor differences between operators while preserving auditability.
 
 **Section sources**
-- [index.js:903-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L903-L936)
-- [index.js:959-1010](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L959-L1010)
-- [index.js:1075-1217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1075-L1217)
+- [index.js:903-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1187-L1220)
+- [index.js:959-1010](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1243-L1294)
+- [index.js:1075-1217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1381-L1531)
 - [payments.js:274-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
 
 ## Troubleshooting Guide
@@ -575,9 +575,9 @@ Recommended steps:
 5. Use on-chain view functions to inspect earned and matured scores.
 
 **Section sources**
-- [index.js:164-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L164-L204)
-- [index.js:564-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L577)
-- [index.js:1075-1217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1075-L1217)
+- [index.js:164-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L165-L250)
+- [index.js:564-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L649-L662)
+- [index.js:1075-1217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1381-L1531)
 - [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
 - [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L541-L557)
 
@@ -608,6 +608,6 @@ The following parameters influence scoring behavior and security trade-offs:
 
 **Section sources**
 - [payments.js:42-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
-- [index.js:93-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L93-L148)
+- [index.js:93-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
 - [SigvaraReputation.sol:566-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L566-L577)
 - [SigvaraReputation.sol:667-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L667-L672)

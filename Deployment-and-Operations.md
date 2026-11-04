@@ -122,7 +122,7 @@ Key operational properties:
 - [README.md:279-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L279-L345)
 - [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L701-L727)
 - [oracle README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
-- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1134)
+- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1218)
 
 ## Architecture Overview
 The production system consists of on-chain registries and an off-chain Oracle that proposes scores backed by verifiable evidence. A second operator can run in checker mode, and a watcher alerts the slashing committee while proposals remain actionable.
@@ -279,14 +279,14 @@ Epoch --> Propose["proposeReputation on chain"]
 
 **Diagram sources**
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
-- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1134)
+- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1218)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 
 **Section sources**
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 - [oracle README.md:85-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L85-L186)
 - [oracle README.md:228-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L228-L364)
-- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1134)
+- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1218)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 
 ### Environment Configuration and Scaling Considerations
@@ -321,7 +321,7 @@ Watcher --> Checker
 - [oracle README.md:1025-1093](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1025-L1093)
 
 **Section sources**
-- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1134)
+- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1218)
 - [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
 - [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
 
@@ -392,13 +392,13 @@ Recover --> HealthCheck["Validate /health and /metrics"]
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
-- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1134)
+- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1218)
 
 **Section sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
-- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1134)
+- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1218)
 
 ### Security Hardening, Backup Strategy, Disaster Recovery
 Security hardening:
@@ -423,7 +423,7 @@ Disaster recovery:
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
-- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1134)
+- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1218)
 - [Deploy.s.sol:214-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L214-L232)
 - [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L701-L727)
 
@@ -482,13 +482,13 @@ It runs on archipelago-standby from `docker-compose.indexer.vps.yml`, pinned to 
 
 **Section sources**
 - [event-index.md:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L1-L31)
-- [event-index.md:54-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L54-L67)
+- [event-index.md:54-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L65-L78)
 - [indexer.js:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L3-L21)
 - [indexer.js:84-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L84-L90)
 - [indexer.js:148-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L148-L178)
 - [docker-compose.indexer.vps.yml:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L1-L21)
-- [explorer.js:367-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L367-L406)
-- [operations-runbook.md:356-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L356-L398)
+- [explorer.js:367-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L402-L457)
+- [operations-runbook.md:356-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L357-L399)
 - [check-live.mjs:175-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L175-L185)
 - [check-live.mjs:209-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L209-L216)
 
@@ -498,14 +498,14 @@ The publisher (`oracle/publisher.js`) posts the spendable score of each agent li
 
 - Shadow mode, the default, reads and logs everything and sends nothing. Each run logs `[publisher] run: N planned, M sent, K skipped`, and a failed live gate logs `posting blocked: ...`.
 - Its state volume holds the record of which 8004 agent each score went to. That record cannot be rebuilt from the chain, and without it a score left on an agent that is no longer linked is not revoked, so the runbook has the primary's nightly backup copy the volume with the oracle state.
-- Going live is a sequence of steps, each needing a go-ahead: the signer and its keystore, the `agentWallet` ceremony, then one end-to-end cycle with `PUBLISH_ALLOW_AGENT_IDS` set to one agent, before the allow list is emptied. On testnet the allow list was emptied on 4 November 2026, before that cycle's revoke had run ([operations-runbook.md:519-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L519-L537)). `docs/operations-runbook.md`, section 5, covers each step, key rotation and what to do if the publisher's host is compromised.
+- Going live is a sequence of steps, each needing a go-ahead: the signer and its keystore, the `agentWallet` ceremony, then one end-to-end cycle with `PUBLISH_ALLOW_AGENT_IDS` set to one agent, before the allow list is emptied. On testnet the allow list was emptied on 4 November 2026, before that cycle's revoke had run ([operations-runbook.md:519-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L520-L538)). `docs/operations-runbook.md`, section 5, covers each step, key rotation and what to do if the publisher's host is compromised.
 
 **Section sources**
 - [publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)
 - [docker-compose.publisher.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L1-L8)
 - [docker-compose.signer.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L1-L8)
 - [signer.js:157-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L157-L251)
-- [operations-runbook.md:400-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L400-L517)
+- [operations-runbook.md:400-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L401-L518)
 
 ## Dependency Analysis
 The deployment and upgrade scripts depend on OpenZeppelin proxies and the protocol contracts. The Oracle service depends on chain RPCs, contract addresses, and optionally external feeds. The checker and watcher depend on independent RPC providers and separate state.
@@ -533,14 +533,14 @@ Watcher["Watcher"] --> RPC
 - [Deploy.s.sol:111-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L111-L212)
 - [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1134)
+- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1218)
 
 **Section sources**
 - [Deploy.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L4-L10)
 - [Deploy.s.sol:111-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L111-L212)
 - [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1134)
+- [oracle README.md:933-1134](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1218)
 
 ## Performance Considerations
 - Oracle epoch cadence should be shorter than half the reputation challenge window so the checker can observe proposals before they expire.

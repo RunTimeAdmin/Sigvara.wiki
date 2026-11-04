@@ -292,7 +292,7 @@ Health and monitoring:
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle README.md:187-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L227)
 - [oracle README.md:933-1056](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L933-L1056)
-- [oracle README.md:1134-1152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1134-L1152)
+- [oracle README.md:1134-1152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1218-L1236)
 
 ### Security Maintenance
 - Key rotation:
@@ -410,7 +410,7 @@ Runbooks:
 - State backup and restore, payer-outcome import lag, and the two operators disagreeing (`docs/operations-runbook.md`).
 
 **Section sources**
-- [oracle README.md:1134-1152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1134-L1152)
+- [oracle README.md:1134-1152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1218-L1236)
 - [oracle README.md:783-868](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L783-L868)
 - [oracle README.md:872-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L872-L931)
 

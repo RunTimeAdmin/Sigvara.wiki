@@ -50,7 +50,7 @@ F --> D
 ```
 
 **Diagram sources**
-- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1912-L1966)
+- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2248-L2315)
 - [merkle.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js)
 - [SigvaraReputation.sol:7](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L7-L7)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
@@ -59,7 +59,7 @@ F --> D
 
 **Section sources**
 - [merkle.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L17)
-- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1912-L1966)
+- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2248-L2315)
 - [SigvaraReputation.sol:199-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L199-L220)
 - [check-evidence-fixture.mjs:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L12)
 
@@ -93,8 +93,8 @@ The leaf is double-hashed using `keccak256`. This prevents an internal node from
 **Section sources**
 - [merkle.js:20-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L20-L40)
 - [merkle.js:42-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L42-L76)
-- [merkle.js:78-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L106)
-- [index.js:1931-1936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1931-L1936)
+- [merkle.js:78-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
+- [index.js:1931-1936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2267-L2272)
 
 ### Tree Construction and Odd Nodes
 The tree is built bottom-up:
@@ -107,7 +107,7 @@ The tree is built bottom-up:
 Promotion is important: duplicating the odd leaf would create a malleability vulnerability where extending the tree could still produce the same root.
 
 **Section sources**
-- [merkle.js:164-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L164-L193)
+- [merkle.js:164-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L207)
 - [merkle.test.js:21-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L21-L32)
 
 ### Proof Generation
@@ -121,7 +121,7 @@ For a leaf at index `i`, the proof contains the sibling hashes needed to walk fr
 If there is no sibling because the node was promoted at an odd position, that level contributes no sibling.
 
 **Section sources**
-- [merkle.js:206-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L206-L217)
+- [merkle.js:206-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L231)
 - [merkle.test.js:21-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L21-L32)
 
 ### On-Chain Verification
@@ -165,8 +165,8 @@ Chain-->>Consumer : bool
 ```
 
 **Diagram sources**
-- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1912-L1966)
-- [merkle.js:178-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L217)
+- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2248-L2315)
+- [merkle.js:178-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L231)
 - [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
 - [SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
@@ -215,7 +215,7 @@ Root --> Done(["Return tree"])
 ```
 
 **Diagram sources**
-- [merkle.js:178-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L193)
+- [merkle.js:178-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L207)
 
 **Section sources**
 - [merkle.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js)
@@ -245,11 +245,11 @@ Body --> Cache["Cache per (agent, payment set)"]
 ```
 
 **Diagram sources**
-- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1912-L1966)
-- [merkle.js:178-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L217)
+- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2248-L2315)
+- [merkle.js:178-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L231)
 
 **Section sources**
-- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1912-L1966)
+- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2248-L2315)
 
 ### On-Chain Reputation Contract
 The reputation contract integrates Merkle proofs into the scoring lifecycle.
@@ -339,7 +339,7 @@ FIXTURE["scripts/check-evidence-fixture.mjs"] --> JS
 
 **Diagram sources**
 - [merkle.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js)
-- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1912-L1966)
+- [index.js:1912-1966](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2248-L2315)
 - [SigvaraReputation.sol:7](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L7-L7)
 - [SigvaraReputation.t.sol:1221-1304](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1221-L1304)
 - [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
@@ -414,8 +414,8 @@ These are optimization opportunities rather than existing features.
 The site's Agents page (sigvara.xyz/agents) runs steps 1 to 4 in the browser for any agent on Arc testnet: it rebuilds each leaf from the fields the primary's `/evidence` lists, rebuilds the root, compares it with the roots on chain (the finalized one, and a pending proposal's if there is one), and calls `verifyEvidence` for every payment the finalized root covers. `oracle/explorer-merkle.test.js` holds the page's rebuild and `oracle/merkle.js` to the same leaves, roots and proofs. The SDK's `evidence.ts` (from 1.0.0-alpha.15) is held to the contract test's fixture, which CI holds to `oracle/merkle.js`, and `sigvara-mcp`'s `sigvara_verify_evidence` runs the same root check, confirming up to the last 100 covered payments with `verifyEvidence`.
 
 **Section sources**
-- [merkle.js:78-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L106)
-- [merkle.js:164-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L164-L224)
+- [merkle.js:78-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
+- [merkle.js:164-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L238)
 - [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
 - [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
 
