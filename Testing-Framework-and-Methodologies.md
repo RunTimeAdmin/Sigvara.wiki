@@ -308,7 +308,7 @@ Common issues and resolutions:
   - Ensure half-life and feeUnit configuration matches expected units.
 
 **Section sources**
-- [foundry.toml:17-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L17-L27)
+- [foundry.toml:17-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L17-L27)
 - [E2E.t.sol:97-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L97-L109)
 - [E2E.t.sol:163-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L163-L169)
 - [integration.test.ts:31-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L31-L41)
