@@ -411,6 +411,7 @@ WAT["Watcher"] --> CHK
 - Maturity accrues on read, so an outage cannot hold an honest agent below its earned score indefinitely.
 - The checker comparison uses a tolerance to absorb float drift, which is acknowledged as a trade-off rather than perfect determinism.
 - Payment scanning ships off by default (`PAYMENT_SCAN_ENABLED=0`) because enabling it changes scores and has to be done on every operator or none. It has been **enabled on both live operators since 3 October 2026**, forward-only from a recent block.
+- Payment chains, payments read from a chain other than the scored one, ship off by default too (`PAYMENT_CHAIN_IDS` unset), and a chain's default mode, `shadow`, credits nothing ([payment-chains.js:36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L36-L36), [payment-chains.js:147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L147-L147), [payment-chains.js:487](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L487-L487)). Elysium testnet is scanned in shadow on the checker only, and changes no score ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
 ## Troubleshooting Guide
 Common operational issues and their signals:
 - **Stale scoring**: Health endpoint returns 503 if no successful epoch occurred within twice the epoch interval.

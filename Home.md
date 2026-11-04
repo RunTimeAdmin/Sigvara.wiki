@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators.
 
-Last checked against the code on 4 November 2026 (main [`57733c7`](https://github.com/RunTimeAdmin/Sigvara/commit/57733c7)). The SDK pages describe 1.0.0-alpha.15.
+Last checked against the code on 4 November 2026 (main [`5262a3e`](https://github.com/RunTimeAdmin/Sigvara/commit/5262a3e)). The SDK pages describe 1.0.0-alpha.15.
 
 ## Start here
 
@@ -62,7 +62,7 @@ Registry, tagged `sigvara`/`score`, from the address that registration names as 
 ([publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)). A catalog that trusts that address can show the score without reading Sigvara's contracts.
 Sigvara's own scoring ignores the `sigvara` tag, so its posts never count toward a score ([0008-sigvara-as-erc8004-signal-provider.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L68-L83)).
 On 3 November 2026 it posted for the first time, for one allow-listed simulation agent, the first
-half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Since 4 November it posts for every agent linked on chain, and on 4 November that agent was still the only one. The other half of the check, a revoke and a new post when that agent's score changes, had not run by then ([operations-runbook.md:520-538](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L520-L538)).
+half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Since 4 November it posts for every agent linked on chain, and on 4 November that agent was still the only one. The check finished that day: when the agent's score changed, the publisher revoked its first feedback ([0xea811f75...](https://explorer.testnet.arc.io/tx/0xea811f75fca7f6be85beb8ce4fbb6d21494a5d37927ca19a62fbe9e36a5f5a1e)) and posted the new score ([0x7039099e...](https://explorer.testnet.arc.io/tx/0x7039099ea6952df5aeab9feac4383dd134e0e8e3316ae36a16cdefe1cee5268d)), and `getSummary` read back one live feedback ([operations-runbook.md:548-552](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L548-L552)).
 
 ## What is not
 

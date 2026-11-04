@@ -238,7 +238,7 @@ Forge-->>Dev : Log old/new impl, success/failure
 
 ### Testing Requirements
 - Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (740 as of 3 November 2026, 21 of them invariants; 728 run without a fork URL and 12 skip).
-- Oracle: Node.js test suite (999 tests).
+- Oracle: Node.js test suite (1082 tests).
 - SDK: Vitest suite (300 tests, 8 of which skip without a live deployment).
 
 Maintenance gates:
@@ -277,6 +277,7 @@ The Oracle persists state to a file path configured by `ORACLE_STATE_PATH`. Oper
   - Ensure `/attest` idempotency and deduplication remain effective after restarts.
   - A state file that exists but cannot be read falls back to the `.bak` and is kept aside as `<state>.corrupt-<time>`; with no usable backup the process stops rather than start empty. Deleting the file is the documented way to rescan, but a rescan rebuilds only what the chain holds, so a token holder's outcomes, flags, links and the record of used settlements are lost with it. Payer-signed outcomes the other operator holds come back through the import at the next epoch, unless their deadline passed more than `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` before it runs. Any `.bak` beside it is moved aside as `<state>.bak.orphaned-<time>`.
   - The oracle holds state in memory and rewrites the file at every save, so edit it only with the oracle stopped.
+  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor ([store.js:178-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L178-L194), [operations-runbook.md:595-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L595-L596)).
 - Performance optimization:
   - Tune `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_PACE_MS`, and confirmation depths.
   - Monitor `/metrics` counters for epoch failures, propose attempts, finalize attempts, evidence cache hits/misses.

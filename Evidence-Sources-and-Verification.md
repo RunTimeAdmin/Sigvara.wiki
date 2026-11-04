@@ -79,6 +79,7 @@ STAKING --> REP
 ## Core Components
 - **Payment verification**: Validates settlement transactions, extracts payer from transfer logs, enforces minimum amount and confirmations, and timestamps events by block time.
 - **Pulled payments**: When `PAYMENT_SCAN_ENABLED=1`, each operator scans `Transfer` logs to registered agent addresses itself and credits what it finds with no outcome ([ADR 0003](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md)). `/attest` stays as a hint and as the way outcomes arrive at an operator. Outcomes the payer signed then pass between operators, which serve them at `GET /outcomes` and import each other's (ADR 0006); a token holder's outcome stays with the operator it was posted to.
+- **Payment chains**: A payment can also count from a chain other than the scored one, read by the same scan, once it is older than that chain's delay ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), [payment-chains.js:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L9), [payment-chains.js:209-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L209-L217)). This is off by default: with `PAYMENT_CHAIN_IDS` unset nothing here runs ([payment-chains.js:36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L36-L36)). A chain's default mode, `shadow`, reports what it would credit and credits nothing ([payment-chains.js:147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L147-L147), [payment-chains.js:487](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L487-L487)). Elysium testnet runs that way on the checker only, and changes no score ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
 - **Anti-fraud controls**: Rejects self-payments, limits per-payer contribution, decays volume and success evidence, and uses maturity to prevent farm-and-cash-out.
 - **External trust**: Normalizes ERC-8004 feedback into a capped external score. CounterAudit's own tag is not recognised, so its feedback is not counted twice.
 - **Community flags**: Unresolved flags reduce the community factor; flags are raised by credentialed services through `POST /flag`, separate from slashing.
@@ -246,7 +247,7 @@ Cap --> Community["communityScore = max(0, floor(5 - penalty))"]
 
 ### Merkle Tree Proof System for Evidence Commitment
 Each proposal includes a Merkle root over evidence leaves. Verifiers:
-- Rebuild leaves from chain data (txHash, payer, amount, settledAt in seconds) and the outcome code the oracle reports
+- Rebuild leaves from chain data (txHash, payer, amount, settledAt in seconds) and the outcome code the oracle reports, with `chainId` first for a payment that settled on a payment chain ([merkle.js:102-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L102-L109))
 - Verify the leaf against the contract-stored root using OpenZeppelin’s MerkleProof
 - Use sorted-pair hashing and promote odd nodes to prevent malleability
 

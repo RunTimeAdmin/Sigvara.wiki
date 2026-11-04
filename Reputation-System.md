@@ -362,6 +362,7 @@ Each proposal commits a Merkle root over the evidence set. Leaves encode:
 - Amount
 - Settlement time in seconds
 - Outcome code: failed, succeeded, or not reported
+- For a payment that settled on a payment chain only, and first: the chain id ([merkle.js:102-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L102-L109))
 
 The tree uses sorted-pair hashing compatible with OpenZeppelin’s `MerkleProof`. Odd nodes are promoted rather than duplicated to prevent malleability. Verifiers rebuild leaves from the payment fields on the chain plus the outcome the oracle reports, and check membership against the on-chain root.
 

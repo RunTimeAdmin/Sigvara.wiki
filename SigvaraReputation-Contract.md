@@ -307,6 +307,7 @@ Leaf encoding includes:
 - Amount
 - Settlement timestamp in seconds
 - Outcome code: failed, succeeded, or not reported
+- For a payment that settled on a payment chain only, and first: the chain id ([merkle.js:102-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L102-L109))
 
 ```mermaid
 flowchart TD

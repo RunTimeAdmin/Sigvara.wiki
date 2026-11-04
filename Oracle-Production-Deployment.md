@@ -134,7 +134,7 @@ Mainnet:
 - [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
 
 ### Container Image Build
-- Base image: Node 24 Alpine, pinned by digest (the VPS compose files, which fetch one pinned commit at container start, still run `node:20-alpine`).
+- Base image: Node 24 Alpine, pinned by digest (of the VPS compose files, which fetch one pinned commit at container start, the publisher's, the signer's and the event index's use that digest, and the oracle's, the checker's and the watcher's still run `node:20-alpine`).
 - Deterministic dependency installation using package-lock.json (`npm ci --omit=dev --ignore-scripts`).
 - Source copied wholesale; .dockerignore excludes secrets, local state, tests and probe scripts.
 - Build-time static check validates that all local requires resolve, preventing runtime MODULE_NOT_FOUND errors.
@@ -218,6 +218,9 @@ Optional variables:
 - PAYER_OUTCOMES_PUBLISH: `on` serves each payer's signed payload in /evidence and lists them at /outcomes. Stays off on mainnet until the retention policy covers copies held by other operators
 - PAYER_OUTCOMES_PEERS: Base URLs of the other operators to import payer-signed outcomes from at the start of each epoch. Off on mainnet for the same reason
 - PAYER_OUTCOMES_IMPORT_GRACE_HOURS, PAYER_OUTCOME_WINDOW_DAYS, PAYER_NEGATIVE_MIN_AMOUNT: How long after its deadline a peer's outcome may still arrive (6 hours), how long after the payment a payer's outcome may replace a token holder's (14 days), and the smallest leg whose "not delivered" counts (`PAYMENT_MIN_AMOUNT`)
+- PAYMENT_CHAIN_IDS: Chains to read payments from beside the scored one ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md)). Off by default: unset, nothing changes ([payment-chains.js:36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L36-L36)). The primary reads none, and the checker reads Elysium testnet (99801) in shadow, which credits nothing ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237))
+- `PAYMENT_CHAIN_<id>_RPC_URL`, `_ASSET`, `_FROM_BLOCK`, `_FEE_UNIT`, `_MIN_AMOUNT`: Required for each chain. The minimum must be above 0, and the RPC URL is never logged or served ([payment-chains.js:141-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L141-L156), [README.md:1109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1109-L1109))
+- `PAYMENT_CHAIN_<id>_MODE`, `_DELAY_SECONDS`, `_CHUNK`, `_PACE_MS`, `_MAX_BLOCKS`: `shadow` by default, which credits nothing; 3600 seconds and at least 1800; 200 blocks a call; 500 ms between calls; 36000 blocks a scan ([payment-chains.js:43-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L43-L53), [payment-chains.js:147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L147-L147), [payment-chains.js:487](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L487-L487))
 
 Startup validation:
 - Missing required variables cause immediate failure.
@@ -225,6 +228,7 @@ Startup validation:
 - Any numeric setting that is set and is not a plain number in range aborts startup, with every offending setting named. A blank value means unset and takes the default.
 - An `ORACLE_MODE` other than `primary` or `checker`, or both forms of the signing key, abort startup, as does a non-loopback bind with no write credential.
 - Checker mode rejects fee gating configuration to prevent double-charging.
+- A payment chain aborts startup when `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` or `EXPECTED_CHAIN_ID` is missing, when it names the scored chain, or when one of its settings is unusable. So does a `TX_WAIT_SECONDS` too long for a proposal to land in time once a chain is `on` ([payment-chains.js:130-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L130-L174), [index.js:182-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L182-L198)).
 
 **Section sources**
 - [index.js:94-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L94-L149)
@@ -236,10 +240,10 @@ Startup validation:
 ### Health Check and Metrics
 Health endpoint:
 - Returns 200 when the state path is writable, last persistence succeeded, and the last successful epoch is within two epochs’ duration. Before the first success the two epochs are counted from process start, so a primary that has never completed an epoch reports 503 once it has been up that long.
-- Reports uptime, epoch timing, store writability, last persist status, where the state was loaded from (`stateSource`), attest cooldown, current epoch status, commit info, the chain the RPC was last seen on beside the configured one (`chainId`, `expectedChainId`), external feed status and chain id, payment scan status, and jobs feed status.
+- Reports uptime, epoch timing, store writability, last persist status, where the state was loaded from (`stateSource`), attest cooldown, current epoch status, commit info, the chain the RPC was last seen on beside the configured one (`chainId`, `expectedChainId`), external feed status and chain id, payment scan status, and jobs feed status. With a payment chain configured it also reports `paymentChains` and `paymentChainHold` ([index.js:2435-2441](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2435-L2441)).
 
 Metrics endpoint:
-- Exposes Prometheus-compatible text metrics including request counts, epoch counters, rate-limit hits, refused or unconfirmed transactions, epoch-fee charges, and cache statistics.
+- Exposes Prometheus-compatible text metrics including request counts, epoch counters, rate-limit hits, refused or unconfirmed transactions, epoch-fee charges, payment chain scans and the epochs they held ([metrics.js:350-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L350-L363)), and cache statistics.
 
 Operational guidance:
 - Monitor timeSinceLastEpochMs against EPOCH_HOURS to detect stalled epochs.
@@ -252,11 +256,11 @@ Operational guidance:
 
 ### Persistent State and Backup Strategy
 State contents:
-- Attestations, flags, links, attestation cooldowns, payment events (with each payer-signed outcome and when this oracle took it, `acceptedAt`), used payment transactions, divergence records, scan checkpoints, and timestamps.
+- Attestations, flags, links, attestation cooldowns, payment events (with each payer-signed outcome and when this oracle took it, `acceptedAt`), used payment transactions, divergence records, scan checkpoints (a payment chain's under `paymentChainScanState`, by chain id, or `<id>/shadow` for a chain in shadow, [store.js:90-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L90-L91), [payment-chains.js:198-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L198-L201)), and timestamps.
 
 Persistence model:
 - Atomic writes via temp file + rename + fsync to avoid partial corruption. The file is written in pieces of about 1 MB, so a save does not need several copies of it in memory, and the file it replaces is kept as `<state>.bak` (a hard link, so it costs no copy).
-- The file records a `schemaVersion` and the `chainId` it belongs to.
+- The file records a `schemaVersion` and the `chainId` it belongs to. Version 2 marks a file holding anything from a payment chain, which a build from before payment chains refuses. Anything else is written as version 1, so a rollback stays possible until a chain is used. A cursor from a chain in shadow does not count, and an older build drops it ([store.js:178-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L178-L194), [store.js:537](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L537-L537)).
 - Periodic pruning of expired flags, payment events, and divergences to bound growth.
 - Writability probe integrated into /health.
 

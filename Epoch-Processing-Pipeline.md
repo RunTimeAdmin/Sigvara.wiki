@@ -248,6 +248,11 @@ Skip --> End
   - Runs a canary check when no payments are credited to verify the filter shape still finds a known settlement. A canary that cannot find it (`failed`) holds the checkpoint, so the whole range is scanned again at the next epoch; one that cannot run (`unavailable`) does not.
 - Checkpointing
   - Advances only up to the earliest unresolved block timestamp to avoid losing future credits.
+- Payment chains ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md))
+  - Off by default: with `PAYMENT_CHAIN_IDS` unset none of this runs ([payment-chains.js:36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L36-L36)).
+  - A chain that is `on` is scanned before the scored chain's scan, in steps of `MAX_BLOCKS` saved as each completes, until it reaches `finalized` or has spent 10 minutes ([index.js:211-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L211-L213), [index.js:882-884](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L882-L884), [index.js:1059-1062](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1059-L1062)).
+  - A chain in `shadow`, the default mode, is scanned beside the epoch, one run at a time, and credits nothing, so it cannot hold up a score ([index.js:938-949](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L938-L949), [index.js:1073](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1073-L1073)). Elysium testnet runs this way on the checker only ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
+  - An operator whose scan of an `on` chain has not passed that chain's delay, or whose scored-chain scan is too far behind for a proposal to land in time, scores nothing that epoch and counts it failed. Scans that fall too far behind while the epoch runs leave the remaining agents unscored, and `/health` shows either as `paymentChainHold` ([index.js:1116-1151](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1116-L1151), [index.js:1777-1781](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1777-L1781)).
 
 ```mermaid
 flowchart TD
@@ -287,7 +292,7 @@ L --> M["Report metrics and summary"]
   - Otherwise, it skips until the window closes.
 - Checker behavior
   - Re-reads the pending slot immediately before writing to avoid races.
-  - Recomputes the expected score at the proposal’s `proposedAt` time, over the evidence as it stood then, to compare apples-to-apples. A payment that settled after the proposal is one its proposer could not have had, so it is left out, and an outcome a payer signed later reads as unreported when that makes the root match the one the proposal committed to.
+  - Recomputes the expected score at the proposal’s `proposedAt` time, over the evidence as it stood then, to compare apples-to-apples. A payment that settled after the proposal is one its proposer could not have had, so it is left out, and an outcome a payer signed later reads as unreported when that makes the root match the one the proposal committed to. With a payment chain `on`, it also tries each whole-minute cut-off in the half hour before the proposal, and waits until its own scans have passed the proposal's time ([evidence-as-of.js:32-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L38), [index.js:1449-1456](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1449-L1456)).
   - Finalizes an agreed score, or proposes into an empty slot, only once the primary is `CHECKER_GRACE_MINUTES` late: the window past by that long, or the slot empty that long. On main, a proposal whose proposer has lost its authority counts as an empty slot and is covered at once.
   - Records divergence details including factor deltas and evidence roots for auditability, and whether its evidence as of the proposal matched the proposal's root (`evidenceMatchesProposal`).
 

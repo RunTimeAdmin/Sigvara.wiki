@@ -41,7 +41,7 @@ This document explains how the Sigvara oracle tests validate reputation scoring,
 
 The repository includes:
 - Contract-level tests under `test/` and Foundry configuration: 740 tests as of 3 November 2026, including 21 invariants. Without a fork URL 728 run and 12 skip.
-- Oracle Node.js tests under `oracle/`: 999 tests, no network access required.
+- Oracle Node.js tests under `oracle/`: 1082 tests, no network access required.
 - SDK tests under `packages/sdk/test/`: 300 tests, 8 of which skip without a live deployment.
 - Documentation describing protocol architecture, reputation model, and deployment status.
 
@@ -58,6 +58,8 @@ The oracle test suite is organized by feature:
 - Epoch policy tests enforce proposal/finalize timing, checker divergence rules, and safe concurrency.
 - Payment scan tests implement ADR 0003 pull scanning with pacing, batching, canary checks, and checkpoint safety.
 - Payer-signed outcome tests (`payer-outcome.test.js`) check the EIP-712 signature by recovery and through ERC-1271 against the shared vectors in `test/vectors/payment-outcome.json`, the refusal codes, precedence over a token holder's outcome, `GET /outcomes`, and the import from other operators, including forged items, a peer dating an item ahead and the import grace. `evidence-as-of.test.js` covers the checker reading the evidence as it stood at a proposal.
+- Payment chain tests (`payment-chains.test.js`, `payment-chains-e2e.test.js`) cover the config, the delay before a payment counts, the conversion into the scored chain's fee units, the hold when a scan is behind, the contract-recipient rule, finality by tag and a leaf that names its chain, then `index.js` end to end against a JSON-RPC endpoint standing in for Base Sepolia ([payment-chains.test.js:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.test.js#L3-L6), [payment-chains-e2e.test.js:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains-e2e.test.js#L3-L6)).
+- Event index tests (`event-index.test.js`, `indexer.test.js`) cover answers a page at a time, by rows or by bytes, and run `indexer.js` as a process against a fake RPC ([event-index.test.js:157-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/event-index.test.js#L157-L202), [indexer.test.js:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.test.js#L3-L6)).
 - Startup and state tests (`config.test.js`, `secrets.test.js`, `store.test.js`, `state-serialize.test.js`) cover the refusal of unusable settings and malformed keys, state loading with `.bak` recovery, and the state file written in pieces.
 - Chain safety tests (`chain-safety.test.js`) cover a transaction that never lands, an absurd fee, an RPC on the wrong chain and a proposal the contract would refuse, using real ethers objects against a fake JSON-RPC endpoint.
 - End-to-end tests (`attest.test.js`, `http.test.js`, `robustness.test.js`, `payer-reads.test.js`, `scan-checkpoint.test.js`) run the real `index.js` and `watcher.js` as child processes against a stubbed chain from `test-support/`, so startup refusals, exit codes, request handling and the order in which an epoch charges and proposes are tested as they happen.

@@ -178,10 +178,21 @@ The oracle validates required variables at startup and exits if they are missing
 | `PAYMENT_SCAN_CHUNK` | Default `LOG_CHUNK_SIZE` | Blocks per scan request |
 | `PAYMENT_SCAN_CONFIRMATIONS` | Default `6` | Safety margin behind head for scans |
 | `PAYMENT_SCAN_PACE_MS` | Default `500` | Milliseconds between scan requests; `0` opts out |
+| `PAYMENT_CHAIN_IDS` | Unset | Chains to read payments from beside the scored one ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md)), comma-separated ids. Off by default: unset, nothing changes ([payment-chains.js:36](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L36-L36)). Must not name the scored chain, and needs `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` and `EXPECTED_CHAIN_ID`, or the process refuses to start ([payment-chains.js:137-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L137-L139), [payment-chains.js:168-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L168-L172), [index.js:182-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L182-L191)) |
+| `PAYMENT_CHAIN_<id>_RPC_URL` | Required per chain | The chain's RPC, https, or http only to this host or a private network. Never logged or served. It must answer `eth_getCode` at a payment's own block, and a read that takes more than 30 seconds fails. Bring your own: Base Sepolia's public endpoint limits `eth_getLogs` to 200 blocks ([payment-chains.js:96-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L96-L111), [README.md:1109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1109-L1109)) |
+| `PAYMENT_CHAIN_<id>_ASSET` | Required per chain | The ERC-20 payments settle in ([payment-chains.js:145-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L145-L146)) |
+| `PAYMENT_CHAIN_<id>_FROM_BLOCK` | Required per chain | First block. Both operators use the same one ([README.md:1111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1111-L1111)) |
+| `PAYMENT_CHAIN_<id>_FEE_UNIT` | Required per chain | Base units of this asset per point. Amounts are converted into the scored chain's fee units before they are scored ([payment-chains.js:321-335](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L321-L335)) |
+| `PAYMENT_CHAIN_<id>_MIN_AMOUNT` | Required per chain, above `0` | As `PAYMENT_MIN_AMOUNT`, in this asset's base units ([payment-chains.js:155-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L155-L156)) |
+| `PAYMENT_CHAIN_<id>_MODE` | Default `shadow` | `shadow` scans beside the epoch, reports what it would credit and credits nothing. `on` is scanned in the epoch, before scoring, and credits. A shadow scan keeps its own cursor, so switching on starts at `FROM_BLOCK` ([payment-chains.js:147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L147-L147), [payment-chains.js:198-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L198-L201), [README.md:1113](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1113-L1113)) |
+| `PAYMENT_CHAIN_<id>_DELAY_SECONDS` | Default `3600`, at least `1800` | How old a payment must be before it enters a score. Must be longer than the chain's finality lag, or every epoch is held ([payment-chains.js:43-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L43-L46), [README.md:1114](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1114-L1114)) |
+| `PAYMENT_CHAIN_<id>_CHUNK`, `_PACE_MS`, `_MAX_BLOCKS` | Defaults `200`, `500`, `36000` | Blocks per `getLogs` call, milliseconds between calls, and blocks one scan covers at most ([payment-chains.js:47-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L47-L53)) |
 | `JOBS_REGISTRY_ADDRESS` | Unset | Enables read-only ERC-8183 job observation |
 | `JOBS_RPC` | Default `RPC_URL` | Separate RPC for jobs registry |
 | `JOBS_FROM_BLOCK` | Default `0` | Earliest block for jobs scan |
 | `JOBS_MAX_SPAN` | Default `50000` | Widest range one jobs request may scan |
+
+Payment chains on the testnet operators: Base Sepolia runs on neither. The primary reads none, and the checker reads Elysium testnet (99801) in `shadow`, which credits nothing and changes no score ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237), [operations-runbook.md:561-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L561-L563)). Base mainnet is decided at the mainnet launch ([0009-payments-on-base.md:230](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L230-L230)). `oracle/.env.example` holds both chains' settings, commented out ([.env.example:325-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.example#L325-L353)). Both operators need the same values before a chain goes `on`, and switching on or back has an order ([README.md:1155-1164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1155-L1164)). With a chain `on`, `TX_WAIT_SECONDS` must leave room for a charge and a proposal, or the process refuses to start ([index.js:192-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L192-L198)).
 
 Checker-specific constraints:
 - Checker mode refuses to run with `FEE_REGISTRY_ADDRESS` set because a checker does not bill: a registry from before the once-per-epoch charge would debit the agent a second time for one scoring epoch, and a current one would refuse the second charge while the two operators raced for the first.
@@ -368,6 +379,7 @@ Important fields:
 - `commit`: reported git revision of the cloned or built code, or `null` when the deployment does not report one. It catches a box that missed a deploy; it is not a trust anchor.
 - `externalFeed`: status of ERC-8004 external feed.
 - `paymentScan` and `paymentScanBlock`: status of pull-based payment scanning, and how far it has got.
+- `paymentChains` and `paymentChainHold`: only with a payment chain configured. Each chain's mode, asset, `fromBlock`, fee unit, minimum, delay, cursor and last scan, so two operators can compare what they must share, and what held back the last epoch, or `null` ([index.js:2435-2441](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2435-L2441), [payment-chains.js:360-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L360-L378)).
 - `jobsFeed`: status of ERC-8183 job feed.
 
 **Section sources**
@@ -384,6 +396,7 @@ Important fields:
 - Proposal rejection count.
 - Evidence cache hit rates.
 - Payment scan canary failures.
+- Payment chain scans, the ones that could not complete, and epochs held back by a scan that was behind (`sigvara_oracle_payment_chain_scans_total`, `sigvara_oracle_payment_chain_scan_errors_total`, `sigvara_oracle_epochs_held_by_payment_chain_total`, [metrics.js:350-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L350-L363)).
 - Transactions refused for their fee or sent and never seen mined (`sigvara_oracle_tx_refused_total`).
 - Epoch-fee charges, including the ones skipped because the contract would have refused the proposal.
 - Pending proposals stranded behind a proposer that lost its authority.
@@ -394,6 +407,7 @@ Recommended alerts:
 - Epoch failure counter increasing.
 - Attestation cooldown abuse spikes.
 - Payment scan canary failures.
+- `sigvara_oracle_payment_chain_scan_errors_total` rising, or any run of `sigvara_oracle_epochs_held_by_payment_chain_total`: that chain's RPC needs a look ([metrics.js:71-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L71-L72)).
 - Checker divergence activity.
 - `sigvara_oracle_tx_refused_total` rising, and `sigvara_oracle_fee_charges_total{result="skipped"}` staying high.
 - `stateSource` on `/health` reading anything but `file` after a restart.
@@ -672,6 +686,7 @@ Check:
 - `PAYMENT_SCAN_PACE_MS`.
 - Canary verdict: passed, failed, or unavailable.
 - Whether both operators enable or disable scanning consistently.
+- For a payment chain, `paymentChains` on `/health`, and that `lastBlockTs` moves between epochs. `canary: "unavailable"` is what a shadow scan with nothing to credit reports. On Elysium, `could not coalesce error (rpc -32005)` means one call would return more than 10,000 logs, and the scan keeps failing until `CHUNK` is lowered ([operations-runbook.md:581-590](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L581-L590)).
 
 **Section sources**
 - [oracle/README.md:1025-1097](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1025-L1097)
