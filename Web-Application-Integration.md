@@ -31,7 +31,7 @@ This document explains how to integrate Sigvara into web applications using the 
 The Sigvara protocol provides computed reputation and staked accountability on top of ERC-8004 identity. The TypeScript SDK exposes agent identity, challenge-response authentication, on-chain reads, stake helpers, and a gate that turns reputation checks into actionable decisions.
 
 **Section sources**
-- [README.md:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L37)
+- [README.md:1-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L37)
 - [packages/sdk/README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
 
 ## Project Structure
@@ -165,7 +165,7 @@ Implementation notes:
 
 **Section sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [docs/reputation-model.md:406-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L437)
+- [docs/reputation-model.md:416-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L437)
 - [packages/sdk/src/verifier.ts:90-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
 
 ### User Experience Design Patterns
@@ -368,5 +368,5 @@ Integrating Sigvara into web applications involves setting up the SDK, initializ
 
 **Section sources**
 - [docs/reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [docs/reputation-model.md:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
-- [docs/reputation-model.md:360-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L370-L381)
+- [docs/reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
+- [docs/reputation-model.md:370-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L370-L381)

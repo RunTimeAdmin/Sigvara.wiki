@@ -64,7 +64,7 @@ IN --> REP
 - [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [index.js:1361-1383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1397-L1419)
+- [index.js:1397-1419](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1397-L1419)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
@@ -118,10 +118,10 @@ Contract-->>Oracle : ReputationUpdated(totalScore)
 ```
 
 **Diagram sources**
-- [index.js:1361-1383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1397-L1419)
+- [index.js:1397-1419](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1397-L1419)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L505)
+- [SigvaraReputation.sol:370-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L505)
 
 ## Detailed Component Analysis
 
@@ -161,7 +161,7 @@ Sum --> Return(["Return {factors, total}"])
 ### Evidence Source Integration Patterns
 
 #### ERC-8004 External Feedback
-External trust is normalized from recognized tags in the ERC-8004 registry, counted only from reviewers that pass [reviewers.js:3-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L52): bonded Sigvara agents registered for 30 days, with a matured score of at least 40, that paid the agent, one vote per cluster of reviewers sharing an operator or a funder. The module verifies ownership of the linked identity. CounterAudit feedback uses its own tag, which is not recognised, so it is not counted twice.
+External trust is normalized from recognized tags in the ERC-8004 registry, counted only from reviewers that pass [reviewers.js:3-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L52): bonded Sigvara agents registered for 30 days, with a matured score of at least 40, that paid the agent, one vote per cluster of reviewers sharing an operator or a funder. The module verifies ownership of the linked identity. CounterAudit feedback uses its own tag, which is not recognised, so it is not counted twice.
 
 Integration steps:
 - Configure external RPC and contracts.
@@ -184,7 +184,7 @@ Mean --> Result["externalScoreFor returns score"]
 ```
 
 **Diagram sources**
-- [external.js:111-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L120-L295)
+- [external.js:120-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L120-L295)
 
 **Section sources**
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
@@ -332,7 +332,7 @@ ScoringModule --> CustomFactor : "calls"
 
 **Diagram sources**
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [external.js:69-89](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L78-L98)
+- [external.js:78-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L78-L98)
 
 **Section sources**
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
@@ -367,7 +367,7 @@ Implementation notes:
 - Clamp scores to avoid dominating other factors.
 
 **Section sources**
-- [external.js:41-89](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L98)
+- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L98)
 - [jobs.js:276-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L276-L316)
 
 ### Testing Strategies
@@ -389,14 +389,14 @@ Existing tests demonstrate these patterns for fee, success, age, community, and 
 Test external feedback normalization, ownership verification, and error handling. Test job decoding, assembly, filtering, and conversion to evidence.
 
 **Section sources**
-- [external.js:111-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L120-L295)
+- [external.js:120-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L120-L295)
 - [jobs.js:155-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L155-L316)
 
 #### On-Chain Validation Tests
 Verify that proposals with out-of-range factors revert, challenge windows work, finalization updates matured scores, and slashing zeroes everything.
 
 **Section sources**
-- [SigvaraReputation.sol:369-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L558)
+- [SigvaraReputation.sol:370-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L558)
 
 ### Performance Considerations
 
@@ -432,7 +432,7 @@ Index --> Contract["SigvaraReputation.sol"]
 ```
 
 **Diagram sources**
-- [index.js:1361-1383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1397-L1419)
+- [index.js:1397-1419](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1397-L1419)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
@@ -460,7 +460,7 @@ Common issues and resolutions:
 - State persistence failures: monitor health endpoint and file system permissions.
 
 **Section sources**
-- [external.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L139-L164)
+- [external.js:139-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L139-L164)
 - [store.js:435-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L435-L569)
 - [store.js:880-929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L880-L929)
 

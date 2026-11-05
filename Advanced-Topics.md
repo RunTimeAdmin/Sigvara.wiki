@@ -65,7 +65,7 @@ REP --> CON
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 
 **Section sources**
-- [README.md:119-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L183)
+- [README.md:123-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L183)
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 
 ## Core Components
@@ -115,7 +115,7 @@ STK->>REP : zeroReputation(didHash) on slash
 
 **Diagram sources**
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
-- [SigvaraReputation.sol:369-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L524)
+- [SigvaraReputation.sol:370-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L524)
 - [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L715-L778)
 
 ## Detailed Component Analysis
@@ -143,13 +143,13 @@ Review --> |Yes| Deploy["Deploy oracle update + contract cap change"]
 **Diagram sources**
 - [scoring.js:110-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L110-L157)
 - [SigvaraReputation.sol:110-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L135)
-- [SigvaraReputation.sol:427-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L449)
+- [SigvaraReputation.sol:428-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L449)
 
 **Section sources**
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [scoring.js:110-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L110-L157)
 - [SigvaraReputation.sol:110-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L135)
-- [SigvaraReputation.sol:427-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L449)
+- [SigvaraReputation.sol:428-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L449)
 
 ### Creating Custom Evidence Sources
 Evidence intake has evolved from push-only attestations to pull-based payment scanning, improving convergence between operators.
@@ -206,11 +206,11 @@ ScoringModule --> ReputationContract : "proposes capped data"
 
 **Diagram sources**
 - [scoring.js:110-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L110-L157)
-- [SigvaraReputation.sol:369-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L524)
+- [SigvaraReputation.sol:370-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L524)
 
 **Section sources**
 - [scoring.js:110-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L110-L157)
-- [SigvaraReputation.sol:369-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L524)
+- [SigvaraReputation.sol:370-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L524)
 
 ### Cross-Chain Considerations
 Cross-chain strategy centers on mirroring state via LayerZero while preserving trust assumptions:
@@ -256,7 +256,7 @@ Script-->>Gov : Record live implementation
 **Diagram sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [SigvaraReputation.sol:806-807](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L824-L825)
+- [SigvaraReputation.sol:824-825](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L824-L825)
 - [SigvaraStaking.sol:885-886](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L885-L886)
 
 **Section sources**
@@ -312,12 +312,12 @@ Verify --> Record["Record live implementation"]
 **Diagram sources**
 - [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L143)
 - [Upgrade.s.sol:176-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L176-L185)
-- [SigvaraReputation.sol:316-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L364)
+- [SigvaraReputation.sol:317-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L364)
 
 **Section sources**
 - [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L143)
 - [Upgrade.s.sol:176-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L176-L185)
-- [SigvaraReputation.sol:316-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L364)
+- [SigvaraReputation.sol:317-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L364)
 
 ### Advanced Security Topics
 Security posture includes:
@@ -337,7 +337,7 @@ Key mitigations:
 **Section sources**
 - [README.md:597-699](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L699)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
-- [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L621-L632)
+- [SigvaraReputation.sol:621-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L621-L632)
 - [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L715-L778)
 
 ### Architectural Decision Records
@@ -380,12 +380,12 @@ ORA["Oracle Scoring"] --> REP
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L621-L632)
+- [SigvaraReputation.sol:621-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L621-L632)
 - [SigvaraStaking.sol:272-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L272-L278)
 - [SigvaraStaking.sol:768-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L768-L770)
 
 **Section sources**
-- [SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L621-L632)
+- [SigvaraReputation.sol:621-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L621-L632)
 - [SigvaraStaking.sol:272-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L272-L278)
 - [SigvaraStaking.sol:768-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L768-L770)
 
@@ -402,8 +402,8 @@ Recommendations:
 - Use Merkle proofs for evidence verification to keep on-chain verification cheap.
 
 **Section sources**
-- [architecture.md:102-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
-- [reputation-model.md:406-467](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L477)
+- [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
+- [reputation-model.md:416-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L477)
 - [scoring.js:116-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L116-L129)
 
 ## Troubleshooting Guide
@@ -419,8 +419,8 @@ Operational steps:
 - Monitor slash disputes and ensure the admin rules within the 14-day dispute window (`DISPUTE_RESOLUTION_PERIOD`); after that anyone can call `expireDispute`, and on `main` an uphold is refused from then on.
 
 **Section sources**
-- [README.md:71-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L80-L88)
-- [architecture.md:102-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
+- [README.md:80-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L80-L88)
+- [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
 ## Conclusion

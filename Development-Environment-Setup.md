@@ -44,7 +44,7 @@ Sigvara is an on-chain reputation and staking layer built on top of ERC-8004 ide
 The repository’s own README provides the high-level contract setup commands and describes the protocol architecture, while the Arc deployment guide and quickstart provide chain-specific details and environment variable examples.
 
 **Section sources**
-- [README.md:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L37)
+- [README.md:1-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L37)
 - [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
 
 ## Project Structure
@@ -78,11 +78,11 @@ Root --> Deployments["deployments/ — On-chain deployment artifacts"]
 ```
 
 **Diagram sources**
-- [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
+- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
 
 **Section sources**
-- [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
+- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
 - [README.md:574-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L607)
 
 ## Core Components
@@ -99,7 +99,7 @@ The core protocol contracts include:
 These contracts are compiled and tested with Foundry. The repository’s README documents the basic Foundry workflow: install dependencies, build, and run tests.
 
 **Section sources**
-- [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
+- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
 - [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
 
 ### Oracle Service (`oracle/`)
@@ -152,7 +152,7 @@ Oracle --> Rpc["Chain RPC Endpoint"]
 ```
 
 **Diagram sources**
-- [README.md:119-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L159)
+- [README.md:123-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L159)
 - [README.md:459-571](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L459-L571)
 - [oracle/README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 

@@ -52,11 +52,11 @@ REP --> CONSUMERS["On-chain consumers"]
 **Diagram sources**
 - [SigvaraIdentity.sol:32-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L140)
 - [SigvaraStaking.sol:46-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L183)
-- [SigvaraReputation.sol:76-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L234)
+- [SigvaraReputation.sol:76-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L234)
 - [SigvaraOracleBond.sol:48-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L48-L141)
 
 **Section sources**
-- [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
+- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
 
 ## Core Components
 - **SigvaraIdentity**: Base registry that computes deterministic DIDs, stores Ed25519 keys, manages operator ownership, and gates status transitions against collateral via a stake view.
@@ -76,7 +76,7 @@ Key design principles across all contracts:
 **Section sources**
 - [SigvaraIdentity.sol:32-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L161)
 - [SigvaraStaking.sol:46-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L219)
-- [SigvaraReputation.sol:76-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L261)
+- [SigvaraReputation.sol:76-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L261)
 - [SigvaraOracleBond.sol:48-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L48-L171)
 
 ## Architecture Overview
@@ -107,7 +107,7 @@ REP-->>REP : finalizeReputation(didHash) after challenge window
 **Diagram sources**
 - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
 - [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L321-L364)
-- [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
+- [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
 - [SigvaraOracleBond.sol:363-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L363-L371)
 
 ## Detailed Component Analysis
@@ -309,11 +309,11 @@ Stores oracle-proposed 6-factor reputation scores and exposes matured spendable 
 - `verifyEvidence(didHash, leaf, proof)` uses MerkleProof against stored root.
 
 **Section sources**
-- [SigvaraReputation.sol:76-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L261)
-- [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L505)
-- [SigvaraReputation.sol:513-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L514-L558)
-- [SigvaraReputation.sol:566-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L673)
-- [SigvaraReputation.sol:678-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L679-L824)
+- [SigvaraReputation.sol:76-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L76-L261)
+- [SigvaraReputation.sol:379-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L505)
+- [SigvaraReputation.sol:514-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L514-L558)
+- [SigvaraReputation.sol:567-673](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L673)
+- [SigvaraReputation.sol:679-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L679-L824)
 
 ### SigvaraOracleBond
 Performance-bond registry for oracle operators.
@@ -412,7 +412,7 @@ Common issues and resolutions:
 **Section sources**
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
 - [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L531)
-- [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
+- [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
 - [SigvaraOracleBond.sol:363-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L363-L371)
 
 ## Conclusion
@@ -450,7 +450,7 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 - Evidence verification: `verifyEvidence(didHash, leaf, proof)`.
 
 **Section sources**
-- [SigvaraReputation.sol:696-788](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L806)
+- [SigvaraReputation.sol:697-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L806)
 
 ### Security Considerations
 - **Token assumptions**: Only exact-transfer ERC-20 tokens are fully supported; rebasing tokens are explicitly unsupported.
@@ -480,6 +480,6 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 **Section sources**
 - [SigvaraIdentity.sol:208-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L208-L216)
 - [SigvaraStaking.sol:294-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L294-L303)
-- [SigvaraReputation.sol:326-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L327-L364)
-- [SigvaraReputation.sol:566-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L578)
-- [README.md:70-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)
+- [SigvaraReputation.sol:327-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L327-L364)
+- [SigvaraReputation.sol:567-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L578)
+- [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)

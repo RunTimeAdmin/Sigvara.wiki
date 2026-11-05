@@ -51,11 +51,11 @@ A --> I["archive/token-launch/ (Legacy token contracts)"]
 ```
 
 **Diagram sources**
-- [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
+- [README.md:123-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
 - [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
 
 **Section sources**
-- [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
+- [README.md:123-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
 - [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
 
 ## Core Components
@@ -68,7 +68,7 @@ Sigvara’s core on-chain components are:
 These contracts use UUPS proxies and role-based access control. The README documents their roles and interactions, while the build document provides historical context and interface summaries.
 
 **Section sources**
-- [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
+- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
 - [Sigvara_Build_Document.md:72-102](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara_Build_Document.md#L72-L102)
 
 ## Architecture Overview
@@ -106,7 +106,7 @@ REP --> CONS
 ```
 
 **Diagram sources**
-- [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
+- [README.md:123-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
 
 ## Detailed Component Analysis
 

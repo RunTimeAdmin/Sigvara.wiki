@@ -38,7 +38,7 @@ Sigvara is a computed-reputation and staked-slashing layer built on top of ERC-8
 This document explains how identity management, reputation scoring, and staking/slashing interact; how payment attestations flow through the oracle to final scores; the trust model and security assumptions; ERC-8004 integration and DID methodology; component interactions between smart contracts, oracle services, and client applications; the optimistic scoring model with challenge windows; the bonded operator system; technology stack decisions; trade-offs; and scalability considerations.
 
 **Section sources**
-- [README.md:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L36)
+- [README.md:1-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L36)
 - [whitepaper.md:10-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L10-L29)
 
 ## Project Structure
@@ -82,7 +82,7 @@ SDK --> |"Read Scores + Verify Evidence"| REP
 - [index.js:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L42)
 
 **Section sources**
-- [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
+- [README.md:123-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 
 ## Core Components
@@ -135,7 +135,7 @@ REP --> |"getTotalScore · meetsThreshold"| CONS
 
 **Diagram sources**
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
-- [README.md:125-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L129-L159)
+- [README.md:129-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L129-L159)
 
 The oracle recomputes every factor each epoch from observable data: payment-backed attestations, on-chain payment scans, watchdog flags, ERC-8004 feedback, counterparty standing, and tenure. Proposed scores carry a Merkle root over the evidence set; after a challenge window, anyone may finalize. Slashing zeroes reputation and marks the agent terminal.
 
@@ -166,7 +166,7 @@ Slashed --> [*] : "terminal"
 DID format: `did:sigvara:<chainId>:<agentAddress>`. The hash is derived trustlessly on-chain at registration, enabling off-chain reconstruction without querying contract state. A W3C-compliant DID Document can be resolved off-chain, including Ed25519 verification methods and controller bindings.
 
 **Section sources**
-- [README.md:181-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L185-L223)
+- [README.md:185-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L185-L223)
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
 - [0001-erc8004-as-identity-layer.md:22-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 
@@ -196,13 +196,13 @@ end
 
 **Diagram sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [SigvaraReputation.sol:369-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L524)
+- [SigvaraReputation.sol:370-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L524)
 
 Maturity prevents farm-and-cash-out: a new score becomes spendable gradually, while drops are immediate. Transferring an agent restarts maturity, however mature the score was. Threshold checks use the matured score.
 
 **Section sources**
-- [reputation-model.md:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
-- [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
+- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
+- [SigvaraReputation.sol:687-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
 
 ### Payment-Backed Attestations and Evidence Roots
 Attestations must cite a settled payment transaction when verification is required. The oracle reads the payer from the transfer log, refuses self-payments, caps per-payer contributions, and records settlement timestamps from blocks. An outcome needs the payer's own signature over the payment, which anyone can carry and which needs no token (ADR 0006), or a credentialed caller: a payment reported by anyone else without one, or found by the on-chain scan, still counts toward fee activity and tenure and is kept out of the success ratio. Each proposal commits to a Merkle root over the evidence leaves; the oracle serves leaves publicly so verifiers can rebuild the root and compare it against the contract.
@@ -223,13 +223,13 @@ Root --> Propose["Propose score + evidenceRoot"]
 
 **Diagram sources**
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
-- [payment-backed-attestations.md:219-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L221-L289)
-- [SigvaraReputation.sol:755-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L773-L787)
+- [payment-backed-attestations.md:221-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L221-L289)
+- [SigvaraReputation.sol:773-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L773-L787)
 
 **Section sources**
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
 - [payment-backed-attestations.md:149-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L185)
-- [payment-backed-attestations.md:219-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L221-L289)
+- [payment-backed-attestations.md:221-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L221-L289)
 
 ### Staking, Slashing, and Economic Incentives
 SigvaraStaking holds agent collateral, enforces unbonding periods, and manages slash lifecycle: initiation, suspension, dispute freezing, resolution, and execution. Execution burns 75% of the bond, credits 25% to the victim and nothing to the reporter, marks the agent `Slashed`, and zeros reputation. Disputes freeze the bond; unresolved disputes expire after a fixed period. Withdrawals remain slashable until claimed. On main the committee files and cancels slashes but no longer rules on disputes: the admin does, and an upheld ruling waits for the challenge deadline fixed when the slash was filed and is refused once the dispute can be expired. The admin can also veto a pending or disputed slash, a pending slash that nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before it can file against the same agent again.
@@ -292,12 +292,12 @@ SigvaraReputation --> SigvaraOracleBond : "checks isActiveOperator"
 
 **Diagram sources**
 - [SigvaraOracleBond.sol:231-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L231-L421)
-- [SigvaraReputation.sol:386-422](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L387-L423)
+- [SigvaraReputation.sol:387-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L387-L423)
 
 **Section sources**
 - [whitepaper.md:257-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L257-L319)
 - [index.js:125-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L125-L250)
-- [index.js:1385-1535](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1421-L1571)
+- [index.js:1421-1571](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1421-L1571)
 
 ### ERC-8004 Integration and External Trust
 Sigvara adopted ERC-8004 as the canonical identity layer. The `did:sigvara` method is deprecated in favor of ERC-8004 agent IDs, while Sigvara retains computed reputation and staking. That is the direction of travel, not the present state: the cutover has not happened (ADR 0001, update of 22 October 2026). Every agent registered today still gets a `did:sigvara` and is keyed by its `didHash`, and `SigvaraIdentity` is the registry every deployed component reads and writes. The oracle reads ERC-8004 feedback for linked agents to compute `externalScore`, ignoring CounterAudit's own tag, which it does not recognise, to avoid double counting. Until counterparties hold ERC-8004 standing, propagation remains zero network-wide, capping reachable scores accordingly.
@@ -305,8 +305,8 @@ Sigvara adopted ERC-8004 as the canonical identity layer. The `did:sigvara` meth
 **Section sources**
 - [0001-erc8004-as-identity-layer.md:22-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 - [architecture.md:67-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L67-L81)
-- [reputation-model.md:143-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L203)
-- [reputation-model.md:210-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L219-L277)
+- [reputation-model.md:143-203](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L203)
+- [reputation-model.md:219-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L219-L277)
 
 ### Agent-to-Agent Authentication Flow
 Agents authenticate using Ed25519 challenge-response. The verifier issues a challenge bound to the agent’s DID, nonce, and timestamp; the prover signs with its private key; the verifier resolves the public key from SigvaraIdentity, verifies the signature, and checks whether the agent meets a reputation threshold.
@@ -335,7 +335,7 @@ end
 **Diagram sources**
 - [README.md:378-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L378-L401)
 - [SigvaraIdentity.sol:564-571](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L564-L571)
-- [SigvaraReputation.sol:786-788](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L804-L806)
+- [SigvaraReputation.sol:804-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L804-L806)
 
 **Section sources**
 - [README.md:378-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L378-L401)
@@ -387,11 +387,11 @@ Potential circularities are avoided by using minimal interfaces (e.g., `IStakeVi
 - **Scalability limits**: Unbounded operator agent lists require paging; large agent sets benefit from chunked processing and provider-specific backoff.
 
 **Section sources**
-- [index.js:1191-1224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1260)
-- [index.js:415-460](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L415-L471)
-- [index.js:737-873](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L773-L909)
+- [index.js:1227-1260](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1260)
+- [index.js:415-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L415-L471)
+- [index.js:773-909](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L773-L909)
 - [SigvaraIdentity.sol:470-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L470-L516)
-- [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
+- [SigvaraReputation.sol:687-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
 
 ## Troubleshooting Guide
 Common operational issues and mitigations:
@@ -406,8 +406,8 @@ Common operational issues and mitigations:
 
 **Section sources**
 - [payment-backed-attestations.md:133-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L133-L148)
-- [index.js:693-735](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L729-L771)
-- [index.js:1503-1535](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1539-L1571)
+- [index.js:729-771](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L729-L771)
+- [index.js:1539-1571](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1539-L1571)
 - [SigvaraStaking.sol:543-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L543-L618)
 - [SigvaraOracleBond.sol:392-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L392-L421)
 

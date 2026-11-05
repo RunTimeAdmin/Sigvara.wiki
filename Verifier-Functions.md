@@ -312,7 +312,7 @@ Assemble --> ReturnData["Return ReputationData"]
 
 **Diagram sources**
 - [verifier.ts:90-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
-- [reputation-model.md:270-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
+- [reputation-model.md:279-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
 
 Practical example pattern:
 
@@ -324,8 +324,8 @@ Practical example pattern:
 - [verifier.ts:90-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
 - [types.ts:27-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L27-L36)
 - [reputation-model.md:7-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L19)
-- [reputation-model.md:270-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
-- [reputation-model.md:360-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L370-L381)
+- [reputation-model.md:279-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
+- [reputation-model.md:370-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L370-L381)
 
 ### Evidence Verification and Merkle Proofs
 Evidence roots are proposed by the oracle with each score and stored by the reputation contract when the score is finalized; the contract's `verifyEvidence` checks one payment's leaf and proof against the stored root. From 1.0.0-alpha.15 the SDK can check them too: `evidenceLeaf`, `evidenceRoot` and `matchEvidenceRoot` rebuild an oracle's root from the payments its `/evidence` lists, held to the contract test's fixture, and `SigvaraVerifier.getEvidenceRoot` and `verifyEvidence` read the finalized root and ask the contract about one payment. `sigvara-mcp`'s `sigvara_verify_evidence` puts these together. They rebuild the five-word leaf only, not the six-word one a payment chain's payment commits to ([evidence.ts:61-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/evidence.ts#L61-L67), [merkle.js:102-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L102-L109)); payment chains are off by default ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)).
@@ -343,7 +343,7 @@ For consumers who need to validate evidence independently:
 - Treat the SDK’s reputation APIs as a convenient read layer over on-chain state.
 
 **Section sources**
-- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L476)
+- [reputation-model.md:416-476](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L476)
 - [verifier.ts:90-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L90-L137)
 - [evidence.ts:47-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/evidence.ts#L47-L157)
 - [verifier.ts:182-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L182-L192)
@@ -580,7 +580,7 @@ Actions:
 **Section sources**
 - [verifier.ts:85-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L147)
 - [types.ts:7-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L7-L25)
-- [reputation-model.md:312-333](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L343)
+- [reputation-model.md:322-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L343)
 
 ## Conclusion
 The Sigvara SDK verifier provides a secure, layered approach to agent authentication and reputation validation. Its design emphasizes:

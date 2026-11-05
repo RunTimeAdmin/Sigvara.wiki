@@ -46,7 +46,7 @@ The repository includes:
 - Documentation describing protocol architecture, reputation model, and deployment status.
 
 **Section sources**
-- [README.md:23-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L38-L76)
+- [README.md:38-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L38-L76)
 - [README.md:597-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L607)
 
 ## Project Structure
@@ -87,7 +87,7 @@ SCAN --> PAYMENTS
 - [payments.test.js:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L1-L24)
 - [metrics.test.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L1-L8)
 - [epoch-policy.test.js:1-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.test.js#L1-L9)
-- [payment-scan.test.js:1-7](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L1-L8)
+- [payment-scan.test.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L1-L8)
 
 **Section sources**
 - [README.md:597-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L607)
@@ -106,7 +106,7 @@ This section maps the core components exercised by the tests and their responsib
 - [payments.js:46-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L574)
 - [metrics.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
 - [epoch-policy.js:16-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L295)
-- [payment-scan.js:83-429](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L84-L458)
+- [payment-scan.js:84-458](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L84-L458)
 
 ## Architecture Overview
 The oracle computes a normalized reputation score from payment-backed attestations and external signals, proposes it on-chain, and exposes it through APIs. A second bonded operator runs in checker mode to detect divergence.
@@ -140,7 +140,7 @@ Checker->>Reputation : finalize only if agreed
 - [epoch-policy.js:138-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L138-L221)
 
 **Section sources**
-- [README.md:119-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L159)
+- [README.md:123-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L159)
 - [README.md:407-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L407-L432)
 
 ## Detailed Component Analysis
@@ -354,19 +354,19 @@ Checkpoint --> NextRange["Advance range safely"]
 ```
 
 **Diagram sources**
-- [payment-scan.js:152-262](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L153-L263)
-- [payment-scan.js:346-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L354-L386)
-- [payment-scan.js:391-411](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L415-L439)
+- [payment-scan.js:153-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L153-L263)
+- [payment-scan.js:354-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L354-L386)
+- [payment-scan.js:415-439](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L415-L439)
 
 **Section sources**
-- [payment-scan.test.js:39-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L40-L58)
-- [payment-scan.test.js:88-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L89-L149)
-- [payment-scan.test.js:154-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L155-L194)
-- [payment-scan.test.js:199-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L200-L237)
-- [payment-scan.test.js:242-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L243-L286)
-- [payment-scan.test.js:291-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L292-L328)
-- [payment-scan.test.js:333-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L334-L436)
-- [payment-scan.test.js:426-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L452-L496)
+- [payment-scan.test.js:40-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L40-L58)
+- [payment-scan.test.js:89-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L89-L149)
+- [payment-scan.test.js:155-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L155-L194)
+- [payment-scan.test.js:200-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L200-L237)
+- [payment-scan.test.js:243-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L243-L286)
+- [payment-scan.test.js:292-328](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L292-L328)
+- [payment-scan.test.js:334-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L334-L436)
+- [payment-scan.test.js:452-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L452-L496)
 
 ## Dependency Analysis
 The oracle modules have clear dependencies:
@@ -390,7 +390,7 @@ EP["epoch-policy.js"] --> |pure| EPTEST["epoch-policy.test.js"]
 - [adversarial.test.js:31-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L31-L35)
 - [scoring.js:130-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L157)
 - [payments.js:551-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
-- [payment-scan.js:413-429](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L441-L458)
+- [payment-scan.js:441-458](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L441-L458)
 - [metrics.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
 - [epoch-policy.js:291-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L291-L295)
 
@@ -398,7 +398,7 @@ EP["epoch-policy.js"] --> |pure| EPTEST["epoch-policy.test.js"]
 - [adversarial.test.js:31-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L31-L35)
 - [scoring.js:130-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L157)
 - [payments.js:551-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
-- [payment-scan.js:413-429](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L441-L458)
+- [payment-scan.js:441-458](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L441-L458)
 - [metrics.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
 - [epoch-policy.js:291-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L291-L295)
 
@@ -459,7 +459,7 @@ Common issues and diagnostics:
 - [payments.test.js:615-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L615-L641)
 - [epoch-policy.test.js:210-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.test.js#L210-L277)
 - [metrics.test.js:149-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L149-L207)
-- [payment-scan.test.js:372-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L398-L436)
+- [payment-scan.test.js:398-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L398-L436)
 
 ## Conclusion
 The oracle test suite rigorously validates scoring economics, payment integrity, metrics observability, epoch scheduling, and decentralized operation. Adversarial tests pin economic ceilings against wash rings and sybil bootstrap. Payment tests ensure provenance, decay, diversity, and outcome semantics. Metrics tests guarantee complete and parseable exposition. Epoch policy tests protect against timer traps and unsafe finalization. Payment scan tests provide robust, paced, and verifiable chain indexing. Together, they support production-grade reliability, decentralization, and security.
@@ -497,7 +497,7 @@ The oracle test suite rigorously validates scoring economics, payment integrity,
 - Validate decentralization by running primary and checker modes with separate hosts and RPC providers.
 
 **Section sources**
-- [README.md:70-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L119)
+- [README.md:79-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L119)
 - [README.md:597-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L607)
 - [epoch-policy.test.js:75-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.test.js#L75-L130)
-- [payment-scan.test.js:242-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L243-L286)
+- [payment-scan.test.js:243-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L243-L286)

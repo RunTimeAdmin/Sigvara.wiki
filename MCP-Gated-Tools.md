@@ -470,7 +470,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 **Section sources**
 - [README.md:80-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L80-L99)
 - [reputation-model.md:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L17)
-- [reputation-model.md:329-357](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L339-L367)
+- [reputation-model.md:339-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L339-L367)
 
 ### Monitoring Strategies
 - Track admission decisions and refusal reasons.

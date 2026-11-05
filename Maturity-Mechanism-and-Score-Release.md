@@ -44,12 +44,12 @@ Reputation --> Tests
 
 **Diagram sources**
 - [SigvaraReputation.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L76)
-- [reputation-model.md:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
-- [SigvaraReputation.t.sol:962-1065](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L962-L1191)
+- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
+- [SigvaraReputation.t.sol:962-1191](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L962-L1191)
 
 **Section sources**
 - [SigvaraReputation.sol:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L76)
-- [reputation-model.md:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
+- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 
 ## Core Components
 The maturity mechanism is centered around these storage fields and functions:
@@ -66,13 +66,13 @@ The maturity mechanism is centered around these storage fields and functions:
 | `meetsThreshold(didHash, threshold)` | Consumer gate | Uses `getTotalScore`, not `getEarnedScore` |
 
 **Section sources**
-- [SigvaraReputation.sol:184-189](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L184-L190)
-- [SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L505)
-- [SigvaraReputation.sol:541-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L542-L558)
-- [SigvaraReputation.sol:566-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L578)
-- [SigvaraReputation.sol:658-665](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L659-L666)
-- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
-- [SigvaraReputation.sol:771-788](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L789-L806)
+- [SigvaraReputation.sol:184-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L184-L190)
+- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L505)
+- [SigvaraReputation.sol:542-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L542-L558)
+- [SigvaraReputation.sol:567-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L578)
+- [SigvaraReputation.sol:659-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L659-L666)
+- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
+- [SigvaraReputation.sol:789-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L789-L806)
 
 ## Architecture Overview
 The maturity flow connects oracle proposals, finalization, wall-clock extrapolation, and consumer reads.
@@ -100,9 +100,9 @@ Contract-->>Consumer : "spendable score"
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L505)
-- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
+- [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
+- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L505)
+- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
 
 ## Detailed Component Analysis
 
@@ -137,10 +137,10 @@ Capped --> |No| ReturnReleased["Return released"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
+- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
 
 **Section sources**
-- [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
+- [SigvaraReputation.sol:687-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
 
 ### Anti-Farm-and-Cash-Out Protection
 The farm-and-cash-out attack is the primary reason for maturity: an attacker could build a high score quickly, use it to gain trust, and then exit before decay or slashing can take effect.
@@ -164,13 +164,13 @@ ImmediateUse --> |Yes| Risk["Trust exploited before penalties apply"]
 ```
 
 **Diagram sources**
-- [reputation-model.md:270-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
+- [reputation-model.md:279-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
 - [SigvaraReputation.sol:68-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L68-L75)
 
 **Section sources**
-- [reputation-model.md:270-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
+- [reputation-model.md:279-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
 - [SigvaraReputation.sol:68-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L68-L75)
-- [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
+- [SigvaraReputation.sol:687-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
 - [SigvaraReputation.t.sol:972-980](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L972-L980)
 
 ### Operator Handover Handling
@@ -199,12 +199,12 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:701-736](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L715-L750)
+- [SigvaraReputation.sol:715-750](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L715-L750)
 
 **Section sources**
-- [SigvaraReputation.sol:701-736](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L715-L750)
-- [reputation-model.md:289-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L299-L321)
-- [SigvaraReputation.t.sol:1059-1065](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1185-L1191)
+- [SigvaraReputation.sol:715-750](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L715-L750)
+- [reputation-model.md:299-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L299-L321)
+- [SigvaraReputation.t.sol:1185-1191](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1185-L1191)
 
 ### Asymmetric Behavior: Immediate Falls vs Gradual Rises
 The maturity mechanism is intentionally asymmetric:
@@ -227,12 +227,12 @@ Grow --> Consumer
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:696-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L712)
-- [SigvaraReputation.sol:746-751](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L760-L769)
+- [SigvaraReputation.sol:697-712](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L712)
+- [SigvaraReputation.sol:760-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L760-L769)
 
 **Section sources**
-- [SigvaraReputation.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
-- [SigvaraReputation.t.sol:1006-1022](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1132-L1148)
+- [SigvaraReputation.sol:687-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
+- [SigvaraReputation.t.sol:1132-1148](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1132-L1148)
 
 ### Examples of Maturity Calculations
 The test suite demonstrates several concrete scenarios:
@@ -254,7 +254,7 @@ These behaviors are validated by tests covering release rate, cap behavior, wall
 
 **Section sources**
 - [SigvaraReputation.t.sol:962-1004](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L962-L1004)
-- [SigvaraReputation.t.sol:1006-1057](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1132-L1183)
+- [SigvaraReputation.t.sol:1132-1183](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1132-L1183)
 
 ### Edge Cases
 Several edge cases are explicitly handled:
@@ -272,12 +272,12 @@ Several edge cases are explicitly handled:
 | Threshold check before maturity | `meetsThreshold` uses `getTotalScore`, so a fresh high earned score cannot pass thresholds immediately |
 
 **Section sources**
-- [SigvaraReputation.sol:566-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L578)
-- [SigvaraReputation.sol:658-665](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L659-L666)
-- [SigvaraReputation.sol:701-744](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L715-L758)
-- [SigvaraReputation.sol:786-788](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L804-L806)
+- [SigvaraReputation.sol:567-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L578)
+- [SigvaraReputation.sol:659-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L659-L666)
+- [SigvaraReputation.sol:715-758](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L715-L758)
+- [SigvaraReputation.sol:804-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L804-L806)
 - [SigvaraReputation.t.sol:454-456](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L454-L456)
-- [SigvaraReputation.t.sol:1043-1057](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1169-L1183)
+- [SigvaraReputation.t.sol:1169-1183](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1169-L1183)
 
 ### Economic Rationale Behind Delayed Score Availability
 The delayed availability of reputation serves economic security goals:
@@ -291,8 +291,8 @@ The delayed availability of reputation serves economic security goals:
 The documentation states that maturity puts a floor under how fast trust can be acquired, turning a farm-and-cash-out opportunity into a longer, costlier process.
 
 **Section sources**
-- [reputation-model.md:270-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
-- [reputation-model.md:289-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L299-L321)
+- [reputation-model.md:279-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
+- [reputation-model.md:299-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L299-L321)
 - [SigvaraReputation.sol:68-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L68-L75)
 
 ## Dependency Analysis
@@ -328,15 +328,15 @@ SigvaraIdentity --> IStakeView : "bond verification"
 
 **Diagram sources**
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [SigvaraReputation.sol:180-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L180-L198)
-- [SigvaraReputation.sol:600-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L601-L632)
-- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
+- [SigvaraReputation.sol:180-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L180-L198)
+- [SigvaraReputation.sol:601-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L601-L632)
+- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
 
 **Section sources**
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [SigvaraReputation.sol:180-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L180-L198)
-- [SigvaraReputation.sol:600-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L601-L632)
-- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
+- [SigvaraReputation.sol:180-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L180-L198)
+- [SigvaraReputation.sol:601-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L601-L632)
+- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
 
 ## Performance Considerations
 - **View-only maturity calculation:** `getTotalScore` computes maturity on read, avoiding gas costs on every write and allowing maturity to accrue even when the oracle stops proposing.
@@ -357,10 +357,10 @@ Common issues and their likely causes:
 | Legacy identity registry causes unexpected behavior | `operatorChangedAt` not present | Implementation degrades gracefully; maturity proceeds without handover restart |
 
 **Section sources**
-- [SigvaraReputation.sol:566-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L578)
-- [SigvaraReputation.sol:658-665](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L659-L666)
-- [SigvaraReputation.sol:701-744](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L715-L758)
-- [SigvaraReputation.t.sol:972-1057](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L972-L1183)
+- [SigvaraReputation.sol:567-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L578)
+- [SigvaraReputation.sol:659-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L659-L666)
+- [SigvaraReputation.sol:715-758](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L715-L758)
+- [SigvaraReputation.t.sol:972-1183](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L972-L1183)
 
 ## Conclusion
 The maturity mechanism is a deliberate economic control layer. It ensures that reputation is not just a number produced by an oracle, but a signal that reflects sustained, accountable behavior. By releasing scores gradually, applying drops immediately, and restarting maturity on operator handovers, the system discourages farming, cashing out, and identity trading. Consumers should always read `getTotalScore` or use `meetsThreshold`, because those reflect the spendable reputation that the protocol intends to protect.
@@ -378,6 +378,6 @@ The maturity mechanism is a deliberate economic control layer. It ensures that r
 | `meetsThreshold` | Gate | Uses matured score, and nothing else: it ignores status and bond, so `SigvaraReader.isTrusted` adds both |
 
 **Section sources**
-- [SigvaraReputation.sol:566-577](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L578)
-- [SigvaraReputation.sol:658-665](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L659-L666)
-- [SigvaraReputation.sol:696-788](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L806)
+- [SigvaraReputation.sol:567-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L567-L578)
+- [SigvaraReputation.sol:659-666](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L659-L666)
+- [SigvaraReputation.sol:697-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L806)
