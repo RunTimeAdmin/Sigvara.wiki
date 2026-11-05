@@ -79,10 +79,10 @@ SR --> SI
 **Diagram sources**
 - [SigvaraReputation.sol:12-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L75)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1740-L1751)
+- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1741-L1752)
 - [chain.js:813-825](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L825)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
-- [epoch-policy.js:82-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L82-L110)
+- [epoch-policy.js:82-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L83-L111)
 - [reputation.html:142-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L142-L152)
 - [whitepaper.md:183-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L183-L200)
 - [demo.js:111-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L111-L126)
@@ -116,7 +116,7 @@ Storage pattern:
 
 **Section sources**
 - [SigvaraReputation.sol:130-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L149)
-- [SigvaraReputation.sol:789-802](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L789-L802)
+- [SigvaraReputation.sol:789-802](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L792-L805)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
 - [reputation.html:142-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L142-L152)
 - [whitepaper.md:183-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L183-L200)
@@ -144,7 +144,7 @@ Storage pattern:
 **Section sources**
 - [SigvaraReputation.sol:151-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L151-L168)
 - [SigvaraReputation.sol:428-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L449)
-- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L505)
+- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
 - [chain.js:813-825](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L825)
 
 ## Architecture Overview
@@ -179,11 +179,11 @@ Contract-->>Consumer : Matured score (climbs toward earned)
 
 **Diagram sources**
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1740-L1751)
+- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1741-L1752)
 - [chain.js:813-825](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L825)
 - [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L505)
-- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
+- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
+- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
 
 ## Detailed Component Analysis
 
@@ -191,7 +191,7 @@ Contract-->>Consumer : Matured score (climbs toward earned)
 The contract maintains four primary storage areas:
 - `reputations`: mapping from `didHash` to finalized `ReputationData`.
 - `pendingScores`: mapping from `didHash` to `PendingScore`.
-- `maturedScore` and `maturedAt`: mappings from `didHash` to matured anchor values and timestamps. `maturedAt` is not when the score was last finalized: a finalize partway to the next point sets it earlier, so that time is kept ([SigvaraReputation.sol:187-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L187-L188), [SigvaraReputation.sol:702-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L702-L709)).
+- `maturedScore` and `maturedAt`: mappings from `didHash` to matured anchor values and timestamps. `maturedAt` is not when the score was last finalized: a finalize partway to the next point sets it earlier, so that time is kept ([SigvaraReputation.sol:187-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L187-L188), [SigvaraReputation.sol:702-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L705-L712)).
 - `evidenceRoots`: mapping from `didHash` to Merkle root of committed evidence.
 
 Additional configuration:
@@ -276,13 +276,13 @@ AssertTotal --> |No| Reject["Reject with ScoreOutOfRange"]
 **Diagram sources**
 - [SigvaraReputation.sol:130-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L135)
 - [SigvaraReputation.sol:432-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L432-L437)
-- [SigvaraReputation.sol:789-802](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L789-L802)
+- [SigvaraReputation.sol:789-802](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L792-L805)
 - [SigvaraReputation.t.sol:449-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L449-L483)
 
 **Section sources**
 - [SigvaraReputation.sol:130-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L135)
 - [SigvaraReputation.sol:432-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L432-L437)
-- [SigvaraReputation.sol:789-802](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L789-L802)
+- [SigvaraReputation.sol:789-802](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L792-L805)
 - [SigvaraReputation.t.sol:449-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L449-L483)
 
 ### Evidence Roots and Merkle Proofs
@@ -314,18 +314,18 @@ Contract-->>Verifier : True if leaf in committed set
 ```
 
 **Diagram sources**
-- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1740-L1751)
+- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1741-L1752)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [merkle.test.js:188-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L188-L270)
 - [SigvaraReputation.sol:200-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L200-L221)
-- [SigvaraReputation.sol:779-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L779-L787)
+- [SigvaraReputation.sol:779-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
 
 **Section sources**
-- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1740-L1751)
+- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1741-L1752)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [merkle.test.js:188-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L188-L270)
 - [SigvaraReputation.sol:200-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L200-L221)
-- [SigvaraReputation.sol:779-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L779-L787)
+- [SigvaraReputation.sol:779-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
 
 ### Maturity Mechanics
 Matured score represents the spendable portion of the earned score:
@@ -358,10 +358,10 @@ CapReleased --> |No| ReturnReleased["Return released"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
+- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
 
 **Section sources**
-- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
+- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
 
 ### Example Score Calculations
 Example scenarios demonstrate how factors combine:
@@ -421,14 +421,14 @@ SC --> SR
 - [SigvaraReputation.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L11)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1740-L1751)
+- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1741-L1752)
 - [chain.js:813-825](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L825)
 
 **Section sources**
 - [SigvaraReputation.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L11)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1740-L1751)
+- [index.js:1740-1751](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1741-L1752)
 - [chain.js:813-825](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L825)
 
 ## Performance Considerations
@@ -460,8 +460,8 @@ The contract implements several gas optimization strategies:
 **Section sources**
 - [SigvaraReputation.sol:141-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L141-L168)
 - [SigvaraReputation.sol:174-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L174-L221)
-- [SigvaraReputation.sol:477-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L477-L505)
-- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
+- [SigvaraReputation.sol:477-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L477-L508)
+- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
 
 ## Troubleshooting Guide
 Common issues and their resolutions:
@@ -494,8 +494,8 @@ Common issues and their resolutions:
 **Section sources**
 - [SigvaraReputation.sol:240-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L240-L261)
 - [SigvaraReputation.sol:428-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L449)
-- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L505)
-- [SigvaraReputation.sol:779-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L779-L787)
+- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
+- [SigvaraReputation.sol:779-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
 
 ## Conclusion
 The reputation system's score storage and data model provide a robust foundation for agent trust assessment. The six-factor scoring approach balances different aspects of agent behavior while maintaining strict caps to prevent manipulation. The optimistic proposal model with challenge windows ensures security, while evidence roots provide verifiable audit trails. Maturity mechanics prevent gaming of the system by delaying score spendability. The design prioritizes gas efficiency and upgrade safety while maintaining clear separation between off-chain computation and on-chain validation.

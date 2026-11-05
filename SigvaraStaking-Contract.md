@@ -93,7 +93,7 @@ Important constants and parameters:
 - [SigvaraStaking.sol:76-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L76-L99)
 - [SigvaraStaking.sol:124-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L124-L135)
 - [SigvaraStaking.sol:171-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L171-L183)
-- [SigvaraStaking.sol:804-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L804-L817)
+- [SigvaraStaking.sol:804-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L808-L824)
 - [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
 - [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
 - [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
@@ -122,7 +122,7 @@ Staking-->>Operator : StakeDeposited event
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L321-L364)
+- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
 - [SigvaraStaking.sol:171](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L171)
 
 ## Detailed Component Analysis
@@ -174,14 +174,14 @@ Transfer --> EmitClaim["Emit WithdrawalClaimed"]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L321-L364)
-- [SigvaraStaking.sol:378-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L378-L424)
-- [SigvaraStaking.sol:432-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L432-L462)
+- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
+- [SigvaraStaking.sol:378-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L427)
+- [SigvaraStaking.sol:432-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L465)
 - [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)
 
 **Section sources**
-- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L321-L364)
-- [SigvaraStaking.sol:378-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L378-L462)
+- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
+- [SigvaraStaking.sol:378-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L465)
 - [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)
 - [SigvaraStaking.t.sol:116-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L116-L218)
 - [SigvaraStaking.t.sol:229-340](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L229-L340)
@@ -253,12 +253,12 @@ Cancelled --> [*]
 
 **Diagram sources**
 - [SigvaraStaking.sol:74](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L74)
-- [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L531)
-- [SigvaraStaking.sol:543-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L543-L618)
-- [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L715-L778)
+- [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [SigvaraStaking.sol:543-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L622)
+- [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
 
 **Section sources**
-- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L778)
+- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
 - [SigvaraStaking.t.sol:446-654](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L446-L654)
 - [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 
@@ -274,8 +274,8 @@ These rules ensure that:
 - Admins cannot set unrealistically short periods that undermine security, nor periods above the ceilings (a huge unbonding period would lock every queued withdrawal).
 
 **Section sources**
-- [SigvaraStaking.sol:378-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L378-L462)
-- [SigvaraStaking.sol:804-838](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L804-L838)
+- [SigvaraStaking.sol:378-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L465)
+- [SigvaraStaking.sol:804-838](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L808-L845)
 - [SigvaraStaking.t.sol:229-340](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L229-L340)
 - [SigvaraStaking.t.sol:342-440](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L342-L440)
 
@@ -310,13 +310,13 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L531)
-- [SigvaraStaking.sol:543-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L543-L618)
-- [SigvaraStaking.sol:690-704](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L690-L704)
-- [SigvaraStaking.sol:748-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L748-L778)
+- [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [SigvaraStaking.sol:543-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L622)
+- [SigvaraStaking.sol:690-704](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L694-L708)
+- [SigvaraStaking.sol:748-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L752-L782)
 
 **Section sources**
-- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L778)
+- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
 - [SigvaraStaking.t.sol:496-550](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L496-L550)
 
 ### Examples of Stake Operations and Scenarios
@@ -333,7 +333,7 @@ Validation examples:
 - Deposits accumulate across multiple calls.
 
 **Section sources**
-- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L321-L364)
+- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
 - [SigvaraStaking.t.sol:116-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L116-L218)
 
 #### Example: Withdrawal During Different Agent States
@@ -342,7 +342,7 @@ Validation examples:
 - Slash `Pending` or `Disputed`: withdrawal initiation and claim both revert.
 
 **Section sources**
-- [SigvaraStaking.sol:378-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L378-L462)
+- [SigvaraStaking.sol:378-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L465)
 - [SigvaraStaking.t.sol:229-340](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L229-L340)
 - [SigvaraStaking.t.sol:402-440](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L402-L440)
 
@@ -354,7 +354,7 @@ Validation examples:
 - The victim pulls its proceeds via `claimSlashProceeds`.
 
 **Section sources**
-- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L778)
+- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
 - [SigvaraStaking.t.sol:565-633](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L565-L633)
 
 ### Economic Incentives and Penalties
@@ -366,7 +366,7 @@ Validation examples:
 - **Terminal penalty**: Slashed agents become terminal and lose reputation, preventing reuse of compromised identities.
 
 **Section sources**
-- [SigvaraStaking.sol:748-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L748-L778)
+- [SigvaraStaking.sol:748-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L752-L782)
 - [whitepaper.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L108-L121)
 
 ### Event Emissions
@@ -384,17 +384,17 @@ Validation examples:
 
 **Section sources**
 - [SigvaraStaking.sol:171-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L171-L183)
-- [SigvaraStaking.sol:363](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L363)
-- [SigvaraStaking.sol:415-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L415-L423)
-- [SigvaraStaking.sol:461](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L461)
-- [SigvaraStaking.sol:530](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L530)
-- [SigvaraStaking.sol:558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L558)
-- [SigvaraStaking.sol:777](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L777)
-- [SigvaraStaking.sol:703](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L703)
-- [SigvaraStaking.sol:788](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L788)
-- [SigvaraStaking.sol:798](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L798)
-- [SigvaraStaking.sol:830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L830)
-- [SigvaraStaking.sol:837](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L837)
+- [SigvaraStaking.sol:363](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L365)
+- [SigvaraStaking.sol:415-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L418-L426)
+- [SigvaraStaking.sol:461](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L464)
+- [SigvaraStaking.sol:530](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L534)
+- [SigvaraStaking.sol:558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L562)
+- [SigvaraStaking.sol:777](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L781)
+- [SigvaraStaking.sol:703](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L707)
+- [SigvaraStaking.sol:788](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L792)
+- [SigvaraStaking.sol:798](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L802)
+- [SigvaraStaking.sol:830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L837)
+- [SigvaraStaking.sol:837](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L844)
 
 ### Gas Optimization and Storage Efficiency Patterns
 - **Fee-on-transfer safety**: Deposits measure actual balance delta rather than trusting `amount`, avoiding silent over-crediting.
@@ -409,7 +409,7 @@ Validation examples:
 - [SigvaraStaking.sol:105-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L105-L119)
 - [SigvaraStaking.sol:137-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L137-L142)
 - [SigvaraStaking.sol:130-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L130-L135)
-- [SigvaraStaking.sol:513-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L513-L531)
+- [SigvaraStaking.sol:513-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L517-L535)
 - [SigvaraStaking.t.sol:682-756](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L682-L756)
 
 ### Invariant Testing Results and Security Guarantees
@@ -487,10 +487,10 @@ SigvaraStaking --> IReputationZero : "zeros reputation"
 
 **Diagram sources**
 - [SigvaraStaking.sol:27-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L27-L29)
-- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L321-L364)
-- [SigvaraStaking.sol:378-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L378-L462)
-- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L778)
-- [SigvaraStaking.sol:844-867](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L844-L867)
+- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
+- [SigvaraStaking.sol:378-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L465)
+- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
+- [SigvaraStaking.sol:844-867](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L851-L874)
 
 **Section sources**
 - [SigvaraStaking.sol:4-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L4-L12)
@@ -520,8 +520,8 @@ Common issues and resolutions:
 - **Deposit reverts with `InflowsPausedUntil`**: the guardian has paused new deposits; the pause ends by itself after three days. Withdrawals and claims are unaffected.
 
 **Section sources**
-- [SigvaraStaking.sol:189-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L189-L218)
-- [SigvaraStaking.sol:795-838](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L795-L838)
+- [SigvaraStaking.sol:189-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L189-L220)
+- [SigvaraStaking.sol:795-838](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L799-L845)
 - [SigvaraStaking.t.sol:133-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L133-L148)
 - [SigvaraStaking.t.sol:269-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L269-L306)
 - [SigvaraStaking.t.sol:402-440](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L402-L440)

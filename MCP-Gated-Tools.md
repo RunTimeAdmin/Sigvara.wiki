@@ -69,7 +69,7 @@ R -. guides .-> S
 ```
 
 **Diagram sources**
-- [server.mjs:1-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L181)
+- [server.mjs:1-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L183)
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
@@ -78,7 +78,7 @@ R -. guides .-> S
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md)
 
 **Section sources**
-- [server.mjs:1-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L181)
+- [server.mjs:1-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L183)
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md)
 
 ## Core Components
@@ -96,7 +96,7 @@ Key responsibilities:
 - Score semantics: Compare against the matured total score, not raw factors.
 
 **Section sources**
-- [server.mjs:43-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L181)
+- [server.mjs:43-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L183)
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
@@ -143,10 +143,10 @@ Server-->>Client : "tool result or refusal"
 ```
 
 **Diagram sources**
-- [server.mjs:107-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L107-L161)
-- [gate.ts:300-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L300-L384)
-- [verifier.ts:232-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L232-L312)
-- [verifier.ts:85-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L85-L119)
+- [server.mjs:107-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L107-L163)
+- [gate.ts:300-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
+- [verifier.ts:232-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L234-L314)
+- [verifier.ts:85-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L87-L121)
 
 ## Detailed Component Analysis
 
@@ -190,10 +190,10 @@ Unknown --> End
 ```
 
 **Diagram sources**
-- [server.mjs:63-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L63-L161)
+- [server.mjs:63-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L63-L163)
 
 **Section sources**
-- [server.mjs:43-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L181)
+- [server.mjs:43-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L183)
 - [README.md:40-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L40-L49)
 
 ### SigvaraGate
@@ -243,8 +243,8 @@ MemoryNonceStore ..|> NonceStore
 ```
 
 **Diagram sources**
-- [gate.ts:55-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L55-L196)
-- [gate.ts:198-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L198-L384)
+- [gate.ts:55-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L60-L216)
+- [gate.ts:198-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L218-L438)
 
 **Section sources**
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
@@ -283,8 +283,8 @@ Fail --> Exit
 ```
 
 **Diagram sources**
-- [verifier.ts:232-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L232-L312)
-- [challenge.ts:95-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L95-L165)
+- [verifier.ts:232-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L234-L314)
+- [challenge.ts:95-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L98-L168)
 
 **Section sources**
 - [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
@@ -308,8 +308,8 @@ Detect --> |No| Fallback["Parse v1 format"]
 ```
 
 **Diagram sources**
-- [challenge.ts:49-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L74)
-- [challenge.ts:95-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L95-L142)
+- [challenge.ts:49-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L77)
+- [challenge.ts:95-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L98-L145)
 
 **Section sources**
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
@@ -336,11 +336,11 @@ Server-->>App : "result or refusal"
 
 **Diagram sources**
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
-- [server.mjs:121-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L121-L155)
+- [server.mjs:121-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L121-L157)
 
 **Section sources**
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
-- [server.mjs:121-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L121-L155)
+- [server.mjs:121-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L121-L157)
 
 ## Dependency Analysis
 High-level dependencies:
@@ -360,15 +360,15 @@ Client["agent.ts"] --> Challenge
 
 **Diagram sources**
 - [server.mjs:26-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L26-L58)
-- [gate.ts:1-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L196)
-- [verifier.ts:1-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L59)
-- [challenge.ts:1-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L74)
+- [gate.ts:1-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L2-L216)
+- [verifier.ts:1-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L61)
+- [challenge.ts:1-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L77)
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 
 **Section sources**
 - [server.mjs:26-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L26-L58)
-- [gate.ts:1-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L1-L196)
-- [verifier.ts:1-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L59)
+- [gate.ts:1-196](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L2-L216)
+- [verifier.ts:1-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L61)
 
 ## Performance Considerations
 - Prefer minimal chain reads: use `getTotalScore` instead of full reputation breakdown when only thresholding.
@@ -395,7 +395,7 @@ Operational tips:
 
 **Section sources**
 - [server.mjs:93-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L93-L105)
-- [gate.ts:32-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L32-L53)
+- [gate.ts:32-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L58)
 - [README.md:101-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L101-L113)
 
 ## The other direction: `sigvara-mcp`
@@ -415,10 +415,10 @@ claude mcp add sigvara -- npx -y -p @sigvara/protocol-sdk sigvara-mcp
 The yes or no applies the gate's order: Active with the minimum stake now, then a score written recently enough if `maxScoreAgeSeconds` is set, then the matured score against the threshold. A test runs both over 96 chain states. The proof tools need an audience the checked agent can verify about you, such as your own DID or origin, because a proof resists relay only when the agent checks the audience before it signs, which `SigvaraAgent.signChallengeFor` does. Use an audience no `SigvaraGate` of yours also uses: a gate admits any fresh challenge signed for its audience, so a proof given to `sigvara-mcp` would pass that gate within its lifetime. A check names the on-chain `agentAddress` and `operator`, the addresses to pay, never one the counterparty supplies. The server reads Arc testnet unless `SIGVARA_RPC_URL`, `SIGVARA_CHAIN_ID` and the registry addresses say otherwise (off Arc testnet, `sigvara_verify_evidence` also needs `SIGVARA_EVIDENCE_URL`), and refuses to read if the RPC serves another chain.
 
 **Section sources**
-- [README.md:317-408](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L317-L408)
-- [mcp.ts:204-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L204-L287)
-- [mcp.ts:309-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L309-L322)
-- [mcp.ts:691-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L691-L811)
+- [README.md:317-408](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L405-L496)
+- [mcp.ts:204-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L206-L289)
+- [mcp.ts:309-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L305-L306)
+- [mcp.ts:691-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L667-L787)
 
 ## Conclusion
 The MCP gated tool pattern combines strong authentication with economic accountability. By requiring agents to prove control of an on-chain identity and meet a maturity-aware reputation threshold, servers can refuse low-standing callers without maintaining allowlists. The SDK provides robust primitives for challenge-response, nonce management, and on-chain verification. Production deployments should harden replay protection with distributed nonces, enforce audience binding, validate all inputs, and monitor usage patterns to detect anomalies and maintain service quality.
@@ -445,7 +445,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 7. Run and test via terminal or MCP host.
 
 **Section sources**
-- [server.mjs:43-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L181)
+- [server.mjs:43-180](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L43-L183)
 - [README.md:40-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L40-L49)
 
 ### Security Considerations
@@ -458,8 +458,8 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 - Gate on matured score to align with on-chain semantics.
 
 **Section sources**
-- [gate.ts:14-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L14-L53)
-- [verifier.ts:232-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L232-L312)
+- [gate.ts:14-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L17-L58)
+- [verifier.ts:232-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L234-L314)
 - [challenge.ts:27-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L27-L47)
 
 ### Reputation Threshold Guidance

@@ -96,7 +96,7 @@ Note over V,P : Audience binding prevents relay attacks
 
 **Diagram sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
-- [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
+- [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
 - [quickstart.md:140-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L140-L172)
 
 ## Detailed Component Analysis
@@ -132,10 +132,10 @@ ComputeExpiry --> ReturnChallenge["Return Challenge object"]
 ```
 
 **Diagram sources**
-- [challenge.ts:49-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L74)
+- [challenge.ts:49-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L77)
 
 **Section sources**
-- [challenge.ts:49-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L74)
+- [challenge.ts:49-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L77)
 - [challenge.test.ts:16-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L16-L37)
 
 ### Signing Challenges
@@ -161,10 +161,10 @@ Base58Encode --> ReturnSignature["Return base58-encoded signature"]
 ```
 
 **Diagram sources**
-- [challenge.ts:76-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L76-L81)
+- [challenge.ts:76-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L79-L84)
 
 **Section sources**
-- [challenge.ts:76-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L76-L81)
+- [challenge.ts:76-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L79-L84)
 - [challenge.test.ts:53-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L53-L82)
 
 ### Signature Verification and Payload Parsing
@@ -197,10 +197,10 @@ ParseV1 --> ValidateLegacy["Validate legacy fields"]
 ```
 
 **Diagram sources**
-- [challenge.ts:83-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L83-L142)
+- [challenge.ts:83-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L86-L145)
 
 **Section sources**
-- [challenge.ts:83-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L83-L142)
+- [challenge.ts:83-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L86-L145)
 - [challenge.test.ts:39-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L39-L51)
 
 ### Expiration and Replay Prevention
@@ -230,10 +230,10 @@ Expired --> |No| ReturnFalse["Return false"]
 ```
 
 **Diagram sources**
-- [challenge.ts:153-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
+- [challenge.ts:153-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L156-L168)
 
 **Section sources**
-- [challenge.ts:153-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
+- [challenge.ts:153-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L156-L168)
 - [challenge.test.ts:84-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts#L84-L107)
 
 ### Agent API: issueChallenge() and signChallengeFor()
@@ -265,11 +265,11 @@ SigvaraAgent --> ChallengeModule : "uses"
 
 **Diagram sources**
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
-- [challenge.ts:49-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L165)
+- [challenge.ts:49-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L168)
 
 **Section sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
-- [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
+- [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
 
 ### Bidirectional Authentication Flows
 Two agents can authenticate each other by exchanging challenges and signatures:
@@ -349,9 +349,9 @@ Error handling patterns:
 - Treating unparseable payloads as expired to err on the side of caution.
 
 **Section sources**
-- [challenge.ts:54-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L54-L62)
-- [challenge.ts:83-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L83-L93)
-- [challenge.ts:153-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L153-L165)
+- [challenge.ts:54-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L56-L64)
+- [challenge.ts:83-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L86-L96)
+- [challenge.ts:153-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L156-L168)
 - [challenge.test.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/challenge.test.ts)
 
 ## Conclusion
