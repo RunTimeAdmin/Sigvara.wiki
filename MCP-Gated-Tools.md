@@ -422,7 +422,7 @@ To ask the same question from your own code rather than over MCP, `SigvaraTrustC
 **Section sources**
 - [README.md:405-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L405-L496)
 - [mcp.ts:206-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L206-L289)
-- [mcp.ts:305-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L305-L306)
+- [standing.ts:27-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L27-L42)
 - [mcp.ts:667-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L667-L787)
 
 ## Conclusion
