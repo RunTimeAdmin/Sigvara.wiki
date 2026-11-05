@@ -468,7 +468,7 @@ Key dependencies:
 - **Finalize reverts with `ProposerNotAuthorized`** (main): The proposer of the pending score no longer holds `ORACLE_ROLE` or is no longer an active operator. A fresh proposal replaces it.
 - **No score pending**: Ensure a proposal exists before finalizing.
 - **Evidence verification fails**: Confirm leaf encoding, settledAt units, and Merkle proof structure.
-- **External trust zero**: Verify ERC-8004 configuration, ownership, and feed reachability.
+- **External trust zero**: Verify ERC-8004 configuration and ownership, and that the reviewers paid the agent: no other address is read. A feed the node cannot reach skips the agent rather than scoring it zero.
 - **Propagation zero**: Ensure counterparties have external standing; propagation depends on ERC-8004 adoption.
 
 **Section sources**

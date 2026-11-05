@@ -321,7 +321,7 @@ Operational safeguards:
 Critical incident response:
 - Suspend misbehaving agents via staking core role to halt activity.
 - Reject bad reputation proposals during the challenge window.
-- Execute slash if undisputed after challenge period. On `main` a slash nobody executes can be lapsed by anyone 14 days after its deadline, so execute a legitimate one as soon as its window closes. On Arc testnet, as of 5 November 2026, two keepers (`oracle/keeper.js`) do this. They stop at the lapse and never call `expireSlash` or `expireDispute`, so a lapsed slash stays a person's decision ([operations-runbook.md:642-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L642-L650)).
+- Execute slash if undisputed after challenge period. On `main` a slash nobody executes can be lapsed by anyone 14 days after its deadline, so execute a legitimate one as soon as its window closes. On Arc testnet, as of 5 November 2026, two keepers (`oracle/keeper.js`) execute any slash past its deadline that is not on their skip list. They stop at the lapse and never call `expireSlash` or `expireDispute`, so a lapsed slash stays a person's decision ([operations-runbook.md:642-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L642-L650)).
 - On `main`, the admin Safe can veto a pending or disputed slash, and the guardian key can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time. A pause never covers withdrawals, rulings, slash execution or finalization.
 - For Oracle outages:
   - Checker mode can propose when primary is silent.

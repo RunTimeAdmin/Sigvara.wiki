@@ -263,7 +263,7 @@ What it leaves alone, on purpose:
 - It stops at the lapse, though the contract does not: `executeSlash` is still allowed until someone calls `expireSlash`, but past 14 days the keeper raises an alert instead.
 - It never calls `expireSlash` or `expireDispute`, because each reinstates an agent.
 - Live mode will not start without `KEEPER_SKIP_AGENTS`, even if it only says `none`, and a listed agent is not executed.
-- A proposal that fails the simulation, such as one whose reporter has left the committee (`ReporterNotAuthorized`), sends nothing and raises an alert.
+- A proposal that fails the simulation sends nothing. One whose reporter has left the committee (`ReporterNotAuthorized`), or any other refusal, raises an alert. One someone has just settled or dropped (`NoActivePendingSlash`) does not, and the next run forgets it.
 
 Two run on separate hosts with separate keys, the primary with no grace and the backup with an hour (`KEEPER_GRACE_SECONDS`), so the primary goes first. Neither key holds a role. `scripts/check-live.mjs services` watches the outcome from outside them: it fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose, and when a wallet under `wallets` in `deployments/5042002.json`, each keeper included, is under its floor.
 

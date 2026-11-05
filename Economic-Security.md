@@ -31,7 +31,7 @@ This document explains Sigvara’s economic security model: how stake and bonds 
 
 The design intentionally separates these paths so agent-level accountability and oracle-operator accountability are enforced independently.
 
-This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity since 26 October 2026, reputation since its upgrade to `f35cbc6` on 4 November (tag `arc-testnet-2026-11-04`), staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
+This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity since 26 October 2026, reputation since its upgrade to `f35cbc6` on 4 November (tag `arc-testnet-2026-11-04`), staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `0483a3c` on 3 November. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
 
 ## Project Structure
 The economic security logic lives primarily in three contracts and supporting documentation:
