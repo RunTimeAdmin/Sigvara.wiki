@@ -40,8 +40,8 @@ For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts
 The testnet proxies run the code on main, with the older role administrators described on the Governance and Upgrades page: identity and reputation since 26 October 2026, and staking and the oracle bond since their upgrades of 2 November. This page describes that code. The SDK is at 1.0.0-alpha.15, published to npm on 3 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
 
 **Section sources**
-- [README.md:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L21)
-- [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L119-L173)
+- [README.md:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L36)
+- [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
 
 ## Project Structure
 At a high level, this repository contains:
@@ -85,11 +85,11 @@ ST --> ID
 ```
 
 **Diagram sources**
-- [README.md:125-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L125-L155)
+- [README.md:125-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L129-L159)
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 
 **Section sources**
-- [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L119-L173)
+- [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 
 ## Core Components
@@ -123,7 +123,7 @@ Any move into `Active` requires the agent to hold `minimumStake`, including the 
 
 **Section sources**
 - [README.md:226-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L226-L251)
-- [reputation-model.md:312-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L312-L371)
+- [reputation-model.md:312-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L381)
 
 ## Architecture Overview
 Sigvara sits above ERC-8004. ERC-8004 owns canonical agent identity and raw feedback; Sigvara computes a normalized score and enforces bonds and slashing.
@@ -157,7 +157,7 @@ REP --> |"getTotalScore · meetsThreshold"| CONS
 ```
 
 **Diagram sources**
-- [README.md:125-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L125-L155)
+- [README.md:125-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L129-L159)
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 
 The key design principle is separation of concerns:
@@ -397,7 +397,7 @@ end
 
 **Section sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L369-L504)
+- [SigvaraReputation.sol:369-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L505)
 
 ## Dependency Analysis
 The contracts have a small but important dependency graph:
@@ -456,7 +456,7 @@ SigvaraReputation --> SigvaraIdentity : "validates agent"
 - [SigvaraReputation.sol:12-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L92)
 
 **Section sources**
-- [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L159-L173)
+- [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
 - [SigvaraIdentity.sol:12-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L12-L20)
 - [SigvaraStaking.sol:12-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L12-L29)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
@@ -475,7 +475,7 @@ Practical implications:
 - Operators should monitor oracle health, payment scanning progress, and divergence endpoints.
 
 **Section sources**
-- [reputation-model.md:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L311)
+- [reputation-model.md:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 - [arc.md:121-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L202)
 
 ## Troubleshooting Guide

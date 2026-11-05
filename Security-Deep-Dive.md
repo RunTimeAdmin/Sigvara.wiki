@@ -45,7 +45,7 @@ The repository includes a published security policy, site-specific security guid
 This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity and reputation since 26 October 2026, staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. Every testnet contract is source-verified on the Arc explorer and matches a build of `76bbc97` (tag `arc-testnet-2026-11-02b`, on the commit that records the upgrade). They keep the role administrators written by the September initialisation, so the timelocked grants of the fund-moving roles do not apply there, and every privileged role on testnet is a single EOA.
 
 **Section sources**
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:97-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L97-L115)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:97-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L98-L116)
 - [SECURITY.md:3-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md#L3-L15)
 - [site/SECURITY.md:3-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/SECURITY.md#L3-L15)
 
@@ -94,8 +94,8 @@ Fixes --> OracleBond
 - [test/SecurityFixes.t.sol:21-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L21-L28)
 
 **Section sources**
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:117-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L117-L146)
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:716-760](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L716-L760)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:117-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L118-L147)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:716-760](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L717-L761)
 
 ## Core Components
 Sigvara’s security model relies on clear separation between identity, reputation, staking, and optional operator bonding. Each component has specific roles, state transitions, and attack surfaces.
@@ -156,17 +156,17 @@ Staking->>Reputation : zeroReputation(didHash)
 ```
 
 **Diagram sources**
-- [src/SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
-- [src/SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
-- [src/SigvaraReputation.sol:513-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L513-L523)
+- [src/SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
+- [src/SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L505)
+- [src/SigvaraReputation.sol:513-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L514-L524)
 - [src/SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L474-L531)
 - [src/SigvaraStaking.sol:543-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L543-L559)
 - [src/SigvaraStaking.sol:583-601](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L583-L601)
 - [src/SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L715-L778)
 
 **Section sources**
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:117-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L117-L146)
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:221-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L221-L248)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:117-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L118-L147)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:221-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L222-L249)
 
 ## Detailed Component Analysis
 
@@ -202,15 +202,15 @@ end
 ```
 
 **Diagram sources**
-- [src/SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
-- [src/SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L454-L504)
-- [src/SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
+- [src/SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
+- [src/SigvaraReputation.sol:454-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L505)
+- [src/SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L621-L632)
 
 **Section sources**
 - [src/SigvaraReputation.sol:14-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L76)
 - [src/SigvaraReputation.sol:130-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L135)
-- [src/SigvaraReputation.sol:427-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L427-L448)
-- [src/SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
+- [src/SigvaraReputation.sol:427-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L449)
+- [src/SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L621-L632)
 
 ### Staking and Slashing Mechanics
 The staking contract manages stake bonds, unbonding queues, slashing initiation, dispute resolution, and proceeds distribution. It enforces minimum stake floors, refuses the reporter or any other committee member as the victim, pays the committee nothing from a slash, and ensures slashed agents remain terminal.
@@ -300,7 +300,7 @@ SigvaraReputation --> SigvaraIdentity : "scorable checks"
 - [src/SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 - [src/SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
 - [src/SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L321-L364)
-- [src/SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L620-L631)
+- [src/SigvaraReputation.sol:620-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L621-L632)
 
 **Section sources**
 - [src/SigvaraIdentity.sol:22-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L64)
@@ -416,7 +416,7 @@ Common security issues and their mitigations:
 
 **Section sources**
 - [test/StakingInvariant.t.sol:271-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L363)
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:152-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L152-L157)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:152-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L153-L158)
 - [oracle/adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
 
 ## Conclusion
@@ -446,18 +446,18 @@ Based on the security review, the following items must be addressed before mainn
 The table follows the 17 September review. Since then ADR 0005 has recorded the split of upgrade and admin authority, the guardian pause and the launch floors and ceilings, ADR 0004 has recorded the operator signer registry, and a public challenge watcher has run since 20 September, which makes monitoring partial: the watcher alerts when the checker disagrees with the primary, while the primary's own epoch failures show only on `/health` and `/metrics`, which an operator has to scrape and alert on. Incident response is documented for the operators: a stolen operator key in `docs/incident-operator-key.md` (24 October 2026), and keeping and restoring state and two operators disagreeing in `docs/operations-runbook.md` (1 November 2026). The governance timelock and the committee multisig are still not deployed on a live network (the handover is rehearsed on a fork of the testnet), and no external audit has been completed.
 
 **Section sources**
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:620-673](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L620-L673)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:620-673](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L621-L674)
 
 ### Cryptographic and Key Management Best Practices
 - Use HSM-backed key management for oracle private keys.
 - Keep the bond off the signing key: have the operator name the key on the host as its signer (`setSigner`), so a stolen server key can speak but cannot start an unbond or withdraw the bond.
-- Keep the ERC-8004 publisher's key off the publisher's host. It signs through a policy signer on another host that signs only Sigvara's own feedback calls and its `agentWallet` message, at the publisher's next nonce, under gas, fee and hourly caps, with every request HMAC-signed, so a compromised publisher host can post wrong scores at the capped rate and nothing else ([signer.js:62-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L62-L127), [signer.js:166-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L166-L168), [signer-auth.js:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer-auth.js#L1-L46)). On testnet the key is an encrypted software keystore; mainnet needs a KMS or HSM ([signer.js:22-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L22-L23)). The publisher reaches the signer only through an SSH tunnel, from a dedicated key that works from the publisher's address alone and may forward only to the signer ([operations-runbook.md:432-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L432-L433), [sshd_config.signer-tunnel:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/sshd_config.signer-tunnel#L10-L20)). If its host is compromised, the first step is to delete that key's line, which refuses any new connection ([operations-runbook.md:453-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L453-L454)). sshd reads the key only when a connection authenticates, so a tunnel already open stays up until `pkill -u sigvara-tunnel` ends it on the signer's host, and the runbook does both.
+- Keep the ERC-8004 publisher's key off the publisher's host. It signs through a policy signer on another host that signs only Sigvara's own feedback calls and its `agentWallet` message, at the publisher's next nonce, under gas, fee and hourly caps, with every request HMAC-signed, so a compromised publisher host can post wrong scores at the capped rate and nothing else ([signer.js:62-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L62-L129), [signer.js:166-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L168-L170), [signer-auth.js:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer-auth.js#L1-L46)). On testnet the key is an encrypted software keystore; mainnet needs a KMS or HSM ([signer.js:22-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L22-L23)). The publisher reaches the signer only through an SSH tunnel, from a dedicated key that works from the publisher's address alone and may forward only to the signer ([operations-runbook.md:432-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L458-L459), [sshd_config.signer-tunnel:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/sshd_config.signer-tunnel#L10-L20)). If its host is compromised, the first step is to delete that key's line, which refuses any new connection ([operations-runbook.md:453-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L479-L480)). sshd reads the key only when a connection authenticates, so a tunnel already open stays up until `pkill -u sigvara-tunnel` ends it on the signer's host, and the runbook does both.
 - Implement threshold signatures for critical operations.
 - Rotate keys without service interruption.
 - Validate RPC endpoints and consider running own nodes.
 - Secure API authentication with per-client keys and request signing.
 
 **Section sources**
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:348-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L348-L364)
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:390-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L390-L410)
-- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:413-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L413-L428)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:348-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L349-L365)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:390-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L391-L411)
+- [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:413-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L414-L429)

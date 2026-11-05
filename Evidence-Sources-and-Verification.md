@@ -69,7 +69,7 @@ STAKING --> REP
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [merkle.js:78-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L218)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
+- [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L505)
 - [SigvaraIdentity.sol:534-545](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L534-L545)
 
 **Section sources**
@@ -77,9 +77,9 @@ STAKING --> REP
 - [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
 
 ## Core Components
-- **Payment verification**: Validates settlement transactions, extracts payer from transfer logs, enforces minimum amount and confirmations, and timestamps events by block time. A payment in a block before the one the agent registered in does not count, whether reported or scanned ([payment-backed-attestations.md:197-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L197-L200)).
+- **Payment verification**: Validates settlement transactions, extracts payer from transfer logs, enforces minimum amount and confirmations, and timestamps events by block time. A payment in a block before the one the agent registered in does not count, whether reported or scanned ([payment-backed-attestations.md:197-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L199-L202)).
 - **Pulled payments**: When `PAYMENT_SCAN_ENABLED=1`, each operator scans `Transfer` logs to registered agent addresses itself and credits what it finds with no outcome ([ADR 0003](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md)). `/attest` stays as a hint and as the way outcomes arrive at an operator. Outcomes the payer signed then pass between operators, which serve them at `GET /outcomes` and import each other's (ADR 0006); a token holder's outcome stays with the operator it was posted to.
-- **Payment chains**: A payment can also count from a chain other than the scored one, read by the same scan, once it is older than that chain's delay ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), [payment-chains.js:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L9), [payment-chains.js:212-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L212-L220)). This is off by default: with `PAYMENT_CHAIN_IDS` unset no chain is read ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). A chain's default mode, `shadow`, reports what it would credit and credits nothing ([payment-chains.js:150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L150-L150), [payment-chains.js:498](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L498-L498)). On 4 November 2026 Elysium testnet ran that way on the checker only, and changed no score ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
+- **Payment chains**: A payment can also count from a chain other than the scored one, read by the same scan, once it is older than that chain's delay ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), [payment-chains.js:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L9), [payment-chains.js:212-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L213-L221)). This is off by default: with `PAYMENT_CHAIN_IDS` unset no chain is read ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). A chain's default mode, `shadow`, reports what it would credit and credits nothing ([payment-chains.js:150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L151-L151), [payment-chains.js:498](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L499-L499)). On 4 November 2026 Elysium testnet ran that way on the checker only, and changed no score ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
 - **Anti-fraud controls**: Rejects self-payments, limits per-payer contribution, decays volume and success evidence, and uses maturity to prevent farm-and-cash-out.
 - **External trust**: Normalizes ERC-8004 feedback into a capped external score. CounterAudit's own tag is not recognised, so its feedback is not counted twice.
 - **Community flags**: Unresolved flags reduce the community factor; flags are raised by credentialed services through `POST /flag`, separate from slashing.
@@ -88,13 +88,13 @@ STAKING --> REP
 
 **Section sources**
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
-- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L210)
+- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L212)
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [reputation-model.md:143-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
-- [reputation-model.md:195-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L195-L217)
-- [reputation-model.md:221-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L221-L269)
+- [reputation-model.md:143-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L202)
+- [reputation-model.md:195-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L204-L226)
+- [reputation-model.md:221-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L230-L278)
 - [merkle.js:78-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L218)
-- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L779-L787)
 
 ## Architecture Overview
 The reputation pipeline is designed so that anyone can independently verify the inputs used to compute a score without trusting the oracle’s internal state file.
@@ -122,8 +122,8 @@ Contract-->>Client : bool
 **Diagram sources**
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [merkle.js:78-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L218)
-- [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
-- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L505)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L779-L787)
 
 ## Detailed Component Analysis
 
@@ -191,10 +191,10 @@ E --> F["Aggregate diversified volume and attestations"]
 **Diagram sources**
 - [payments.js:370-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L370-L389)
 - [payments.js:453-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L453-L504)
-- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L210)
+- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L212)
 
 **Section sources**
-- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L210)
+- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L212)
 - [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
@@ -217,12 +217,12 @@ EXCLUDE --> SCORE
 
 **Diagram sources**
 - [0001-erc8004-as-identity-layer.md:22-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
-- [reputation-model.md:143-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
-- [architecture.md:137-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L137-L147)
+- [reputation-model.md:143-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L202)
+- [architecture.md:137-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L143-L153)
 
 **Section sources**
-- [reputation-model.md:143-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L193)
-- [architecture.md:137-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L137-L147)
+- [reputation-model.md:143-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L202)
+- [architecture.md:137-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L143-L153)
 - [0001-erc8004-as-identity-layer.md:22-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 
 ### Community Flag Processing and Governance
@@ -239,10 +239,10 @@ Cap --> Community["communityScore = max(0, floor(5 - penalty))"]
 
 **Diagram sources**
 - [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
-- [reputation-model.md:195-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L195-L208)
+- [reputation-model.md:195-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L204-L217)
 
 **Section sources**
-- [reputation-model.md:195-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L195-L208)
+- [reputation-model.md:195-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L204-L217)
 - [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 
 ### Merkle Tree Proof System for Evidence Commitment
@@ -273,12 +273,12 @@ Merkle --> SigvaraReputation : "verifies leaves against root"
 **Diagram sources**
 - [merkle.js:78-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L218)
 - [merkle.js:234-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L234-L238)
-- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L779-L787)
 
 **Section sources**
-- [payment-backed-attestations.md:219-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L219-L281)
+- [payment-backed-attestations.md:219-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L221-L283)
 - [merkle.js:78-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L218)
-- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L761-L769)
+- [SigvaraReputation.sol:761-769](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L779-L787)
 
 ### Counterparty Validation, Diversity Requirements, and Caps
 - **Self-payment refusal**: Prevents trivial wash attempts using operator or agent addresses.
@@ -301,8 +301,8 @@ D --> G["Gate propagation on external trust"]
 - [payments.js:419-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L419-L430)
 
 **Section sources**
-- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L210)
-- [reputation-model.md:221-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L221-L269)
+- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L212)
+- [reputation-model.md:221-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L230-L278)
 - [payments.js:402-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L430)
 
 ## Dependency Analysis
@@ -324,14 +324,14 @@ REP --> OP["IOperatorSet (optional)"]
 - [merkle.js:18](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L18-L18)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [SigvaraReputation.sol:180-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L180-L197)
+- [SigvaraReputation.sol:180-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L180-L198)
 
 **Section sources**
 - [payments.js:28-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L28-L104)
 - [merkle.js:18](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L18-L18)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [SigvaraReputation.sol:180-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L180-L197)
+- [SigvaraReputation.sol:180-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L180-L198)
 
 ## Performance Considerations
 - **Decay arithmetic**: Uses scaled integers to preserve precision with BigInt amounts and avoid float drift.

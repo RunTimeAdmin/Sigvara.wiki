@@ -45,7 +45,7 @@ Scanner --> Evidence
 
 **Diagram sources**
 - [payments.js:167-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
-- [payment-scan.js:192-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L192-L261)
+- [payment-scan.js:192-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L193-L262)
 - [payment-backed-attestations.md:88-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L88-L118)
 
 **Section sources**
@@ -68,8 +68,8 @@ Scanner --> Evidence
 - [payments.js:136-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L271)
 - [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
-- [payment-scan.js:192-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L192-L261)
-- [payment-backed-attestations.md:149-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L210)
+- [payment-scan.js:192-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L193-L262)
+- [payment-backed-attestations.md:149-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L212)
 
 ## Architecture Overview
 The settlement verification flow proceeds entirely off the oracle’s local opinion and onto the blockchain:
@@ -181,11 +181,11 @@ ExtractValue --> PushLeg["Push {from, value}"]
 
 **Diagram sources**
 - [payments.js:136-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L153)
-- [payment-scan.js:152-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L152-L168)
+- [payment-scan.js:152-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L153-L169)
 
 **Section sources**
 - [payments.js:136-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L153)
-- [payment-scan.js:152-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L152-L168)
+- [payment-scan.js:152-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L153-L169)
 - [payments.test.js:96-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L96-L116)
 
 ### Anti-Fraud Mechanisms
@@ -211,21 +211,21 @@ CompareAgent --> |No| Accept["Allow arm's-length payment"]
 
 **Diagram sources**
 - [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
-- [payment-scan.js:239-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L239-L243)
+- [payment-scan.js:239-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L240-L244)
 
 **Section sources**
 - [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
-- [payment-scan.js:239-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L239-L243)
+- [payment-scan.js:239-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L240-L244)
 - [payments.test.js:331-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L331-L354)
-- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L210)
+- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L212)
 
 #### Payments Before Registration
-A payment in a block before the one the agent registered in does not count, so whether it counts cannot depend on who reported it or when an operator scanned its block. The registration's own block counts ([payment-backed-attestations.md:197-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L197-L200)).
+A payment in a block before the one the agent registered in does not count, so whether it counts cannot depend on who reported it or when an operator scanned its block. The registration's own block counts ([payment-backed-attestations.md:197-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L199-L202)).
 
-- **On the scan**: It is skipped as `before_registration`. Without that, an operator that scanned the block before the registration would not know the agent and would credit nothing, and one that scanned it after would credit it ([payment-scan.js:244-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L244-L248), [index.js:788](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L788-L788)).
-- **On `/attest`**: It answers 402 with `before_registration`. The chain is asked about the agent at the payment's own block, so a report and a scan draw the line in the same place, and a read that fails answers 502 with `rpc_error` ([index.js:1860-1867](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1860-L1867), [index.js:2645-2656](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2645-L2656)).
-- **On a peer's payer-signed outcome**: The import refuses it with the same code, and tries again later when the chain cannot be read ([index.js:2147-2152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2147-L2152)).
-- **On a payment chain**: The two chains' blocks are unrelated, so the same rule goes by the block's time ([payment-chains.js:20-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L20-L23), [payment-chains.js:496-497](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L496-L497)).
+- **On the scan**: It is skipped as `before_registration`. Without that, an operator that scanned the block before the registration would not know the agent and would credit nothing, and one that scanned it after would credit it ([payment-scan.js:244-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L245-L249), [index.js:788](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L824-L824)).
+- **On `/attest`**: It answers 402 with `before_registration`. The chain is asked about the agent at the payment's own block, so a report and a scan draw the line in the same place, and a read that fails answers 502 with `rpc_error` ([index.js:1860-1867](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1896-L1905), [index.js:2645-2656](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2664-L2674)).
+- **On a peer's payer-signed outcome**: The import refuses it with the same code, and tries again later when the chain cannot be read ([index.js:2147-2152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2166-L2172)).
+- **On a payment chain**: The two chains' blocks are unrelated, so the same rule goes by the block's time ([payment-chains.js:20-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L20-L23), [payment-chains.js:496-497](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L497-L498)).
 
 #### Diversity Requirements and Per-Payer Caps
 Without a cap, one wallet making many payments would look identical to many wallets making one payment. The system limits each counterparty’s contribution to `maxPerPayer` points of `feeScore` and the equivalent attestation weight. The default configuration (4 points per payer against a 20-point factor) requires five distinct payers with no standing of their own to saturate the factor (three if each has full standing), reducing the effectiveness of small rings.
@@ -249,7 +249,7 @@ ApplyAttestations --> SuccessRatio["diversified success ratio"]
 **Section sources**
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [payments.test.js:356-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L356-L428)
-- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L210)
+- [payment-backed-attestations.md:187-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L212)
 
 ### Valid Attestation Formats and Transaction Hash Validation
 A valid positive attestation includes:
@@ -306,7 +306,7 @@ The default of one is a statement about the chain. Arc's documentation says that
 
 **Section sources**
 - [payments.js:186-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L186-L198)
-- [payment-scan.js:100-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L100-L116)
+- [payment-scan.js:100-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L101-L117)
 - [payments.test.js:156-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L156-L160)
 
 ### Pull-Based Scan, Pacing, and Canary
@@ -317,7 +317,7 @@ The default of one is a statement about the chain. Arc's documentation says that
 - **Pacing**: `PAYMENT_SCAN_PACE_MS` (500 ms by default, 0 to opt out) spaces the calls. Both Arc endpoints limit with a bucket of about 60 requests: back-to-back calls were refused about 60% of the time, 250 ms cleared the first 60 and then failed every call, and 500 ms sustained 72 of 72. It applies only between calls, so a steady scan of one chunk pays nothing.
 - **Canary**: A `getLogs` that matches nothing looks the same whether nobody was paid or the filter is wrong. When a scan credits nothing, it re-runs the same filter shape for one recipient and one block against a settlement the operator already holds. `passed` means the empty range was empty. `failed` means the range is unverified, so the checkpoint is held and the whole range is scanned again at the next epoch. `unavailable` (no settlement to point at, or the RPC could not answer) never holds the checkpoint.
 - **Checkpoint**: It stops one block short of the earliest credit whose block time could not be read, so that payment is retried rather than skipped.
-- **Order**: Two operators credit the same payments in different orders, so the evidence root is built over one fixed order, by settlement time, then transaction and payer ([payment-chains.js:271-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L271-L280), [README.md:474-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L474-L477)).
+- **Order**: Two operators credit the same payments in different orders, so the evidence root is built over one fixed order, by settlement time, then transaction and payer ([payment-chains.js:271-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L272-L281), [README.md:474-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L474-L477)).
 
 **Section sources**
 - [payment-scan.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js)
@@ -326,17 +326,17 @@ The default of one is a statement about the chain. Arc's documentation says that
 ### Payment Chains (ADR 0009)
 A payment chain is a chain the oracle only reads payments from, by the same pull scan, so a payment an agent receives there can enter its score without anybody reporting it. Identities, bonds, proposals and scores stay on the scored chain ([payment-chains.js:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L9), [ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md)).
 
-This is off by default: with `PAYMENT_CHAIN_IDS` unset none of this runs, and only the fixed evidence order applies, which holds with or without a chain ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). Base Sepolia (84532) is the first chain the ADR names, on testnet only, and on 4 November 2026 its rollout had reached step 1, the build, for payments only ([0009-payments-on-base.md:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L3-L6), [0009-payments-on-base.md:207-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L207-L212)). Base mainnet is decided at the mainnet launch ([0009-payments-on-base.md:230](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L230-L230)). That day Elysium testnet (99801) ran in shadow on the checker only, scanned beside the epoch. In shadow it credits nothing and changes no score ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237), [operations-runbook.md:556-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L556-L563)).
+This is off by default: with `PAYMENT_CHAIN_IDS` unset none of this runs, and only the fixed evidence order applies, which holds with or without a chain ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). Base Sepolia (84532) is the first chain the ADR names, on testnet only, and on 4 November 2026 its rollout had reached step 1, the build, for payments only ([0009-payments-on-base.md:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L3-L6), [0009-payments-on-base.md:207-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L207-L212)). Base mainnet is decided at the mainnet launch ([0009-payments-on-base.md:230](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L230-L230)). That day Elysium testnet (99801) ran in shadow on the checker only, scanned beside the epoch. In shadow it credits nothing and changes no score ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237), [operations-runbook.md:556-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L582-L589)).
 
-- **Modes**: `PAYMENT_CHAIN_<id>_MODE` defaults to `shadow`, which scans, reports what it would credit and credits nothing ([payment-chains.js:150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L150-L150), [payment-chains.js:498](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L498-L498)). A shadow scan runs beside the epoch, one run at a time, so the epoch does not wait for a hung endpoint or a flood of payments ([index.js:942-953](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L942-L953), [operations-runbook.md:557-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L557-L559)). A flood still spends the scored chain's RPC, one `getCode` for each agent and block with a payment ([payment-chains.js:456-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L456-L473)). `on` is scanned inside the epoch, before scoring, and credits ([index.js:1063-1066](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1063-L1066)).
-- **Finality**: A payment chain is scanned up to its `finalized` block, because the scored chain's floor of six blocks is 1.2 seconds on Base Sepolia ([payment-chains.js:13-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L13-L14), [payment-chains.js:407-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L407-L410)). One scan covers at most `MAX_BLOCKS`, and a run keeps stepping until it reaches `finalized` or has spent 10 minutes ([payment-chains.js:415-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L415-L416), [index.js:211-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L211-L213), [index.js:886-888](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L886-L888)).
-- **Whose address it is**: A payment counts only when the agent's address has no code, or only an EIP-7702 delegation, on both chains. The code is read at the payment's block there and at the agent's registration block on the scored chain, so the answer does not depend on when an operator scanned. Anything else is skipped as `contract_recipient` ([payment-chains.js:15-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L15-L19), [payment-chains.js:206-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L206-L210), [payment-chains.js:451-478](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L451-L478)).
-- **Registration**: A payment made before the agent registered is skipped as `before_registration`, as on the scored chain, though by the block's time and not its number, since a payment chain's blocks are not the scored chain's ([payment-chains.js:20-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L20-L23), [payment-chains.js:496-497](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L496-L497)).
-- **Units**: Each chain has its own `MIN_AMOUNT` and `FEE_UNIT`. Amounts are converted into the scored chain's fee units before they are scored, so one cap and one fee unit apply to all of an agent's payments. The stored amount stays the chain's own, because the leaf commits to it ([payment-chains.js:157-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L157-L159), [payment-chains.js:323-337](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L323-L337), [index.js:390-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L390-L392)).
-- **Delay and hold**: A payment counts once it is `DELAY_SECONDS` old, 3600 by default and at least 1800 ([payment-chains.js:46-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L46-L49), [payment-chains.js:212-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L212-L220)). An operator whose scan of a chain that is `on` has not passed that far scores and finalizes nothing that epoch, and so does one whose scored-chain scan is too far behind for a proposal to land in time ([payment-chains.js:339-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L339-L360), [index.js:1120-1155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1120-L1155)). A chain in shadow never holds an epoch ([payment-chains.js:351-352](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L351-L352)).
-- **One cut-off**: With a chain `on`, a score's evidence is everything that counted by a whole-minute cut-off, one minute before the chain's clock and brought down to where this operator's scans have reached. The payment chains' payments follow the scored chain's, each in the fixed order ([payment-chains.js:232-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L232-L258), [payment-chains.js:271-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L271-L280), [payment-chains.js:298-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L298-L321)). A checker tries every whole minute in the half hour before a proposal, and only once its own scans have passed the proposal's time ([payment-chains.js:260-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L260-L269), [evidence-as-of.js:32-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L38), [index.js:1453-1460](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1453-L1460)). A proposal is not made when its cut-off is too old to land inside that half hour, nor behind a transaction not seen mined, and a `TX_WAIT_SECONDS` too long for that stops startup ([index.js:1645-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1645-L1657), [index.js:192-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L192-L198)).
-- **Credits**: A scanned payment is credited with no outcome, as on the scored chain, under a key that carries the chain, so a hash is only compared with hashes from the chain it came from ([index.js:897](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L897-L897), [store.js:617-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L617-L622)).
-- **Reviewers**: The external factor's reviewers are judged on the scored chain's payments only ([index.js:494-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L494-L496)).
+- **Modes**: `PAYMENT_CHAIN_<id>_MODE` defaults to `shadow`, which scans, reports what it would credit and credits nothing ([payment-chains.js:150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L151-L151), [payment-chains.js:498](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L499-L499)). A shadow scan runs beside the epoch, one run at a time, so the epoch does not wait for a hung endpoint or a flood of payments ([index.js:942-953](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L978-L989), [operations-runbook.md:557-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L583-L585)). A flood still spends the scored chain's RPC, one `getCode` for each agent and block with a payment ([payment-chains.js:456-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L457-L474)). `on` is scanned inside the epoch, before scoring, and credits ([index.js:1063-1066](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1099-L1102)).
+- **Finality**: A payment chain is scanned up to its `finalized` block, because the scored chain's floor of six blocks is 1.2 seconds on Base Sepolia ([payment-chains.js:13-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L13-L14), [payment-chains.js:407-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L408-L411)). One scan covers at most `MAX_BLOCKS`, and a run keeps stepping until it reaches `finalized` or has spent 10 minutes ([payment-chains.js:415-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L416-L417), [index.js:211-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L211-L213), [index.js:886-888](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L922-L924)).
+- **Whose address it is**: A payment counts only when the agent's address has no code, or only an EIP-7702 delegation, on both chains. The code is read at the payment's block there and at the agent's registration block on the scored chain, so the answer does not depend on when an operator scanned. Anything else is skipped as `contract_recipient` ([payment-chains.js:15-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L15-L19), [payment-chains.js:206-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L207-L211), [payment-chains.js:451-478](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L452-L479)).
+- **Registration**: A payment made before the agent registered is skipped as `before_registration`, as on the scored chain, though by the block's time and not its number, since a payment chain's blocks are not the scored chain's ([payment-chains.js:20-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L20-L23), [payment-chains.js:496-497](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L497-L498)).
+- **Units**: Each chain has its own `MIN_AMOUNT` and `FEE_UNIT`. Amounts are converted into the scored chain's fee units before they are scored, so one cap and one fee unit apply to all of an agent's payments. The stored amount stays the chain's own, because the leaf commits to it ([payment-chains.js:157-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L158-L160), [payment-chains.js:323-337](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L324-L338), [index.js:390-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L390-L392)).
+- **Delay and hold**: A payment counts once it is `DELAY_SECONDS` old, 3600 by default and at least 1800 ([payment-chains.js:46-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L47-L50), [payment-chains.js:212-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L213-L221)). An operator whose scan of a chain that is `on` has not passed that far scores and finalizes nothing that epoch, and so does one whose scored-chain scan is too far behind for a proposal to land in time ([payment-chains.js:339-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L340-L361), [index.js:1120-1155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1156-L1191)). A chain in shadow never holds an epoch ([payment-chains.js:351-352](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L352-L353)).
+- **One cut-off**: With a chain `on`, a score's evidence is everything that counted by a whole-minute cut-off, one minute before the chain's clock and brought down to where this operator's scans have reached. The payment chains' payments follow the scored chain's, each in the fixed order ([payment-chains.js:232-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L233-L259), [payment-chains.js:271-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L272-L281), [payment-chains.js:298-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L299-L322)). A checker tries every whole minute in the half hour before a proposal, and only once its own scans have passed the proposal's time ([payment-chains.js:260-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L261-L270), [evidence-as-of.js:32-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L38), [index.js:1453-1460](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1489-L1496)). A proposal is not made when its cut-off is too old to land inside that half hour, nor behind a transaction not seen mined, and a `TX_WAIT_SECONDS` too long for that stops startup ([index.js:1645-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1681-L1693), [index.js:192-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L192-L198)).
+- **Credits**: A scanned payment is credited with no outcome, as on the scored chain, under a key that carries the chain, so a hash is only compared with hashes from the chain it came from ([index.js:897](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L933-L933), [store.js:617-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L617-L622)).
+- **Reviewers**: The external factor's reviewers are judged on the scored chain's payments only ([index.js:494-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L532-L532)).
 - **Not built yet**: Payer-signed outcomes for a payment chain's payments. The outcome paths look for the payment on the scored chain only, so such a payment stays at "not reported" ([0009-payments-on-base.md:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L3-L6), [store.js:729](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L729-L729), [store.js:778](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L778-L778)).
 - **Before a chain goes `on`**: Both operators need the same values, and switching on or back has an order ([README.md:1164-1173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1164-L1173)). Still open before Elysium could go `on`: a bound on a flood of payments, which Base Sepolia needs too, whether bridged USDC counts, a provider for each operator, and an endless answer from a hostile endpoint, which might exhaust an operator's memory and has not been tested ([0009-payments-on-base.md:258-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L258-L267)).
 
@@ -344,7 +344,7 @@ This is off by default: with `PAYMENT_CHAIN_IDS` unset none of this runs, and on
 - [payment-chains.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L1-L40)
 - [README.md:1107-1186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1107-L1186)
 - [0009-payments-on-base.md:205-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L205-L271)
-- [operations-runbook.md:554-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L554-L596)
+- [operations-runbook.md:554-596](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L580-L623)
 
 ### Edge Cases
 
@@ -366,16 +366,16 @@ Legs --> LargestPayer["Largest leg = attester identity"]
 
 **Diagram sources**
 - [payments.js:200-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L200-L239)
-- [payment-scan.js:192-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L192-L222)
+- [payment-scan.js:192-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L193-L223)
 
 **Section sources**
 - [payments.js:200-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L200-L239)
-- [payment-scan.js:192-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L192-L222)
+- [payment-scan.js:192-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L193-L223)
 - [payments.test.js:193-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L193-L199)
 - [payments.test.js:659-699](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L659-L699)
 
 #### Cross-Chain Considerations
-`payments.js` reads one Ethereum-compatible provider, the scored chain's, and the ERC-20 `Transfer` event. A payment chain runs the same scan with a provider of its own ([payment-chains.js:431-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L431-L447)), and is described above. There is no cross-chain bridge logic in these modules. For cross-chain use:
+`payments.js` reads one Ethereum-compatible provider, the scored chain's, and the ERC-20 `Transfer` event. A payment chain runs the same scan with a provider of its own ([payment-chains.js:431-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L432-L448)), and is described above. There is no cross-chain bridge logic in these modules. For cross-chain use:
 
 - Each chain needs its own oracle instance or provider.
 - The configured `PAYMENT_ASSET` must refer to the token contract on that chain.
@@ -400,12 +400,12 @@ Scan["payment-scan.planCredits()"] --> VerifyRules["Same anti-fraud rules"]
 - [payments.js:46-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
 - [payments.js:136-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L271)
 - [payments.js:356-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L504)
-- [payment-scan.js:192-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L192-L261)
+- [payment-scan.js:192-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L193-L262)
 
 **Section sources**
 - [payments.js:46-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L103)
 - [payments.js:136-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L136-L504)
-- [payment-scan.js:192-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L192-L261)
+- [payment-scan.js:192-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L193-L262)
 
 ## Performance Considerations
 - **BigInt arithmetic**: Amounts and scaled weights use BigInt to preserve precision for high-decimal tokens and large volumes.
@@ -418,7 +418,7 @@ Scan["payment-scan.planCredits()"] --> VerifyRules["Same anti-fraud rules"]
 - [payments.js:274-302](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L302)
 - [payments.js:253-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L253-L260)
 - [payment-backed-attestations.md:181-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L181-L185)
-- [payment-scan.js:61-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L61-L79)
+- [payment-scan.js:61-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L62-L80)
 
 ## Troubleshooting Guide
 Common verification errors and their meanings:
@@ -434,7 +434,7 @@ Common verification errors and their meanings:
 | `no_transfer` | No matching ERC-20 transfer to the agent | Wrong token, wrong recipient, wrong agent address, or only zero-value transfers | Confirm `PAYMENT_ASSET`, agent registry address, and token decimals. |
 | `below_minimum` | No sender paid the minimum | Every sender’s payment is under `PAYMENT_MIN_AMOUNT` | Increase the settlement amount. |
 | `self_payment` | Payer is operator or agent address | Self-dealing attempt | Use a genuine counterparty wallet. |
-| `before_registration` | The payment settled in a block before the one the agent registered in | Paid before the address was an agent | None; it does not count. The registration's own block does ([payment-backed-attestations.md:197-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L197-L200)). |
+| `before_registration` | The payment settled in a block before the one the agent registered in | Paid before the address was an agent | None; it does not count. The registration's own block does ([payment-backed-attestations.md:197-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L199-L202)). |
 | `already_credited` | Same settlement already counted for this agent | Duplicate submission | Do not resubmit the same `txHash` for the same agent. |
 | `replayed` | HTTP 409 from `/attest`: this settlement was already credited for this agent and payer | Duplicate submission | Do not resubmit it. A token holder, or anyone carrying the payer’s signed outcome, can still add an outcome if the first credit carried none. |
 | `outcome_recorded` | HTTP 409 from `/attest`: an outcome is already recorded for this settlement. For a payer-signed outcome the body carries `sameOutcome`, whether the outcome held is the one just sent, and `heldOutcomeHash`, the EIP-712 hash of the one held, when the payer signed that one too; when a token holder’s outcome is held it says only `sameOutcome: false` | A second outcome report | None; a recorded outcome is final, except that the payer’s signed outcome can replace a token holder’s within 14 days of the payment when the payer’s is the transaction’s only paying leg. `sameOutcome: true` means the outcome sent is already held. |
@@ -444,7 +444,7 @@ Common verification errors and their meanings:
 
 **Section sources**
 - [payments.js:167-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L204)
-- [payment-scan.js:224-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L224-L258)
+- [payment-scan.js:224-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L225-L259)
 - [payments.test.js:162-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L162-L191)
 - [payments.test.js:331-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L331-L354)
 

@@ -93,11 +93,11 @@ TS_SDK --> STK
 **Diagram sources**
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
 - [Upgrade.s.sol:176-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L176-L199)
-- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L144)
+- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 
 **Section sources**
-- [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L119-L173)
+- [README.md:119-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 
 ## Core Components
@@ -115,7 +115,7 @@ For multi-chain deployment, the following components must be understood and repl
 | `SigvaraReader` | Stateless read helper for on-chain consumers: `isTrusted`, `isTrustedFresh` (adds a limit on the score’s age) and `trust`. The protocol never calls it, and it is not yet deployed on any chain. | Deploy one per chain, pointed at that chain’s identity, reputation and staking proxies. |
 
 **Section sources**
-- [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L159-L173)
+- [README.md:159-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
 - [quickstart.md:25-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L25-L32)
 - [arc.md:20-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L37)
 
@@ -177,11 +177,11 @@ NewDID --> LocalUse
 ```
 
 **Diagram sources**
-- [README.md:181-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L181-L201)
+- [README.md:181-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L185-L201)
 - [whitepaper.md:69-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L69-L85)
 
 **Section sources**
-- [README.md:181-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L181-L201)
+- [README.md:181-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L185-L201)
 - [whitepaper.md:69-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L69-L85)
 
 ### Reputation Anchoring and State Synchronization
@@ -308,7 +308,7 @@ Arc demonstrates how network differences matter:
 - Bond token configuration: the contracts take the bond token by address at initialization, and decimals must match the intended economic model.
 - RPC providers: production oracle indexing should use a dedicated provider rather than the public endpoint, and the provider has to be measured, not assumed. On Arc testnet only QuickNode worked among the alternatives: dRPC accepts `eth_getLogs` ranges of only about 100 blocks, and Blockdaemon returns nothing for older transactions.
 - External feeds: the oracle can read an external ERC-8004 feed on another chain (Base Sepolia historically), but that is a read-only signal, not a bridge.
-- Payment chains: the oracle can read payments from another chain with an RPC, asset, start block and fee unit of its own, up to that chain's `finalized` block rather than a block count ([payment-chains.js:116-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L116-L127), [payment-chains.js:13-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L13-L14)). An address derived from a key is the same account on every chain and a contract is not, so a payment to an agent registered at a contract is skipped as `contract_recipient` ([payment-chains.js:15-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L15-L17)). This reads and never writes that chain, so it is not a bridge either ([payment-chains.js:6-7](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L7)).
+- Payment chains: the oracle can read payments from another chain with an RPC, asset, start block and fee unit of its own, up to that chain's `finalized` block rather than a block count ([payment-chains.js:116-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L117-L128), [payment-chains.js:13-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L13-L14)). An address derived from a key is the same account on every chain and a contract is not, so a payment to an agent registered at a contract is skipped as `contract_recipient` ([payment-chains.js:15-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L15-L17)). This reads and never writes that chain, so it is not a bridge either ([payment-chains.js:6-7](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L7)).
 
 ```mermaid
 flowchart TD
@@ -324,12 +324,12 @@ ExternalRPC --> ExternalContracts["External Identity/Reputation"]
 **Diagram sources**
 - [arc.md:20-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L37)
 - [arc.md:92-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L92-L119)
-- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L144)
+- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
 
 **Section sources**
 - [arc.md:20-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L37)
 - [arc.md:92-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L92-L119)
-- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L144)
+- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
 
 ### Security Considerations for Cross-Chain Operations
 Because cross-chain bridges are not yet implemented, the most important security guidance is to avoid assumptions about trustless identity or reputation movement.
@@ -375,12 +375,12 @@ Finalize --> Health["Publish health and metrics"]
 **Diagram sources**
 - [arc.md:92-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L92-L119)
 - [arc.md:174-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L174-L202)
-- [chain.test.js:67-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L67-L186)
+- [chain.test.js:67-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L68-L187)
 
 **Section sources**
 - [arc.md:92-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L92-L119)
 - [arc.md:174-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L174-L202)
-- [chain.test.js:67-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L67-L186)
+- [chain.test.js:67-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L68-L187)
 
 ### Handling Network Latency
 Network latency affects both event indexing and transaction submission:
@@ -400,11 +400,11 @@ Cache --> Health["Report health status"]
 ```
 
 **Diagram sources**
-- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L144)
+- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
 - [arc.md:121-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L171)
 
 **Section sources**
-- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L144)
+- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
 - [arc.md:121-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L171)
 
 ### Managing Gas Optimization Across Networks
@@ -494,12 +494,12 @@ STK --> ID
 
 **Diagram sources**
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
-- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L144)
+- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
 
 **Section sources**
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
-- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L110-L144)
+- [external.js:110-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
 
 ## Performance Considerations
@@ -511,7 +511,7 @@ Multi-chain performance depends on oracle scalability, RPC reliability, and chai
 - Keep external feed failures fail-safe so missing ERC-8004 feedback reduces a factor rather than breaking an epoch.
 
 **Section sources**
-- [architecture.md:102-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L135)
+- [architecture.md:102-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
 - [arc.md:121-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L171)
 - [arc.md:174-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L174-L202)
 

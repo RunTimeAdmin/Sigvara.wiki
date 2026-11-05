@@ -84,13 +84,13 @@ STK --> REP
 **Diagram sources**
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 - [SigvaraReputation.sol:12-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L62)
-- [SigvaraReputation.sol:600-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
+- [SigvaraReputation.sol:600-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L601-L632)
 
 **Section sources**
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 - [DeployOracleBond.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol)
-- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L406-L466)
+- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L476)
 
 ## Core Components
 SigvaraOracleBond implements:
@@ -177,8 +177,8 @@ OB-->>SLP : "OperatorSlashed(demoted?)"
 - [SigvaraOracleBond.sol:236-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L263)
 - [SigvaraOracleBond.sol:363-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L363-L371)
 - [SigvaraOracleBond.sol:392-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L392-L421)
-- [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
-- [SigvaraReputation.sol:600-604](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L604)
+- [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
+- [SigvaraReputation.sol:600-604](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L601-L605)
 
 ## Detailed Component Analysis
 
@@ -250,17 +250,17 @@ Finalize --> Mature["Matured score grows toward earned score"]
 ```
 
 **Diagram sources**
-- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L406-L466)
-- [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L448)
-- [SigvaraReputation.sol:600-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L631)
-- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
+- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L476)
+- [SigvaraReputation.sol:378-448](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
+- [SigvaraReputation.sol:600-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L601-L632)
+- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
 
 **Section sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [reputation-model.md:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L270-L311)
-- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L406-L466)
+- [reputation-model.md:270-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
+- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L476)
 - [SigvaraReputation.sol:16-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L16-L75)
-- [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
+- [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L505)
 
 ### Penalty Mechanisms and Slashing
 Slashing is the primary penalty mechanism enforced by SigvaraOracleBond. A slasher can reduce an operator’s bond for provably incorrect reputation data or extended downtime. Slashed SVR is transferred to the slash beneficiary.
@@ -310,7 +310,7 @@ In the broader system, SigvaraReputation can be pointed at the operator-bond reg
 
 **Section sources**
 - [SigvaraOracleBond.sol:362-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L362-L465)
-- [SigvaraReputation.sol:637-656](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L637-L656)
+- [SigvaraReputation.sol:637-656](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L638-L657)
 - [arc.md:310-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L310-L327)
 
 ### Examples
@@ -338,9 +338,9 @@ Operational guidance emphasizes ordering: raise the bond floor only after ensuri
 Performance evaluation is primarily off-chain. The oracle network computes six-factor scores, proposes them on-chain, and commits evidence roots. Consumers read matured scores via `getTotalScore`. Disagreements between operators are intended to surface during the challenge window, enabling committee intervention.
 
 **Section sources**
-- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L406-L466)
-- [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L378-L504)
-- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L696-L752)
+- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L476)
+- [SigvaraReputation.sol:378-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L505)
+- [SigvaraReputation.sol:696-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L697-L770)
 
 #### Penalty Enforcement
 When misbehavior is established:
@@ -411,7 +411,7 @@ The architecture encourages multiple bonded operators, with one proposer per epo
 
 **Section sources**
 - [tokenomics.md:127-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L127-L130)
-- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L406-L466)
+- [reputation-model.md:406-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L476)
 - [SigvaraReputation.sol:12-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L62)
 
 ### Security Analysis of the Bonding Mechanism
@@ -435,8 +435,8 @@ However, collusion is not fully eliminated. The documentation acknowledges that 
 
 **Section sources**
 - [SigvaraReputation.sol:110-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L110-L128)
-- [reputation-model.md:143-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L268)
-- [reputation-model.md:429-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L429-L465)
+- [reputation-model.md:143-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L277)
+- [reputation-model.md:429-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L439-L475)
 
 #### Attack Vectors and Safeguards
 - Fee-on-transfer tokens: `depositBond` reads balance delta instead of trusting the requested amount, preventing over-crediting.
@@ -513,13 +513,13 @@ SigvaraReputation --> SigvaraOracleBond : "checks IOperatorSet.isActiveOperator"
 - [SigvaraOracleBond.sol:91-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L91-L96)
 - [SigvaraOracleBond.sol:236-493](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L236-L493)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [SigvaraReputation.sol:600-604](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L604)
+- [SigvaraReputation.sol:600-604](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L601-L605)
 
 **Section sources**
 - [SigvaraOracleBond.sol:1-55](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L1-L55)
 - [SigvaraOracleBond.sol:91-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L91-L96)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [SigvaraReputation.sol:600-604](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L600-L604)
+- [SigvaraReputation.sol:600-604](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L601-L605)
 
 ## Performance Considerations
 - Constant-time operator index lookup: operator mapping access is O(1).

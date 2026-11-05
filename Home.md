@@ -24,7 +24,7 @@ Last checked against the code on 4 November 2026 (main [`aa34e6f`](https://githu
 ## The score, in one table
 
 Six factors, capped at 100. Each is bounded so no single input can carry a score, and the
-practical ceiling today is 70 ([reputation-model.md:255-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L255-L260)). `externalScore` needs an agent linked to an
+practical ceiling today is 70 ([reputation-model.md:255-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L264-L269)). `externalScore` needs an agent linked to an
 ERC-8004 identity whose NFT its operator holds, with feedback from reviewers that count, and no agent has
 that yet. `propagationScore` inherits only counterparties' ERC-8004 standing, so both read zero for now.
 
@@ -47,7 +47,7 @@ testnet burns 75%, credits 25% to the victim and pays the reporter nothing. The 
 records what it proves and what it does not, including that every one of those 15 points was
 calendar tenure and an unflagged baseline, neither of which costs an attacker anything.
 
-Since 3 November 2026 an adversarial drill has been taking three more agents through the other ways a slash can end: a disputed slash the admin drops, a veto, a withdrawal, and a proposal left to lapse and expire, with the re-file cooldown and every guard checked along the way. Its predictions were written before it ran, every day-0 prediction held, and it ends on 24 November. It does not show that the admin rules well or that the committee files in good faith: one person holds both keys on testnet ([slash-drill.md:330-417](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L330-L417), [slash-drill-log.md:188-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md#L188-L267)).
+Since 3 November 2026 an adversarial drill has been taking three more agents through the other ways a slash can end: a disputed slash the admin drops, a veto, a withdrawal, and a proposal left to lapse and expire, with the re-file cooldown and every guard checked along the way. Its predictions were written before it ran, every day-0 prediction held, and it ends on 24 November. It does not show that the admin rules well or that the committee files in good faith: one person holds both keys on testnet ([slash-drill.md:330-417](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L330-L423), [slash-drill-log.md:188-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md#L188-L267)).
 
 Payment evidence arrives by **pull** as well as push: each operator indexes `Transfer` logs
 itself, so a payment counts because it happened rather than because somebody posted it to
@@ -62,7 +62,7 @@ Registry, tagged `sigvara`/`score`, from the address that registration names as 
 ([publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)). A catalog that trusts that address can show the score without reading Sigvara's contracts.
 Sigvara's own scoring ignores the `sigvara` tag, so its posts never count toward a score ([0008-sigvara-as-erc8004-signal-provider.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L68-L83)).
 On 3 November 2026 it posted for the first time, for one allow-listed simulation agent, the first
-half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Since 4 November it posts for every agent linked on chain, and on 4 November that agent was still the only one. The check finished that day: when the agent's score changed, the publisher revoked its first feedback ([0xea811f75...](https://explorer.testnet.arc.io/tx/0xea811f75fca7f6be85beb8ce4fbb6d21494a5d37927ca19a62fbe9e36a5f5a1e)) and posted the new score ([0x7039099e...](https://explorer.testnet.arc.io/tx/0x7039099ea6952df5aeab9feac4383dd134e0e8e3316ae36a16cdefe1cee5268d)), and `getSummary` read back one live feedback ([operations-runbook.md:548-552](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L548-L552)).
+half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Since 4 November it posts for every agent linked on chain, and on 4 November that agent was still the only one. The check finished that day: when the agent's score changed, the publisher revoked its first feedback ([0xea811f75...](https://explorer.testnet.arc.io/tx/0xea811f75fca7f6be85beb8ce4fbb6d21494a5d37927ca19a62fbe9e36a5f5a1e)) and posted the new score ([0x7039099e...](https://explorer.testnet.arc.io/tx/0x7039099ea6952df5aeab9feac4383dd134e0e8e3316ae36a16cdefe1cee5268d)), and `getSummary` read back one live feedback ([operations-runbook.md:548-552](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L574-L578)).
 
 ## What is not
 
