@@ -60,7 +60,7 @@ StakeView["Stake View<br/>Minimum stake check"] --> Identity
   - `UPGRADER_ROLE` and admin roles manage upgrades and configuration. On main `UPGRADER_ROLE` also grants `STAKING_CORE_ROLE` and `SLASHING_COMMITTEE_ROLE`, while `ORACLE_ROLE` stays with the admin.
   - `GUARDIAN_ROLE` (main): can pause `proposeReputation` and `proposeIfEmpty` for three days at a time, and nothing else.
 - Data structures:
-  - `ReputationData`: six-factor score plus last update timestamp.
+  - `ReputationData`: six-factor score plus the time it was proposed.
   - `PendingScore`: proposed data, proposal timestamp, existence flag, evidence root, the proposer, and `finalizableAt`, the end of the review window fixed at proposal time.
 - Maturity: finalized scores become spendable gradually at a configured rate per day; drops apply immediately.
 
@@ -136,8 +136,8 @@ end
   - Re-checks scorability (agent must still be valid).
   - Ensures a pending proposal exists and `finalizableAt` has passed.
   - Ensures the proposer could still make the proposal: it holds `ORACLE_ROLE` and, with an operator set, is still an active operator in it or the signer of one. Otherwise it reverts with `ProposerNotAuthorized`. A proposal written before the proposer was recorded reads `address(0)` and is treated as live.
-  - Computes anchor from the previously spendable score, writes live reputation and evidence root, clears pending slot, and sets maturity anchors, keeping the time built up toward the next point.
-  - Emits `ReputationUpdated`.
+  - Computes anchor from the previously spendable score, writes live reputation and evidence root, clears pending slot, and sets maturity anchors, keeping the time built up toward the next point. The score is dated `proposedAt`, so when finalization is called does not change its age.
+  - Emits `ReputationUpdated`, which carries the finalize's time.
 
 ```mermaid
 flowchart TD
@@ -228,7 +228,7 @@ RevertExpired --> End
   - When `operatorBond` is set, proposers must be active operators in the bonded operator set, or the signer an active operator has named. The signing key of an oracle service need not be the key that owns the bond.
   - Unset means the check is disabled; this is intentional for single-operator setups. On main, `setOperatorBond` requires `UPGRADER_ROLE`, because passing zero switches the check off.
 - Proposer authority at finalization:
-  - The proposer is stored with the proposal and asked about again when it is finalized, live and not as a snapshot, so revoking a key takes effect at once. Removing an operator, clearing its signer or revoking `ORACLE_ROLE` ends whatever that key has pending, without the committee rejecting each proposal in time.
+  - The proposer is stored with the proposal and asked about again when it is finalized, live and not as a snapshot, so revoking a key takes effect at once. Removing an operator, clearing its signer, the signer stepping down (`releaseSigner`) or revoking `ORACLE_ROLE` ends whatever that key has pending, without the committee rejecting each proposal in time.
   - The price is that a departing operator’s pending proposals are stranded until a successor replaces them. The alternative is a removed or compromised key’s proposals going live unreviewed.
 - Evidence roots:
   - Each proposal commits to a Merkle root of evidence used to compute the score.

@@ -150,7 +150,7 @@ The epoch pipeline enforces safe timing, idempotent behavior, and bounded RPC pr
 - A global guard prevents overlapping epoch runs.
 - Before anything is read for scoring or signed, the epoch checks which chain the RPC serves (against `EXPECTED_CHAIN_ID` when set, and against the chain the state file was saved on), warns about transactions from the oracle wallet still pending from an earlier epoch, and compares the chain's latest block time with the host clock. A gap past `MAX_CLOCK_SKEW_SECONDS` (600 by default) means one of the two is wrong, and no epoch runs. A failed check aborts that epoch, which is counted, and the next tick tries again.
 - Payment scanning runs before scoring so the epoch reflects chain state rather than per-operator HTTP delivery.
-- Phase one performs concurrent reads in fixed-size chunks to avoid RPC bursts.
+- Phase one performs concurrent reads in chunks sized in calls, 1.5 seconds apart, to avoid RPC bursts.
 - Phase two applies sequential write guards while batching guard reads.
 - Slashed agents are pruned; uncovered agents are skipped when fee gating is active.
 - Scores are computed using chain time, not host time.
@@ -215,9 +215,9 @@ Sum --> Output["Deterministic score object"]
 ### Batch Processing of Reputation Calculations
 Batching avoids both RPC bursts and sequential round trips:
 
-- `mapChunked` limits concurrent mapper calls while preserving input order.
-- Phase one reads agent info, pending score, and coverage in parallel per chunk.
-- Phase two batches guard reads per chunk but processes writes sequentially due to nonce sharing.
+- `mapChunked` limits concurrent mapper calls while preserving input order, and its `paceMs` argument is a wait between chunks only.
+- Phase one reads agent info, pending score, and coverage in parallel per chunk. `chunkForReads` sizes a chunk in calls so it fits one JSON-RPC batch of at most 20, the limit both providers keep to (`MAX_BATCH_CALLS`, `batchMaxCount`): 10 agents at two reads each, or 6 at three with fee gating active. The epoch waits `READ_PACE_MS`, 1.5 seconds, between chunks ([epoch-policy.js:295-308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L295-L308), [read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12)).
+- Phase two batches guard reads per chunk, waiting `READ_PACE_MS` before every chunk since its first follows phase one, but processes writes sequentially due to nonce sharing.
 - Payer score lookups are deduplicated and read 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`), each group awaited together to exploit ethers batching ([index.js:427-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L427-L433), [index.js:458-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L458-L466)).
 
 ```mermaid

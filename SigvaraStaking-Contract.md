@@ -37,7 +37,7 @@ Key goals:
 - Slash proposals suspend the agent immediately, allow a challenge window, then distribute proceeds and mark the agent terminal.
 - Disputes freeze the stake until the admin rules on them; unresolved disputes expire after a bounded period.
 
-This page describes the contract on `main`. The Arc testnet proxy has run it since its upgrade to `25c2d59` on 2 November 2026, where a slash pays the committee nothing; it took the bound on upholding a dispute at its upgrade of 28 October, and the rest at its upgrade of 26 October. Its role administrators and parameters were set by the September initialisation, so the timelocked grant of the committee role described below does not apply there, and the bounds that `initialize` now checks apply only to a fresh deployment. A withdrawal queued before the 26 October upgrade follows the live unbonding period until it is claimed.
+This page describes the contract on `main`. The Arc testnet proxy runs `25c2d59`, from its upgrade of 2 November 2026 (implementation `0x347D01d33bc07120c67BCaDB5C32fe0D8AF6C943`), where a slash pays the committee nothing; it took the bound on upholding a dispute at its upgrade of 28 October, and the rest at its upgrade of 26 October. It stays there until the slash drill ends, after 24 November 2026, so as of 5 November 2026 three things on this page are on `main` and not on testnet: the 10 day ceiling on the challenge period (30 days there), the refusal of an admin as a victim (`VictimIsAdmin`) and the refusal of a withdrawal of zero (`ZeroWithdrawal`). Its role administrators and parameters were set by the September initialisation, so the timelocked grant of the committee role described below does not apply there, and the bounds that `initialize` now checks apply only to a fresh deployment. A withdrawal queued before the 26 October upgrade follows the live unbonding period until it is claimed.
 
 **Section sources**
 - [SigvaraStaking.sol:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L32-L45)
@@ -85,7 +85,7 @@ Important constants and parameters:
 - `challengePeriod`: time before anyone can execute an undisputed slash. It also sets the re-file cooldown after a dropped proposal.
 - `unbondingPeriod`: delay a withdrawal queued from now must wait. Each withdrawal keeps the period in force when it was queued.
 - `MIN_CHALLENGE_PERIOD` (3 days), `MIN_UNBONDING_PERIOD` (1 day): lower bounds protecting against admin abuse.
-- `MAX_CHALLENGE_PERIOD` (30 days), `MAX_UNBONDING_PERIOD` (90 days): ceilings, so a typo or a compromised key cannot lock every withdrawal queued while a bad value stands or put a slash out of reach. `initialize` and the setters hold both bounds, and `initializeV2` holds them for the unbonding period.
+- `MAX_CHALLENGE_PERIOD` (10 days), `MAX_UNBONDING_PERIOD` (90 days): ceilings, so a typo or a compromised key cannot lock every withdrawal queued while a bad value stands or put a slash out of reach. The challenge period also has to end well before a dispute filed on its first day expires, because an uphold opens at the first and closes at the second, and 10 days leaves the admin at least four days to rule ([SigvaraStaking.sol:812-818](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L812-L818)). `initialize` and the setters hold both bounds, and `initializeV2` holds them for the unbonding period.
 - `DISPUTE_RESOLUTION_PERIOD` (14 days): how long the admin has to rule on a dispute before anyone may expire it. On `main` an uphold is refused once that period has passed.
 - `EXECUTION_PERIOD` (14 days): how long after its challenge deadline a `Pending` proposal can still be executed before anyone may expire it.
 
@@ -137,7 +137,7 @@ Staking-->>Operator : StakeDeposited event
   - Emits `StakeDeposited`.
 
 - `initiateWithdrawal`:
-  - Requires existing stake and no already-queued withdrawal.
+  - Requires existing stake, an amount above zero (`ZeroWithdrawal`) and no already-queued withdrawal.
   - Freezes withdrawals while a slash proposal is `Pending` or `Disputed`.
   - Ensures an `Active` agent cannot drop below `minimumStake` unless fully exiting (which requires prior suspension).
   - Moves the requested amount into `unbondingAmount`, sets `unbondingAt`, and records the claim time in `unbondingClaimableAt`.
@@ -199,7 +199,7 @@ Lifecycle states:
 Key operations:
 - `initiateSlash`:
   - Requires `SLASHING_COMMITTEE_ROLE`.
-  - Refuses a victim that is the reporter (`VictimIsReporter`) or any other holder of `SLASHING_COMMITTEE_ROLE` (`VictimIsCommittee`).
+  - Refuses a victim that is the reporter (`VictimIsReporter`), any other holder of `SLASHING_COMMITTEE_ROLE` (`VictimIsCommittee`), or a holder of `DEFAULT_ADMIN_ROLE`, who rules on the dispute (`VictimIsAdmin`).
   - Checks total slashable balance includes both active stake and queued withdrawal.
   - Refuses while a proposal is `Pending` or `Disputed`, and for one challenge period after the last dropped proposal against the agent (`SlashCooldownActive`).
   - Refuses evidence the admin has already vetoed or ruled against for the agent (`EvidenceAlreadyRejected`), checked after the cooldown.
@@ -509,12 +509,13 @@ Common issues and resolutions:
 - **Not operator**: Ensure the caller matches the agent’s operator in the identity registry.
 - **Agent not active**: Registration alone leaves an agent `PendingBond`; deposit at least `minimumStake` to activate.
 - **Withdrawal blocked by slash**: Wait for slash resolution or expiration; withdrawals are frozen during `Pending` or `Disputed`.
+- **Withdrawal of zero refused**: `ZeroWithdrawal` means the amount was zero; name an amount above zero.
 - **Unbonding not elapsed**: Wait until `claimableAt`; check `getPendingWithdrawal`.
 - **Cannot claim slash proceeds**: Call `claimSlashProceeds` as the victim; a slash credits nobody else, and proceeds are pull-based.
 - **Admin period too short**: `setChallengePeriod` and `setUnbondingPeriod` enforce minimums (`PeriodTooShort`) and ceilings (`PeriodTooLong`); adjust within bounds.
 - **Cannot file a slash again**: `SlashCooldownActive` means a proposal against the agent was dropped less than one challenge period ago; wait until `refileAt`.
 - **Cannot file the same evidence again**: `EvidenceAlreadyRejected` means the admin vetoed or ruled against that evidence for this agent; file new evidence.
-- **Victim refused**: `VictimIsReporter` or `VictimIsCommittee` means the victim named is the filing member or another holder of `SLASHING_COMMITTEE_ROLE`; name the harmed party, which may not sit on the committee.
+- **Victim refused**: `VictimIsReporter`, `VictimIsCommittee` or `VictimIsAdmin` means the victim named is the filing member, another holder of `SLASHING_COMMITTEE_ROLE` or a holder of `DEFAULT_ADMIN_ROLE`; name the harmed party, which may not sit on the committee or hold the admin role.
 - **Cannot execute a slash**: `ReporterNotAuthorized` means the member who filed it no longer holds `SLASHING_COMMITTEE_ROLE`; a current member can cancel it, or anyone can lapse it 14 days after its deadline.
 - **Proposal stuck in `Pending`**: once `EXECUTION_PERIOD` has passed since its challenge deadline, anyone can call `expireSlash` (`ExecutionPeriodActive` before then).
 - **Deposit reverts with `InflowsPausedUntil`**: the guardian has paused new deposits; the pause ends by itself after three days. Withdrawals and claims are unaffected.

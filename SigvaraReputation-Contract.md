@@ -162,7 +162,7 @@ The `ReputationData` struct contains six capped factor scores plus a timestamp:
 - `externalScore`: max 25
 - `communityScore`: max 5
 - `propagationScore`: max 5
-- `lastUpdated`: block timestamp of last finalized write (a slash also stamps it when it zeroes the score)
+- `lastUpdated`: when the finalized score was proposed, not when it was finalized (a slash stamps it with the block's time when it zeroes the score)
 
 These caps sum to 100 and are enforced at proposal time. The total score is the sum of all factors.
 
@@ -263,7 +263,7 @@ The workflow proceeds as follows:
 4. A pending proposal is created with the current timestamp, the evidence root, the proposer’s address, and `finalizableAt`: the proposal time plus the challenge window in force at that moment.
 5. During the challenge window, the committee may reject the proposal. A later change to `challengeWindow` does not move the end of a proposal that is already pending.
 6. After `finalizableAt`, anyone can finalize the proposal, as long as its proposer still holds `ORACLE_ROLE` and, when an operator set is configured, is still an active operator in it. Otherwise finalization reverts with `ProposerNotAuthorized`, and a proposal from an authorized proposer replaces the stranded one.
-7. Finalization writes the score, clears the pending entry, and sets maturity anchors.
+7. Finalization writes the score dated `proposedAt`, clears the pending entry, and sets maturity anchors. When it is called does not change the score's age; `ReputationUpdated` still carries the finalize's time ([SigvaraReputation.sol:487-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L487-L507)).
 
 `proposeIfEmpty` is the compare-and-swap for a checking operator. It reverts with `ScoreAlreadyPending` while a proposal from an authorized proposer is pending, and replaces one whose proposer has lost its authority, since that proposal cannot be finalized while its proposer lacks that authority.
 
@@ -337,7 +337,7 @@ Proof --> Verify["Verify Proof Against Root"]
 Maturity controls how quickly earned reputation becomes spendable:
 - Earned score is available immediately upon finalization.
 - Spendable score climbs toward earned score at a configured rate per day.
-- A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures. The Arc testnet proxy has done this since its upgrade to `f35cbc6` on 4 November 2026, at block 70741942 (implementation `0x26CF380314962F0C912b51b40a5c123C0683ac8a`, tag `arc-testnet-2026-11-04`) ([src/SigvaraReputation.sol:704-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L704-L773)).
+- A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures. The Arc testnet proxy has done this since its upgrade to `f35cbc6` on 4 November 2026, at block 70741942 (tag `arc-testnet-2026-11-04`) ([src/SigvaraReputation.sol:704-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L704-L773)).
 - Falls apply immediately to protect consumers.
 - Operator transfers restart maturity for the new operator, however mature the score was. A transfer accepted in the same second as a finalize counts too. The Arc testnet proxy has done both since 26 October 2026.
 - Slash events reset both score and maturity anchor.
@@ -376,7 +376,8 @@ Examples include:
 - Verifying evidence leaves against stored roots.
 - Proposing and finalizing scores.
 - Rejecting proposals during the challenge window.
-- Reading how old a score is. Nothing on chain ages a score, so `lastUpdated` is the only age signal. `SigvaraReader` reports it as `scoreUpdatedAt`, and `isTrustedFresh` adds a limit on that age to `isTrusted`. The reader is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`.
+- Reading how old a score is. Nothing on chain ages a score, so `lastUpdated` is the only age signal, and it holds the time the score was proposed. `SigvaraReader` reports it as `scoreUpdatedAt`, and `isTrustedFresh` adds a limit on that age to `isTrusted`. The reader is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`.
+- Choosing a limit on a score's age. Finalizing stays open to anyone at any time after the window, so a score a late finalize makes live reads as old as it is. A proposal goes live when the next one is made, so a healthy agent's score reaches two proposals' spacing old just before the next one lands. On Arc testnet the oracle runs hourly and the window is 6 hours, so proposals land 6.4 to 7.4 hours apart (measured 5 November 2026), a score reaches about 15 hours old, and a day is a sensible limit. On mainnet's daily epoch with a 6 hour window it reaches about two days, and three days tolerates one late epoch. A `maxAgeSeconds` of 0 can never be met by a finalized score, because a window lies between a proposal and its finalize ([integration.md:103-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L103-L124)). The Arc testnet proxy has dated scores this way since its upgrade to `dcad617` on 5 November 2026, at block 70916733 (implementation `0x4BBCB51Fa8Edac8ab3d3dc9757614b55cfFBA837`, tag `arc-testnet-2026-11-05`).
 
 These operations are exercised in tests and documented in the model and architecture files.
 

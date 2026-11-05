@@ -379,7 +379,7 @@ Potential circularities are avoided by using minimal interfaces (e.g., `IStakeVi
 - [SigvaraStaking.sol:12-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L12-L29)
 
 ## Performance Considerations
-- **Epoch batching**: The oracle batches phase-one reads and guard reads in chunks to avoid RPC bursts while preserving order and minimizing round trips.
+- **Epoch batching**: The oracle batches phase-one reads and guard reads in chunks to avoid RPC bursts while preserving order and minimizing round trips. A chunk is sized in calls to fit one JSON-RPC batch of at most 20, and the epoch waits 1.5 seconds between chunks (`chunkForReads`, `READ_PACE_MS`, [epoch-policy.js:295-308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L295-L308)).
 - **Paced payer score resolution**: Unique payers’ scores are read 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`), concurrently within each group ([oracle/index.js:432-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L432-L433), [oracle/index.js:459-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L459-L466)).
 - **State persistence**: Attestations, flags, links, payment events, and scan checkpoints are persisted atomically to survive restarts and resume scans.
 - **Maturity extrapolation**: Maturity accrues on read, so outages do not indefinitely delay honest agents below their earned score.

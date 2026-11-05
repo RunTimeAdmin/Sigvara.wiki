@@ -189,10 +189,10 @@ end
 
 ### Two-Phase Epoch Processing and Nonce Management
 - Concurrency control
-  - Phase 1 uses chunked concurrency to avoid RPC bursts while preserving input order.
+  - Phase 1 uses chunked concurrency to avoid RPC bursts while preserving input order. A chunk is sized in calls to fit one JSON-RPC batch of at most 20 (`chunkForReads`), which is 10 agents at two reads each or 6 at three with fee gating active, and the epoch waits `READ_PACE_MS`, 1.5 seconds, between chunks ([epoch-policy.js:295-308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L295-L308), [index.js:1247-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1247-L1259)).
   - Phase 2 enforces sequential writes because all proposals share the oracle wallet nonce; concurrent submissions would collide.
 - Guard reads
-  - Before each write, fresh agent info and bonding status are batched per chunk to minimize stale-state risk.
+  - Before each write, fresh agent info and bonding status are batched per chunk to minimize stale-state risk. This step waits `READ_PACE_MS` before every chunk, since its first follows phase 1 ([index.js:1292-1296](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1292-L1296)).
 - Fee gating
   - Optional per-epoch fee charging occurs before proposing; checker mode never charges to avoid double-debiting, and startup refuses `ORACLE_MODE=checker` together with a fee registry.
   - A dry run of the proposal comes first, so an agent the contract would refuse is not charged, and one whose dry run cannot be made is skipped uncharged for the epoch. An agent already charged this epoch is not charged again.
@@ -498,10 +498,10 @@ Index --> Score["scoring.js"]
 
 ## Performance Considerations
 - Chunked processing
-  - Phase 1 reads use `mapChunked` to cap concurrent calls and preserve order.
+  - Phase 1 reads use `mapChunked(items, size, mapper, paceMs)` to cap concurrent calls and preserve order. `paceMs` is a wait between chunks, not before the first or after the last.
   - Payment scans split recipients and block ranges to avoid RPC limits. A span a node refuses for its size is read in halves.
 - Concurrent RPC calls
-  - Batch independent reads using `Promise.all` within chunks to reduce round trips.
+  - Batch independent reads using `Promise.all` within chunks to reduce round trips. Both providers send at most 20 calls in a batch (`MAX_BATCH_CALLS` in `read-retry.js`, `batchMaxCount`).
   - Payer standing lookups are grouped and fetched concurrently, 10 at a time and 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`).
 - Caching strategies
   - In-memory payer score cache cleared per epoch.

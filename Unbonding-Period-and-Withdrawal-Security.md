@@ -25,7 +25,7 @@
 ## Introduction
 This document explains the unbonding period mechanics and withdrawal security model in the Sigvara staking system. It focuses on how the `unbondingPeriod` parameter prevents instant withdrawals, keeps queued stakes slashable during a discovery window, and interacts with slash proposals and challenge periods. It also covers the minimum and maximum unbonding constraints, edge cases such as slashing during unbonding, the sweep behavior that captures both active and unbonding stake, and the upgrade path for adding unbonding to existing deployments.
 
-This page describes the contracts on `main`. The Arc testnet proxies run them: staking since its upgrade to `25c2d59` on 2 November 2026 (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `0483a3c` on 3 November (it took the exit time fixed at unbonding with its upgrade to `76bbc97` on 2 November). A withdrawal queued before the staking upgrade of 26 October 2026 still reads its claim time from the live `unbondingPeriod` at claim; one queued after it has its claim time fixed when it is queued. An oracle operator that started to leave before 2 November keeps the same older rule.
+This page describes the contracts on `main`. The Arc testnet oracle bond proxy runs its contract as of `dcad617`, since 5 November 2026 (it took the exit time fixed at unbonding with its upgrade to `76bbc97` on 2 November). The staking proxy stays on `25c2d59`, from its upgrade of 2 November (it took the bound on upholding a dispute on 28 October), until the slash drill ends, after 24 November 2026, so as of 5 November 2026 its ceiling on the challenge period is still 30 days and it does not yet refuse a withdrawal of zero. A withdrawal queued before the staking upgrade of 26 October 2026 still reads its claim time from the live `unbondingPeriod` at claim; one queued after it has its claim time fixed when it is queued. An oracle operator that started to leave before 2 November keeps the same older rule.
 
 ## Project Structure
 The unbonding and withdrawal logic lives primarily in the staking contract, while deployment scripts configure the default unbonding duration. Tests provide invariant coverage over deposit, withdrawal, slash, dispute, and claim flows. A related unbonding mechanism exists for oracle bonds, which provides a useful parallel for understanding cooldown-based exit safety.
@@ -181,7 +181,7 @@ SigvaraStaking --> SlashProposal : "stores per didHash"
 
 ### Withdrawal Initiation Mechanics
 When an operator initiates a withdrawal:
-- The function verifies there is stake and no existing queued withdrawal.
+- The function verifies there is stake, that the amount is not zero (`ZeroWithdrawal`), and that no withdrawal is already queued.
 - It checks the caller is the registered operator.
 - It rejects initiation if a slash proposal is pending or disputed.
 - It validates the requested amount does not exceed active stake.
@@ -194,7 +194,7 @@ Start(["initiateWithdrawal Entry"]) --> CheckStake["Check stake > 0"]
 CheckStake --> NoStake{"No stake?"}
 NoStake --> |Yes| RevertNoStake["Revert: NoStake"]
 NoStake --> |Yes| EndExit(["Exit"])
-CheckStake --> |No| CheckQueue["Check no queued withdrawal"]
+CheckStake --> |No| CheckQueue["Check amount is not zero<br/>and no queued withdrawal"]
 CheckQueue --> HasQueue{"Queued withdrawal?"}
 HasQueue --> |Yes| RevertAlreadyPending["Revert: WithdrawalAlreadyPending"]
 HasQueue --> |No| VerifyOperator["Verify operator"]
@@ -287,7 +287,7 @@ The staking contract defines a minimum unbonding period constant. Admin setters 
 | Unbonding period | 21 days | 1 day | Prevents instant withdrawal claims during slash preparation |
 | Dispute resolution period | Fixed constant (14 days) | N/A | Bounds the admin's time to rule so disputes cannot freeze bonds indefinitely |
 
-The challenge period also has an upper bound of 30 days, so a slash cannot be put out of reach by a typo or a compromised key.
+The challenge period also has an upper bound of 10 days, so a slash cannot be put out of reach by a typo or a compromised key, and a dispute filed on a slash's first day can still be upheld.
 
 **Section sources**
 - [Deploy.s.sol:71-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L71-L73)
@@ -495,7 +495,7 @@ The unbonding period in Sigvara is a core security mechanism that prevents insta
 | Setting | Default Value | Notes |
 |---|---:|---|
 | Minimum stake | 1,000 SVR | Assumes 18 decimals; override for other tokens. On Arc mainnet (5042) the script refuses this default and anything under 10,000 SVR |
-| Challenge period | 7 days | Slash dispute window; 3 to 30 days |
+| Challenge period | 7 days | Slash dispute window; 3 to 10 days |
 | Score challenge window | 6 hours | Reputation score challenge window; 1 hour to 7 days |
 | Unbonding period | 21 days | Queued withdrawal cooldown; 1 to 90 days |
 | Maturity rate per day | 4 points | Reputation maturity schedule; at most 100 |

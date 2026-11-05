@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies run the code on main, with the older role administrators described on the Governance and Upgrades page: identity since 26 October 2026, staking since its upgrade of 2 November, the oracle bond since its upgrade of 3 November, and reputation since its upgrade of 4 November. This page describes that code. The SDK is at 1.0.0-alpha.15, published to npm on 3 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
+The testnet proxies run the code on main as of `dcad617`, except staking, with the older role administrators described on the Governance and Upgrades page: identity since 26 October 2026, and reputation and the oracle bond since their upgrades of 5 November. The staking proxy stays on its upgrade of 2 November until the slash drill ends, after 24 November 2026, so as of 5 November 2026 its ceiling on the challenge period is still 30 days and it does not yet refuse the admin as a slash's victim or a withdrawal of zero. This page describes the code on main. The SDK is at 1.0.0-alpha.16, published to npm on 5 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
 
 **Section sources**
 - [README.md:3-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L36)
@@ -116,7 +116,7 @@ Suspended --> Slashed : executeSlash()
 Slashed --> [*] : terminal
 ```
 
-Any move into `Active` requires the agent to hold `minimumStake`, including the ones the staking core makes when a slash is dropped. On main a slash is also dropped when the committee cancels it, when the admin vetoes it, and when anyone lapses it 14 days after its challenge deadline; the veto and the lapse are not on the testnet.
+Any move into `Active` requires the agent to hold `minimumStake`, including the ones the staking core makes when a slash is dropped. On main a slash is also dropped when the committee cancels it, when the admin vetoes it, and when anyone lapses it 14 days after its challenge deadline; the veto and the lapse have been on the testnet since 26 October 2026 ([README.md:93-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L93-L96)).
 
 **Diagram sources**
 - [README.md:226-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L226-L251)
@@ -190,7 +190,7 @@ forge build
 forge test
 ```
 
-`forge test` runs offline except for three fork suites: `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 754 tests across 33 files, and 742 of them run without a fork URL.
+`forge test` runs offline except for three fork suites: `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 768 tests across 34 files, and 756 of them run without a fork URL.
 
 Foundry configuration lives in `foundry.toml`. It sets the source directory, output directory, library remappings, optimizer settings, Solidity version, EVM version (`cancun`), fuzz runs, CI fuzz profile, and RPC endpoints for Arc testnet and Arc mainnet.
 

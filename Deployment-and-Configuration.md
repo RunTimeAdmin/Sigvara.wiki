@@ -619,8 +619,8 @@ Metrics --> Package
 - [oracle/index.js:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L42)
 
 ## Performance Considerations
-- Epoch reads are chunked to avoid releasing thousands of concurrent RPC calls at once.
-- ethers batches nearby calls into fewer JSON-RPC requests.
+- Epoch reads are chunked in calls and paced 1.5 seconds apart, to avoid releasing thousands of concurrent RPC calls at once ([epoch-policy.js:295-308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L295-L308)).
+- ethers batches nearby calls into fewer JSON-RPC requests, at most 20 calls to a request ([read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12)).
 - Payer score resolution is cached per epoch to reduce repeated chain reads.
 - Payment scanning uses backoff and pacing to respect RPC rate limits.
 - Evidence responses are cached to reduce expensive Merkle tree rebuilds.

@@ -53,7 +53,7 @@ Tests["SigvaraStaking tests<br/>test/SigvaraStaking.t.sol"] --> Contract
 
 ## Core Components
 - **depositStake**: Validates operator and agent state, transfers tokens using balance delta accounting, credits stake, and auto-activates agents transitioning from PendingBond when the minimum stake is met.
-- **initiateWithdrawal**: Queues a withdrawal into an unbonding queue, enforces active-agent minimum stake rules, blocks during pending or disputed slashes, and prevents draining an active agent below the floor.
+- **initiateWithdrawal**: Queues a withdrawal into an unbonding queue, refuses an amount of zero, enforces active-agent minimum stake rules, blocks during pending or disputed slashes, and prevents draining an active agent below the floor.
 - **claimWithdrawal**: Enforces unbonding period and slash-state guards, clears the queued amount, and transfers tokens to the operator.
 
 Key data structures:
@@ -183,6 +183,7 @@ Unbonding mechanics:
 - Emits WithdrawalInitiated with claimableAt = current timestamp + unbondingPeriod. That time is fixed here: a later change to unbondingPeriod moves only withdrawals queued after it.
 
 Edge cases:
+- Cannot queue an amount of zero; returns ZeroWithdrawal. The Arc testnet staking proxy does not refuse it yet, as of 5 November 2026.
 - Cannot withdraw more than held; returns InsufficientStake with context.
 - Cannot initiate while slash is Pending or Disputed.
 - Cannot drain an Active agent below minimumStake; full exit requires Suspension.
@@ -191,7 +192,9 @@ Edge cases:
 flowchart TD
 Start(["initiateWithdrawal Entry"]) --> HasStake{"s.amount > 0?"}
 HasStake --> |No| RevertNoStake["Revert NoStake"]
-HasStake --> |Yes| AlreadyQueued{"unbondingAmount == 0?"}
+HasStake --> |Yes| NonZero{"amount > 0?"}
+NonZero --> |No| RevertZero["Revert ZeroWithdrawal"]
+NonZero --> |Yes| AlreadyQueued{"unbondingAmount == 0?"}
 AlreadyQueued --> |No| RevertAlready["Revert WithdrawalAlreadyPending"]
 AlreadyQueued --> |Yes| CheckOperator{"Caller is operator?"}
 CheckOperator --> |No| RevertNotOp["Revert NotOperator"]
@@ -418,6 +421,7 @@ Common errors and causes:
 - **AgentNotActive**: Attempting to deposit for an unregistered or slashed agent.
 - **NotOperator**: Caller is not the registered operator for the agent.
 - **InsufficientStake**: Withdrawing more than held or dropping below minimumStake while Active.
+- **ZeroWithdrawal**: Trying to queue a withdrawal of zero.
 - **WithdrawalAlreadyPending**: Trying to queue another withdrawal while one is already queued.
 - **SlashAlreadyPending**: Initiating withdrawal or claiming while slash is Pending or Disputed.
 - **NoWithdrawalPending**: Claiming when there is no queued withdrawal.

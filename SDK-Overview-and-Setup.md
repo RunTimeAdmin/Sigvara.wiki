@@ -2,6 +2,9 @@
 
 <cite>
 **Referenced Files in This Document**
+- [standing.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts)
+- [x402.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts)
+- [tools.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/tools.ts)
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
 - [quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md)
 - [package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json)
@@ -30,10 +33,11 @@ This document explains the Sigvara TypeScript SDK, its purpose, installation, co
 - Cryptographic challenge-response authentication between agents
 - On-chain reads for identity, reputation, stake, and threshold checks
 - A gate that turns identity verification and reputation into a single admission decision
+- A check on a bare address before paying or hiring it, under an x402 client or in an agent framework's tools
 
 The repository also documents the broader protocol: ERC-8004-based agent identity, computed reputation, staked accountability, slashing, and an oracle-driven scoring system.
 
-This page describes the SDK in 1.0.0-alpha.15, published to npm on 3 November 2026. New since 1.0.0-alpha.14: `sigvara-mcp`, a read-only MCP trust server for an agent's MCP host (see [MCP Gated Tools](MCP-Gated-Tools#the-other-direction-sigvara-mcp)), the evidence-root functions `evidenceLeaf`, `evidenceRoot` and `matchEvidenceRoot`, and reads on `SigvaraVerifier` for a trust check, `verifyEvidence` and `getEvidenceRoot` among them. New since 1.0.0-alpha.13: `profile: 'production'` on `SigvaraGate`, which makes the constructor refuse to build the gate until `instances` and `maxScoreAgeSeconds` are both set. New since 1.0.0-alpha.12: `atomicNonceStore`; the gate's `instances` setting, with which a gate set to `'multiple'` refuses to start without a nonce store with an atomic `consume()`; and `signPaymentOutcome` and `verifyPaymentOutcome`, which sign and check a payer's statement of whether one payment's work was delivered. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+This page describes the SDK in 1.0.0-alpha.16, published to npm on 5 November 2026. New since 1.0.0-alpha.15: `SigvaraTrustCheck`, which asks the gate's question about a bare address, with no proof; `sigvaraX402Fetch`, which checks the seller before an x402 payment is signed; `sigvaraTrustTool` and `requireTrustedAgent`, for LangChain and its like; `minBond` on `SigvaraGate`, with its `below_bond` refusal; `challengeSecret` on `SigvaraGate`, which accepts only challenges the gate issued, with `generateChallenge` taking an optional fourth argument that makes the nonce; a spent nonce recorded for one agent and one audience, as a hash a `NonceStore` is handed where it was handed the nonce; and `SigvaraVerifier` keeping to 20 calls in a batch. New since 1.0.0-alpha.14: `sigvara-mcp`, a read-only MCP trust server for an agent's MCP host (see [MCP Gated Tools](MCP-Gated-Tools#the-other-direction-sigvara-mcp)), the evidence-root functions `evidenceLeaf`, `evidenceRoot` and `matchEvidenceRoot`, and reads on `SigvaraVerifier` for a trust check, `verifyEvidence` and `getEvidenceRoot` among them. New since 1.0.0-alpha.13: `profile: 'production'` on `SigvaraGate`, which makes the constructor refuse to build the gate until `instances` and `maxScoreAgeSeconds` are both set. New since 1.0.0-alpha.12: `atomicNonceStore`; the gate's `instances` setting, with which a gate set to `'multiple'` refuses to start without a nonce store with an atomic `consume()`; and `signPaymentOutcome` and `verifyPaymentOutcome`, which sign and check a payer's statement of whether one payment's work was delivered. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 **Section sources**
 - [README.md:1-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L37)
@@ -47,6 +51,9 @@ graph TB
 Entry["packages/sdk/src/index.ts<br/>Public exports"] --> Agent["agent.ts<br/>Agent identity + signing"]
 Entry --> Verifier["verifier.ts<br/>On-chain reads + registration"]
 Entry --> Gate["gate.ts<br/>Admission decision"]
+Entry --> Standing["standing.ts<br/>SigvaraTrustCheck + standingDecision"]
+Entry --> X402["x402.ts<br/>sigvaraX402Fetch"]
+Entry --> Tools["tools.ts<br/>sigvaraTrustTool + requireTrustedAgent"]
 Entry --> Types["types.ts<br/>Shared types"]
 Verifier --> Abis["abis.ts (ABI bindings)"]
 Verifier --> Did["did.ts (DID helpers)"]
@@ -67,7 +74,8 @@ Verifier --> Keys["keys.ts (key encoding)"]
 ## Core Components
 - **Agent**: Generates and holds an Ed25519 keypair, derives the agent’s DID and on-chain `didHash`, signs challenges, and exposes the bytes32 public key used during registration.
 - **Verifier**: Connects to an RPC provider, reads identity and reputation data, verifies signatures against on-chain public keys, builds W3C-compliant DID Documents, and registers agents when called by an operator.
-- **Gate**: Issues signed challenges, enforces nonce replay protection, validates proofs before it reads status or score (checking a proof costs one read of the agent's registered key), checks agent status and the bond held now, compares the matured score against a threshold (and, if you set a limit, how old it is), and returns a structured result with a reason code.
+- **Gate**: Issues signed challenges, enforces nonce replay protection, validates proofs before it reads status or score (checking a proof costs one read of the agent's registered key), checks agent status and the bond held now (and, if you set `minBond`, a larger bond), compares the matured score against a threshold (and, if you set a limit, how old it is), and returns a structured result with a reason code.
+- **Trust check**: `SigvaraTrustCheck` asks the gate's question about a bare address, with no proof. `sigvaraX402Fetch` puts it under an x402 client, and `sigvaraTrustTool` and `requireTrustedAgent` put it in an agent framework's tools.
 - **Types**: Shared interfaces for contract addresses, agent identity, reputation data, challenge payloads, verifier configuration, and DID documents.
 
 Key responsibilities:
@@ -76,6 +84,7 @@ Key responsibilities:
 - Reputation: reading factors, total score, and threshold checks
 - Stake: deposit helper for moving an agent from pending to active
 - Gating: end-to-end admission logic with replay protection
+- Paying or hiring: the gate's rule for a bare address
 
 **Section sources**
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
@@ -158,6 +167,7 @@ The SDK exposes:
 - DID helpers: `computeDidHash`, `formatDid`, `parseDid`
 - Key utilities: base58/hex conversion, seed/keypair helpers, bytes32/public-key conversions
 - Evidence roots (from 1.0.0-alpha.15): `evidenceLeaf`, `evidenceLayers`, `evidenceRoot`, `evidenceProof`, `matchEvidenceRoot` and `outcomeCode`
+- Before paying or hiring (from 1.0.0-alpha.16): `SigvaraTrustCheck`, `standingDecision`, `sigvaraX402Fetch`, `x402OffersFrom`, `X402SellerRefused`, `sigvaraTrustTool`, `requireTrustedAgent`, `UntrustedAgentError` and `TRUST_TOOL_SCHEMA`, and the types `TrustCheckConfig`, `TrustVerdict`, `TrustReason`, `StandingReason` and `X402Offer`
 - Types: `ContractAddresses`, `AgentIdentity`, `ReputationData`, `Challenge`, `ParsedChallenge`, `VerifierConfig`, `DidDocument`, `VerificationMethod`, `AgentStatus`, and from 1.0.0-alpha.15 `SlashState`, `PendingScore`, `PendingWithdrawal`, `SlashProposal`, `EvidenceRecord` and `RootMatch`
 
 Import from the package root rather than internal files. The exception is the trust server: `createTrustServer` and `serveStdio` are only in `@sigvara/protocol-sdk/dist/mcp`, kept out of the main entry because they use Node's `readline`. The two newer constants, `MAX_FUTURE_SKEW_SECONDS` (60, in `challenge.ts`) and `DEFAULT_RPC_TIMEOUT_MS` (30000, in `verifier.ts`), are exported from their modules but not re-exported from the package root.
@@ -252,7 +262,7 @@ Use `getTotalScore` when you only need the number compared against a threshold. 
 ### Gate: Admission Decision
 `SigvaraGate` combines identity proof, replay protection, status checks, and reputation into one decision. It returns:
 - `ok`: whether the agent is admitted
-- `reason`: one of `bad_proof`, `replayed`, `not_active`, `stale_score` (only when `maxScoreAgeSeconds` is set), `below_threshold`
+- `reason`: one of `bad_proof`, `replayed`, `not_active`, `below_bond` (only when `minBond` is set), `stale_score` (only when `maxScoreAgeSeconds` is set), `below_threshold`
 - `score`: the agent’s on-chain score when available
 - `threshold`: the configured threshold
 - `did`: the agent’s DID
@@ -260,27 +270,34 @@ Use `getTotalScore` when you only need the number compared against a threshold. 
 Nonce handling:
 - Default store is per process
 - For multiple instances, provide a shared `NonceStore` with atomic `consume` semantics and set `instances: 'multiple'`, which refuses to start the gate without one. `atomicNonceStore(setIfAbsent)` builds such a store from any atomic insert-if-absent, such as a Redis `SET NX` (both from 1.0.0-alpha.13)
+- A spent nonce is recorded for one agent and one audience: the store is handed a hash of agent, audience and nonce (from 1.0.0-alpha.16). Nothing about a store needs to change
 
 Construction and reads (new in 1.0.0-alpha.10):
 - `new SigvaraGate(...)` throws when `threshold` is not a finite number of 0 or more, or `ttlSeconds` or `maxScoreAgeSeconds` is not a positive number. A `NaN` threshold, such as `Number(process.env.X)` with `X` unset, would otherwise admit every active agent that can prove its key
 - The status, the bond held now and the score are read together once the proof and the nonce have passed, so an admit costs two round trips and not three. Standing is still named before score. An agent whose bond is under the minimum in force now is refused as `not_active`
-- `maxScoreAgeSeconds` (optional, off by default) refuses a score written longer ago than that, or never, as `stale_score`, after standing and before the number. It costs one more read per admit
+- `maxScoreAgeSeconds` (optional, off by default) refuses a score proposed longer ago than that, or never, as `stale_score`, after standing and before the number. A healthy score reaches two of your oracle's proposals apart just before the next one lands, about 15 hours on Arc testnet and about two days on a daily epoch, so choose more than that: a day (`86_400`) on Arc testnet, and three days on a daily epoch to tolerate one late epoch (see [Gate Access Control](Gate-Access-Control#how-old-a-score-may-be)). It costs one more read per admit
 
 Deployment settings:
 - `instances` (from 1.0.0-alpha.13) says how many processes serve the gate. It defaults to `'single'`; `'multiple'` makes the constructor throw unless the `nonceStore` has a `consume()`, which must be atomic and shared by every instance
 - `profile: 'production'` (from 1.0.0-alpha.14) makes the constructor throw until `instances` and `maxScoreAgeSeconds` are both set, and names everything missing in one error. Any other `profile` value throws too, so `'prod'` read from an environment variable does not build an unchecked gate
+- `minBond` (from 1.0.0-alpha.16) refuses an agent holding less, as `below_bond`, after `not_active` and before `stale_score`. It is in the bond token's base units, as a bigint or a string of digits, and a number is refused. It compares the same number as `SigvaraReader.isTrusted(agent, minScore, minBond)` and costs one more read per admit, only when set
+- `challengeSecret` (from 1.0.0-alpha.16, at least 32 characters) makes the gate accept only challenges it issued, with no state shared between instances, and refuse any other as `bad_proof` before any read. Give every instance of a gate the same secret
 
 ```mermaid
 flowchart TD
 Start(["admit(did, challenge, signature)"]) --> Parse["Parse signed payload"]
-Parse --> Verify["Verify signature + audience + expiry"]
+Parse --> Issued{"Issued here? Only if challengeSecret is set"}
+Issued --> |No| BadProof
+Issued --> |Yes| Verify["Verify signature + audience + expiry"]
 Verify --> |Invalid| BadProof["Return bad_proof"]
 Verify --> Nonce["Check nonce uniqueness"]
 Nonce --> |Seen| Replayed["Return replayed"]
 Nonce --> Status["Check isActive() and hasMinimumStake()"]
 Status --> |False| NotActive["Return not_active"]
 Status --> Score["Read getTotalScore()"]
-Score --> Fresh{"Score too old? Only if maxScoreAgeSeconds is set"}
+Score --> Bond{"Holds less than minBond? Only if minBond is set"}
+Bond --> |Yes| BelowBond["Return below_bond"]
+Bond --> |No| Fresh{"Score too old? Only if maxScoreAgeSeconds is set"}
 Fresh --> |Yes| Stale["Return stale_score"]
 Fresh --> |No| Threshold{"Score >= threshold?"}
 Threshold --> |No| Below["Return below_threshold"]
@@ -294,6 +311,17 @@ Threshold --> |Yes| Admit["Return ok=true"]
 - [gate.ts:8-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L8-L58)
 - [gate.ts:164-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L300)
 - [gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
+
+### Before Paying or Hiring
+The gate asks a caller to prove who it is. To decide whether to pay or hire an address, what matters is who the money goes to. `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the gate's question with no proof, and takes `rpcUrl`, `addresses`, `chainId` and `minScore`, with optional `minBond`, `maxScoreAgeSeconds` and `timeoutMs`. `check(agent)` returns `{ ok, agent, reason?, detail?, score? }`, with `not_an_address` as one more reason. A failed read throws, with URLs removed, since it is neither a yes nor a no.
+
+`sigvaraX402Fetch(fetch, trust)` goes underneath an x402 client, and `sigvaraTrustTool` and `requireTrustedAgent` take LangChain's `tool` from you, so neither x402 nor LangChain becomes a dependency of the SDK. [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck) has the detail.
+
+**Section sources**
+- [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L92-L153)
+- [x402.ts:70-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L70-L93)
+- [tools.ts:37-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/tools.ts#L37-L82)
+- [SDK README.md:291-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L291-L358)
 
 ### Step-by-Step Setup Instructions
 
@@ -386,7 +414,9 @@ Internal module relationships:
 - `index.ts` re-exports the public surface
 - `agent.ts` depends on key utilities, DID helpers, and challenge functions
 - `verifier.ts` depends on ABIs, DID helpers, challenge functions, key utilities, and types
-- `gate.ts` depends on `verifier.ts` and challenge functions
+- `gate.ts` depends on `verifier.ts`, challenge functions and `standing.ts`
+- `standing.ts` depends on `verifier.ts` and DID helpers
+- `x402.ts` and `tools.ts` take a trust check as an argument and import only its types
 - `types.ts` is consumed across modules
 
 ```mermaid
@@ -394,6 +424,11 @@ graph LR
 Index["index.ts"] --> Agent["agent.ts"]
 Index --> Verifier["verifier.ts"]
 Index --> Gate["gate.ts"]
+Index --> Standing["standing.ts"]
+Index --> X402["x402.ts"]
+Index --> Tools["tools.ts"]
+Gate --> Standing
+Standing --> Verifier
 Agent --> Keys["keys.ts"]
 Agent --> Did["did.ts"]
 Agent --> Challenge["challenge.ts"]
@@ -436,11 +471,13 @@ Gate --> Challenge
   - Issue a fresh challenge; do not reuse a previous response.
   - Implement a shared nonce store if running multiple instances, and set `instances: 'multiple'` so the gate refuses to start without one.
 - `new SigvaraGate(...)` throws:
-  - Read the message. It names a `threshold`, `ttlSeconds` or `maxScoreAgeSeconds` that is not a usable number, an `instances` or `profile` value it does not accept, `instances: 'multiple'` with no `consume()` on the `nonceStore`, or, with `profile: 'production'`, each setting still missing.
+  - Read the message. It names a `threshold`, `ttlSeconds` or `maxScoreAgeSeconds` that is not a usable number, an `instances` or `profile` value it does not accept, `instances: 'multiple'` with no `consume()` on the `nonceStore`, a `minBond` that is not a bigint or a string of digits, a `challengeSecret` shorter than 32 characters, or, with `profile: 'production'`, each setting still missing.
 - Gate returns `not_active`:
   - The agent is unbonded (or bonded below the minimum stake in force now), suspended, or slashed. Fix the standing issue before adjusting reputation.
+- Gate returns `below_bond` (only when `minBond` is set):
+  - The agent is active and holds the protocol's minimum, but less than this gate asks for. A higher score would not change that.
 - Gate returns `stale_score` (only when `maxScoreAgeSeconds` is set):
-  - The score was written longer ago than the limit, or never. Check that the oracle is running and finalizing; the number itself is not the problem.
+  - The score was proposed longer ago than the limit, or never. Check that the oracle is running and proposing, and that the limit is more than two of its proposals apart. Finalizing late does not make an old score read as new. The number itself is not the problem.
 - Gate returns `below_threshold`:
   - Increase verified activity and reputation over time; the matured score climbs toward the earned score.
 

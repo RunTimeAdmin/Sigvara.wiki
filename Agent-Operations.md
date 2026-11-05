@@ -258,7 +258,7 @@ SigvaraGate orchestrates admission decisions:
 - Checks agent activity status and reputation threshold
 - Returns explicit reasons for refusal to aid debugging
 - Reads status, the bond held now and the score in parallel (standing is still named before score in the answer), and refuses to be built with a threshold that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not positive
-- Compares the spendable score and checks the stored status and the bond held now against the current minimum stake, as `SigvaraReader.isTrusted` does for an on-chain consumer (alpha.9 does not check the bond). With `maxScoreAgeSeconds` it also refuses a score nobody has refreshed
+- Compares the spendable score and checks the stored status and the bond held now against the current minimum stake, as `SigvaraReader.isTrusted` does for an on-chain consumer (alpha.9 does not check the bond). With `maxScoreAgeSeconds` it also refuses a score proposed longer ago than that, and with `minBond` (1.0.0-alpha.16) an agent holding less than that bond
 
 Nonce store:
 - In-memory default for single-process deployments
@@ -348,7 +348,7 @@ Agents can become inactive through:
 
 Integration guidance:
 - Always check isActive before admitting work. It reads the stored status; the gate also checks the bond held now, and an on-chain consumer that wants that plus the score age uses `SigvaraReader` (`isTrusted`, `isTrustedFresh`)
-- Use gate admission results to distinguish bad proofs, replays, not active, stale scores (if you set `maxScoreAgeSeconds`) and below threshold
+- Use gate admission results to distinguish bad proofs, replays, not active, below bond (if you set `minBond`), stale scores (if you set `maxScoreAgeSeconds`) and below threshold
 - Monitor stake levels and reputation scores to proactively maintain Active status
 
 **Section sources**

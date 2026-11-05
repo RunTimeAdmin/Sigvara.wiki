@@ -34,7 +34,7 @@ This document describes Sigvara’s off-chain oracle service that computes norma
 
 The oracle is designed so that anyone can audit its outputs: it publishes Merkle roots over the evidence used to compute each score, and serves the underlying events with proofs.
 
-This page describes the oracle as it is on `main`. The testnet oracles each run one pinned commit (`SIGVARA_COMMIT` in the environment file) and report it in `/health`. Both ran `b95f0aa` as of 5 November 2026 ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L24-L25)), and `/health` reports the commit each one runs. A change merged to main reaches them only when someone changes the pin and recreates the container.
+This page describes the oracle as it is on `main`. The testnet oracles each run one pinned commit (`SIGVARA_COMMIT` in the environment file) and report it in `/health`. Both ran `6b52053` as of 5 November 2026 ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L24-L25)), and `/health` reports the commit each one runs. The other services run other commits, which the runbook's table lists ([operations-runbook.md:19-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L19-L30)). A change merged to main reaches them only when someone changes the pin and recreates the container.
 
 **Section sources**
 - [README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
@@ -424,8 +424,8 @@ App --> Metrics["metrics.js"]
 - [package.json:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L19)
 
 ## Performance Considerations
-- Concurrency control: Epoch phase one batches independent reads in chunks to avoid overwhelming RPC providers while still benefiting from ethers batched JSON-RPC calls.
-- Guard batching: Pre-write guards are issued in parallel per chunk to reduce round trips.
+- Concurrency control: Epoch phase one batches independent reads in chunks to avoid overwhelming RPC providers while still benefiting from ethers batched JSON-RPC calls. A chunk is sized in calls to fit one batch of at most 20 (`chunkForReads`, `MAX_BATCH_CALLS`), and the epoch waits 1.5 seconds between chunks (`READ_PACE_MS`) ([epoch-policy.js:295-308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L295-L308)).
+- Guard batching: Pre-write guards are issued in parallel per chunk to reduce round trips, with the same wait before every chunk, since the first follows phase one.
 - Time determinism: All time-dependent scoring uses chain-provided timestamps to ensure two operators compute identical results.
 - Evidence caching: `/evidence` rebuilds Merkle trees; a response cache reduces expensive recomputation.
 - Merkle caching: Stored payment events are frozen, and `merkle.js` caches each leaf and each agent's root by identity, so an epoch in which an agent's evidence has not changed reuses its root instead of hashing every payment again.

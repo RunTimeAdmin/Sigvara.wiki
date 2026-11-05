@@ -119,7 +119,7 @@ Parameters that require governance or admin role updates include:
 - Epoch fee and fee distribution stage.
 - Reward pool address.
 
-These setters are `DEFAULT_ADMIN_ROLE` calls, so on mainnet they are Safe transactions and take effect at once. On `main`, only upgrades, the wiring that decides who counts as bonded and where slashed funds go (`setStakeView`, `SigvaraReputation.setOperatorBond`, `setSlashBeneficiary`) and grants of the slasher, committee and staking-core roles wait on the timelock; on the Arc testnet proxies the admin does all of these at once. On `main` the challenge periods, the score window, the unbonding periods and the maturity rate each have a floor and a ceiling (challenge period 3 to 30 days, score window 1 hour to 7 days, unbonding period 1 to 90 days, maturity rate 1 to 100 points a day), and the minimum stake and the bond amount only have to be above zero. A value outside those bounds needs a contract upgrade. A new unbonding period applies only to withdrawals queued, and oracle operator exits started, after the change. One already waiting keeps the time fixed when it started, unless it started before that time was recorded.
+These setters are `DEFAULT_ADMIN_ROLE` calls, so on mainnet they are Safe transactions and take effect at once. On `main`, only upgrades, the wiring that decides who counts as bonded and where slashed funds go (`setStakeView`, `SigvaraReputation.setOperatorBond`, `setSlashBeneficiary`) and grants of the slasher, committee and staking-core roles wait on the timelock; on the Arc testnet proxies the admin does all of these at once. On `main` the challenge periods, the score window, the unbonding periods and the maturity rate each have a floor and a ceiling (challenge period 3 to 10 days, score window 1 hour to 7 days, unbonding period 1 to 90 days, maturity rate 1 to 100 points a day), and the minimum stake and the bond amount only have to be above zero. A value outside those bounds needs a contract upgrade. A new unbonding period applies only to withdrawals queued, and oracle operator exits started, after the change. One already waiting keeps the time fixed when it started, unless it started before that time was recorded.
 
 Recommended procedure:
 1. Draft proposal with current values, target values, rationale, and impact analysis.
@@ -237,9 +237,9 @@ Forge-->>Dev : Log old/new impl, success/failure
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Testing Requirements
-- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (754 as of 5 November 2026, 21 of them invariants; 742 run without a fork URL and 12 skip).
-- Oracle: Node.js test suite (1287 tests).
-- SDK: Vitest suite (300 tests, 8 of which skip without a live deployment).
+- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (768 as of 5 November 2026, 21 of them invariants; 756 run without a fork URL and 12 skip).
+- Oracle: Node.js test suite (1293 tests).
+- SDK: Vitest suite (361 tests in 18 files). After `npm run build`, 352 pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
 
 Maintenance gates:
 - All suites must pass before any parameter change or upgrade.
@@ -479,7 +479,7 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 ### Deployed Contract Addresses and Implementation Records
 - Proxy addresses are stable; implementations are recorded in the deployment artifact.
 - Use the recording script to synchronize artifact with chain state.
-- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, the oracle bond proxy on 2 and 3 November, and the reputation proxy on 4 November. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `7e461f4` (tag `arc-testnet-2026-11-04b`, on the commit that records it). `SigvaraReader` is deployed at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` ([5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L9)).
+- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, the oracle bond proxy on 2 and 3 November, the reputation proxy on 4 November, and the reputation and oracle bond proxies on 5 November. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `dcad617` (tag `arc-testnet-2026-11-05`, on the commit that records it), except staking, whose new source waits for the slash drill to end (`arc-testnet-2026-11-04b` builds what it runs). `SigvaraReader` is deployed at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` ([5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L9)).
 
 **Section sources**
 - [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)

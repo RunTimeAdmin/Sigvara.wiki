@@ -31,7 +31,7 @@ This document explains the economic security model that makes Sigvara agent oper
 
 The design ensures that an agent cannot become Active without collateral, that slashing remains possible even during withdrawal, that victims are compensated while no committee member profits from a slash, and that reputation is only meaningful when backed by at-risk capital.
 
-This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity since 26 October 2026, reputation since its upgrade to `f35cbc6` on 4 November (tag `arc-testnet-2026-11-04`), staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `0483a3c` on 3 November. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
+This page describes the contracts on `main`. The Arc testnet proxies run these contracts as of `dcad617`, except staking: identity since 26 October 2026, and reputation and the oracle bond since their upgrades to `dcad617` on 5 November (tag `arc-testnet-2026-11-05`). The staking proxy stays on `25c2d59`, from its upgrade of 2 November (it took the bound on upholding a dispute on 28 October), until the slash drill ends, after 24 November 2026, so as of 5 November 2026 its ceiling on the challenge period is still 30 days and it does not yet refuse the admin as a slash's victim or a withdrawal of zero. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
 
 ## Project Structure
 The economic security logic lives primarily in four contracts and one invariant test suite:
@@ -341,7 +341,7 @@ The model exposes several trade-offs:
 
 The code explicitly documents these tensions. For example, the slash distribution burns three quarters of the stake and credits the rest to the victim, so no one, the committee that files it included, profits from slashing.
 
-The admin tunes these values within fixed bounds: the slash challenge period between 3 and 30 days, the unbonding period between 1 and 90 days (for both stake and operator bonds), the reputation challenge window between 1 hour and 7 days, and the maturity rate at most 100 points a day. The minimum stake and the bond amount only have to be above zero.
+The admin tunes these values within fixed bounds: the slash challenge period between 3 and 10 days, the unbonding period between 1 and 90 days (for both stake and operator bonds), the reputation challenge window between 1 hour and 7 days, and the maturity rate at most 100 points a day. The minimum stake and the bond amount only have to be above zero.
 
 **Section sources**
 - [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)

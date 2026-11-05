@@ -36,7 +36,7 @@ This document explains the verifier functions in the Sigvara SDK, focusing on ho
 
 The verifier is designed so that unauthenticated input is rejected before any expensive or network-bound operation whenever possible, while still allowing callers to perform full reads when needed.
 
-This page describes the SDK in 1.0.0-alpha.15, published to npm on 3 November 2026. New since 1.0.0-alpha.14: reads on `SigvaraVerifier` for a trust check, `getEarnedScore`, `getPendingScore`, `getMinimumStake`, `getPendingWithdrawal`, `getSlashProposal`, `getStakeTokenDecimals`, `getEvidenceRoot` and `verifyEvidence`, which `sigvara-mcp` is built on. Neither 1.0.0-alpha.13 nor 1.0.0-alpha.14 changed `SigvaraVerifier`: they added `atomicNonceStore`, the gate's `instances` and `profile` settings, and `signPaymentOutcome` and `verifyPaymentOutcome` beside it. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
+This page describes the SDK in 1.0.0-alpha.16, published to npm on 5 November 2026. New since 1.0.0-alpha.15: `SigvaraVerifier` keeps to 20 calls in a batch, and `SigvaraTrustCheck` asks the gate's question about a bare address through it. New since 1.0.0-alpha.14: reads on `SigvaraVerifier` for a trust check, `getEarnedScore`, `getPendingScore`, `getMinimumStake`, `getPendingWithdrawal`, `getSlashProposal`, `getStakeTokenDecimals`, `getEvidenceRoot` and `verifyEvidence`, which `sigvara-mcp` is built on. Neither 1.0.0-alpha.13 nor 1.0.0-alpha.14 changed `SigvaraVerifier`: they added `atomicNonceStore`, the gate's `instances` and `profile` settings, and `signPaymentOutcome` and `verifyPaymentOutcome` beside it. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor` on the agent, the 30 second read timeout, the refusal of a challenge dated in the future, the parallel status and score read in the gate, the gate's bond check and optional `maxScoreAgeSeconds` limit, and `getScoreUpdatedAt`. `getTotalScore` was already in alpha.9.
 
 ## Project Structure
 The verifier-related functionality lives primarily in the TypeScript SDK package under `packages/sdk/src`. The most relevant files are:
@@ -92,7 +92,7 @@ A --> T
 ## Core Components
 The core verifier component is `SigvaraVerifier`. It encapsulates:
 
-- An Ethereum JSON-RPC provider. Each read gives up after 30 seconds (`DEFAULT_RPC_TIMEOUT_MS`) unless `timeoutMs` in the config says otherwise, and the constructor throws if `timeoutMs` is not a positive number (alpha.9 uses ethers' own five minute default).
+- An Ethereum JSON-RPC provider. Each read gives up after 30 seconds (`DEFAULT_RPC_TIMEOUT_MS`) unless `timeoutMs` in the config says otherwise, and the constructor throws if `timeoutMs` is not a positive number (alpha.9 uses ethers' own five minute default). It keeps to 20 calls in a batch (`batchMaxCount`): ethers folds what is asked in one tick into one batch of up to 100 calls, and Arc's public RPC answers 20 and refuses the rest with a rate limit ([verifier.ts:44-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L44-L46)).
 - Contract addresses for identity, reputation, and staking.
 - Lazily initialized contract instances.
 - Chain ID caching.
@@ -109,9 +109,9 @@ Key responsibilities by method:
 |---|---|
 | `getIdentity(did)` | Reads operator, agent address, Ed25519 public key, status, and registration timestamp |
 | `isActive(did)` | Checks whether the agent is active on-chain |
-| `getReputation(did)` | Reads six-factor reputation plus last updated time and total matured score |
+| `getReputation(did)` | Reads six-factor reputation plus `lastUpdated`, when the score now in force was proposed, and total matured score |
 | `getTotalScore(did)` | Reads only the matured total score without factor breakdown |
-| `getScoreUpdatedAt(did)` | Reads when the score was last written, in unix seconds, 0 if never. The gate's `maxScoreAgeSeconds` limit uses it |
+| `getScoreUpdatedAt(did)` | Reads `lastUpdated`: when the score now in force was proposed, or zeroed by a slash, in unix seconds, 0 if never. The `maxScoreAgeSeconds` limit on the gate and on `SigvaraTrustCheck` uses it |
 | `meetsThreshold(did, threshold)` | Delegates threshold check to the reputation contract |
 | `getStake(did)` | Reads current stake amount |
 | `hasMinimumStake(did)` | Delegates minimum-stake check to the staking contract |
@@ -288,13 +288,14 @@ Reputation is modeled as a six-factor score computed off-chain by the oracle and
 
 | API | Behavior |
 |---|---|
-| `getReputation(did)` | Returns fee, success, age, external, community, propagation scores, last updated timestamp, and total matured score |
+| `getReputation(did)` | Returns fee, success, age, external, community, propagation scores, `lastUpdated` (when the score now in force was proposed), and total matured score |
 | `getTotalScore(did)` | Returns only the matured total score, avoiding the extra tuple decode when only the threshold matters |
 | `meetsThreshold(did, threshold)` | Calls the reputation contract to check whether the matured score meets the threshold |
 
 Important concepts:
 
 - **Earned vs matured score**: The earned score is finalized by the oracle; the matured score climbs toward it over time. Threshold checks use the matured score.
+- **A score's age**: `lastUpdated` counts from the proposal, and finalizing late does not change it ([src/SigvaraReputation.sol:487-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L487-L490)). A healthy agent's score reaches two of the oracle's proposals apart just before the next one lands, so a limit on its age must be more than that. See [Gate Access Control](Gate-Access-Control#how-old-a-score-may-be).
 - **New agents start low**: A newly bonded agent begins with minimal score and must build activity, tenure, external trust, and counterparty standing.
 - **Slashing resets reputation**: Slashed agents have their reputation zeroed and cannot be reactivated under the same DID.
 
@@ -319,6 +320,7 @@ Practical example pattern:
 - For admission gates, prefer `meetsThreshold` or `getTotalScore` when you only need a single score comparison. Neither looks at status or bond, so pair them with `isActive` and `hasMinimumStake`.
 - For diagnostics, logging, or UI display, use `getReputation` to show the factor breakdown.
 - Always combine reputation with signature validity, active status and the bond (`hasMinimumStake`).
+- To decide whether to pay or hire an address, no proof is needed: `SigvaraTrustCheck` (from 1.0.0-alpha.16) reads the status, the bond and the score through a verifier and applies the gate's rule. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck).
 
 **Section sources**
 - [verifier.ts:92-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L92-L139)
@@ -462,10 +464,10 @@ Several design choices in the verifier improve performance and reduce attack sur
 Batch verification recommendations:
 
 - Reuse a single `SigvaraVerifier` instance across multiple verification calls to reuse provider and contract instances.
-- Batch independent reputation reads using `Promise.all` at the application layer.
+- Batch independent reputation reads using `Promise.all` at the application layer. The provider sends at most 20 calls in a batch, so a larger set goes out in more than one.
 - Prefer `getTotalScore` or `meetsThreshold` when you do not need the full factor breakdown.
 - Cache nonces and seen challenges at the application layer if you call `verifySignature` directly; the SDK does not maintain nonce state.
-- Use a shared nonce store backed by Redis or a database when running multiple processes behind `SigvaraGate`. Set `instances: 'multiple'` on the gate as well; it then refuses to start unless the store has a `consume()`, which must be atomic, and `atomicNonceStore` builds such a store.
+- Use a shared nonce store backed by Redis or a database when running multiple processes behind `SigvaraGate`. Set `instances: 'multiple'` on the gate as well; it then refuses to start unless the store has a `consume()`, which must be atomic, and `atomicNonceStore` builds such a store. The gate hands the store a hash of the agent, the audience and the nonce.
 ## Troubleshooting Guide
 
 ### Invalid or Malformed Signatures

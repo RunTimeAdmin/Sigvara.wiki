@@ -40,9 +40,9 @@
 This document explains how the Sigvara oracle tests validate reputation scoring, payment verification, metrics collection, epoch scheduling, and chain-scanning behavior. It focuses on adversarial scenarios that simulate malicious actors, sybil rings, wash trading, manipulation attempts against community and propagation factors, and operator disagreement. It also provides guidance for performance testing epoch processing, score computation, API response times, load handling, monitoring coverage, environment setup, and validation of decentralization properties.
 
 The repository includes:
-- Contract-level tests under `test/` and Foundry configuration: 754 tests as of 5 November 2026, including 21 invariants. Without a fork URL 742 run and 12 skip.
-- Oracle Node.js tests under `oracle/`: 1287 tests, no network access required.
-- SDK tests under `packages/sdk/test/`: 300 tests, 8 of which skip without a live deployment.
+- Contract-level tests under `test/` and Foundry configuration: 768 tests as of 5 November 2026, including 21 invariants. Without a fork URL 756 run and 12 skip.
+- Oracle Node.js tests under `oracle/`: 1293 tests, no network access required.
+- SDK tests under `packages/sdk/test/`: 361 tests in 18 files. After `npm run build`, 352 pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
 - Documentation describing protocol architecture, reputation model, and deployment status.
 
 **Section sources**
@@ -307,7 +307,7 @@ Tests validate:
 - Timer interval validation: rejects NaN, Infinity, too short, too long, and below minimum.
 - Checker mode: never finalize or overwrite a disputed score; small skew tolerated; offsetting factor errors still diverge.
 - Divergence comparison: reports differing factors and totals; incomparable factors fail closed.
-- Chunked mapping: preserves order, respects concurrency limits, handles empty lists, rejects invalid sizes, propagates mapper errors.
+- Chunked mapping: preserves order, respects concurrency limits, handles empty lists, rejects invalid sizes, propagates mapper errors, and waits between chunks but not before the first or after the last. `chunkForReads` counts calls, so a chunk stays within one batch. `oracle/batch-limit.test.js` holds both providers to 20 calls in a batch against a fake node, and runs the real `index.js` to check that an epoch reads in bursts a node accepts, with a wait between each.
 - Clock skew: a chain clock far ahead of or behind the host's is refused and the reason says which; a timestamp that is not a number is refused rather than compared.
 - Stale scoring: after a success the limit is two epoch intervals from it, and a process that has never finished an epoch is given two intervals from its start.
 
@@ -410,7 +410,7 @@ EP["epoch-policy.js"] --> |pure| EPTEST["epoch-policy.test.js"]
 Recommended strategies aligned with the test suite:
 
 - Epoch processing:
-  - Use `mapChunked` to bound concurrency and preserve order; test peak in-flight operations and rejection of invalid chunk sizes.
+  - Use `mapChunked` to bound concurrency and preserve order, with `paceMs` for a wait between chunks; test peak in-flight operations and rejection of invalid chunk sizes.
   - Validate epoch intervals with `epochIntervalError` to avoid continuous loops due to misconfigured timers.
   - Measure propose/finalize attempt rates and throttling via metrics counters.
 

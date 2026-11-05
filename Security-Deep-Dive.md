@@ -42,7 +42,7 @@ Sigvara is a computed reputation and staked slashing layer built on top of ERC-8
 
 The repository includes a published security policy, site-specific security guidance, and a detailed mainnet readiness review that identifies critical gaps such as missing external audits, centralized oracle operation, and governance hardening requirements.
 
-This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity since 26 October 2026, reputation since its upgrade to `f35cbc6` on 4 November (tag `arc-testnet-2026-11-04`), staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `0483a3c` on 3 November. Every testnet contract is source-verified on the Arc explorer and matches a build of `7e461f4` (tag `arc-testnet-2026-11-04b`, on the commit that records the reader's deployment). They keep the role administrators written by the September initialisation, so the timelocked grants of the fund-moving roles do not apply there, and every privileged role on testnet is a single EOA.
+This page describes the contracts on `main`. The Arc testnet proxies run these contracts as of `dcad617`, except staking: identity since 26 October 2026, and reputation and the oracle bond since their upgrades to `dcad617` on 5 November. The staking proxy stays on `25c2d59`, from its upgrade of 2 November (it took the bound on upholding a dispute on 28 October), until the slash drill ends, after 24 November 2026, so as of 5 November 2026 its ceiling on the challenge period is still 30 days and it does not yet refuse the admin as a slash's victim or a withdrawal of zero. Every testnet contract is source-verified on the Arc explorer and matches a build of `dcad617` (tag `arc-testnet-2026-11-05`, on the commit that records the upgrades), except staking, which `arc-testnet-2026-11-04b` builds. They keep the role administrators written by the September initialisation, so the timelocked grants of the fund-moving roles do not apply there, and every privileged role on testnet is a single EOA.
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:98-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L98-L116)
@@ -181,6 +181,7 @@ Key security features:
 - Maturity rate per day controls how quickly earned scores become spendable. A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures.
 - A proposal remembers who made it, and finalization (still permissionless) refuses one whose proposer has since lost ORACLE_ROLE or, when an operator registry is configured, its standing as an active operator or signer, so removing a key also ends what it has pending.
 - The review window is fixed when a score is proposed (`finalizableAt`), so changing the window later does not move the end of a pending proposal.
+- A score's age runs from its proposal (`lastUpdated` is `proposedAt`), so a finalize, which anyone can call at any time after the window, does not change it. A score a late finalize makes live reads as old as it is.
 - The challenge window (1 hour to 7 days) and the maturity rate (above 0, at most 100 points a day) have floors and ceilings.
 
 ```mermaid
@@ -213,7 +214,7 @@ end
 - [src/SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
 
 ### Staking and Slashing Mechanics
-The staking contract manages stake bonds, unbonding queues, slashing initiation, dispute resolution, and proceeds distribution. It enforces minimum stake floors, refuses the reporter or any other committee member as the victim, pays the committee nothing from a slash, and ensures slashed agents remain terminal.
+The staking contract manages stake bonds, unbonding queues, slashing initiation, dispute resolution, and proceeds distribution. It enforces minimum stake floors, refuses the reporter, any other committee member or the admin as the victim, pays the committee nothing from a slash, and ensures slashed agents remain terminal.
 
 Critical security properties:
 - Dispute-freeze mechanism prevents bond release during disputes.
@@ -224,7 +225,7 @@ Critical security properties:
 - The committee files and the admin rules, so no single key is accuser, judge and payee. An upheld ruling waits for the challenge deadline, so a dispute never brings a slash forward, and is refused once the dispute can be expired. The admin can also veto a pending or disputed proposal.
 - A proposal nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before filing against the same agent again.
 - Two slash keepers execute a slash that falls due. Each key holds no role and only a little gas, so a stolen one can do only what anyone can. They stop at the lapse and never call `expireSlash` or `expireDispute`. As of 5 November 2026 both are live on Arc testnet and have not yet had a slash to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:689-690](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L689-L690)).
-- The challenge period (3 to 30 days) and the unbonding period (1 to 90 days) have floors and ceilings, in the initializer as well as the setters, and the minimum stake cannot be zero.
+- The challenge period (3 to 10 days, so a dispute filed on a slash's first day can still be upheld) and the unbonding period (1 to 90 days) have floors and ceilings, in the initializer as well as the setters, and the minimum stake cannot be zero.
 - A guardian pause closes new stake deposits and nothing else: withdrawals, claims, disputes, rulings and slash execution are never covered.
 
 ```mermaid
@@ -397,7 +398,7 @@ Common security issues and their mitigations:
 - **Sybil Attacks**: Mitigated through per-payer caps, tenure requirements, and external trust factors.
 - **Wash Trading**: Bounded by fee/success caps and time-decayed tenure scoring.
 - **Slashing Dodge**: Fixed by including unbonding amounts in slashable balance.
-- **Self-Victimization**: Prevented by rejecting the reporter, or any other holder of the committee role, as the victim in slash initiation (`VictimIsReporter`, `VictimIsCommittee`).
+- **Self-Victimization**: Prevented by rejecting the reporter, or any other holder of the committee role, as the victim in slash initiation (`VictimIsReporter`, `VictimIsCommittee`). The admin, who rules on the dispute, is refused too (`VictimIsAdmin`).
 - **Zero-Bond Operators**: Cleared to allow re-registration after full slash.
 - **Compromised or conflicted committee**: No member is paid by a slash (ADR 0007), but the member who files names the victim that is credited a quarter of the bond, so the admin rules on disputes and can veto, an upheld ruling waits for the challenge deadline, and a dropped proposal starts a one-period re-file cooldown. Revoking a compromised member also stops what it had already filed from being executed, because a slash is executed only while its reporter still holds the role.
 - **Stolen oracle signing key**: The signer cannot move the bond, and the operator clears it at once; finalization refuses what a removed or cleared key proposed.

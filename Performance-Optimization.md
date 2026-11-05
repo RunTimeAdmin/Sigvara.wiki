@@ -190,11 +190,11 @@ Operational performance benefits:
 
 #### Epoch Orchestration and Concurrency
 - The oracle runs epochs with a guard against overlapping executions to prevent nonce collisions from shared wallet usage.
-- Phase 1 performs stateless reads concurrently but in chunks to avoid overwhelming RPC providers.
-- Phase 2 handles writes sequentially because they share the oracle wallet nonce, but it batches guard reads ahead in chunks to reduce round trips.
+- Phase 1 performs stateless reads concurrently but in chunks, sized in calls and 1.5 seconds apart, to avoid overwhelming RPC providers.
+- Phase 2 handles writes sequentially because they share the oracle wallet nonce, but it batches guard reads ahead in chunks to reduce round trips, with the same wait before every chunk.
 
 Tuning recommendations:
-- Keep `LOG_CHUNK_SIZE` and `PAYMENT_SCAN_CHUNK` aligned with provider batch limits and rate limits; the epoch's own read chunks are fixed at 32.
+- Keep `LOG_CHUNK_SIZE` and `PAYMENT_SCAN_CHUNK` aligned with provider batch limits and rate limits; the epoch's own read chunks are constants, 10 agents at two reads each or 6 at three with fee gating active, so that each fits one batch of 20.
 - Monitor `epochsStarted`, `epochsSucceeded`, and `epochsFailed` to detect epoch stalls.
 - Ensure the checker’s epoch interval is comfortably shorter than half the challenge window.
 - Each transaction is waited for a bounded time (`TX_WAIT_SECONDS`, then one replacement at the same nonce and twice the fee), so a dropped transaction cannot hold an epoch, and every later tick, for ever.
@@ -216,6 +216,7 @@ Tuning recommendations:
 - The Arc testnet endpoints limit with a bucket of about 60 requests. Measured on 3 October 2026, back-to-back `getLogs` calls were refused about 60% of the time, 250 ms between calls failed every call after the first 60, and the default 500 ms sustained 72 of 72. Do not lower `LOG_CHUNK_SIZE` to ease throttling: the limit is on request rate, so a smaller chunk means more calls. A mainnet note in `oracle/.env.mainnet.checker.example` records QuickNode refusing 16 of 60 calls at two a second.
 - A log read a node refuses for its size is asked for in halves, in the link scan, the registry scan, the payment scans and the indexer ([log-spans.js:44-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L44-L50)).
 - Payer standing reads go 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`, [index.js:427-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L427-L433)). These are constants, not settings.
+- Both providers (`chain.js`, `external.js`) send at most 20 calls in a JSON-RPC batch (`MAX_BATCH_CALLS`, `batchMaxCount`), where ethers would otherwise send up to 100. Arc's public RPC answered 20 and refused the rest when measured on 4 November 2026 ([read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12), [chain.js:184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L184-L184), [external.js:123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L123-L123)). The epoch's two read steps size their chunks in calls with `chunkForReads` and wait `READ_PACE_MS`, 1.5 seconds, between chunks. The guard step waits before every chunk, since its first follows phase 1 ([epoch-policy.js:295-308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L295-L308), [index.js:1247-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1247-L1259), [index.js:1292-1296](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1292-L1296)). These are constants too. Both testnet operators have run this since 5 November 2026 ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L24-L25)).
 
 **Section sources**
 - [index.js:703-909](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L703-L909)
@@ -313,9 +314,9 @@ Detection strategies:
 ### Profiling, Benchmarking, and Load Testing
 
 #### Existing Test Coverage
-- Contract tests include unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant suites (754 tests as of 5 November 2026).
-- Oracle tests (1287) cover adversarial scenarios, badges, chain interactions and chain safety (fee caps, transaction replacement, wrong chain), epoch policy, external feeds, the ERC-8004 reviewer filter and links made on chain, the ERC-8004 publisher and its signer, HTTP helpers, jobs, merkle proofs, metrics, payments, payments scanning, scoring, startup settings and the signing key, store behavior and the streamed state file, policy watchers, and end-to-end runs of the real `index.js` and `watcher.js` against a stubbed chain.
-- SDK tests cover agent, challenge, DID, gate, keys, stake, verifier, and integration paths.
+- Contract tests include unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant suites (768 tests as of 5 November 2026).
+- Oracle tests (1293) cover adversarial scenarios, badges, the JSON-RPC batch limit and the epoch's read pace, chain interactions and chain safety (fee caps, transaction replacement, wrong chain), epoch policy, external feeds, the ERC-8004 reviewer filter and links made on chain, the ERC-8004 publisher and its signer, HTTP helpers, jobs, merkle proofs, metrics, payments, payments scanning, scoring, startup settings and the signing key, store behavior and the streamed state file, policy watchers, and end-to-end runs of the real `index.js` and `watcher.js` against a stubbed chain.
+- SDK tests (361) cover agent, challenge, DID, evidence, gate, keys, MCP, outcomes, standing, stake, verifier, x402 and integration paths.
 
 Benchmarking guidance:
 - Use Foundry fuzz profiles to stress edge cases and gas-sensitive paths.
@@ -340,7 +341,7 @@ Load testing guidance:
 
 Recommendations:
 - Scale horizontally by running independent operators with separate RPC providers. A second operator runs as a checker, not as a second proposer.
-- `PHASE_ONE_CHUNK` and `GUARD_CHUNK` are constants (32 each) in `runEpochInner`, not settings; the settings that change provider load are `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_CHUNK` and `PAYMENT_SCAN_PACE_MS`.
+- `PHASE_ONE_CHUNK` and `GUARD_CHUNK` come from `chunkForReads` in `runEpochInner` and `READ_PACE_MS` is a constant, so none of them is a setting; the settings that change provider load are `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_CHUNK` and `PAYMENT_SCAN_PACE_MS`.
 - Ensure the checker epoch cadence is shorter than half the challenge window.
 
 **Section sources**

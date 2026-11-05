@@ -28,7 +28,7 @@ The system separates identity management from stake management:
 
 There are no standalone functions named `suspendAgent` or `reactivateAgent`. Suspension and reactivation are performed through the shared `updateStatus` function, with different callers (operator vs staking core) and different preconditions depending on the target state.
 
-This page describes the contracts on `main`. The Arc testnet proxies run this code (identity since 26 October 2026, staking since its upgrade of 2 November), but their role administrators were written by the September initialisation, so there the admin (not the timelock) grants the staking-core role and repoints the stake view.
+This page describes the contracts on `main`. The Arc testnet proxies run this code (identity since 26 October 2026, and staking as of its upgrade of 2 November, which as of 5 November 2026 does not yet refuse an admin as a slash's victim), but their role administrators were written by the September initialisation, so there the admin (not the timelock) grants the staking-core role and repoints the stake view.
 
 ## Project Structure
 The relevant code lives in two contracts:
@@ -206,7 +206,7 @@ Privilege restoration:
 - Function: `staking.initiateSlash(...)` which internally calls `identity.updateStatus(didHash, Suspended)`
 - Validation:
   - Caller has `SLASHING_COMMITTEE_ROLE`.
-  - Victim is not the reporter or any other holder of `SLASHING_COMMITTEE_ROLE`.
+  - Victim is not the reporter, any other holder of `SLASHING_COMMITTEE_ROLE`, or a holder of `DEFAULT_ADMIN_ROLE`.
   - Total slashable balance is nonzero.
   - No active slash proposal exists.
   - No proposal against the agent was dropped less than one challenge period ago.

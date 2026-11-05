@@ -22,7 +22,7 @@
 ## Introduction
 This document explains the challenge-response authentication mechanism used by Sigvara for secure peer-to-peer agent identity verification. The system uses cryptographic challenges signed with Ed25519 keys, time-bound validity through a TTL, and dual-binding to prevent relay attacks. It covers how challenges are generated, how responses are signed, how signatures are verified, and how both prover and audience identities are bound to protect against replay and relay threats. Practical bidirectional flows between two agents are included, along with security considerations, integration patterns, and error handling guidance.
 
-This page describes the SDK in 1.0.0-alpha.15, published to npm on 3 November 2026. Nothing on this page changed in 1.0.0-alpha.13, 1.0.0-alpha.14 or 1.0.0-alpha.15. The last added `sigvara-mcp`, whose proof tools issue and check these challenges; the two before it added `atomicNonceStore`, the gate's `instances` and `profile` settings, and payment outcomes signed by the payer. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These changes are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `SigvaraAgent.signChallengeFor`, the refusal of a challenge dated more than 60 seconds ahead, and the agent keeping its secret key in a private field.
+This page describes the SDK in 1.0.0-alpha.16, published to npm on 5 November 2026. New since 1.0.0-alpha.15: `generateChallenge` takes an optional fourth argument that makes the nonce, which is how a gate with `challengeSecret` marks the challenges it issues, and a gate records a spent nonce for one agent and one audience. Nothing on this page changed in 1.0.0-alpha.13, 1.0.0-alpha.14 or 1.0.0-alpha.15. The last of those added `sigvara-mcp`, whose proof tools issue and check these challenges; the two before it added `atomicNonceStore`, the gate's `instances` and `profile` settings, and payment outcomes signed by the payer. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These changes are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `SigvaraAgent.signChallengeFor`, the refusal of a challenge dated more than 60 seconds ahead, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 The challenge-response authentication is implemented in the SDK under the packages directory:
@@ -108,10 +108,11 @@ The challenge module constructs v2 payloads that bind both the prover’s DID an
   - proverDid: The DID of the agent being authenticated.
   - audience: The DID or stable identifier of the verifier; required and validated.
   - ttlSeconds: Time-to-live for the challenge; defaults to a safe value if not provided.
+  - mintNonce: Optional, from 1.0.0-alpha.16. A function given the timestamp that makes the nonce, for a gate that wants to recognise its own challenges later. It may not return a newline.
 
 - Output:
   - payload: Newline-delimited fields including header, did, aud, nonce, ts.
-  - nonce: Unique random hex string per challenge.
+  - nonce: Unique random hex string per challenge, unless `mintNonce` makes it.
   - timestamp: Current Unix seconds.
   - expiresAt: Computed expiration based on timestamp plus ttlSeconds.
 
@@ -124,9 +125,9 @@ Security properties:
 flowchart TD
 Start(["generateChallenge"]) --> ValidateAudience["Validate audience is present and newline-free"]
 ValidateAudience --> ValidateProver["Validate prover DID is newline-free"]
-ValidateProver --> CreateNonce["Generate unique nonce"]
-CreateNonce --> CreateTimestamp["Create current timestamp"]
-CreateTimestamp --> BuildPayload["Build v2 payload with did, aud, nonce, ts"]
+ValidateProver --> CreateTimestamp["Create current timestamp"]
+CreateTimestamp --> CreateNonce["Generate unique nonce, or call mintNonce(timestamp)"]
+CreateNonce --> BuildPayload["Build v2 payload with did, aud, nonce, ts"]
 BuildPayload --> ComputeExpiry["Compute expiresAt = timestamp + ttlSeconds"]
 ComputeExpiry --> ReturnChallenge["Return Challenge object"]
 ```
@@ -216,6 +217,8 @@ Challenges include a timestamp and TTL. Expired or malformed payloads are treate
   - Unique nonce per challenge reduces replay risk.
   - Audience binding prevents reuse across verifiers.
   - TTL limits the window for replay.
+  - `verifySignature` has no memory, so without a gate the nonce is yours to track. `SigvaraGate` records a spent nonce for one agent and one audience, as a hash of agent, audience and nonce read from the signed bytes ([gate.ts:397-403](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L397-L403)).
+  - A gate accepts any fresh challenge for its audience that the agent signed, including one the agent wrote itself. With `challengeSecret` it accepts only the ones it issued, and refuses any other with `bad_proof` before any read ([gate.ts:201-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L201-L208)).
 
 ```mermaid
 flowchart TD
@@ -254,7 +257,7 @@ class SigvaraAgent {
 +signChallengeFor(payload, audience) string
 }
 class ChallengeModule {
-+generateChallenge(proverDid, audience, ttlSeconds) Challenge
++generateChallenge(proverDid, audience, ttlSeconds, mintNonce) Challenge
 +signChallenge(payload, secretKey) string
 +verifyChallenge(payload, signature, publicKey) boolean
 +parseChallengePayload(payload) ParsedChallenge

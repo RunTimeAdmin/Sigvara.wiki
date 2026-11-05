@@ -154,7 +154,7 @@ Server-->>Client : "tool result or refusal"
 The example server:
 - Exposes `initialize` and `tools/list`.
 - Implements `sigvara_challenge`: returns a challenge payload bound to the caller’s DID and the server’s audience.
-- Implements `restricted_search`: validates that the submitted challenge matches one issued by this server, consumes the nonce, calls `gate.admit`, and only executes the tool if admitted.
+- Implements `restricted_search`: looks up the submitted challenge among those issued by this server, calls `gate.admit`, which spends the nonce once the proof holds, and only executes the tool if admitted.
 - Returns structured refusals with actionable reasons.
 
 Configuration:
@@ -163,8 +163,8 @@ Configuration:
 - Chain ID and RPC URL from environment.
 
 Session management:
-- In-memory map of outstanding challenges keyed by DID.
-- Single-use per challenge; removed after admission attempt.
+- In-memory map of outstanding challenges keyed by payload, so a second caller asking about one DID does not replace the first's. Expired ones are dropped when a new challenge is issued.
+- Single-use per challenge; removed once the proof holds, so a bad signature from anyone leaves the real agent's challenge in place.
 
 ```mermaid
 flowchart TD
@@ -173,10 +173,10 @@ Method --> |initialize| Init["Return capabilities"]
 Method --> |tools/list| List["Return TOOLS"]
 Method --> |tools/call| Call["Dispatch by tool name"]
 Call --> Challenge{"Tool = sigvara_challenge?"}
-Challenge --> |Yes| Issue["Issue challenge via gate.challenge()<br/>Store outstanding"]
+Challenge --> |Yes| Issue["Issue challenge via gate.challenge()<br/>Store outstanding under its payload"]
 Challenge --> |No| Restricted{"Tool = restricted_search?"}
-Restricted --> |Yes| Validate["Validate challenge matches issued<br/>Consume nonce"]
-Validate --> Admit["gate.admit(did, challenge, signature)"]
+Restricted --> |Yes| Validate["Look up challenge among those issued"]
+Validate --> Admit["gate.admit(did, challenge, signature)<br/>Spends the nonce, and the challenge is dropped unless bad_proof"]
 Admit --> Decision{"Admitted?"}
 Decision --> |No| Refuse["Return structured refusal"]
 Decision --> |Yes| Execute["Execute tool logic"]
@@ -203,13 +203,14 @@ Responsibilities:
 - Verify signatures through SigvaraVerifier.
 - Check agent activity and read matured score.
 - Enforce threshold and return detailed refusal reasons.
+- Optionally refuse an agent holding less than `minBond`, and accept only challenges it issued (`challengeSecret`), both from 1.0.0-alpha.16.
 
 Important behaviors:
-- Nonce consumption prefers atomic `consume` when available; otherwise uses in-process lock to avoid double-spend within a process.
+- Nonce consumption prefers atomic `consume` when available; otherwise uses in-process lock to avoid double-spend within a process. What it spends is a hash of the agent, the audience and the nonce, so a spent nonce counts for one agent and one audience (from 1.0.0-alpha.16).
 - Signature verification order keeps unauthenticated callers from triggering the status and score reads. Checking the proof itself costs one identity read, because the key it is checked against lives on chain, so rate-limit callers where the server is exposed.
 - Uses matured total score to match on-chain `meetsThreshold` semantics.
 - Reads the status, the bond held now and the score together once the proof and the nonce have passed, and abandons any chain read after 30 seconds by default (`timeoutMs`). Both are new in 1.0.0-alpha.10: alpha.9 reads the status and the score one after the other, does not read the bond, and waits as long as ethers does, which is five minutes.
-- Refuses to be constructed with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number. The example takes its threshold from `Number(process.env.SIGVARA_THRESHOLD || 35)`, so a setting that is not a number now stops the server at start-up. On alpha.9 it becomes `NaN`, which admits every active agent that can prove its key. From 1.0.0-alpha.13 the gate also refuses `instances: 'multiple'` without a nonce store whose `consume()` is atomic, and from 1.0.0-alpha.14, with `profile: 'production'`, it refuses to start until `instances` and `maxScoreAgeSeconds` are both set. The example sets neither, so it runs as one process with the in-memory store and no age limit.
+- Refuses to be constructed with a `threshold` that is not a finite number of 0 or more, or a `ttlSeconds` or `maxScoreAgeSeconds` that is not a positive number. The example takes its threshold from `Number(process.env.SIGVARA_THRESHOLD || 35)`, so a setting that is not a number now stops the server at start-up. On alpha.9 it becomes `NaN`, which admits every active agent that can prove its key. From 1.0.0-alpha.13 the gate also refuses `instances: 'multiple'` without a nonce store whose `consume()` is atomic, and from 1.0.0-alpha.14, with `profile: 'production'`, it refuses to start until `instances` and `maxScoreAgeSeconds` are both set. The example sets neither, so it runs as one process with the in-memory store and no age limit. It sets neither `minBond` nor `challengeSecret` either (both from 1.0.0-alpha.16).
 
 ```mermaid
 classDiagram
@@ -384,8 +385,10 @@ Client["agent.ts"] --> Challenge
 Common refusal reasons and remediation:
 - `bad_proof`: Signature does not verify against the registered Ed25519 key, or was issued for a different agent, audience, or challenge. Ensure the client signs the exact payload returned by `sigvara_challenge` and that the server’s audience matches the configuration.
 - `replayed`: The same challenge has already been consumed. Request a fresh challenge.
+- `unknown_challenge`: The example's own refusal, when the submitted challenge is not one it has outstanding. Call `sigvara_challenge` first.
 - `not_active`: The agent is not Active (unbonded, bonded below the current minimum stake, suspended, or slashed). Deposit minimum stake or address slashing status.
-- `stale_score`: Only if the server sets `maxScoreAgeSeconds`. The score was written longer ago than the limit, or never; the oracle may have stopped writing.
+- `below_bond`: Only if the server sets `minBond`. The agent is active and holds the protocol's minimum, but less than this server asks for.
+- `stale_score`: Only if the server sets `maxScoreAgeSeconds`. The score was proposed longer ago than the limit, or never; the oracle may have stopped writing, or the limit may be under two of its proposals apart.
 - `below_threshold`: The agent is active and authenticated but its matured score is below the configured threshold. Increase reputation by earning payments and attestations.
 
 Operational tips:
@@ -407,12 +410,14 @@ claude mcp add sigvara -- npx -y -p @sigvara/protocol-sdk sigvara-mcp
 
 | Tool | What it answers |
 |---|---|
-| `sigvara_check_agent` | Registered, Active and holding the minimum stake now; the agent's and operator's addresses on chain; matured and earned score and when it was written; what a slash could take; and anything pending. With `threshold`, the yes or no `SigvaraGate` gives, without the proof |
+| `sigvara_check_agent` | Registered, Active and holding the minimum stake now; the agent's and operator's addresses on chain; matured and earned score and when it was proposed; what a slash could take; and anything pending. With `threshold`, the yes or no `SigvaraGate` gives, without the proof. It has no `minBond` argument |
 | `sigvara_score`, `sigvara_stake`, `sigvara_identity` | The detail behind that check |
 | `sigvara_verify_evidence` | Whether the payments the oracle lists are the ones the finalized root on chain committed to, with up to the last 100 covered payments confirmed by the contract's `verifyEvidence` (the root match covers the rest). Offered only with an evidence source: `SIGVARA_EVIDENCE_URL`, the primary operator by default on Arc testnet |
 | `sigvara_challenge`, `sigvara_verify_proof` | That the agent's key signed a challenge naming you. Offered only with `SIGVARA_AUDIENCE`. Here the checker calls `sigvara_challenge` and sends the challenge on to the agent being checked, the reverse of the example server's tool of the same name |
 
-The yes or no applies the gate's order: Active with the minimum stake now, then a score written recently enough if `maxScoreAgeSeconds` is set, then the matured score against the threshold. A test runs both over 96 chain states. The proof tools need an audience the checked agent can verify about you, such as your own DID or origin, because a proof resists relay only when the agent checks the audience before it signs, which `SigvaraAgent.signChallengeFor` does. Use an audience no `SigvaraGate` of yours also uses: a gate admits any fresh challenge signed for its audience, so a proof given to `sigvara-mcp` would pass that gate within its lifetime. A check names the on-chain `agentAddress` and `operator`, the addresses to pay, never one the counterparty supplies. The server reads Arc testnet unless `SIGVARA_RPC_URL`, `SIGVARA_CHAIN_ID` and the registry addresses say otherwise (off Arc testnet, `sigvara_verify_evidence` also needs `SIGVARA_EVIDENCE_URL`), and refuses to read if the RPC serves another chain.
+The yes or no applies the gate's rule, `standingDecision`: Active with the minimum stake now, then a score proposed recently enough if `maxScoreAgeSeconds` is set, then the matured score against the threshold ([mcp.ts:579-585](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L579-L585)). With no `minBond` argument, `sigvara_check_agent` never answers `below_bond`. A test runs both over 96 chain states. The proof tools need an audience the checked agent can verify about you, such as your own DID or origin, because a proof resists relay only when the agent checks the audience before it signs, which `SigvaraAgent.signChallengeFor` does. Use an audience no `SigvaraGate` of yours also uses: a gate without `challengeSecret` admits any fresh challenge signed for its audience, so a proof given to `sigvara-mcp` would pass that gate within its lifetime. A check names the on-chain `agentAddress` and `operator`, the addresses to pay, never one the counterparty supplies. The server reads Arc testnet unless `SIGVARA_RPC_URL`, `SIGVARA_CHAIN_ID` and the registry addresses say otherwise (off Arc testnet, `sigvara_verify_evidence` also needs `SIGVARA_EVIDENCE_URL`), and refuses to read if the RPC serves another chain.
+
+To ask the same question from your own code rather than over MCP, `SigvaraTrustCheck` in the SDK (from 1.0.0-alpha.16) applies the same rule to a bare address, and does take `minBond`. `sigvaraX402Fetch` puts it under an x402 client, and `sigvaraTrustTool` and `requireTrustedAgent` put it in an agent framework's tools. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck).
 
 **Section sources**
 - [README.md:405-496](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L405-L496)
@@ -426,20 +431,21 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 
 ### Step-by-Step: Creating a Custom MCP Server
 1. Initialize your MCP server with JSON-RPC over stdio.
-2. Import `SigvaraGate` from the SDK. It ships in `@sigvara/protocol-sdk` from 1.0.0-alpha.9; earlier versions do not contain it, so an older install fails on the import. The example's README asks for 1.0.0-alpha.12 or later; 1.0.0-alpha.15 is current, and 1.0.0-alpha.14 was the first with `profile: 'production'`.
+2. Import `SigvaraGate` from the SDK. It ships in `@sigvara/protocol-sdk` from 1.0.0-alpha.9; earlier versions do not contain it, so an older install fails on the import. The example's README asks for 1.0.0-alpha.12 or later; 1.0.0-alpha.16 is current, 1.0.0-alpha.14 was the first with `profile: 'production'`, and 1.0.0-alpha.16 the first with `minBond` and `challengeSecret`.
 3. Configure:
    - `rpcUrl`, `chainId`, and contract addresses for identity, reputation, and staking.
    - `threshold` from environment.
    - `audience` as a stable identifier for your deployment.
-   - If more than one process serves the tool, `instances: 'multiple'` and a shared `nonceStore` with an atomic `consume()`, such as `atomicNonceStore`. For a deployment, `profile: 'production'` with `instances` and `maxScoreAgeSeconds` set.
+   - If more than one process serves the tool, `instances: 'multiple'` and a shared `nonceStore` with an atomic `consume()`, such as `atomicNonceStore`. For a deployment, `profile: 'production'` with `instances` and `maxScoreAgeSeconds` set, the limit more than two of your oracle's proposals apart.
+   - Optionally, `minBond` for a larger bond than the protocol's minimum, and `challengeSecret` to accept only challenges this gate issued.
 4. Implement `sigvara_challenge`:
    - Accept `did`.
-   - Call `gate.challenge(did)` and store the challenge keyed by DID.
+   - Call `gate.challenge(did)` and store the challenge keyed by its payload, so a second request about one DID does not replace the first's.
    - Return the payload, expiry, and audience.
 5. Implement your gated tool (e.g., `restricted_search`):
    - Require `did`, `challenge`, `signature`, and your tool parameters.
-   - Verify the submitted challenge matches the one you issued.
-   - Consume the nonce and call `gate.admit`.
+   - Look up the submitted payload among the challenges you issued, and refuse one you did not issue.
+   - Call `gate.admit`, which spends the nonce once the proof holds. Drop your copy of the challenge only then, so a bad signature from anyone does not cancel the real agent's.
    - If admitted, execute the tool; otherwise return a structured refusal.
 6. Handle unknown tools and methods with proper JSON-RPC errors.
 7. Run and test via terminal or MCP host.
@@ -453,6 +459,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 - Never trust wrapper fields for nonce or expiry; parse and validate the signed payload.
 - Enforce signature length bounds before decoding.
 - Reject legacy v1 payloads, which name no audience; `verifySignature` does.
+- To accept only challenges a gate issued, with no state shared between instances, set `challengeSecret`.
 - Use a distributed nonce store for fleet deployments, and set `instances: 'multiple'` so the gate refuses to start without one.
 - Validate all inputs and treat malformed data as failures.
 - Gate on matured score to align with on-chain semantics.

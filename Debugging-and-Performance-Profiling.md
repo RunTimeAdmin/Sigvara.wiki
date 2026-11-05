@@ -183,8 +183,8 @@ Use these patterns to:
 ### Gas Analysis and Optimization
 Gas optimization opportunities visible in the codebase:
 
-- Batched JSON-RPC calls: ethers batches concurrent calls issued in the same tick, reducing round trips.
-- Chunked processing: phase-one and phase-two loops process agents in chunks to avoid RPC bursts.
+- Batched JSON-RPC calls: ethers batches concurrent calls issued in the same tick, at most 20 to a batch, reducing round trips.
+- Chunked processing: phase-one and phase-two loops process agents in chunks sized in calls, 1.5 seconds apart, to avoid RPC bursts.
 - Guard reads before writes: cheap pre-checks reduce reverted proposals and wasted gas.
 - Optimizer settings: Foundry enables optimizer with configured runs.
 

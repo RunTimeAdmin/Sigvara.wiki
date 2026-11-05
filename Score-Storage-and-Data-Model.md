@@ -33,13 +33,13 @@
 This document explains the on-chain score storage and data model used by the reputation system. It focuses on how six factor scores are stored, validated, proposed, matured, and verified through evidence roots. The contract is a verified store: scoring computation happens off-chain in the oracle network, while the contract enforces caps, lifecycle state, maturity, and verifiable evidence.
 
 The key concepts are:
-- `ReputationData`: the six-factor score plus a finalization timestamp.
+- `ReputationData`: the six-factor score plus the time it was proposed.
 - `PendingScore`: the proposal lifecycle wrapper with a timestamp, evidence root, proposer and a finalizable time fixed at proposal.
 - Storage mappings for finalized reputations, pending proposals, matured anchors, and evidence roots.
 - Scoring caps that ensure the total never exceeds 100 points.
 - Maturity mechanics that delay spendable score growth while allowing immediate drops.
 
-This page describes the contract on `main`. The Arc testnet proxy has run it since 4 November 2026, when it was upgraded at block 70741942 to implementation `0x26CF380314962F0C912b51b40a5c123C0683ac8a` (tag `arc-testnet-2026-11-04`). The September implementation, replaced on 26 October 2026, had no proposer or `finalizableAt` in `PendingScore`, read the live `challengeWindow` at finalization, put no bounds on the window, checked the maturity rate only against zero, and returned a score at or below its anchor whole after an operator handover. A proposal made before that October upgrade reads zero in the two new fields and is judged against the live window.
+This page describes the contract on `main`. The Arc testnet proxy has run it since 5 November 2026, when it was upgraded at block 70916733 to implementation `0x4BBCB51Fa8Edac8ab3d3dc9757614b55cfFBA837`, built from `dcad617` (tag `arc-testnet-2026-11-05`). The September implementation, replaced on 26 October 2026, had no proposer or `finalizableAt` in `PendingScore`, read the live `challengeWindow` at finalization, put no bounds on the window, checked the maturity rate only against zero, and returned a score at or below its anchor whole after an operator handover. A proposal made before that October upgrade reads zero in the two new fields and is judged against the live window.
 - Gas optimization strategies embedded in the data layout and read/write paths.
 
 ## Project Structure
@@ -96,14 +96,14 @@ SR --> SI
 This section documents the two primary data structures and their mathematical relationships.
 
 ### ReputationData
-`ReputationData` stores the six factor scores and a finalization timestamp:
+`ReputationData` stores the six factor scores and the time the score was proposed:
 - `feeScore`: up to 20 points, measuring settled fee volume or an attestation-count proxy when payment verification is off.
 - `successScore`: up to 15 points, measuring successful outcomes smoothed by a Bayesian prior.
 - `ageScore`: up to 30 points, measuring tenure based on span of paid activity and recency.
 - `externalScore`: up to 25 points, normalized ERC-8004 cross-protocol feedback.
 - `communityScore`: up to 5 points, derived from flags with decay.
 - `propagationScore`: up to 5 points, inherited trust from counterparties that are themselves scored agents.
-- `lastUpdated`: block timestamp of the last finalized write (a slash also stamps it when it zeroes the score).
+- `lastUpdated`: when the finalized score was proposed (`proposedAt`), not when it was finalized. A slash stamps it with the block's time when it zeroes the score.
 
 Mathematical relationship:
 - Total earned score = sum of all six factors.
@@ -111,8 +111,9 @@ Mathematical relationship:
 
 Storage pattern:
 - Finalized scores are stored per agent identifier (`didHash`) in a mapping keyed by `bytes32`.
-- The struct includes a finalization timestamp. Maturity is anchored separately, in `maturedScore` and `maturedAt`.
-- Nothing on chain ages a score, so `lastUpdated` is the only age signal. `SigvaraReader` reports it as `scoreUpdatedAt`, and its `isTrustedFresh` adds a limit on that age to `isTrusted`.
+- The struct includes the time the score was proposed. Maturity is anchored separately, in `maturedScore` and `maturedAt`.
+- Nothing on chain ages a score, so `lastUpdated` is the only age signal. `SigvaraReader` reports it as `scoreUpdatedAt`, and its `isTrustedFresh` adds a limit on that age to `isTrusted`. Both measure from the proposal: finalizing stays open to anyone at any time after the window, and when it is called does not change the age, so a score a late finalize makes live reads as old as it is. `ReputationUpdated` still carries the finalize's time ([SigvaraReputation.sol:487-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L487-L490), [LateFinalize.t.sol:27-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/LateFinalize.t.sol#L27-L38)).
+- A proposal goes live when the next one is made, so a healthy agent's score reaches two proposals' spacing old just before the next one lands. A `maxAgeSeconds` of 0 can never be met by a finalized score, because a window lies between a proposal and its finalize. `docs/integration.md` gives limits for Arc testnet and mainnet ([integration.md:103-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L103-L124)).
 
 **Section sources**
 - [SigvaraReputation.sol:130-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L149)
@@ -170,7 +171,7 @@ Contract->>Contract : Validate each factor cap
 Contract->>Contract : Store PendingScore(proposedAt, exists, evidenceRoot, proposer, finalizableAt)
 Note over Contract : Challenge window starts
 Consumer->>Contract : finalizeReputation(didHash) after window
-Contract->>Contract : Write ReputationData + evidenceRoot
+Contract->>Contract : Write ReputationData (lastUpdated = proposedAt) + evidenceRoot
 Contract->>Contract : Set maturedScore anchor + maturedAt
 Contract-->>Consumer : ReputationUpdated event
 Consumer->>Contract : getTotalScore(didHash)

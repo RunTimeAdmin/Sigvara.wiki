@@ -2,6 +2,8 @@
 
 <cite>
 **Referenced Files in This Document**   
+- [packages/sdk/src/standing.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts)
+- [packages/sdk/src/x402.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts)
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
 - [packages/sdk/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md)
 - [docs/quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md)
@@ -85,6 +87,7 @@ VR --> ST
 - SigvaraAgent: Generates Ed25519 keys, derives DIDs, signs challenges, and issues challenges for peer verification.
 - SigvaraVerifier: Reads identity, status, reputation, stake, verifies signatures, and builds DID documents from chain state.
 - SigvaraGate: Issues challenges, enforces replay protection via nonces, validates proofs, checks active status, and compares matured scores against thresholds.
+- SigvaraTrustCheck: Asks the gate's question about a bare address, with no proof, for deciding whether to pay or hire it (from 1.0.0-alpha.16).
 - Types: Shared interfaces for contract addresses, statuses, reputation data, challenges, and DID documents.
 
 These components are exported from the SDK index and designed to be used by both backend services and frontends (with appropriate key management).
@@ -171,7 +174,7 @@ Implementation notes:
 ### User Experience Design Patterns
 Displaying reputation:
 - Show a badge or meter reflecting the current total score.
-- For readers who want the detail behind a number, link to the public explorer: sigvara.xyz/agents lists every agent on Arc testnet with its score and stake and rechecks the evidence behind a score in the browser, and sigvara.xyz/epochs shows each proposal for one agent and what became of it. Agents run by Sigvara's testnet simulation are labelled "Simulated" there and counted apart; their activity is not outside demand. sigvara.xyz/status shows whether the oracle operators and the event index are running, and sigvara.xyz/integrate has the one-call check from a service or a contract.
+- For readers who want the detail behind a number, link to the public explorer: sigvara.xyz/agents lists every agent on Arc testnet with its score and stake and rechecks the evidence behind a score in the browser, and sigvara.xyz/epochs shows each proposal for one agent and what became of it. Agents run by Sigvara's testnet simulation are labelled "Simulated" there and counted apart; their activity is not outside demand. sigvara.xyz/status shows whether the oracle operators and the event index are running, and sigvara.xyz/integrate has the one-call check from a service or a contract, and a card on what to do before you pay or hire an agent.
 - Indicate maturity: newly bonded agents may have earned points but not yet fully matured. Gate on the spendable score and show the earned score beside it if you want people to see that an agent is rising.
 - Provide context: explain why a feature is gated (e.g., “Requires minimum reputation X”).
 - Show the facts and the date they were read, and avoid wording that claims more than the data does, such as “Trusted by Sigvara”, “Verified safe”, “Audited”, “Insured” or “Guaranteed”. A score is not an audit, insurance or a guarantee.
@@ -184,7 +187,8 @@ Error conditions:
 - bad_proof: Ask the user to retry the authentication flow.
 - replayed: Prompt for a fresh challenge.
 - not_active: Explain that the agent is unbonded (or bonded below the current minimum stake), suspended, or slashed.
-- stale_score: Only if you set `maxScoreAgeSeconds`. Say the score has not been refreshed recently, and tell your operators, because the oracle may have stopped writing.
+- below_bond: Only if you set `minBond`. Explain that the agent holds the protocol's minimum but less than this feature asks for, and that a higher score would not change that.
+- stale_score: Only if you set `maxScoreAgeSeconds`. Say the score has not been refreshed recently, and tell your operators, because the oracle may have stopped writing. Set the limit above two of your oracle's proposals apart, or healthy agents will be refused: a day on Arc testnet, three days on a daily epoch.
 - below_threshold: Show the current score and required threshold; optionally link to guidance on improving reputation.
 
 **Section sources**
@@ -196,7 +200,7 @@ Use SigvaraGate to make consistent admission decisions:
 - Issue a challenge bound to your service origin.
 - Validate the returned signature.
 - Enforce nonce uniqueness to prevent replays.
-- Check agent activity and the bond held now (alpha.9 checks the stored status only), and compare the matured score to your threshold.
+- Check agent activity and the bond held now (alpha.9 checks the stored status only), a larger bond if you set `minBond`, and the score's age if you set `maxScoreAgeSeconds`, and compare the matured score to your threshold.
 
 UI rendering:
 - Conditionally render features based on AdmitResult.ok.
@@ -217,7 +221,9 @@ Replay --> |No| Active["Check Agent Active and Bonded"]
 Active --> IsActive{"Active and bonded?"}
 IsActive --> |No| NotActive["Return 'not_active'"]
 IsActive --> |Yes| Score["Read Matured Total Score"]
-Score --> Fresh{"Too old? Only if maxScoreAgeSeconds is set"}
+Score --> Bond{"Holds less than minBond? Only if minBond is set"}
+Bond --> |Yes| BelowBond["Return 'below_bond' with score"]
+Bond --> |No| Fresh{"Too old? Only if maxScoreAgeSeconds is set"}
 Fresh --> |Yes| Stale["Return 'stale_score' with score"]
 Fresh --> |No| Threshold{"Meets Threshold?"}
 Threshold --> |No| Below["Return 'below_threshold' with score"]
@@ -230,6 +236,14 @@ Threshold --> |Yes| Allow["Allow Access"]
 **Section sources**
 - [packages/sdk/src/gate.ts:164-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L300)
 - [packages/sdk/src/gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
+
+### Before Paying or Hiring an Agent
+A gate asks a caller to prove who it is. When your backend is about to pay or hire an address, what matters is who the money goes to, so `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the same question with no proof, by the same rule, and `sigvaraX402Fetch` puts it under an x402 client. A seller without standing rejects the request with `X402SellerRefused`, and nothing is signed. A failed read throws, since it is neither a yes nor a no, so show it as a retryable error and do not pay. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck).
+
+**Section sources**
+- [packages/sdk/README.md:291-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L291-L358)
+- [packages/sdk/src/standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L92-L153)
+- [packages/sdk/src/x402.ts:70-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L70-L93)
 
 ### Mobile Applications and Responsive Design
 - Use responsive layouts to adapt badges and meters across screen sizes.
@@ -246,6 +260,7 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Bind challenges to a stable audience (your origin) to prevent relay attacks.
 - Have the agent sign with `signChallengeFor(payload, audience)`, passing the origin it connected to. It signs only a challenge addressed to that audience, so the binding protects the agent as well as the server. The agent's `signChallenge`, which signed whatever it was handed, is removed in 1.0.0-alpha.12 (1.0.0-alpha.9 has only `signChallenge`).
 - Implement robust nonce storage with atomic consume semantics for distributed deployments, such as `atomicNonceStore` over a Redis `SET NX`, and set `instances: 'multiple'` so the gate refuses to start without it. In production, `profile: 'production'` makes the gate refuse to start until `instances` and `maxScoreAgeSeconds` are set.
+- To accept only challenges your gate issued, with no state shared between instances, set `challengeSecret`, at least 32 characters and not one a caller could learn.
 - Sanitize inputs and validate signature lengths before decoding to avoid DoS.
 - Rate-limit the endpoint that calls `gate.admit`: anyone who can form a well-sized signature for a registered agent makes the gate read that agent's key from chain.
 - Limit exposure of contract addresses and RPC endpoints to necessary scopes.
@@ -336,7 +351,8 @@ Common issues and resolutions:
 - bad_proof: Verify the challenge payload, signature format, and audience binding.
 - replayed: Ensure unique nonces and implement atomic consume semantics.
 - not_active: Confirm the agent is bonded and active; check staking and slashing status, and that its bond still meets the current minimum stake (alpha.9 does not check the bond).
-- stale_score: Check that the oracle is running and finalizing scores (only with `maxScoreAgeSeconds`).
+- below_bond: Compare the agent's stake to the `minBond` you set; an amount queued for withdrawal does not count (only with `minBond`).
+- stale_score: Check that the oracle is running and proposing scores, and that the limit is more than two of its proposals apart (only with `maxScoreAgeSeconds`).
 - below_threshold: Compare the matured total score to the configured threshold; consider adjusting UI messaging.
 
 Operational tips:

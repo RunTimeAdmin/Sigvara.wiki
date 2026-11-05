@@ -288,7 +288,7 @@ Fetch --> Result["externalScore (0-25)"]
 - Chain ID caching: `refreshChainId()` resolves and caches the chain ID once per initialization, avoiding repeated network calls.
 - Per-epoch payer score cache: the oracle caches counterparty standing across agents within an epoch to avoid redundant chain reads, and reads the misses 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`) ([index.js:427-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L427-L433), [index.js:458-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L458-L466)).
 - Per-snapshot external factor: the epoch, the checker's re-score and every `GET /score` share one reading, keyed on the agent, its link, the operator, the snapshot and a digest of the evidence ([index.js:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L473-L490), [index.js:522-526](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L522-L526)).
-- Concurrency batching: ethers batches independent JSON-RPC calls issued in the same tick, reducing round trips during phase-one reads.
+- Concurrency batching: ethers batches independent JSON-RPC calls issued in the same tick, reducing round trips during phase-one reads. Both providers, `external.js` included, keep a batch to 20 calls ([external.js:123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L123-L123), [read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12)).
 - Timeouts: external reads use a timeout wrapper to prevent long stalls from blocking the epoch.
 
 ```mermaid

@@ -174,7 +174,7 @@ Resolution steps:
    - Compare against stored evidenceRoots.
 4. Use chain timestamps for time-sensitive logic to avoid host clock skew.
 5. Adjust maturity rate through governance if necessary; it cannot be set to zero, and on `main` not above 100 points a day.
-6. On `main`, finalizing also asks whether the proposer could still make the proposal: if it has lost `ORACLE_ROLE` or its operator standing, `finalizeReputation` reverts `ProposerNotAuthorized` and a replacement proposal (the primary's next epoch, or a checker's `proposeIfEmpty`) takes its place. The Arc testnet contracts do not check the proposer.
+6. On `main`, finalizing also asks whether the proposer could still make the proposal: if it has lost `ORACLE_ROLE` or its operator standing, `finalizeReputation` reverts `ProposerNotAuthorized` and a replacement proposal (the primary's next epoch, or a checker's `proposeIfEmpty`) takes its place. The Arc testnet proxy has made this check since 26 October 2026 ([arc.md:357-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L357-L366)).
 
 ```mermaid
 flowchart TD
@@ -485,7 +485,7 @@ Errors to watch:
 - DisputeResolutionExpired
 - SlashCooldownActive
 - ExecutionPeriodActive
-- VictimIsReporter and VictimIsCommittee, when filing
+- VictimIsReporter, VictimIsCommittee and VictimIsAdmin, when filing
 
 **Section sources**
 - [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)

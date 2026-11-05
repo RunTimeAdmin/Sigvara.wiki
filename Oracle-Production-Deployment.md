@@ -293,7 +293,7 @@ Horizontal scaling:
 Load balancing strategies:
 - Route reads through Caddy/Nginx with rate limiting and caching headers.
 - Use connection pooling and keep-alive to RPC providers.
-- Prefer batched RPC calls; the client library batches concurrent calls automatically.
+- Prefer batched RPC calls; the client library batches concurrent calls automatically, at most 20 to a batch on the oracle's providers.
 
 Network considerations:
 - Keep admin endpoints loopback-only.
@@ -364,8 +364,8 @@ Index --> ResponseCache["response-cache.js"]
 - [package.json:10-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L10-L13)
 
 ## Performance Considerations
-- Epoch batching: Phase-one reads are chunked to avoid RPC bursts; phase-two writes are sequential due to nonce constraints.
-- RPC batching: Concurrent calls issued in the same tick are batched by the client library.
+- Epoch batching: Phase-one and guard reads are chunked in calls and paced 1.5 seconds apart to avoid RPC bursts; phase-two writes are sequential due to nonce constraints.
+- RPC batching: Concurrent calls issued in the same tick are batched by the client library, at most 20 to a batch.
 - Evidence caching: Large responses are cached to reduce recomputation cost, and Merkle leaves and per-agent roots are cached for evidence that has not changed.
 - Payment event pruning: Old events are pruned based on decay curves to bound state size.
 - Flag decay: Flags decay faster than payment evidence to reflect their nature.

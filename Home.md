@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now.
 
-Last checked against the code on 5 November 2026 (main [`1252014`](https://github.com/RunTimeAdmin/Sigvara/commit/1252014)). The SDK pages describe 1.0.0-alpha.15.
+Last checked against the code on 5 November 2026 (main [`a417766`](https://github.com/RunTimeAdmin/Sigvara/commit/a417766)). The SDK pages describe 1.0.0-alpha.16.
 
 ## Start here
 
@@ -92,17 +92,21 @@ links were repointed at the repository so you can check any claim against the co
 from, and generator placeholders were removed. Generated at commit
 [`f852051`](https://github.com/RunTimeAdmin/Sigvara/commit/f852051).
 
-The pages describe the code on main, and the Arc testnet proxies run it, as of `f35cbc6`. All four were upgraded
+The pages describe the code on main, and the Arc testnet proxies run it, as of `dcad617`, except staking. All four were upgraded
 in place to the contracts on main on 26 October 2026 (`fdce1a7`), so the guardian pause,
 admin-ruled disputes and the rest are live there, and identity still runs that code.
 The staking proxy moved to `f89b3b9` on 28 October, which added the bound on upholding a dispute,
 and to `25c2d59` on 2 November, where a slash pays the committee nothing. The oracle bond proxy
 moved to `76bbc97` on 2 November, where an operator's exit time is fixed when it starts to leave,
 and to `0483a3c` on 3 November, where a signer key stays bound to the operator that named it. The reputation proxy
-moved to `f35cbc6` on 4 November, where a finalize keeps the time built up toward the next maturity point (implementation `0x26CF380314962F0C912b51b40a5c123C0683ac8a`, tag `arc-testnet-2026-11-04`).
-`SigvaraReader`, deployed the same day at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` from `7e461f4`, is the one later change to `src/`.
-Every testnet contract is source-verified on the Arc explorer and matches a build of `7e461f4`
-(tag `arc-testnet-2026-11-04b`, on the commit that records the deployment). An upgrade does not rewrite role administrators, so the testnet
+moved to `f35cbc6` on 4 November, where a finalize keeps the time built up toward the next maturity point (tag `arc-testnet-2026-11-04`).
+`SigvaraReader` was deployed the same day at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` from `7e461f4`.
+On 5 November the reputation proxy moved to `dcad617` (implementation `0x4BBCB51Fa8Edac8ab3d3dc9757614b55cfFBA837`), where a score's age runs from its proposal,
+and so did the oracle bond proxy (implementation `0x875e285Ab8c75be29739a25d25d8EAbFDa41F335`), where a named signer can step down.
+The staking changes in that commit wait for the slash drill to end, after 24 November 2026, so the staking proxy stays on `25c2d59` (implementation `0x347D01d33bc07120c67BCaDB5C32fe0D8AF6C943`):
+its ceiling on the challenge period is still 30 days, where main has 10, and it does not yet refuse the admin as a slash's victim or a withdrawal of zero.
+Every testnet contract is source-verified on the Arc explorer and matches a build of `dcad617`
+(tag `arc-testnet-2026-11-05`, on the commit that records the upgrades), except staking: `arc-testnet-2026-11-04b` builds what it runs. An upgrade does not rewrite role administrators, so the testnet
 keeps the older arrangement: its admin still grants the slasher, committee and staking-core roles,
 and the timelocked grants apply to a fresh deployment only.
 

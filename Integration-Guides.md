@@ -2,6 +2,9 @@
 
 <cite>
 **Referenced Files in This Document**
+- [standing.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts)
+- [x402.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts)
+- [tools.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/tools.ts)
 - [counteraudit-integration.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md)
 - [ai-frameworks.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md)
 - [mcp-gated-tool README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md)
@@ -30,6 +33,7 @@
 This document provides end-to-end integration guides for connecting external systems to Sigvara. It covers:
 - CounterAudit platform integration for audit packet enrichment and outcome reporting
 - AI framework integrations including LangChain, AutoGen, CrewAI, and TypeScript patterns
+- Checking an agent before paying or hiring it, under an x402 client or in a framework's tools
 - MCP (Model Context Protocol) gated tool implementation with a practical server example
 - Web application integration patterns using the TypeScript SDK
 - Enterprise integration scenarios, security considerations, and performance optimization strategies
@@ -37,7 +41,7 @@ This document provides end-to-end integration guides for connecting external sys
 
 The goal is to help you build secure, auditable agent workflows that are tied to on-chain identity and reputation while remaining compatible with common AI frameworks and MCP hosts.
 
-SDK behaviour on this page is that of 1.0.0-alpha.15, published to npm on 3 November 2026. New since 1.0.0-alpha.14: `sigvara-mcp`, a read-only MCP trust server for an agent's MCP host (see [MCP Gated Tools](MCP-Gated-Tools#the-other-direction-sigvara-mcp)), the evidence-root functions `evidenceLeaf`, `evidenceRoot` and `matchEvidenceRoot`, and reads on `SigvaraVerifier` for a trust check, `verifyEvidence` and `getEvidenceRoot` among them. New since 1.0.0-alpha.13: `profile: 'production'` on `SigvaraGate`, which makes the constructor refuse to build the gate until `instances` and `maxScoreAgeSeconds` are both set. New since 1.0.0-alpha.12: `atomicNonceStore`; the gate's `instances` setting, with which a gate set to `'multiple'` refuses to start without a nonce store with an atomic `consume()`; and `signPaymentOutcome` and `verifyPaymentOutcome`, which sign and check a payer's statement of whether one payment's work was delivered. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
+SDK behaviour on this page is that of 1.0.0-alpha.16, published to npm on 5 November 2026. New since 1.0.0-alpha.15: `SigvaraTrustCheck`, which asks the gate's question about a bare address, with no proof; `sigvaraX402Fetch`, which checks the seller before an x402 payment is signed; `sigvaraTrustTool` and `requireTrustedAgent`, for LangChain and its like; `minBond` on `SigvaraGate`, with its `below_bond` refusal; `challengeSecret` on `SigvaraGate`, which accepts only challenges the gate issued, with `generateChallenge` taking an optional fourth argument that makes the nonce; a spent nonce recorded for one agent and one audience, as a hash a `NonceStore` is handed where it was handed the nonce; and `SigvaraVerifier` keeping to 20 calls in a batch. New since 1.0.0-alpha.14: `sigvara-mcp`, a read-only MCP trust server for an agent's MCP host (see [MCP Gated Tools](MCP-Gated-Tools#the-other-direction-sigvara-mcp)), the evidence-root functions `evidenceLeaf`, `evidenceRoot` and `matchEvidenceRoot`, and reads on `SigvaraVerifier` for a trust check, `verifyEvidence` and `getEvidenceRoot` among them. New since 1.0.0-alpha.13: `profile: 'production'` on `SigvaraGate`, which makes the constructor refuse to build the gate until `instances` and `maxScoreAgeSeconds` are both set. New since 1.0.0-alpha.12: `atomicNonceStore`; the gate's `instances` setting, with which a gate set to `'multiple'` refuses to start without a nonce store with an atomic `consume()`; and `signPaymentOutcome` and `verifyPaymentOutcome`, which sign and check a payer's statement of whether one payment's work was delivered. New since 1.0.0-alpha.11: the agent's `signChallenge` is removed, so a call does not compile in TypeScript and throws in JavaScript, and `signChallengeFor` is the way to sign. New since 1.0.0-alpha.10: `verifySignature` requires the expected audience (see the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)). These items are new since 1.0.0-alpha.9 (listed in the [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md)): `signChallengeFor`, the 30 second read timeout, the parallel status and score read, the gate also checking the bond held now, the optional `maxScoreAgeSeconds` limit and its `stale_score` refusal, the refusal of a challenge dated in the future, the checks on a gate's `threshold`, `ttlSeconds` and `maxScoreAgeSeconds`, and the agent keeping its secret key in a private field.
 
 ## Project Structure
 Sigvara exposes integration points through:
@@ -92,7 +96,8 @@ CA --> Chain
 - SigvaraAgent: generates Ed25519 keys, derives DID and didHash, signs challenges
 - SigvaraVerifier: reads identity, status, reputation, stake; verifies signatures against on-chain public keys
 - SigvaraGate: issues challenges, enforces nonce replay protection, admits or refuses based on standing and threshold
-- SigvaraReader (Solidity, [`src/SigvaraReader.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)): for contracts that must decide whether to deal with an agent. `isTrusted(agent, minScore)` checks Active status, the bond held now against the current minimum stake, and the spendable score; `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond`; `isTrustedFresh` adds a limit on the score's age. It is on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, and [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call from a service and from a contract. To point at other registries, a consumer deploys its own (see [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md))
+- SigvaraTrustCheck: asks the gate's question about a bare address, with no proof, for deciding whether to pay or hire it
+- SigvaraReader (Solidity, [`src/SigvaraReader.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)): for contracts that must decide whether to deal with an agent. `isTrusted(agent, minScore)` checks Active status, the bond held now against the current minimum stake, and the spendable score; `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond`; `isTrustedFresh` adds a limit on how long ago the score was proposed. It is on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, and [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call from a service and from a contract. To point at other registries, a consumer deploys its own (see [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md))
 - CounterAudit integration: enriches sealed audit packets with on-chain identity and frozen reputation score at seal time
 - Oracle: computes six-factor reputation from payment-backed attestations and publishes finalized scores on chain
 
@@ -213,6 +218,11 @@ TypeScript (framework-agnostic):
 - Middleware pattern for fire-and-forget auditing
 - Challenge-response for agent-to-agent authentication, answering an inbound challenge with `signChallengeFor(payload, peerDid)` (alpha.9 has only `signChallenge`, which signs whatever it is handed; the agent's `signChallenge` is removed in 1.0.0-alpha.12)
 
+LangChain (TypeScript, from 1.0.0-alpha.16):
+- `sigvaraTrustTool(tool, trust)` gives the model a tool to call before dealing with another agent
+- `requireTrustedAgent(fn, trust, agentFrom)` makes a tool of yours refuse to run for an agent without standing, whatever the model decided, and is the one to rely on
+- You pass in LangChain's `tool`, so LangChain is not a dependency of the SDK. See [AI Framework Integration](AI-Framework-Integration#langchain-typescript)
+
 Important note:
 - Python examples are pseudocode; no published Python SDK exists
 - Use the TypeScript SDK or call the Oracle HTTP API directly
@@ -222,6 +232,14 @@ Important note:
 - [ai-frameworks.md:24-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L24-L93)
 - [ai-frameworks.md:97-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L97-L187)
 - [ai-frameworks.md:191-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L329)
+
+### Before Paying or Hiring an Agent
+`SigvaraGate` asks a caller to prove who it is. To decide whether to pay or hire an address, what matters is who the money goes to, so `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the same question with no proof, by the same rule. `sigvaraX402Fetch` goes underneath an x402 client, as `wrapFetchWithPayment(sigvaraX402Fetch(fetch, trust), client)`: every `payTo` offered must have standing, or the request rejects with `X402SellerRefused` and the client signs nothing. It checks who is paid, not that work will be delivered, and a seller paid anywhere but the agent's registered address reads as having no standing. A failed read throws, with URLs removed, since it is neither a yes nor a no. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck). [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has a card on it.
+
+**Section sources**
+- [sdk README.md:291-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L291-L358)
+- [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L92-L153)
+- [x402.ts:70-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L70-L93)
 
 ### MCP Gated Tool Implementation
 The MCP gated tool demonstrates how to refuse tool calls from agents without standing. It uses JSON-RPC over stdio and implements a two-step handshake:
@@ -256,8 +274,8 @@ Server-->>Agent : Result or refusal reason
 Practical guidance:
 - Set environment variables: `SIGVARA_THRESHOLD`, `SIGVARA_AUDIENCE`, `RPC_URL`, `CHAIN_ID`
 - Use stable audience per deployment to prevent relay attacks
-- Handle refusal reasons explicitly: bad proof, replayed, not active, stale score (if you set `maxScoreAgeSeconds`), below threshold
-- Store outstanding challenges per session in production
+- Handle refusal reasons explicitly: bad proof, replayed, not active, below bond (if you set `minBond`), stale score (if you set `maxScoreAgeSeconds`), below threshold
+- Keep each outstanding challenge under its payload, and drop it only when the proof holds, as the example does. In production, key them to a session as well
 
 **Section sources**
 - [mcp-gated-tool README.md:1-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L1-L49)
@@ -292,14 +310,14 @@ Real-time updates:
 ### Enterprise Integration Scenarios
 Common enterprise patterns:
 - Multi-service orchestration with consistent audience values
-- Distributed nonce stores for fleet-scale gating, with `instances: 'multiple'` so each gate refuses to start without one, and `profile: 'production'` so it refuses to start until `instances` and `maxScoreAgeSeconds` are set
+- Distributed nonce stores for fleet-scale gating, with `instances: 'multiple'` so each gate refuses to start without one, and `profile: 'production'` so it refuses to start until `instances` and `maxScoreAgeSeconds` are set. The same `challengeSecret` on every instance makes a fleet accept only challenges it issued, with no shared state
 - Reverse proxy hardening for oracle endpoints
 - Token-per-service credentials for write endpoints
 - Monitoring and alerting for epoch failures and divergence
 
 Security considerations:
 - Audience binding prevents relay attacks
-- Nonce uniqueness prevents replay attacks
+- Nonce uniqueness prevents replay attacks, and a spent nonce counts for one agent and one audience
 - Payment verification ensures credible reputation signals
 - Public evidence enables third-party audits
 
@@ -372,7 +390,10 @@ Common issues and resolutions:
 - Bad proof: ensure signature matches registered public key and challenge audience
 - Replay detected: request a fresh challenge and store nonces atomically
 - Not active: check bonding status; slashed agents cannot recover
+- Below bond (only with `minBond`): the agent holds the protocol's minimum but less than the gate asks for
+- Stale score (only with `maxScoreAgeSeconds`): the score was proposed longer ago than the limit, or never. Check the oracle, and that the limit is more than two of its proposals apart
 - Below threshold: earn score via independent payments and attested outcomes
+- `X402SellerRefused`: a `payTo` offered has no standing, or the 402 could not be read. A seller has to be paid at the agent's registered address for the check to find it
 - Enrichment errors: inspect `agent_enrichment_error`; packets still seal
 - Oracle health: monitor `/health` for 503 conditions and epoch failures
 - Divergence alerts: run checker mode and watcher to detect operator disagreements
@@ -424,6 +445,7 @@ Sigvara provides a robust foundation for integrating external systems with on-ch
 3. Issue challenge and verify signature
 4. Check threshold and status
 5. Use `SigvaraGate` for admission decisions
+6. Use `SigvaraTrustCheck` before paying or hiring an address
 
 **Section sources**
 - [sdk README.md:87-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L87-L126)

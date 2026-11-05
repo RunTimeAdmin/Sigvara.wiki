@@ -30,7 +30,7 @@ This document is a comprehensive reference for Sigvara’s Solidity contracts: t
 
 The system anchors AI agent identities on-chain, enforces slashable bonds, stores computed reputation scores, and optionally gates oracle operators behind a performance bond. All contracts are upgradeable via UUPS proxies and use OpenZeppelin AccessControl roles to separate governance, upgrades, and protocol operations.
 
-This page describes the contracts on `main`, which the Arc testnet proxies run. Since 26 October 2026 the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry, the stored proposer and fixed review window on scores, the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence are live there. The staking proxy took the bound on upholding a dispute on 28 October and the split that pays the committee nothing on 2 November, the oracle bond proxy took the exit time fixed at unbonding on 2 November and the binding of a signer key to the operator that named it on 3 November, and the reputation proxy took the time kept toward the next maturity point on 4 November (`f35cbc6`). The role administrators were written by the September initialisation, so the timelocked role grants of the shared bases below do not apply to them.
+This page describes the contracts on `main`, which the Arc testnet proxies run as of `dcad617`, except staking. Since 26 October 2026 the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry, the stored proposer and fixed review window on scores, the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence are live there. The staking proxy took the bound on upholding a dispute on 28 October and the split that pays the committee nothing on 2 November, the oracle bond proxy took the exit time fixed at unbonding on 2 November and the binding of a signer key to the operator that named it on 3 November, and the reputation proxy took the time kept toward the next maturity point on 4 November (`f35cbc6`). On 5 November the reputation proxy took a score's age counted from its proposal, and the oracle bond proxy took `releaseSigner`, so a named signer can step down (`dcad617`, tag `arc-testnet-2026-11-05`). The staking changes in that commit wait for the slash drill to end, after 24 November 2026, so the staking proxy stays on `25c2d59`: its ceiling on the challenge period is still 30 days, and `VictimIsAdmin` and `ZeroWithdrawal` are not there yet. The role administrators were written by the September initialisation, so the timelocked role grants of the shared bases below do not apply to them.
 
 ## Project Structure
 The core protocol lives under `src/`:
@@ -208,9 +208,9 @@ Manages agent bonds and slashing.
 
 #### Public interface summary
 - `depositStake(didHash, amount)`. Closed while a guardian pause is running.
-- `initiateWithdrawal(didHash, amount)`. Fixes the claim time when it queues.
+- `initiateWithdrawal(didHash, amount)`. Fixes the claim time when it queues; refuses an amount of zero.
 - `claimWithdrawal(didHash)`. Honours the claim time fixed when the withdrawal was queued.
-- `initiateSlash(didHash, victim, evidenceHash)`. Committee only; refuses a victim that holds the committee role, the filer included; refused for one challenge period after the last dropped proposal against the agent, and refused for evidence the admin already rejected for the agent.
+- `initiateSlash(didHash, victim, evidenceHash)`. Committee only; refuses a victim that holds the committee role, the filer included, or the admin role; refused for one challenge period after the last dropped proposal against the agent, and refused for evidence the admin already rejected for the agent.
 - `disputeSlash(didHash)`.
 - `resolveDispute(didHash, uphold)`. Admin only; upholding waits for the challenge deadline and, on `main`, is refused once the dispute can be expired (`DisputeResolutionExpired`).
 - `expireDispute(didHash)`. Permissionless once the dispute resolution period (14 days) has passed.
@@ -226,8 +226,8 @@ Manages agent bonds and slashing.
 ```mermaid
 flowchart TD
 Start(["Initiate Slash"]) --> CheckRoles["Check SLASHING_COMMITTEE_ROLE"]
-CheckRoles --> ValidateVictim{"Victim not on the committee?"}
-ValidateVictim --> |No| RevertVictim["Revert VictimIsReporter or VictimIsCommittee"]
+CheckRoles --> ValidateVictim{"Victim not on the committee,<br/>and not an admin?"}
+ValidateVictim --> |No| RevertVictim["Revert VictimIsReporter, VictimIsCommittee or VictimIsAdmin"]
 ValidateVictim --> |Yes| CheckStake{"Total stake > 0?"}
 CheckStake --> |No| RevertNoStake["Revert NoStake"]
 CheckStake --> WriteProposal["Write SlashProposal(Pending)"]
@@ -258,13 +258,13 @@ Settle --> ZeroRep["Zero Reputation"]
 - `MinimumStakeUpdated`, `ChallengePeriodUpdated`, `UnbondingPeriodUpdated`
 
 #### Errors
-- `InsufficientStake`, `NoStake`, `AgentNotActive`, `SlashAlreadyPending`, `NoActivePendingSlash`, `ChallengePeriodActive`, `ChallengePeriodExpired`, `NotOperator`, `ZeroAddress`, `NoWithdrawalPending`, `WithdrawalAlreadyPending`, `UnbondingPeriodActive`, `VictimIsReporter`, `VictimIsCommittee`, `PeriodTooShort`, `PeriodTooLong`, `MinimumStakeZero`, `SlashNotDisputed`, `SlashCooldownActive`, `DisputeResolutionActive`, `DisputeResolutionExpired`, `ExecutionPeriodActive`, `NothingClaimable`.
+- `InsufficientStake`, `NoStake`, `AgentNotActive`, `SlashAlreadyPending`, `NoActivePendingSlash`, `ChallengePeriodActive`, `ChallengePeriodExpired`, `NotOperator`, `ZeroAddress`, `NoWithdrawalPending`, `WithdrawalAlreadyPending`, `UnbondingPeriodActive`, `VictimIsReporter`, `VictimIsCommittee`, `VictimIsAdmin`, `ZeroWithdrawal`, `PeriodTooShort`, `PeriodTooLong`, `MinimumStakeZero`, `SlashNotDisputed`, `SlashCooldownActive`, `DisputeResolutionActive`, `DisputeResolutionExpired`, `ExecutionPeriodActive`, `NothingClaimable`.
 
 #### Security and economic notes
 - Fee-on-transfer tokens are handled safely by measuring actual received amounts.
 - Rebasing tokens are unsupported due to fixed accounting.
 - Unbonding queue remains slashable until claimed.
-- Minimum and maximum challenge/unbonding periods (3 to 30 days and 1 to 90 days) enforced by the admin setters and by `initialize`; a zero minimum stake is refused.
+- Minimum and maximum challenge/unbonding periods (3 to 10 days and 1 to 90 days) enforced by the admin setters and by `initialize`; a zero minimum stake is refused.
 - The committee files and the admin rules, so no single key is accuser, judge and payee. A dispute cannot bring a slash forward, a proposal nobody executes can be lapsed by anyone, and a dropped proposal starts a re-file cooldown of one challenge period.
 
 **Section sources**
@@ -287,9 +287,9 @@ Stores oracle-proposed 6-factor reputation scores and exposes matured spendable 
 #### Public interface summary
 - `proposeReputation(didHash, data, evidenceRoot)`. Closed while a guardian pause is running. The pending score records its proposer and `finalizableAt`, the time it can first be finalized, fixed when it is proposed.
 - `proposeIfEmpty(didHash, data, evidenceRoot)`. Reverts instead of replacing a pending proposal, unless that proposal's proposer is no longer authorized.
-- `finalizeReputation(didHash)`. Permissionless, but refuses a proposal whose proposer no longer holds ORACLE_ROLE or, with an operator registry configured, is no longer an active operator or signer.
+- `finalizeReputation(didHash)`. Permissionless, but refuses a proposal whose proposer no longer holds ORACLE_ROLE or, with an operator registry configured, is no longer an active operator or signer. It dates the score `proposedAt`, so when it is called does not change the score's age.
 - `rejectReputation(didHash)`. Committee only, within the window fixed at proposal time.
-- `zeroReputation(didHash)` (STAKING_CORE_ROLE).
+- `zeroReputation(didHash)` (STAKING_CORE_ROLE). Dates the zeroed score at the slash.
 - Admin: `initializeV2`, `initializeV3`, `initializeV4`, `setOperatorBond` (`UPGRADER_ROLE`, the timelock's role), `setMaturityRate` (above 0, at most 100 points a day), `setChallengeWindow` (1 hour to 7 days).
 - Views: `getReputation`, `getPendingScore`, `getTotalScore`, `verifyEvidence`, `getEarnedScore`, `meetsThreshold`.
 
@@ -330,6 +330,7 @@ Performance-bond registry for oracle operators.
 - `withdrawBond()`. Waits for that time, and also releases the operator's signer.
 - `setSigner(signer)`. Active operators only; names the key that signs for the operator, which must be an address nobody else uses in the registry and not one bound to another operator (`boundTo`).
 - `clearSigner()`. Any status; takes effect in the same block.
+- `releaseSigner()`. Called by an address some operator has named, to step down; works as `clearSigner` does for that operator. The address stays bound to that operator until it bonds for itself.
 - `admit(operator)`.
 - `removeOperator(operator)`. Fixes the operator's withdrawal time as `initiateUnbond` does; does not release the operator's signer.
 - `slash(operator, amount)`. `SLASHER_ROLE`, which is granted through the timelock; slashing to zero also releases the signer.
@@ -359,7 +360,7 @@ Bonded --> None : slash() reduces bond to 0
 - `SignerSet`, `SignerCleared`
 
 #### Errors
-- `ZeroAddress`, `ZeroAmount`, `PeriodTooShort`, `PeriodTooLong`, `WrongStatus`, `InsufficientBond`, `SlashExceedsBond`, `UnbondingActive`, `NoBond`, `SignerNotFree`, `AlreadySigner`, `NoSigner`, `SlasherIsBeneficiary`.
+- `ZeroAddress`, `ZeroAmount`, `PeriodTooShort`, `PeriodTooLong`, `WrongStatus`, `InsufficientBond`, `SlashExceedsBond`, `UnbondingActive`, `NoBond`, `SignerNotFree`, `AlreadySigner`, `NoSigner`, `NotASigner`, `SlasherIsBeneficiary`.
 
 **Section sources**
 - [SigvaraOracleBond.sol:48-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L48-L172)
@@ -403,7 +404,7 @@ REP -.-> ORB["SigvaraOracleBond (interface IOperatorSet)"]
 Common issues and resolutions:
 - **Registration fails with signature error**: Ensure the agent address signs the unprefixed `registrationDigest`; wallets apply EIP-191 prefix automatically.
 - **Activation fails with insufficient collateral**: Confirm the agent holds at least `minimumStake` and that `stakeView` is set on identity.
-- **Slash proposal reverts**: Check that the victim is not the reporter or another committee member, total stake is non-zero, no active slash exists, and no proposal against the agent was dropped less than one challenge period ago.
+- **Slash proposal reverts**: Check that the victim is not the reporter, another committee member or an admin, total stake is non-zero, no active slash exists, and no proposal against the agent was dropped less than one challenge period ago.
 - **Dispute cannot be filed**: Ensure the challenge window has not expired and the caller is the operator.
 - **Finalization fails**: Ensure the challenge window elapsed, a pending score exists, and its proposer is still authorized.
 - **Operator cannot propose scores**: If `operatorBond` is set, the caller must be an admitted, bonded operator in `SigvaraOracleBond`, or the signer one has named.

@@ -91,7 +91,7 @@ UpgradeTest --> Staking
 
 All four contracts inherit from OpenZeppelin’s `Initializable`, `AccessControlUpgradeable`, and `UUPSUpgradeable`, and implement `_authorizeUpgrade` gated by `UPGRADER_ROLE`.
 
-On main they also inherit two small shared bases, `TimelockedGrants` and `InflowGuard`. Each registry’s `initialize` names `UPGRADER_ROLE` as the admin of the roles that move bonded funds or change an agent’s standing, so once the timelock holds `UPGRADER_ROLE`, as planned for mainnet, granting one waits out its delay, and `TimelockedGrants` lets the admin revoke any of them at once, except `UPGRADER_ROLE` itself. `InflowGuard` lets a guardian pause new registrations, stake deposits, score proposals and bond deposits for three days at a time, and nothing else. `SigvaraReader` is separate: a stateless, non-upgradeable contract that answers `isTrusted`, `isTrustedFresh` and `trust` for on-chain consumers, and that the protocol itself never calls. The Arc testnet proxies have run these implementations since 26 October 2026, but they were initialised by the 21 September code, so their role administrators are the older ones and the timelocked grants do not apply to them. The reader is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, and `isTrusted` has a three-argument form, `isTrusted(agent, minScore, minBond)`, for a bond floor the caller chooses.
+On main they also inherit two small shared bases, `TimelockedGrants` and `InflowGuard`. Each registry’s `initialize` names `UPGRADER_ROLE` as the admin of the roles that move bonded funds or change an agent’s standing, so once the timelock holds `UPGRADER_ROLE`, as planned for mainnet, granting one waits out its delay, and `TimelockedGrants` lets the admin revoke any of them at once, except `UPGRADER_ROLE` itself. `InflowGuard` lets a guardian pause new registrations, stake deposits, score proposals and bond deposits for three days at a time, and nothing else. `SigvaraReader` is separate: a stateless, non-upgradeable contract that answers `isTrusted`, `isTrustedFresh` and `trust` for on-chain consumers, and that the protocol itself never calls. The Arc testnet proxies have had these bases since 26 October 2026, but they were initialised by the 21 September code, so their role administrators are the older ones and the timelocked grants do not apply to them. The reader is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, and `isTrusted` has a three-argument form, `isTrusted(agent, minScore, minBond)`, for a bond floor the caller chooses.
 
 **Section sources**
 - [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
@@ -235,7 +235,7 @@ SigvaraStaking manages agent stake and slashing:
 Access control:
 - `SLASHING_COMMITTEE_ROLE` allows slash initiation and cancellation, and a slash can be executed only while its reporter still holds it. On main it no longer rules on disputes: the admin (`DEFAULT_ADMIN_ROLE`) calls `resolveDispute` and can drop a pending or disputed slash with `vetoSlash`.
 - `UPGRADER_ROLE` controls upgrades and, on main, grants `SLASHING_COMMITTEE_ROLE`.
-- Admin roles update parameters like minimum stake, challenge period, and unbonding period. On main the minimum stake must be above zero, the challenge period between 3 and 30 days and the unbonding period between 1 and 90 days, in the initializers as well as the setters.
+- Admin roles update parameters like minimum stake, challenge period, and unbonding period. On main the minimum stake must be above zero, the challenge period between 3 and 10 days and the unbonding period between 1 and 90 days, in the initializers as well as the setters.
 - `GUARDIAN_ROLE` may pause `depositStake`.
 
 Cross-contract interactions:
@@ -319,7 +319,7 @@ SigvaraOracleBond manages oracle operator performance bonds:
 - Operators deposit bonds, get admitted by governance, and can exit via an unbonding cooldown whose end is fixed when they start to leave.
 - Slashes reduce bond balances and may demote active operators below the required threshold.
 - Provides `isActiveOperator` which checks both status and current bond against the required amount.
-- On main, an Active operator can name one signer (`setSigner`, `clearSigner`). `isActiveOperator` answers for the signer as for the operator, so the key a service signs with need not be the key that owns the bond. A key stays bound to the operator that first named it (`boundTo`), so once cleared no other operator can name it.
+- On main, an Active operator can name one signer (`setSigner`, `clearSigner`), and a named address can step down (`releaseSigner`). `isActiveOperator` answers for the signer as for the operator, so the key a service signs with need not be the key that owns the bond. A key stays bound to the operator that first named it (`boundTo`), so once cleared no other operator can name it.
 
 Access control:
 - `SLASHER_ROLE` allows slashing. On main it is granted by `UPGRADER_ROLE`, and the address that receives slashed bond cannot hold it.
@@ -387,7 +387,7 @@ Common issues and mitigations:
 - Upgrade ordering: upgrading Reputation before Identity can cause read failures if newer code calls functions not present in older Identity versions. The upgrade script checks for required function signatures and reverts if dependencies are missing.
 - Role separation: deploying with deployer holding multiple roles (oracle, committee, admin) is warned and blocked on mainnet to prevent single-key attacks. Mainnet also requires a guardian that is none of those keys.
 - Stake view wiring: Identity must have `stakeView` set to SigvaraStaking before allowing agents to return to Active; otherwise activation attempts revert with `StakeViewNotSet`.
-- Unbonding and challenge periods: parameters have minimum bounds enforced to prevent trivially short windows that undermine dispute rights. On main they also have ceilings (a 30 day slash challenge period, a 7 day score window, a 90 day unbonding period, a maturity rate of 100 points a day), refused in the initializers as well as the setters.
+- Unbonding and challenge periods: parameters have minimum bounds enforced to prevent trivially short windows that undermine dispute rights. On main they also have ceilings (a 10 day slash challenge period, 30 on the Arc testnet staking proxy as of 5 November 2026, a 7 day score window, a 90 day unbonding period, a maturity rate of 100 points a day), refused in the initializers as well as the setters.
 - Paused inflows: on main, `registerAgent`, `depositStake`, `proposeReputation`, `proposeIfEmpty` and `depositBond` revert with `InflowsPausedUntil` while a guardian pause runs. Exits, disputes, rulings, slash execution and finalization are never paused.
 
 Operational steps:

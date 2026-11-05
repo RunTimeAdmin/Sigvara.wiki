@@ -26,7 +26,7 @@
 ## Introduction
 This document explains the slashing lifecycle and dispute resolution system implemented by the staking contract. It covers how a committee member initiates a slash, how the challenge period protects operators, how an operator disputes and freezes stake, how the admin rules on disputes and can veto a slash, how timeouts and lapses are handled, and how undisputed slashes are executed with token distribution. It also documents the SlashState state machine, security considerations around stake freezing, and complete workflow examples from initiation through execution or cancellation.
 
-This page describes the contract on `main`, which the Arc testnet staking proxy runs. It has had the admin ruling on disputes, the veto, the lapse and the re-file cooldown since 26 October 2026, the refusal of an uphold once the dispute can be expired (`DisputeResolutionExpired`, ADR 0005, decision 2) since its upgrade of 28 October, and the split that pays the committee nothing (ADR 0007) since its upgrade of 2 November. `test/SlashDrillFork.t.sol` rehearses the deployed behaviour, that split included.
+This page describes the contract on `main`. The Arc testnet staking proxy runs `25c2d59`, and stays there until the slash drill ends, after 24 November 2026, so as of 5 November 2026 its ceiling on the challenge period is 30 days, not 10, and it does not yet refuse an admin as a victim (`VictimIsAdmin`). It has had the admin ruling on disputes, the veto, the lapse and the re-file cooldown since 26 October 2026, the refusal of an uphold once the dispute can be expired (`DisputeResolutionExpired`, ADR 0005, decision 2) since its upgrade of 28 October, and the split that pays the committee nothing (ADR 0007) since its upgrade of 2 November. `test/SlashDrillFork.t.sol` rehearses the deployed behaviour, that split included.
 
 ## Project Structure
 The slashing logic is centralized in the staking contract and interacts with identity and reputation contracts. Tests and documentation provide end-to-end workflows and regression coverage for dispute-related edge cases.
@@ -55,7 +55,7 @@ Token["SVR Token (ERC20)"] <--> Staking
 - Stake accounting: active stake plus queued withdrawal amount are both slashable.
 - Who does what: the committee files and cancels; the admin rules on disputes and can veto; anyone can execute (while the reporter is still on the committee), expire a dispute, or lapse an unexecuted proposal.
 - Time windows:
-  - Challenge period: minimum 3 days, maximum 30 days; default 7 days.
+  - Challenge period: minimum 3 days, maximum 10 days; default 7 days.
   - Unbonding period: minimum 1 day, maximum 90 days; default 21 days.
   - Dispute resolution period: 14 days, the admin's window to rule before anyone may expire the dispute.
   - Execution period: 14 days after the challenge deadline, after which anyone may lapse a `Pending` proposal that nobody executed.
@@ -120,7 +120,7 @@ Purpose:
 Key validations and behaviors:
 - Only callable by an account holding `SLASHING_COMMITTEE_ROLE`.
 - Victim cannot be the zero address.
-- Victim cannot be the reporter (`VictimIsReporter`) or any other holder of `SLASHING_COMMITTEE_ROLE` (`VictimIsCommittee`), so no committee member is paid by a slash. An address that has left the committee can be named again.
+- Victim cannot be the reporter (`VictimIsReporter`) or any other holder of `SLASHING_COMMITTEE_ROLE` (`VictimIsCommittee`), so no committee member is paid by a slash. An address that has left the committee can be named again. A holder of `DEFAULT_ADMIN_ROLE`, who rules on the dispute, cannot be named either (`VictimIsAdmin`).
 - Slashable balance includes both active stake and queued withdrawal; if total is zero, revert.
 - Prevents re-filing while a Pending or Disputed proposal exists.
 - Refuses to file again until one challenge period has passed since the last dropped proposal against the agent (`SlashCooldownActive`).
@@ -155,7 +155,7 @@ Mechanism:
 
 Constraints:
 - Minimum challenge period is 3 days.
-- Maximum challenge period is 30 days.
+- Maximum challenge period is 10 days, so a dispute filed on a slash's first day can still be upheld.
 - Default deployment uses 7 days.
 - A value outside the range is refused in the setter and in `initialize`.
 
@@ -215,7 +215,7 @@ Behavior:
 
 Constraints:
 - Dispute resolution period is 14 days.
-- On `main` a ruling to uphold is refused from that moment, so before day 14 only the admin can end a dispute in the committee's favour and after it only the expiry remains. With a challenge period of 14 days or more, a dispute filed early expires before an uphold could open; the launch period is 7 days.
+- On `main` a ruling to uphold is refused from that moment, so before day 14 only the admin can end a dispute in the committee's favour and after it only the expiry remains. An uphold opens at the challenge deadline and closes when the dispute can be expired, so `MAX_CHALLENGE_PERIOD` is 10 days, which leaves at least four days to rule on a dispute filed on the first day ([SigvaraStaking.sol:812-818](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L812-L818)). The launch period is 7 days.
 
 **Section sources**
 - [SigvaraStaking.sol:607-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L607-L622)

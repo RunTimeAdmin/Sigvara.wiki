@@ -36,7 +36,7 @@ The contract defines a four-state lifecycle for operators: None, Bonded, Active,
 
 The broader system uses this registry as an optional gate on score proposals: when configured, only an admitted, bonded operator, or the signer it has named, that holds ORACLE_ROLE may propose reputation updates. Oracle scoring itself is off-chain; the on-chain layer stores proposed and finalized scores, evidence roots, maturity, and committee challenges.
 
-This page describes the contract on `main`. The Arc testnet proxy has run it since its upgrade to `0483a3c` on 3 November 2026, which binds a signer key to the operator that named it, after the upgrade to `76bbc97` on 2 November that fixed an operator's exit time when it starts to leave; its signer registry has been live since 26 October 2026, though neither operator has named a signer. Its role administrators were written by the September initialisation, so the slasher grant and the slash-beneficiary change are not timelocked there.
+This page describes the contract on `main`. The Arc testnet proxy has run it since its upgrade to `dcad617` on 5 November 2026, at block 70916843 (implementation `0x875e285Ab8c75be29739a25d25d8EAbFDa41F335`, tag `arc-testnet-2026-11-05`), where a named signer can step down. That followed the upgrade to `0483a3c` on 3 November, which binds a signer key to the operator that named it, and the upgrade to `76bbc97` on 2 November, which fixed an operator's exit time when it starts to leave; its signer registry has been live since 26 October 2026, though neither operator has named a signer. Its role administrators were written by the September initialisation, so the slasher grant and the slash-beneficiary change are not timelocked there.
 
 **Section sources**
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
@@ -101,7 +101,7 @@ SigvaraOracleBond implements:
   - Initiate unbonding: operator signals exit and starts cooldown. The time it may withdraw is fixed then (`unbondingClaimableAt`), so a later change to the unbonding period does not move it.
   - Withdraw bond: after cooldown, operator clears their record and receives remaining SVR. Any signer the operator named is released.
   - Remove operator: governance forces an operator into Exiting and fixes its withdrawal time the same way.
-  - Signer registry: an Active operator names one signer with `setSigner`, and `clearSigner` removes it in any status.
+  - Signer registry: an Active operator names one signer with `setSigner`, `clearSigner` removes it in any status, and a named address can step down with `releaseSigner`.
 - Slashing:
   - Slasher reduces an operator’s bond and transfers slashed tokens to the slash beneficiary.
   - If an Active operator falls below the required bond, they are demoted to Bonded and removed from the active count.
@@ -220,8 +220,9 @@ EmitAdmit --> End(["Operator can propose scores"])
 The operator is whoever holds the bond: a cold key or a Safe. The signer is the key an oracle service uses to propose, finalize and charge, and it lives on a host. Before the two were separated they were one address, so whoever took the service's key could also start an unbond and withdraw once the cooldown ran.
 
 - `setSigner(signer)` is callable only by an `Active` operator, one governance has admitted and which still holds its bond. It names one signer and replaces any earlier one. The signer must be an address nobody else uses in the registry: it cannot hold a bond record, name a signer, or be another operator's signer (`SignerNotFree`). Nor may it be bound to another operator: a key stays bound to the operator that first named it, and an operator's own address to itself once it bonds (`boundTo`, `SignerBoundElsewhere`), so a key cleared after a theft cannot be named by a second operator to revive its proposals ([SigvaraOracleBond.sol:117-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L117-L127)).
-- `isActiveOperator(signer)` then answers for the operator that named it. Every function that moves the bond stays with the operator, and a signer cannot post a bond of its own (`depositBond` reverts `AlreadySigner`).
+- `isActiveOperator(signer)` then answers for the operator that named it. Every function that moves the bond stays with the operator, and a signer cannot post a bond of its own (`depositBond` reverts `AlreadySigner`) until it steps down.
 - `clearSigner()` works in any status, `Exiting` included, and takes effect in the same block. The former signer's next propose or charge is refused, and the proposals it still has waiting out their challenge window will no longer finalize. No other operator can name the key afterwards.
+- `releaseSigner()` lets a named address step down. An operator can name any free address without asking it, and while named that address cannot bond for itself, so this is how it gets out. It works as `clearSigner` does for that operator. The address stays bound to that operator, which can name it again, until it bonds for itself; no other operator can name it ([SigvaraOracleBond.sol:359-370](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L359-L370)).
 - The signer is released when the operator withdraws its bond or is slashed to nothing. `removeOperator` does not release it.
 - Naming a signer grants no role anywhere. `ORACLE_ROLE` stays a separate governance decision on each contract, and the signer needs it as well.
 
@@ -483,6 +484,7 @@ class SigvaraOracleBond {
 +withdrawBond()
 +setSigner(signer)
 +clearSigner()
++releaseSigner()
 +admit(operator)
 +removeOperator(operator)
 +slash(operator, amount)
@@ -561,6 +563,7 @@ Common issues and resolutions:
   - `SignerNotFree`: the address already has a bond record, names a signer, is another operator's signer, or is the caller.
   - `SignerBoundElsewhere`: the address is bound to another operator, which named it first, or is an address that has bonded and since left (a current operator gets `SignerNotFree`).
   - Use `clearSigner` (any status) to drop a signer; it reverts `NoSigner` when there is none.
+- `releaseSigner` reverts `NotASigner` for an address no operator has named, an operator calling it for itself included.
 - `depositBond` reverts `InflowsPausedUntil`: the guardian has paused new bonds; the pause ends by itself after three days. `depositBond` also reverts `AlreadySigner` for an address that is some operator's signer.
 
 **Section sources**
@@ -585,6 +588,7 @@ Operators must post meaningful collateral, maintain active status, and face econ
 | `withdrawBond()` | Operator | Claim bond after cooldown | Waits for the time fixed at unbonding; clears record, fixed time and signer, transfers remaining SVR |
 | `setSigner(signer)` | Active operator | Name the key that signs | Replaces any earlier signer, requires an address nobody else uses, emits SignerSet |
 | `clearSigner()` | Operator, any status | Stop anyone signing for the operator | Takes effect in the same block, emits SignerCleared |
+| `releaseSigner()` | A named signer | Step down | Works as `clearSigner` for the operator that named it, emits SignerCleared; the address stays bound to that operator until it bonds for itself |
 | `admit(operator)` | DEFAULT_ADMIN_ROLE | Admit bonded applicant | Requires Bonded and sufficient bond, sets Active |
 | `removeOperator(operator)` | DEFAULT_ADMIN_ROLE | Force exit | Sets Exiting, fixes the withdrawal time in `unbondingClaimableAt`, emits OperatorRemoved |
 | `slash(operator, amount)` | SLASHER_ROLE | Partially slash bond | Transfers to beneficiary, demotes if needed |
