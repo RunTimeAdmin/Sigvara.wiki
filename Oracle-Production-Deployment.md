@@ -226,7 +226,7 @@ Startup validation:
 - Missing required variables cause immediate failure.
 - Invalid epoch intervals or tolerance values abort startup.
 - Any numeric setting that is set and is not a plain number in range aborts startup, with every offending setting named. A blank value means unset and takes the default.
-- An `ORACLE_MODE` other than `primary` or `checker`, or both forms of the signing key, abort startup, as does a non-loopback bind with no write credential.
+- An `ORACLE_MODE` other than `primary` or `checker`, or both forms of the signing key, abort startup, as does a non-loopback bind with no write credential. A named `ORACLE_TOKEN_<NAME>` counts as one, for that refusal and for the startup warning that writes are unauthenticated ([http-helpers.js:367-374](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L367-L374), [index.js:3244-3246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3244-L3246)).
 - Checker mode rejects fee gating configuration to prevent double-charging.
 - A payment chain aborts startup when `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` or `EXPECTED_CHAIN_ID` is missing, when it names the scored chain, or when one of its settings is unusable. So does a `TX_WAIT_SECONDS` too long for a proposal to land in time once a chain is `on` ([payment-chains.js:134-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L134-L178), [index.js:182-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L182-L198)).
 
@@ -328,6 +328,7 @@ Network considerations:
   - storeWritable=false or statePersisted=false
   - stateSource other than `file` after a restart
   - `sigvara_oracle_payer_outcome_import_refused_total`, `sigvara_oracle_payer_outcome_import_errors_total` or `sigvara_oracle_payer_outcome_conflicts_total` climbing: a peer serving outcomes this oracle refuses, a peer or this node not answering, or the two operators holding different outcomes for one payment
+- From outside, `scripts/check-live.mjs services` fails on a schedule when `/health` does, and also watches overdue slashes and wallet floors ([check-live.mjs:173-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L173-L233)).
 - Integrate with log aggregation for structured logs from Caddy and the Oracle service.
 
 **Section sources**
@@ -386,7 +387,7 @@ Tuning guidelines:
 Common issues and resolutions:
 - Missing required environment variables: The process exits immediately with an error message.
 - Stalled epochs: Check /health timeSinceLastEpochMs and metrics epochsFailed; verify RPC connectivity and fee gating configuration. An epoch does not run while the RPC reports a chain other than `EXPECTED_CHAIN_ID`, or a clock more than `MAX_CLOCK_SKEW_SECONDS` from the host's; the log says which.
-- State persistence failures: Inspect storeWritable and statePersistError in /health; ensure the volume is mounted and has sufficient space. While a save is failing, `/attest`, `/flag`, `/flag/resolve` and `/link` answer 202 with `durable: false`. `sigvara_oracle_attest_total{result="accepted_not_durable"}` counts the attestations and `sigvara_oracle_writes_not_durable_total` counts the other three.
+- State persistence failures: Inspect storeWritable and statePersisted in /health, which fails while `statePersisted` is false. It returns neither the state path nor the error: both are in the log, where a failed save says `[oracle] state persist FAILED: ...` ([index.js:2425-2439](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2425-L2439), [store.js:566](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L566-L566)). Ensure the volume is mounted and has sufficient space. While a save is failing, `/attest`, `/flag`, `/flag/resolve` and `/link` answer 202 with `durable: false`. `sigvara_oracle_attest_total{result="accepted_not_durable"}` counts the attestations and `sigvara_oracle_writes_not_durable_total` counts the other three.
 - Rate limiting: High rateLimitHits indicate excessive requests; adjust client behavior; the oracle's limit is a constant in `http-helpers.js` (60 requests per caller per minute in each route's bucket), not a setting. If every visitor behind a proxy is limited at once, `TRUSTED_PROXIES` is missing.
 - Checker divergence: Review /divergence endpoints and compare evidence roots to identify discrepancies. A record's `evidenceMatchesProposal` says whether the checker's evidence as it stood at the proposal matched the proposal's root. A payer-signed outcome one operator holds and the other has not imported, or a recent restore, shows up as different roots.
 - Payer-signed outcomes slow to cross between operators: [operations-runbook.md:197-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L197-L306) covers the import log lines, the counters, `node scripts/check-live.mjs outcomes`, and what to do for each.

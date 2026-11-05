@@ -237,8 +237,8 @@ Forge-->>Dev : Log old/new impl, success/failure
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Testing Requirements
-- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (740 as of 3 November 2026, 21 of them invariants; 728 run without a fork URL and 12 skip).
-- Oracle: Node.js test suite (1084 tests).
+- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (754 as of 5 November 2026, 21 of them invariants; 742 run without a fork URL and 12 skip).
+- Oracle: Node.js test suite (1287 tests).
 - SDK: Vitest suite (300 tests, 8 of which skip without a live deployment).
 
 Maintenance gates:
@@ -321,7 +321,7 @@ Operational safeguards:
 Critical incident response:
 - Suspend misbehaving agents via staking core role to halt activity.
 - Reject bad reputation proposals during the challenge window.
-- Execute slash if undisputed after challenge period. On `main` a slash nobody executes can be lapsed by anyone 14 days after its deadline, so execute a legitimate one as soon as its window closes.
+- Execute slash if undisputed after challenge period. On `main` a slash nobody executes can be lapsed by anyone 14 days after its deadline, so execute a legitimate one as soon as its window closes. On Arc testnet, as of 5 November 2026, two keepers (`oracle/keeper.js`) do this. They stop at the lapse and never call `expireSlash` or `expireDispute`, so a lapsed slash stays a person's decision ([operations-runbook.md:642-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L642-L650)).
 - On `main`, the admin Safe can veto a pending or disputed slash, and the guardian key can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time. A pause never covers withdrawals, rulings, slash execution or finalization.
 - For Oracle outages:
   - Checker mode can propose when primary is silent.
@@ -391,6 +391,7 @@ Operational practices:
   - Inspect slash proposal windows and divergence alerts.
 - Weekly:
   - Review agent coverage and top up epoch fees as needed.
+  - Top up any wallet near its floor (`wallets` in `deployments/5042002.json`); `scripts/check-live.mjs services` fails once one is below it.
   - Rotate integration tokens if suspicious activity detected.
   - Confirm the nightly off-box copies of the Oracle state are arriving; run the restore drill once a quarter.
 - Monthly:
@@ -401,6 +402,8 @@ Operational practices:
 Automation:
 - Cron jobs for health checks, metric scraping, and backups.
 - CI pipelines for tests and linting.
+- `scripts/check-live.mjs` from GitHub Actions on a schedule: the deployed site, the services, overdue slashes and wallet floors ([check-live.mjs:5-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L5-L8), [live-checks.yml:18-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/live-checks.yml#L18-L19)).
+- Two slash keepers, which execute a slash once its deadline has passed ([keeper.js:6-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L6-L14)).
 - Monitoring dashboards for epoch failures, propose/attempt ratios, and divergence counts.
 
 Runbooks:
@@ -408,7 +411,8 @@ Runbooks:
 - Credential rotation for write endpoints.
 - Checker setup and divergence watcher configuration.
 - Payment scan tuning and canary interpretation.
-- State backup and restore, payer-outcome import lag, and the two operators disagreeing (`docs/operations-runbook.md`).
+- State backup and restore, payer-outcome import lag, the two operators disagreeing, the event index, the ERC-8004 publisher, payment chains and the slash keepers (`docs/operations-runbook.md`, which opens with what runs what).
+- What is open before mainnet (`docs/launch-checklist.md`, "Where this stands").
 
 **Section sources**
 - [oracle README.md:1223-1241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1223-L1241)
@@ -475,7 +479,7 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 ### Deployed Contract Addresses and Implementation Records
 - Proxy addresses are stable; implementations are recorded in the deployment artifact.
 - Use the recording script to synchronize artifact with chain state.
-- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, and the oracle bond proxy on 2 November. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `76bbc97` (tag `arc-testnet-2026-11-02b`, on the commit that records the upgrade).
+- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, the oracle bond proxy on 2 and 3 November, and the reputation proxy on 4 November. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `7e461f4` (tag `arc-testnet-2026-11-04b`, on the commit that records it). `SigvaraReader` is deployed at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` ([5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L9)).
 
 **Section sources**
 - [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)

@@ -31,7 +31,7 @@ This document explains Sigvara’s economic security model: how stake and bonds 
 
 The design intentionally separates these paths so agent-level accountability and oracle-operator accountability are enforced independently.
 
-This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity and reputation since 26 October 2026, staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
+This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity since 26 October 2026, reputation since its upgrade to `f35cbc6` on 4 November (tag `arc-testnet-2026-11-04`), staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
 
 ## Project Structure
 The economic security logic lives primarily in three contracts and supporting documentation:
@@ -68,7 +68,7 @@ Reputation --> Bond
 
 ## Core Components
 - **Agent stake**: Operators deposit SVR to back an agent identity. The stake must meet a minimum to activate the agent. Stake remains slashable even while queued for withdrawal during the unbonding period.
-- **Slash lifecycle**: A committee member initiates a slash; the agent is suspended; a challenge window opens; the operator may dispute; if undisputed, anyone can execute the slash. Execution burns three quarters of the stake and credits the remaining quarter to the victim; the committee takes nothing. The admin can veto a proposal at any point, and one that nobody executes can be lapsed by anyone 14 days after its deadline.
+- **Slash lifecycle**: A committee member initiates a slash; the agent is suspended; a challenge window opens; the operator may dispute; if undisputed, anyone can execute the slash. Execution burns three quarters of the stake and credits the remaining quarter to the victim; the committee takes nothing. The admin can veto a proposal at any point, and one that nobody executes can be lapsed by anyone 14 days after its deadline. Two slash keepers execute a slash that falls due; as of 5 November 2026 both are live on Arc testnet and have not yet had one to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:689-690](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L689-L690)).
 - **Dispute resolution**: Disputes freeze the stake and move the proposal to an admin ruling. If the admin does not rule within a bounded period, anyone can expire the dispute to unfreeze the bond.
 - **Unbonding**: Withdrawals are queued and become claimable only after the unbonding period. During this time, they remain slashable.
 - **Oracle operator bond**: Separate from agent stake. Operators post a bond, get admitted by governance, and can be partially slashed. Slashing can demote an operator below the required bond amount. An operator can name a signer, so the key that signs scores need not be the key that holds the bond.

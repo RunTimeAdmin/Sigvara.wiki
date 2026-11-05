@@ -249,7 +249,7 @@ Cap --> TEnd(["Return ageScore"])
 - [payments.js:520-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 #### External Trust
-External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags and counts them only from reviewers that pass [reviewers.js:3-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L52): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. Only the thirteen recognised tags are read ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)). CounterAudit publishes under its own `counteraudit` tag and Sigvara's publisher under `sigvara`, so neither is counted. The link to the ERC-8004 identity is made on chain with its `sigvara` metadata key, or with `POST /link` ([reputation-model.md:498-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L498-L515)).
+External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags, only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48)), and counts them only from reviewers that pass [reviewers.js:3-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L52): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. The factor is kept per snapshot, unless the evidence changes ([index.js:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L473-L490)), and a reviewer's older reviews stop counting after ten newer ones. Only the thirteen recognised tags are read ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)). CounterAudit publishes under its own `counteraudit` tag and Sigvara's publisher under `sigvara`, so neither is counted. The link to the ERC-8004 identity is made on chain with its `sigvara` metadata key, or with `POST /link` ([reputation-model.md:498-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L498-L515)).
 
 Key behaviors:
 - Ownership verification ties external reputation to the operator.
@@ -443,7 +443,7 @@ Contract-->>Consumer : boolean
 - [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L93)
 
 ### Maturity Calculations and Decay
-Maturity prevents farm-and-cash-out by releasing earned scores gradually. The contract stores an anchor matured score and a timestamp; reads extrapolate growth at a configurable rate per day. Falls apply immediately; rises are bounded. Operator transfers restart maturity to prevent buying aged identities. On main the handover is checked before the earned score is compared with the anchor, so a score that had fully matured, one just finalized again and one that had fallen below its anchor all restart the buyer at zero, and a transfer accepted in the same second as a finalize counts as after it.
+Maturity prevents farm-and-cash-out by releasing earned scores gradually. The contract stores an anchor matured score and a timestamp; reads extrapolate growth at a configurable rate per day. A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures ([SigvaraReputation.sol:702-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L702-L709)). Falls apply immediately; rises are bounded. Operator transfers restart maturity to prevent buying aged identities. On main the handover is checked before the earned score is compared with the anchor, so a score that had fully matured, one just finalized again and one that had fallen below its anchor all restart the buyer at zero, and a transfer accepted in the same second as a finalize counts as after it.
 
 Decay applies to:
 - Payment volume for fee activity.
@@ -613,7 +613,7 @@ On-chain consumer checks:
 
 Consumers should use `getTotalScore` for spendable thresholds, not `getEarnedScore`, because maturity gates when a score becomes usable.
 
-`meetsThreshold` compares the spendable score and nothing else. It does not look at the agent's status or bond, so a suspended agent passes it, and at a threshold of 0 so does an address that was never registered. On main, `SigvaraReader.isTrusted(agent, minScore)` (not deployed on any chain yet) adds the Active-status check and the current minimum stake.
+`meetsThreshold` compares the spendable score and nothing else. It does not look at the agent's status or bond, so a suspended agent passes it, and at a threshold of 0 so does an address that was never registered. `SigvaraReader.isTrusted(agent, minScore)`, deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, adds the Active-status check and the current minimum stake, and `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond` ([SigvaraReader.sol:77-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L77-L85)).
 
 **Section sources**
 - [reputation-model.md:385-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L385-L413)
@@ -656,7 +656,7 @@ CHALLENGE --> REP
 - **Decay arithmetic**: Uses scaled integers to preserve precision for 18-decimal tokens.
 - **Grouping by payer**: Reduces repeated traversal of payment events across factors.
 - **Merkle tree construction**: O(E log E); cached per evidence set. Each leaf is built directly and cached against its frozen event, and each root against its frozen event array, so an epoch in which an agent's evidence has not changed reuses its root.
-- **External feedback reads**: Per-client iteration with timeouts; fail-safe returns zero.
+- **External feedback reads**: Per-client iteration with timeouts, over at most the 100 most paid clients and the newest 10 rows of each, kept per snapshot. A node that cannot answer is retried and then thrown, and the agent is skipped for the epoch rather than read as zero ([external.js:178-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L178-L228)).
 - **Maturity reads**: Extrapolated on read to allow accrual even if oracle stops proposing.
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -664,8 +664,8 @@ Common issues and resolutions:
 - **Attestation rejected due to RPC error**: Provider unavailable; retry later. Do not treat as negative outcome.
 - **Attestation accepted but no outcome recorded**: The request carried neither an oracle token nor the payer's signed outcome, so only the payment was credited (`outcomeRecorded: false`). Outcomes come from the payer's signature, which anyone can carry in `payerOutcome`, or from a token holder.
 - **Settlement hash not found or unconfirmed**: Ensure minimum confirmations met and transaction mined.
-- **Self-payment detected**: Payer equals operator or agent address; use a distinct counterparty.
-- **External trust zero despite ERC-8004 setup**: Verify environment configuration and NFT ownership.
+- **Self-payment detected**: Payer equals the agent address, or the operator at the payment's own block; use a distinct counterparty.
+- **External trust zero despite ERC-8004 setup**: Verify environment configuration and NFT ownership, and that the reviewers paid the agent: no other address is read.
 - **Merkle proof verification fails**: Check leaf encoding, settledAt units (seconds), and outcome codes.
 - **Challenge response replayed**: Nonce reuse is rejected; generate a fresh challenge.
 

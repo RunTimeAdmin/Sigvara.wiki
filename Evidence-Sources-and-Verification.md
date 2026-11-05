@@ -174,7 +174,7 @@ StoreEvent --> End(["Verified payment event"])
 
 ### Payer Identity Extraction and Anti-Fraud Measures
 - **Payer identity**: Taken from the transfer logs, not from the caller-supplied attester field. Each qualifying sender is its own payer, and the largest contributor names the attestation.
-- **Self-payment detection**: Refuses payments where the payer equals the operator or agent address.
+- **Self-payment detection**: Refuses payments where the payer equals the agent address, or the operator at the payment's own block, on the scan, `/attest`, signed outcomes and imports alike ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:1896-1906](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1896-L1906)).
 - **Per-payer cap**: Limits each counterparty’s contribution to feeScore and attestation weight; trusted counterparties receive a scaled multiplier based on their external standing.
 - **Decay**: Volume and success evidence decay by half-life; stale evidence cannot maintain a score indefinitely.
 - **Outcome handling**: Pulled payments, and payments attested with neither an oracle token nor the payer's signature, carry no outcome and are excluded from both sides of the success ratio. A token holder's outcome goes on the largest leg alone; a payer-signed outcome goes on the signer's own leg.
@@ -201,7 +201,7 @@ E --> F["Aggregate diversified volume and attestations"]
 
 ### External Trust Integration via ERC-8004
 - ERC-8004 provides canonical identity and raw signed feedback.
-- The oracle reads linked agent feedback, normalizes recognized rating dimensions, and scales the mean to a capped external score.
+- The oracle reads linked agent feedback only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48)), normalizes recognized rating dimensions, and scales the mean to a capped external score.
 - CounterAudit publishes under its own `counteraudit` tag, which the normalizer does not recognise, so its feedback is not counted twice: outcomes already feed the success factor directly.
 - Propagation grants up to 5 points based on counterparties’ external standing, pro-rated and capped, using matured totals to damp reflexivity.
 
@@ -336,7 +336,7 @@ REP --> OP["IOperatorSet (optional)"]
 ## Performance Considerations
 - **Decay arithmetic**: Uses scaled integers to preserve precision with BigInt amounts and avoid float drift.
 - **Event pruning**: Leaves with negligible weight are pruned once per epoch to prevent unbounded state growth.
-- **Scanning cost**: Pulling payment evidence increases RPC load; backoff and chunking mitigate rate limits. The scan also spaces its `getLogs` calls (`PAYMENT_SCAN_PACE_MS`, 500 ms by default) and, when it credits nothing, re-runs its filter against a settlement it already holds. A failed canary holds the checkpoint, so the range is scanned again at the next epoch.
+- **Scanning cost**: Pulling payment evidence increases RPC load; backoff and chunking mitigate rate limits. The scan also spaces its `getLogs` calls (`PAYMENT_SCAN_PACE_MS`, 500 ms by default), reads a span the node refuses for its size in halves, and, when it credits nothing, re-runs its filter against the newest settlement it holds, of any agent. A failed canary holds the checkpoint, so the range is scanned again at the next epoch.
 - **Maturity**: Read-time extrapolation avoids reliance on oracle liveness for score accrual.
 ## Troubleshooting Guide
 Common issues and resolutions:

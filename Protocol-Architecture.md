@@ -92,7 +92,7 @@ SDK --> |"Read Scores + Verify Evidence"| REP
 - **SigvaraOracleBond**: Manages oracle operator performance bonds, admission, exit cooldowns, partial slashing, and active-operator checks used by reputation to gate proposers.
 - **Oracle Service**: Computes epochs, scans payments, aggregates factors, builds Merkle evidence roots, proposes or finalizes scores, and runs checker mode for divergence detection.
 - **SDK**: Provides agent registration, challenge-response flows, stake deposit helpers, reputation gating, DID parsing/formatting, and cryptographic key utilities.
-- **Shared bases and the reader (main)**: all four registries inherit `TimelockedGrants` and `InflowGuard`. With the timelock holding `UPGRADER_ROLE` (the mainnet plan), granting a role that moves funds or changes an agent’s standing takes its delay, while revoking one is instant, and a guardian can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time. `SigvaraReader` is a separate stateless contract that answers `isTrusted`, `isTrustedFresh` and `trust` for on-chain consumers; the protocol itself never calls it.
+- **Shared bases and the reader (main)**: all four registries inherit `TimelockedGrants` and `InflowGuard`. With the timelock holding `UPGRADER_ROLE` (the mainnet plan), granting a role that moves funds or changes an agent’s standing takes its delay, while revoking one is instant, and a guardian can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time. `SigvaraReader` is a separate stateless contract that answers `isTrusted`, `isTrustedFresh` and `trust` for on-chain consumers; the protocol itself never calls it. It is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`.
 
 **Section sources**
 - [SigvaraIdentity.sol:22-106](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L106)
@@ -198,7 +198,7 @@ end
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
 - [SigvaraReputation.sol:370-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L524)
 
-Maturity prevents farm-and-cash-out: a new score becomes spendable gradually, while drops are immediate. Transferring an agent restarts maturity, however mature the score was. Threshold checks use the matured score.
+Maturity prevents farm-and-cash-out: a new score becomes spendable gradually, while drops are immediate. A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures. Transferring an agent restarts maturity, however mature the score was. Threshold checks use the matured score.
 
 **Section sources**
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
@@ -232,7 +232,7 @@ Root --> Propose["Propose score + evidenceRoot"]
 - [payment-backed-attestations.md:221-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L221-L289)
 
 ### Staking, Slashing, and Economic Incentives
-SigvaraStaking holds agent collateral, enforces unbonding periods, and manages slash lifecycle: initiation, suspension, dispute freezing, resolution, and execution. Execution burns 75% of the bond, credits 25% to the victim and nothing to the reporter, marks the agent `Slashed`, and zeros reputation. Disputes freeze the bond; unresolved disputes expire after a fixed period. Withdrawals remain slashable until claimed. On main the committee files and cancels slashes but no longer rules on disputes: the admin does, and an upheld ruling waits for the challenge deadline fixed when the slash was filed and is refused once the dispute can be expired. The admin can also veto a pending or disputed slash, a pending slash that nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before it can file against the same agent again.
+SigvaraStaking holds agent collateral, enforces unbonding periods, and manages slash lifecycle: initiation, suspension, dispute freezing, resolution, and execution. Execution burns 75% of the bond, credits 25% to the victim and nothing to the reporter, marks the agent `Slashed`, and zeros reputation. Disputes freeze the bond; unresolved disputes expire after a fixed period. Withdrawals remain slashable until claimed. On main the committee files and cancels slashes but no longer rules on disputes: the admin does, and an upheld ruling waits for the challenge deadline fixed when the slash was filed and is refused once the dispute can be expired. The admin can also veto a pending or disputed slash, a pending slash that nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before it can file against the same agent again. As of 5 November 2026 two keepers on separate hosts call `executeSlash` on Arc testnet once a window closes, and neither expires a slash or a dispute ([oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)).
 
 ```mermaid
 sequenceDiagram
@@ -380,7 +380,7 @@ Potential circularities are avoided by using minimal interfaces (e.g., `IStakeVi
 
 ## Performance Considerations
 - **Epoch batching**: The oracle batches phase-one reads and guard reads in chunks to avoid RPC bursts while preserving order and minimizing round trips.
-- **Concurrent payer score resolution**: Unique payers’ scores are fetched concurrently using ethers batch calls, reducing latency significantly.
+- **Paced payer score resolution**: Unique payers’ scores are read 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`), concurrently within each group ([oracle/index.js:432-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L432-L433), [oracle/index.js:459-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L459-L466)).
 - **State persistence**: Attestations, flags, links, payment events, and scan checkpoints are persisted atomically to survive restarts and resume scans.
 - **Maturity extrapolation**: Maturity accrues on read, so outages do not indefinitely delay honest agents below their earned score.
 - **Gas and storage layout**: Contracts append storage fields carefully to preserve proxy compatibility; linear scans were replaced with constant-time swap-and-pop indexing for operator agent lists.

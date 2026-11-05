@@ -39,7 +39,7 @@ The key concepts are:
 - Scoring caps that ensure the total never exceeds 100 points.
 - Maturity mechanics that delay spendable score growth while allowing immediate drops.
 
-This page describes the contract on `main`. The Arc testnet proxy has run it since 26 October 2026. The September implementation it replaced had no proposer or `finalizableAt` in `PendingScore`, read the live `challengeWindow` at finalization, put no bounds on the window, checked the maturity rate only against zero, and returned a score at or below its anchor whole after an operator handover. A proposal made before the upgrade reads zero in the two new fields and is judged against the live window.
+This page describes the contract on `main`. The Arc testnet proxy has run it since 4 November 2026, when it was upgraded at block 70741942 to implementation `0x26CF380314962F0C912b51b40a5c123C0683ac8a` (tag `arc-testnet-2026-11-04`). The September implementation, replaced on 26 October 2026, had no proposer or `finalizableAt` in `PendingScore`, read the live `challengeWindow` at finalization, put no bounds on the window, checked the maturity rate only against zero, and returned a score at or below its anchor whole after an operator handover. A proposal made before that October upgrade reads zero in the two new fields and is judged against the live window.
 - Gas optimization strategies embedded in the data layout and read/write paths.
 
 ## Project Structure
@@ -191,7 +191,7 @@ Contract-->>Consumer : Matured score (climbs toward earned)
 The contract maintains four primary storage areas:
 - `reputations`: mapping from `didHash` to finalized `ReputationData`.
 - `pendingScores`: mapping from `didHash` to `PendingScore`.
-- `maturedScore` and `maturedAt`: mappings from `didHash` to matured anchor values and timestamps.
+- `maturedScore` and `maturedAt`: mappings from `didHash` to matured anchor values and timestamps. `maturedAt` is not when the score was last finalized: a finalize partway to the next point sets it earlier, so that time is kept ([SigvaraReputation.sol:187-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L187-L188), [SigvaraReputation.sol:702-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L702-L709)).
 - `evidenceRoots`: mapping from `didHash` to Merkle root of committed evidence.
 
 Additional configuration:
@@ -330,7 +330,7 @@ Contract-->>Verifier : True if leaf in committed set
 ### Maturity Mechanics
 Matured score represents the spendable portion of the earned score:
 - Starts at an anchor value set at finalization.
-- Climbs toward the earned score at `maturityRatePerDay`.
+- Climbs toward the earned score at `maturityRatePerDay`. A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures.
 - Falls are immediate; rises are delayed to prevent farm-and-cash-out patterns.
 - Operator handover resets maturity clock to prevent buying scored identities, however mature the score was.
 

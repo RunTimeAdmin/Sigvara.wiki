@@ -31,7 +31,7 @@ This document explains the economic security model that makes Sigvara agent oper
 
 The design ensures that an agent cannot become Active without collateral, that slashing remains possible even during withdrawal, that victims are compensated while no committee member profits from a slash, and that reputation is only meaningful when backed by at-risk capital.
 
-This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity and reputation since 26 October 2026, staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
+This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity since 26 October 2026, reputation since its upgrade to `f35cbc6` on 4 November (tag `arc-testnet-2026-11-04`), staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
 
 ## Project Structure
 The economic security logic lives primarily in four contracts and one invariant test suite:
@@ -359,7 +359,7 @@ The admin tunes these values within fixed bounds: the slash challenge period bet
 | Farm-and-cash-out reputation | Maturity releases earned reputation gradually; operator handover restarts maturity. |
 | Bad oracle scoring | Optional bonded operator requirement plus governance slash path for oracle bonds. |
 | Frozen stake during unresolved dispute | Dispute resolution period allows anyone to expire an unresolved freeze. |
-| Pending proposal nobody executes | `expireSlash` lets anyone drop it 14 days after its challenge deadline. |
+| Pending proposal nobody executes | Two slash keepers execute a slash that falls due; as of 5 November 2026 both are live on Arc testnet and have not yet had one to execute. `scripts/check-live.mjs services` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose. From 14 days after its challenge deadline `expireSlash` lets anyone drop it. Until someone does it can still be executed, and whichever lands first stands. |
 | Compromised or conflicted committee | No member is paid by a slash or can be named its victim; the admin rules on disputes and can veto; a dispute cannot bring a slash forward; a dropped proposal starts a one-period re-file cooldown. |
 | Slasher paying itself | The slasher role is granted through the timelock and can never be held by the slash beneficiary. |
 | Stolen oracle signing key | The signer cannot start an unbond or withdraw the bond, and the operator clears it in one transaction; finalization refuses what a removed or cleared key proposed. |

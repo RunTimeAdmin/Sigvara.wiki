@@ -269,7 +269,7 @@ CI --> |Yes| Proceed["Allow review and merge"]
 
 ## Dependency Analysis
 External dependencies are managed at multiple levels:
-- Solidity dependencies are fetched by CI with `scripts/fetch-deps.sh` and pinned to specific commits (a tag can be moved and a branch moves on its own, a commit cannot). `lib/` is gitignored and there are no submodules.
+- Solidity dependencies are fetched by CI with `scripts/fetch-deps.sh` and pinned to specific commits (a tag can be moved and a branch moves on its own, a commit cannot). `lib/` is gitignored and there are no submodules. CI pins Foundry itself to v1.9.0 ([ci.yml:29-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L29-L32)).
 - Node packages are managed per workspace with Dependabot updates.
 - GitHub Actions are updated monthly.
 
@@ -306,7 +306,7 @@ E --> H["GitHub Actions"]
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Local vs CI differences:
-  - Ensure local Foundry setup matches CI profiles and dependency fetch steps.
+  - Ensure local Foundry setup matches the version CI pins (v1.9.0), its profiles and its dependency fetch steps.
 - Line endings:
   - Windows checkouts can introduce CRLF; `.gitattributes` enforces LF for text files except PowerShell scripts.
 - Documentation drift:

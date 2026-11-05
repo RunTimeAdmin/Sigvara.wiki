@@ -156,7 +156,7 @@ Commands:
 - Oracle: `cd oracle && node --test`
 - SDK: `cd packages/sdk && npx vitest run`
 
-The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 4 November 2026 the contract suite has 740 tests in 33 files (each of the 21 invariants counts once), the oracle suite 1084 and the SDK suite 300. Without a fork URL, 728 of the contract tests run and 12 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
+The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 5 November 2026 the contract suite has 754 tests in 33 files (each of the 21 invariants counts once), the oracle suite 1287 and the SDK suite 300. Without a fork URL, 742 of the contract tests run and 12 skip, and 8 of the SDK tests, the integration tests, skip without a live deployment. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
 
 The Solidity dependencies are fetched into `lib/` before the first build with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin and forge-std each by commit, because `lib/` is gitignored and there are no submodules.
 
@@ -334,7 +334,7 @@ Sigvara’s development and testing infrastructure combines robust Foundry confi
 - Node.js: Modularize oracle components, add tests per module, and handle errors gracefully.
 ### Pull Request Processes and Contribution Workflows
 - Branching strategy: Feature branches off main, PRs reviewed before merge.
-- CI checks: Ensure all tests pass (contracts, oracle, SDK, and the simulation plan) along with `scripts/check-bytecode.mjs`, `scripts/check-docs.mjs`, `scripts/check-authz.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs`, `scripts/check-outcome-vectors.mjs`, `scripts/check-secrets.mjs`, `scripts/check-before-renounce.mjs --self-test` and Slither, which fails the build on High findings only. `check-bytecode.mjs` reports a mismatch without failing once main's contract sources have moved past the commit the deployment file records.
+- CI checks: Ensure all tests pass (contracts, oracle, SDK, and the simulation plan) along with `scripts/check-bytecode.mjs`, `scripts/check-docs.mjs`, `scripts/check-authz.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs`, `scripts/check-outcome-vectors.mjs`, `scripts/check-secrets.mjs`, `scripts/check-before-renounce.mjs --self-test` and Slither, which fails the build on High findings only. `check-bytecode.mjs` reports a mismatch without failing once main's contract sources have moved past the commit the deployment file records. CI pins Foundry to v1.9.0 ([ci.yml:29-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L29-L32)).
 - Documentation: Update relevant docs for protocol changes.
 - Security: Include audit notes and threat model updates where applicable.
 ### Security Considerations

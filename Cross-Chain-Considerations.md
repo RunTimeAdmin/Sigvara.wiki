@@ -112,7 +112,7 @@ For multi-chain deployment, the following components must be understood and repl
 | `SigvaraEpochFees` | Collects epoch fees when enabled. Never deployed, and left out of the mainnet launch and the first audit. | Fee policy and collection may vary by chain. `script/DeployEpochFees.s.sol` refuses chain 5042. |
 | Oracle service | Scans identity/reputation events, verifies payment-backed attestations, computes scores, and proposes/finalizes them. | Each chain needs its own indexer configuration, RPC provider, start block, and external feed settings. |
 | TypeScript SDK | Provides registration, verification, challenge-response, and threshold checks. | Consumers configure one chain at a time through addresses and chain ID. |
-| `SigvaraReader` | Stateless read helper for on-chain consumers: `isTrusted`, `isTrustedFresh` (adds a limit on the score’s age) and `trust`. The protocol never calls it, and it is not yet deployed on any chain. | Deploy one per chain, pointed at that chain’s identity, reputation and staking proxies. |
+| `SigvaraReader` | Stateless read helper for on-chain consumers: `isTrusted`, `isTrustedFresh` (adds a limit on the score’s age) and `trust`. `isTrusted` can also ask for a `minBond`. The protocol never calls it. It is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` (block 70760219, tag `arc-testnet-2026-11-04b`). | Deploy one per chain, pointed at that chain’s identity, reputation and staking proxies. |
 
 **Section sources**
 - [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
@@ -508,7 +508,7 @@ Multi-chain performance depends on oracle scalability, RPC reliability, and chai
 - Rate-limit public read endpoints like `/score` and `/evidence` because they perform chain reads and Merkle tree reconstruction.
 - Avoid running multiple oracle instances with the same signing key due to nonce collisions.
 - Prefer deterministic, forward-only scanning for payment events and persist checkpoints carefully.
-- Keep external feed failures fail-safe so missing ERC-8004 feedback reduces a factor rather than breaking an epoch.
+- Treat an external feed the node cannot answer for as unknown and not as no feedback. The agent is skipped for that epoch, so the rest still score and its factor does not drop for the wrong reason.
 
 **Section sources**
 - [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
@@ -522,7 +522,7 @@ Common multi-chain and cross-chain readiness issues:
 |---|---|---|
 | Oracle cannot propose scores | Operator not bonded or not admitted, or the signing wallet is not the signer its operator named (main) | Check `SigvaraOracleBond.isActiveOperator` for the signing wallet and the admin admission steps. |
 | Reputation proposals revert | Identity registry not wired or stake view not set | Upgrade reputation and identity in the documented order and initialize required storage. |
-| External score remains zero | No ERC-8004 link or external feed unreachable | Configure external RPC and verify agent linkage; external feed failure should not break epochs, except with `EXTERNAL_LINK_FROM_BLOCK` set, where a registry whose chain cannot be read stops all scoring (`docs/operations-runbook.md`, section 3). |
+| External score remains zero | No ERC-8004 link, feed not configured, or no feedback from an address that paid the agent | Configure external RPC and verify agent linkage. A node that cannot answer for the feed skips the agent rather than scoring it zero, and `GET /score` answers `502`. The epoch still runs for the rest, except with `EXTERNAL_LINK_FROM_BLOCK` set, where a registry whose chain cannot be read stops all scoring (`docs/operations-runbook.md`, section 3). |
 | Payment factors collapse after restart | State file lost or not on a persistent volume, so recorded payments and outcomes are gone | Restore the newest off-box copy if there is one (`docs/operations-runbook.md`, section 1). Otherwise re-post the settlement hashes to `/attest` with a token, adding `success` only where the primary holds a token holder's outcome; payer-signed outcomes the other operator holds come back through the import at the next epoch, unless their deadline passed more than `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` before it runs. The scan restarts at `PAYMENT_SCAN_FROM_BLOCK` by itself, because its checkpoint was in the lost file, and it never refills an outcome. |
 | Registrations, deposits, proposals or bond deposits revert with `InflowsPausedUntil` | A guardian pause is running | Wait for the time in the error, at most three days, or for the guardian or admin to lift it. Exits, disputes, rulings, slash execution and finalization are not paused. |
 | Same-key oracle transactions collide | Multiple instances running with same private key | Run only one instance per signing key. |

@@ -234,7 +234,7 @@ Only `below_threshold` is about reputation. Collapsing all failures into a singl
 - [gate.test.ts:56-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L56-L81)
 
 ### Reputation Thresholds and Maturity
-The gate compares the agent’s matured total score against the configured threshold. It uses the same value the reputation contract uses for threshold checks, avoiding disagreement with on-chain policies built on `meetsThreshold`. The gate also checks the bond held now against the minimum stake in force now, as `SigvaraReader.isTrusted` does, so the two agree for an Active agent whose bond is below the current minimum (alpha.9 checks the stored status and the score only, and admits such an agent).
+The gate compares the agent’s matured total score against the configured threshold. It uses the same value the reputation contract uses for threshold checks, avoiding disagreement with on-chain policies built on `meetsThreshold`. The gate also checks the bond held now against the minimum stake in force now, as `SigvaraReader.isTrusted` does, so the two agree for an Active agent whose bond is below the current minimum (alpha.9 checks the stored status and the score only, and admits such an agent). The Reader's `isTrusted(agent, minScore, minBond)` also takes a bond floor the caller chooses. The gate in 1.0.0-alpha.15 has no such option: `minBond` in `SigvaraGate` is listed as open in the [launch checklist](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands).
 
 Key points:
 - The gate reads the matured total score, not the raw sum of factors.

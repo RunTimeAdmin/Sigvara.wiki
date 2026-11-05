@@ -171,7 +171,7 @@ Implementation notes:
 ### User Experience Design Patterns
 Displaying reputation:
 - Show a badge or meter reflecting the current total score.
-- For readers who want the detail behind a number, link to the public explorer: sigvara.xyz/agents lists every agent on Arc testnet with its score and stake and rechecks the evidence behind a score in the browser, and sigvara.xyz/epochs shows each proposal for one agent and what became of it. Agents run by Sigvara's testnet simulation are labelled "Simulated" there and counted apart; their activity is not outside demand.
+- For readers who want the detail behind a number, link to the public explorer: sigvara.xyz/agents lists every agent on Arc testnet with its score and stake and rechecks the evidence behind a score in the browser, and sigvara.xyz/epochs shows each proposal for one agent and what became of it. Agents run by Sigvara's testnet simulation are labelled "Simulated" there and counted apart; their activity is not outside demand. sigvara.xyz/status shows whether the oracle operators and the event index are running, and sigvara.xyz/integrate has the one-call check from a service or a contract.
 - Indicate maturity: newly bonded agents may have earned points but not yet fully matured. Gate on the spendable score and show the earned score beside it if you want people to see that an agent is rising.
 - Provide context: explain why a feature is gated (e.g., “Requires minimum reputation X”).
 - Show the facts and the date they were read, and avoid wording that claims more than the data does, such as “Trusted by Sigvara”, “Verified safe”, “Audited”, “Insured” or “Guaranteed”. A score is not an audit, insurance or a guarantee.
@@ -261,6 +261,7 @@ Threshold --> |Yes| Allow["Allow Access"]
 - Batch UI updates and debounce frequent changes.
 - Use optimistic UI for non-critical paths while waiting for on-chain confirmation.
 - Monitor RPC rate limits and implement retries with jitter.
+- Put many contract reads in one request. The site reads through Multicall3 (`0xcA11bde05977b3631167028862bE2a173976CA11` on Arc), at most 500 reads in a call, and asks each read directly if that call fails or a read in it reverts ([site/assets/explorer.js:279-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L279-L289), [site/assets/explorer.js:340-350](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L340-L350)).
 - The verifier and the gate abandon a chain read after 30 seconds by default; `timeoutMs` changes that (alpha.9 waits the five minutes ethers allows).
 
 **Section sources**

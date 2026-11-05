@@ -136,7 +136,7 @@ end
   - Re-checks scorability (agent must still be valid).
   - Ensures a pending proposal exists and `finalizableAt` has passed.
   - Ensures the proposer could still make the proposal: it holds `ORACLE_ROLE` and, with an operator set, is still an active operator in it or the signer of one. Otherwise it reverts with `ProposerNotAuthorized`. A proposal written before the proposer was recorded reads `address(0)` and is treated as live.
-  - Computes anchor from the previously spendable score, writes live reputation and evidence root, clears pending slot, and sets maturity anchors.
+  - Computes anchor from the previously spendable score, writes live reputation and evidence root, clears pending slot, and sets maturity anchors, keeping the time built up toward the next point.
   - Emits `ReputationUpdated`.
 
 ```mermaid

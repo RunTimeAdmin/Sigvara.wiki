@@ -206,7 +206,7 @@ Tuning recommendations:
 
 #### Payment Scanning and Decoupled Evidence Intake
 - The oracle can scan chain `Transfer` logs for registered agent addresses, crediting payments even if no attestation was submitted.
-- A canary check validates that the scan query itself works when no payments are found, distinguishing “no activity” from “broken query.”
+- A canary check validates that the scan query itself works when no payments are found, distinguishing “no activity” from “broken query.” It uses the newest payment of any agent, since an old one may sit outside the blocks a pruned node still serves ([payment-scan.js:298-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L298-L301)).
 - Checkpoints ensure partial scans resume safely without losing unresolved blocks.
 
 Tuning recommendations:
@@ -214,6 +214,8 @@ Tuning recommendations:
 - Watch `paymentScans`, `paymentsPulled`, `paymentScanErrors`, and `paymentScanCanaryFailures`.
 - Tune `chunkSize`, `paceMs`, and confirmation depth based on RPC provider capabilities.
 - The Arc testnet endpoints limit with a bucket of about 60 requests. Measured on 3 October 2026, back-to-back `getLogs` calls were refused about 60% of the time, 250 ms between calls failed every call after the first 60, and the default 500 ms sustained 72 of 72. Do not lower `LOG_CHUNK_SIZE` to ease throttling: the limit is on request rate, so a smaller chunk means more calls. A mainnet note in `oracle/.env.mainnet.checker.example` records QuickNode refusing 16 of 60 calls at two a second.
+- A log read a node refuses for its size is asked for in halves, in the link scan, the registry scan, the payment scans and the indexer ([log-spans.js:44-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L44-L50)).
+- Payer standing reads go 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`, [index.js:427-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L427-L433)). These are constants, not settings.
 
 **Section sources**
 - [index.js:703-909](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L703-L909)
@@ -311,8 +313,8 @@ Detection strategies:
 ### Profiling, Benchmarking, and Load Testing
 
 #### Existing Test Coverage
-- Contract tests include unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant suites (740 tests as of 3 November 2026).
-- Oracle tests (1084) cover adversarial scenarios, badges, chain interactions and chain safety (fee caps, transaction replacement, wrong chain), epoch policy, external feeds, the ERC-8004 reviewer filter and links made on chain, the ERC-8004 publisher and its signer, HTTP helpers, jobs, merkle proofs, metrics, payments, payments scanning, scoring, startup settings and the signing key, store behavior and the streamed state file, policy watchers, and end-to-end runs of the real `index.js` and `watcher.js` against a stubbed chain.
+- Contract tests include unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant suites (754 tests as of 5 November 2026).
+- Oracle tests (1287) cover adversarial scenarios, badges, chain interactions and chain safety (fee caps, transaction replacement, wrong chain), epoch policy, external feeds, the ERC-8004 reviewer filter and links made on chain, the ERC-8004 publisher and its signer, HTTP helpers, jobs, merkle proofs, metrics, payments, payments scanning, scoring, startup settings and the signing key, store behavior and the streamed state file, policy watchers, and end-to-end runs of the real `index.js` and `watcher.js` against a stubbed chain.
 - SDK tests cover agent, challenge, DID, gate, keys, stake, verifier, and integration paths.
 
 Benchmarking guidance:
@@ -365,6 +367,7 @@ Recommendations:
 - Primary oracle, checker, and watcher run on separate hosts and RPC providers.
 - The watcher observes disagreement without holding keys, reducing risk exposure.
 - Separation ensures one failure does not silence both auditing and alerting.
+- The two slash keepers run on separate hosts, each with its own key and RPC endpoint, and hold no role.
 
 Recommendations:
 - Deploy each role on isolated infrastructure.

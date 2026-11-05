@@ -264,7 +264,8 @@ External Trust carries reputation already held under ERC-8004. The oracle reads 
 Key behavior:
 - Ownership of the ERC-8004 identity NFT is verified against the Sigvara operator.
 - Unrecognized tags are excluded rather than guessed.
-- The module is opt-in: without configuration, externalScore is zero.
+- Only addresses that paid the agent are read, at most the 100 most paid and the newest 10 rows of each, so a reviewer's older reviews stop counting after ten newer ones. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [index.js:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L473-L490)).
+- The module is opt-in: without configuration, externalScore is zero. A node that cannot answer is not read as zero: the agent is skipped for the epoch ([external.js:277-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L277-L295)).
 - CounterAudit publishes its feedback under its own `counteraudit` tag, which is not a recognised tag, so it is not counted here as well as in the success factor.
 
 Normalization examples:
@@ -285,7 +286,7 @@ Start(["External Trust Calculation"]) --> Enabled{"ERC-8004 Feed Enabled?"}
 Enabled --> |No| Zero["Return 0"]
 Enabled --> |Yes| Verify["Verify NFT Ownership by Operator"]
 Verify --> |Fail| Zero
-Verify --> |Pass| Read["Read Feedback Rows"]
+Verify --> |Pass| Read["Read Feedback Rows from Addresses That Paid"]
 Read --> Normalize["Normalize Recognized Tags to 0–1"]
 Normalize --> Mean["Keep Qualifying Reviewers, Weighted Mean over Clusters"]
 Mean --> Scale["Scale to at most 25, in full with five independent reviewers"]
@@ -573,6 +574,7 @@ Common issues and diagnostics:
 - External Trust is zero:
   - Verify ERC-8004 feed configuration.
   - Confirm the ERC-8004 NFT is owned by the same wallet as the Sigvara operator.
+  - Confirm the feedback comes from addresses that paid the agent. No other address is read.
 
 - Maturity feels too slow:
   - Review `maturityRatePerDay`.

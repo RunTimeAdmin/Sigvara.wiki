@@ -209,7 +209,7 @@ Anti-sybil measures:
 - [payments.js:506-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L506-L532)
 
 #### External Trust (25 points)
-External Trust carries reputation already established under ERC-8004. The oracle reads feedback for an agent linked to an ERC-8004 identity owned by the same operator wallet, normalizes recognized rating dimensions, counts only reviewers that pass `reviewers.js`, and scales the recency-weighted mean over independent reviewers to 25 points.
+External Trust carries reputation already established under ERC-8004. The oracle reads feedback for an agent linked to an ERC-8004 identity owned by the same operator wallet, only from addresses that paid the agent (at most the 100 most paid, and the newest 10 rows of each), normalizes recognized rating dimensions, counts only reviewers that pass `reviewers.js`, and scales the recency-weighted mean over independent reviewers to 25 points. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [index.js:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L473-L490)).
 
 Mathematical summary:
 - Recognized tags are normalized to 0–1 values.
@@ -219,7 +219,7 @@ Mathematical summary:
 Rationale:
 - External standing counts only feedback from bonded Sigvara agents registered for 30 days that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:155-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L155-L197)).
 - Ownership verification ensures the linked ERC-8004 identity belongs to the operator.
-- An unconfigured or unreachable external feed returns zero rather than blocking the epoch, except with `EXTERNAL_LINK_FROM_BLOCK` set: then an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1193-1204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1193-L1204)).
+- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:277-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L277-L295)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1193-1204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1193-L1204)).
 
 Evidence sources:
 - ERC-8004 Reputation Registry feedback rows.
@@ -302,7 +302,7 @@ Maturity mechanics:
 - [SigvaraReputation.sol:687-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L687-L770)
 
 #### Self-Payment Detection
-Self-payments are refused when the payer equals the agent’s operator or agent address. This raises the cost of fake activity from gas-only to deliberate funding of separate wallets.
+Self-payments are refused when the payer equals the agent’s address, or its operator at the payment’s own block. This raises the cost of fake activity from gas-only to deliberate funding of separate wallets.
 
 **Section sources**
 - [payment-backed-attestations.md:187-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L197)
@@ -364,7 +364,7 @@ Finalization:
 - On main, the end of the window is fixed when the score is proposed, and the window itself is held between 1 hour and 7 days.
 - Re-checks agent scorable status.
 - Stores finalized score and evidence root.
-- Sets maturity anchor from matured score before update.
+- Sets maturity anchor from matured score before update, and keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures.
 
 **Section sources**
 - [SigvaraReputation.sol:370-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L524)
@@ -417,7 +417,7 @@ A consumer contract gates access using:
 - `meetsThreshold(didHash, threshold)`
 - Reads matured score via `getTotalScore`
 
-This ensures thresholds reflect spendable reputation, not instantly claimable peaks. `meetsThreshold` does not check the agent's status or bond, so a suspended agent passes it; on main, `SigvaraReader.isTrusted` (not deployed on any chain yet) adds both checks.
+This ensures thresholds reflect spendable reputation, not instantly claimable peaks. `meetsThreshold` does not check the agent's status or bond, so a suspended agent passes it; `SigvaraReader.isTrusted`, deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, adds both checks, and its form `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond` ([SigvaraReader.sol:77-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L77-L85)).
 
 **Section sources**
 - [reputation-model.md:385-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L385-L413)
@@ -457,7 +457,7 @@ Key dependencies:
 ## Performance Considerations
 - Decayed weights use scaled integers to preserve precision for 18-decimal tokens.
 - Small-weight events are pruned to prevent unbounded state growth.
-- Oracle epochs scan blocks in chunks with progress checkpointing to handle rate-limited RPCs.
+- Oracle epochs scan blocks in chunks with progress checkpointing to handle rate-limited RPCs. A span a node refuses for its size is read in halves.
 - Float drift between operators is tolerated within a divergence tolerance until fixed-point arithmetic is adopted.
 - Maturity accrues on read, so oracle outages cannot hold honest agents below their earned score indefinitely.
 ## Troubleshooting Guide

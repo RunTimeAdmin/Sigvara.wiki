@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies run the code on main, with the older role administrators described on the Governance and Upgrades page: identity and reputation since 26 October 2026, and staking and the oracle bond since their upgrades of 2 November. This page describes that code. The SDK is at 1.0.0-alpha.15, published to npm on 3 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
+The testnet proxies run the code on main, with the older role administrators described on the Governance and Upgrades page: identity since 26 October 2026, staking since its upgrade of 2 November, the oracle bond since its upgrade of 3 November, and reputation since its upgrade of 4 November. This page describes that code. The SDK is at 1.0.0-alpha.15, published to npm on 3 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
 
 **Section sources**
 - [README.md:3-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L36)
@@ -48,7 +48,7 @@ At a high level, this repository contains:
 
 | Area | Purpose |
 |---|---|
-| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (in the repository, deployed nowhere) |
+| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`) |
 | `oracle/` | Reference oracle implementation that computes scores and serves evidence |
 | `packages/sdk/` | TypeScript SDK for registration, verification, challenges, and reputation queries |
 | `script/` | Foundry deployment and upgrade scripts |
@@ -190,7 +190,7 @@ forge build
 forge test
 ```
 
-`forge test` runs offline except for three fork suites: `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 740 tests, and 728 of them run without a fork URL.
+`forge test` runs offline except for three fork suites: `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 754 tests across 33 files, and 742 of them run without a fork URL.
 
 Foundry configuration lives in `foundry.toml`. It sets the source directory, output directory, library remappings, optimizer settings, Solidity version, EVM version (`cancun`), fuzz runs, CI fuzz profile, and RPC endpoints for Arc testnet and Arc mainnet.
 
@@ -257,7 +257,7 @@ Use the SDK verifier to read the agent’s identity status and reputation. Initi
 
 A freshly bonded agent with no verified work starts at the community baseline and grows only as verified, paid activity accrues.
 
-To watch it from a browser, find the agent on the site's Agents page (sigvara.xyz/agents), which lists every agent on Arc testnet with its score and stake and can recheck the evidence behind the score, or open the Score epochs page (sigvara.xyz/epochs) for each proposal and what became of it. Agents marked "Simulated" there belong to Sigvara's labelled testnet simulation (20 agents, 40 customers, a Sybil ring and two slashes over four weeks), and their activity is not outside demand.
+To watch it from a browser, find the agent on the site's Agents page (sigvara.xyz/agents), which lists every agent on Arc testnet with its score and stake and can recheck the evidence behind the score, or open the Score epochs page (sigvara.xyz/epochs) for each proposal and what became of it. Agents marked "Simulated" there belong to Sigvara's labelled testnet simulation (20 agents, 40 customers, a Sybil ring and two slashes over four weeks), and their activity is not outside demand. The Status page (sigvara.xyz/status) shows whether the oracle operators and the event index are running. To check an agent from your own code, sigvara.xyz/integrate has the call from a service and from a contract.
 
 #### Step 7: Sign a Challenge (Agent-to-Agent Authentication)
 Agents authenticate each other using Ed25519 signatures bound to their DID. A verifier issues a challenge, the prover signs it, and the verifier checks both the signature and the agent’s reputation threshold. The prover should sign with `signChallengeFor(payload, audience)`, which signs only a challenge addressed to the verifier it means to prove itself to, and the verifier should pass its own audience to `verifySignature`. `signChallengeFor` is in 1.0.0-alpha.10 and later. On alpha.9 call `signChallenge`, after checking yourself that the payload names the verifier you mean to prove yourself to. From 1.0.0-alpha.12 the agent's `signChallenge` is gone: it throws and names `signChallengeFor`.
@@ -357,7 +357,7 @@ Note over ST : Not executed within 14 days of the deadline, anyone may expireSla
 end
 ```
 
-This is the flow on main, which the testnet staking proxy runs: the admin ruling since 26 October 2026, the refusal of an uphold once the dispute can be expired since 28 October, and the split that pays the reporter nothing since 2 November. The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
+This is the flow on main, which the testnet staking proxy runs: the admin ruling since 26 October 2026, the refusal of an uphold once the dispute can be expired since 28 October, and the split that pays the reporter nothing since 2 November. As of 5 November 2026 two slash keepers make the `executeSlash` call on Arc testnet, and have not yet had a slash to execute. The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
 
 **Diagram sources**
 - [README.md:285-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L314)
@@ -470,7 +470,7 @@ From a developer perspective, performance and reliability matter in three places
 
 Practical implications:
 
-- Consumers should read `getTotalScore` and `meetsThreshold`, not just the raw earned score. `meetsThreshold` compares the score alone, so a suspended agent passes it. A contract that needs standing as well should call `SigvaraReader.isTrusted`, which also checks that the agent is Active and that the bond it holds now meets the current minimum stake. The reader is in the repository and deployed nowhere.
+- Consumers should read `getTotalScore` and `meetsThreshold`, not just the raw earned score. `meetsThreshold` compares the score alone, so a suspended agent passes it. A contract that needs standing as well should call `SigvaraReader.isTrusted`, which also checks that the agent is Active and that the bond it holds now meets the current minimum stake. The reader is on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, and `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond`.
 - Thresholds should account for the reachable ceiling when ERC-8004 external trust is low.
 - Operators should monitor oracle health, payment scanning progress, and divergence endpoints.
 

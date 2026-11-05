@@ -268,7 +268,7 @@ Script-->>Gov : Record live implementation
 ### Proposal Processes and Slash Disputes
 Slash lifecycle includes initiation, suspension, challenge period, dispute, resolution, and execution:
 - Initiation suspends the agent immediately.
-- Dispute freezes stake and moves proposal to resolution. On `main` the admin rules, not the committee, and cannot uphold a dispute before the challenge deadline or once it can be expired; the admin can also veto a pending or disputed slash, and a slash nobody executes can be lapsed by anyone 14 days after its deadline. After any dropped proposal the committee waits one challenge period before it can file against the agent again. The Arc testnet contracts have worked this way since 26 October 2026, and the staking proxy took the bound on upholding a dispute on 28 October.
+- Dispute freezes stake and moves proposal to resolution. On `main` the admin rules, not the committee, and cannot uphold a dispute before the challenge deadline or once it can be expired; the admin can also veto a pending or disputed slash, and a slash nobody executes can be lapsed by anyone 14 days after its deadline. On Arc testnet, as of 5 November 2026, two keepers (`oracle/keeper.js`) execute a slash once its deadline has passed, stop at the lapse and never call `expireSlash` or `expireDispute` ([keeper.js:16-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L16-L23)). After any dropped proposal the committee waits one challenge period before it can file against the agent again. The Arc testnet contracts have worked this way since 26 October 2026, and the staking proxy took the bound on upholding a dispute on 28 October.
 - Execution burns 75%, credits 25% to the victim and nothing to the reporter, zeros reputation, and marks agent slashed.
 
 ```mermaid
@@ -331,7 +331,7 @@ Key mitigations:
 - Evidence roots allow public verification of included payments.
 - A Safe for the admin role and a 48 hour timelock for upgrades and the roles that move funds, on mainnet.
 - On `main`: a guardian key can pause new inflows for three days at a time and nothing else, and the periods, the score window and the maturity rate have floors and ceilings enforced in the initializers as well as the setters.
-- The oracle fails safe against a wrong-chain RPC, a clock that disagrees with the chain's, fees above its caps and a state file it cannot trust.
+- The oracle fails safe against a wrong-chain RPC, a clock that disagrees with the chain's, fees above its caps and a state file it cannot trust. A node that fails a read is not taken to mean a score of 0 ([external.js:180-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L180-L191)).
 - The strength of the contract tests is measured with the mutation harnesses in `scripts/mutation`.
 
 **Section sources**
@@ -345,7 +345,7 @@ Design rationale and trade-offs are captured in ADRs:
 - ADR 0001 adopts ERC-8004 as the canonical identity layer, retaining SigvaraReputation and SigvaraStaking as computed-score and slashing layers.
 - ADR 0003 shifts evidence intake to pull-based scanning, closing the gap where unreported work was invisible and improving operator convergence.
 - ADR 0004 separates the key that signs from the key that holds the bond: an operator names a signer, finalizing asks about the proposer, and an agent is charged once per epoch.
-- ADR 0005 records who can do what in an emergency: roles that move funds are granted through the timelock, the admin rules on disputes and can veto, a guardian can pause inflows, and the launch figures are floors in the mainnet scripts. Its later decisions add that a slash is executed only while its reporter is still on the committee (so revoking a compromised member defuses what it filed), and that a withdrawal's claim time, an oracle operator's exit time and rejected evidence are fixed when they are recorded.
+- ADR 0005 records who can do what in an emergency: roles that move funds are granted through the timelock, the admin rules on disputes and can veto, a guardian can pause inflows, and the launch figures are floors in the mainnet scripts. Its later decisions add that a slash is executed only while its reporter is still on the committee (so revoking a compromised member defuses what it filed), and that a withdrawal's claim time, an oracle operator's exit time and rejected evidence are fixed when they are recorded. It also says that a late execution and an expiry race, and whichever lands first stands ([0005-governance-and-emergency-powers.md:232-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L232-L234)).
 - ADR 0007 pays the slashing committee nothing from a slash: 75% is burned and 25% credited to the victim, and no committee member can be named as the victim.
 - ADR 0002 records the static-analysis findings that were reviewed and accepted.
 

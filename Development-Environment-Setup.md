@@ -253,7 +253,7 @@ TestVars --> RunSdkTests["Run SDK integration tests"]
 Follow these steps to get a working local development environment.
 
 #### Step 1: Install Foundry
-Install Foundry so you can use `forge` and `cast`. The repository’s README states that Foundry is required for the contracts.
+Install Foundry so you can use `forge` and `cast`. The repository’s README states that Foundry is required for the contracts. CI pins it to v1.9.0 ([ci.yml:29-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L29-L32)).
 
 #### Step 2: Clone and Initialize Dependencies
 Clone the repository and fetch the Solidity dependencies with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin (v5.6.1) and forge-std, each by commit, into `lib/`, which is gitignored; the repository has no submodules and no `forge install` step.
@@ -262,7 +262,7 @@ Clone the repository and fetch the Solidity dependencies with `sh scripts/fetch-
 Run the Foundry build command. This compiles the Solidity contracts using the settings in `foundry.toml`.
 
 #### Step 4: Run Contract Tests
-Run the full Foundry test suite. For higher-intensity fuzzing, use the CI profile. Everything runs offline except three fork suites: `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Without a fork URL, 728 of the 740 contract tests run and 12 skip.
+Run the full Foundry test suite. For higher-intensity fuzzing, use the CI profile. Everything runs offline except three fork suites: `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Without a fork URL, 742 of the 754 contract tests run and 12 skip.
 
 #### Step 5: Set Up Node.js
 Use Node.js 18 or newer. The Oracle explicitly requires Node 18+.
@@ -342,6 +342,7 @@ When tuning your workflow:
 
 ### Foundry Installation or Version Issues
 - If `forge` is not recognized, ensure Foundry was installed and added to your system PATH.
+- If a result differs from CI, compare `forge --version` with the v1.9.0 CI pins.
 - If tests fail due to compiler or library issues, confirm that `sh scripts/fetch-deps.sh` ran successfully and that `lib/` contains the expected dependencies. If a directory under `lib/` is at another commit the script stops and says so; it never deletes anything, so remove that directory and run it again.
 - If deployment scripts fail at fee estimation on Arc, the Arc guide mentions retrying with legacy mode.
 

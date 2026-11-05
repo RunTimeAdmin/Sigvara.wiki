@@ -373,7 +373,7 @@ Important fields:
 - `epochMs`: configured epoch interval.
 - `uptimeSeconds`: process uptime.
 - `lastSuccessfulEpochMs` and `timeSinceLastEpochMs`: scoring recency.
-- `storeWritable` and `statePersisted`: storage health.
+- `storeWritable` and `statePersisted`: storage health. `statePersisted: false` fails `/health`. The state path and a failed save's error are in the log, not the answer ([index.js:2437-2439](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2437-L2439), [store.js:566](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L566-L566)).
 - `stateSource`: `file`, `fresh` (there was no state file) or `backup` (the state file could not be read and the previous save was used).
 - `chainId` and `expectedChainId`: the chain the RPC was last seen on, and the one `EXPECTED_CHAIN_ID` names (`null` when unset).
 - `commit`: reported git revision of the cloned or built code, or `null` when the deployment does not report one. It catches a box that missed a deploy; it is not a trust anchor.
@@ -411,6 +411,7 @@ Recommended alerts:
 - Checker divergence activity.
 - `sigvara_oracle_tx_refused_total` rising, and `sigvara_oracle_fee_charges_total{result="skipped"}` staying high.
 - `stateSource` on `/health` reading anything but `file` after a restart.
+- `scripts/check-live.mjs services` failing. It runs on a schedule from outside, and also watches overdue slashes and wallet floors ([Monitoring and Alerting](Monitoring-and-Alerting)).
 
 **Section sources**
 - [oracle/README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L226)
@@ -433,7 +434,7 @@ Operational implications:
 - [oracle/index.js:237-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L237-L250)
 
 ### External Trust Integration
-External trust comes from ERC-8004 identity and reputation registries. When `EXTERNAL_RPC`, `EXTERNAL_IDENTITY_ADDRESS`, and `EXTERNAL_REPUTATION_ADDRESS` are all set, linked agents receive an externalScore derived from recognized feedback tags. If any of these are unset, externalScore remains zero.
+External trust comes from ERC-8004 identity and reputation registries. When `EXTERNAL_RPC`, `EXTERNAL_IDENTITY_ADDRESS`, and `EXTERNAL_REPUTATION_ADDRESS` are all set, linked agents receive an externalScore derived from recognized feedback tags. If any of these are unset, externalScore remains zero. An agent's feedback is read only from addresses that paid it, at most the 100 most paid and the newest 10 rows of each, and the factor is kept per snapshot unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [external.js:200-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L200-L217), [index.js:473-482](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L473-L482), [index.js:522-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L522-L527)). A node that fails is not read as a score of 0: only a real revert counts as refused, and `GET /score` and `POST /link` answer 502 `rpc_error` rather than call an agent unowned ([external.js:180-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L180-L191), [index.js:3143-3149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3143-L3149), [index.js:3014-3020](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3014-L3020)).
 
 Health reporting distinguishes three cases:
 - `externalFeed: disabled` when not configured.
@@ -508,6 +509,7 @@ Divergence endpoints:
 10. Configure a reverse proxy using the example Caddy configuration.
 11. Scrape `/metrics` with Prometheus and alert on `/health`.
 12. Copy the state volume off the host every night and run the restore drill once a quarter ([operations-runbook.md:70-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L70-L195)).
+13. Run a pair of slash keepers, on separate hosts with their own keys ([operations-runbook.md:625-676](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L625-L676)).
 
 **Section sources**
 - [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L116)
@@ -566,7 +568,7 @@ Divergence endpoints:
 - Revoking a token means deleting its variable from `.env` and recreating the container with `docker compose up -d`. A plain `restart` keeps the old environment, so the token keeps working.
 - Positive attestations with verified payments do not require a token (without one, the payment is recorded and no outcome), and neither does an outcome the payer signed; negative attestations do.
 - Avoid sharing a single admin token across services when revocation granularity matters.
-- Restrict an integration's token to the writes it needs with `ORACLE_SCOPES_<NAME>`; a token shorter than 32 characters is named in a startup warning.
+- Restrict an integration's token to the writes it needs with `ORACLE_SCOPES_<NAME>`; a token shorter than 32 characters is named in a startup warning. The warning that writes are unauthenticated appears only when no credential is set, and a named `ORACLE_TOKEN_<NAME>` counts as one ([index.js:3244-3246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3244-L3246)).
 
 **Section sources**
 - [oracle/README.md:48-84](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L84)
@@ -686,7 +688,7 @@ Check:
 - `PAYMENT_SCAN_PACE_MS`.
 - Canary verdict: passed, failed, or unavailable.
 - Whether both operators enable or disable scanning consistently.
-- For a payment chain, `paymentChains` on `/health`, and that `lastBlockTs` moves between epochs. `canary: "unavailable"` is what a shadow scan with nothing to credit reports. On Elysium, `could not coalesce error (rpc -32005)` means one call would return more than 10,000 logs, and the scan keeps failing until `CHUNK` is lowered ([operations-runbook.md:607-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L607-L617)).
+- For a payment chain, `paymentChains` on `/health`, and that `lastBlockTs` moves between epochs. `canary: "unavailable"` is what a shadow scan with nothing to credit reports. A range the node refuses for its size is halved, so a dense range alone should not stop a scan. If `(rpc -32005)` or similar repeats at one block, the node may word its refusal in a way `oracle/log-spans.js` does not know, and lowering `CHUNK` gets it past the range in the meantime ([operations-runbook.md:607-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L607-L617)).
 
 **Section sources**
 - [oracle/README.md:1033-1105](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1033-L1105)

@@ -92,7 +92,7 @@ CA --> Chain
 - SigvaraAgent: generates Ed25519 keys, derives DID and didHash, signs challenges
 - SigvaraVerifier: reads identity, status, reputation, stake; verifies signatures against on-chain public keys
 - SigvaraGate: issues challenges, enforces nonce replay protection, admits or refuses based on standing and threshold
-- SigvaraReader (Solidity, [`src/SigvaraReader.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)): for contracts that must decide whether to deal with an agent. `isTrusted(agent, minScore)` checks Active status, the bond held now against the current minimum stake, and the spendable score; `isTrustedFresh` adds a limit on the score's age. It is in the repository and deployed nowhere, so a consumer deploys its own (see [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md))
+- SigvaraReader (Solidity, [`src/SigvaraReader.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)): for contracts that must decide whether to deal with an agent. `isTrusted(agent, minScore)` checks Active status, the bond held now against the current minimum stake, and the spendable score; `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond`; `isTrustedFresh` adds a limit on the score's age. It is on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, and [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call from a service and from a contract. To point at other registries, a consumer deploys its own (see [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md))
 - CounterAudit integration: enriches sealed audit packets with on-chain identity and frozen reputation score at seal time
 - Oracle: computes six-factor reputation from payment-backed attestations and publishes finalized scores on chain
 
@@ -170,7 +170,7 @@ Seal --> Return["Return packet_id, entry_hash, created_at"]
 Best practices:
 - Always include `agent_did` for tamper-evident reputation snapshots
 - Treat enrichment errors as non-blocking; packets still seal
-- Use verifier methods like `meetsThreshold` before accepting agent actions. It compares the spendable score alone and ignores status and bond, so also check `isActive` and `hasMinimumStake`, or call `SigvaraReader.isTrusted` (deployed nowhere yet)
+- Use verifier methods like `meetsThreshold` before accepting agent actions. It compares the spendable score alone and ignores status and bond, so also check `isActive` and `hasMinimumStake`, or call `SigvaraReader.isTrusted`, on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`
 - Validate enriched fields after verification to confirm identity and score at seal time
 
 Outcome reporting:
@@ -282,7 +282,7 @@ User experience design:
 Real-time updates:
 - Poll `/score/:didHash` for preview scores
 - Use `/badge/:address.svg` for embeddable status
-- Monitor `/health` and `/metrics` for operational signals
+- Monitor `/health` and `/metrics` for operational signals. sigvara.xyz/status reads the oracle operators and the event index from their public endpoints in the browser
 
 **Section sources**
 - [sdk README.md:84-167](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L84-L167)

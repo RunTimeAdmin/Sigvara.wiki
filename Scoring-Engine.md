@@ -287,6 +287,7 @@ Key properties:
 
 - Only active when external RPC, identity, and reputation addresses are configured.
 - Verifies that the ERC-8004 NFT owner matches the Sigvara operator.
+- Reads feedback only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each, and keeps the factor per snapshot unless the evidence changes. A node that cannot answer is thrown rather than read as 0, and the agent is skipped for the epoch ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [external.js:178-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L178-L191), [index.js:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L473-L490)).
 - Normalizes recognized tags into a rating from 0 to 1, counts only reviewers that pass `reviewers.js`, and scales the weighted mean to 25 points, in full only with five independent reviewers.
 - Reads only the thirteen recognised tags ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)); CounterAudit and Sigvara's own publisher post under tags of their own (`counteraudit`, `sigvara`), so neither is counted.
 
@@ -421,7 +422,7 @@ Anti-sybil protections include diversity caps, self-payment detection, and count
 Key controls:
 
 - **Diversity caps:** `PAYMENT_MAX_PER_PAYER` limits how much one counterparty can contribute to fee activity and success evidence.
-- **Self-payment detection:** Payments from the operator or agent address are rejected.
+- **Self-payment detection:** Payments from the agent address, or from the operator at the payment's own block, are rejected.
 - **Counterparty standing evaluation:** Trusted counterparties receive higher caps proportional to their external standing; unknown wallets get no boost.
 - **Bond requirement:** Only bonded agents are scored.
 - **Slash reset:** Slashing zeroes all factors and marks the agent terminal.
@@ -540,7 +541,7 @@ The oracle is designed for bounded concurrency and RPC efficiency:
 
 - Epoch reads are chunked to avoid overwhelming public RPC endpoints.
 - Batched JSON-RPC calls reduce round trips.
-- Payer standing is cached per epoch.
+- Payer standing is cached per epoch and read 10 at a time, 1.5 seconds apart, and the external factor is kept per snapshot.
 - Decayed arithmetic uses integer scaling to preserve precision.
 - The checker mode recomputes independently and compares without overwriting primary proposals.
 
@@ -602,7 +603,7 @@ The following parameters influence scoring behavior and security trade-offs:
 | `PAYMENT_TRUST_WEIGHT` | Configurable multiplier | Raises caps for trusted counterparties | Higher weight amplifies external standing but risks collusion if external trust is weak |
 | `PAYMENT_CHAIN_IDS` | Unset, so only the scored chain's payments count | With a chain listed and switched `on`, its payments enter the score once older than its delay, converted into the scored chain's fee units under one per-payer cap ([payment-chains.js:324-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L324-L338), [index.js:390-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L390-L392)) | One more provider to keep up: a scan that falls behind holds the epoch. A chain's default mode, `shadow`, credits nothing ([payment-chains.js:151](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L151-L151), [payment-chains.js:499](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L499-L499)) |
 | `EPOCH_HOURS` | 24 hours | Oracle epoch interval | Shorter intervals improve freshness but increase RPC load |
-| `LOG_CHUNK_SIZE` | 2000 blocks | Event scan chunk size | Larger chunks improve throughput but risk RPC limits |
+| `LOG_CHUNK_SIZE` | 2000 blocks | Event scan chunk size | Larger chunks improve throughput; a span a node refuses for its size is read in halves |
 | `DIVERGENCE_TOLERANCE` | Configurable tolerance | Allows minor float drift between operators | Higher tolerance hides disagreements; lower tolerance demands fixed-point arithmetic |
 | `maturityRatePerDay` | Configurable points per day, at most 100 on main | Controls maturity ramp | Higher rate reduces farm-and-cash-out window but may feel less responsive |
 | `challengeWindow` | Configurable seconds, from 1 hour to 7 days on main | Time before proposal finalization | Longer window improves dispute opportunity but delays score updates |

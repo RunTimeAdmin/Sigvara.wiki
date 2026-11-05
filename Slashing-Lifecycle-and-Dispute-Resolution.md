@@ -240,7 +240,7 @@ Purpose:
 - Execute a slash after the challenge period has elapsed without dispute.
 
 Behavior:
-- Permissionless: anyone may call it once the challenge window is closed. It stays open until someone lapses the proposal with `expireSlash`, which is possible 14 days after the deadline.
+- Permissionless: anyone may call it once the challenge window is closed. It stays open until someone lapses the proposal with `expireSlash`, which is possible 14 days after the deadline. From then a late execution and an expiry race, and whichever lands first stands ([docs/adr/0005-governance-and-emergency-powers.md:232-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L232-L234)).
 - Validates that the proposal is still Pending and that the challenge deadline has passed.
 - Refuses with `ReporterNotAuthorized` if the reporter no longer holds `SLASHING_COMMITTEE_ROLE`, checked after the window. Revoking a compromised member therefore defuses the proposals it filed that nobody had executed: any current member can `cancelSlash` them, anyone can lapse them with `expireSlash`, and the committee can file again after the cooldown. The admin's `resolveDispute` ruling does not depend on the reporter. `SigvaraReputation` applies the same rule to a pending score whose proposer has lost its role.
 - Calls `_settleSlash` to distribute proceeds and finalize the slash.
@@ -255,6 +255,31 @@ Distribution:
 - [SigvaraStaking.sol:706-742](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L706-L742)
 - [SigvaraStaking.sol:744-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L744-L778)
 - [slash-drill.md:274-302](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L274-L302)
+
+### Slash Keeper
+Execution is permissionless, so nothing settles a slash unless someone calls `executeSlash`. `oracle/keeper.js` is that caller. Each run it reads `SlashInitiated` to learn which agents to watch, reads each proposal at chain time, simulates `executeSlash` so the contract's own rules decide, and only then sends. It waits 500 ms between log reads and retries a throttled read.
+
+What it leaves alone, on purpose:
+- It stops at the lapse, though the contract does not: `executeSlash` is still allowed until someone calls `expireSlash`, but past 14 days the keeper raises an alert instead.
+- It never calls `expireSlash` or `expireDispute`, because each reinstates an agent.
+- Live mode will not start without `KEEPER_SKIP_AGENTS`, even if it only says `none`, and a listed agent is not executed.
+- A proposal that fails the simulation, such as one whose reporter has left the committee (`ReporterNotAuthorized`), sends nothing and raises an alert.
+
+Two run on separate hosts with separate keys, the primary with no grace and the backup with an hour (`KEEPER_GRACE_SECONDS`), so the primary goes first. Neither key holds a role. `scripts/check-live.mjs services` watches the outcome from outside them: it fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose, and when a wallet under `wallets` in `deployments/5042002.json`, each keeper included, is under its floor.
+
+As of 5 November 2026 both are live on Arc testnet, holding 20 USDC each, with alerts on, and have not yet had a slash to execute.
+
+**Section sources**
+- [oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)
+- [oracle/keeper.js:64-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L64-L66)
+- [oracle/keeper.js:79-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L79-L94)
+- [oracle/keeper.js:202-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L202-L234)
+- [oracle/keeper.js:298-299](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L298-L299)
+- [scripts/check-live.mjs:47-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L47-L52)
+- [scripts/check-live.mjs:259-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L259-L273)
+- [scripts/check-live.mjs:293-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L293-L315)
+- [deployments/5042002.json:10-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L10-L16)
+- [docs/operations-runbook.md:625-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L625-L703)
 
 ### Settlement Process and Token Distribution
 Settlement details:
@@ -441,7 +466,7 @@ Operational checks:
 - Verify committee role holds before filing.
 - Confirm target agent is not the demo agent in drills.
 - Record challenge deadline and dispute timestamps for audits.
-- Run a keeper that executes a slash as soon as its window closes: execution is permissionless, so nothing happens unless someone calls it, and a slash not executed within 14 days of its deadline can be lapsed by anyone and has to be filed again. The keeper skips a proposal whose reporter has left the committee, because `executeSlash` refuses it.
+- Keep a keeper running that executes a slash as soon as its window closes: execution is permissionless, so nothing happens unless someone calls it, and a slash not executed within 14 days of its deadline can be lapsed by anyone and has to be filed again. See [Slash Keeper](#slash-keeper). A slash that must be left alone has to be on `KEEPER_SKIP_AGENTS` on every keeper before its window closes.
 - Before revoking a committee address, execute or cancel the proposals it filed that are ripe.
 - Use fork tests to rehearse the full path against live wiring.
 

@@ -337,6 +337,7 @@ Proof --> Verify["Verify Proof Against Root"]
 Maturity controls how quickly earned reputation becomes spendable:
 - Earned score is available immediately upon finalization.
 - Spendable score climbs toward earned score at a configured rate per day.
+- A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures. The Arc testnet proxy has done this since its upgrade to `f35cbc6` on 4 November 2026, at block 70741942 (implementation `0x26CF380314962F0C912b51b40a5c123C0683ac8a`, tag `arc-testnet-2026-11-04`) ([src/SigvaraReputation.sol:701-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L701-L770)).
 - Falls apply immediately to protect consumers.
 - Operator transfers restart maturity for the new operator, however mature the score was. A transfer accepted in the same second as a finalize counts too. The Arc testnet proxy has done both since 26 October 2026.
 - Slash events reset both score and maturity anchor.
@@ -375,7 +376,7 @@ Examples include:
 - Verifying evidence leaves against stored roots.
 - Proposing and finalizing scores.
 - Rejecting proposals during the challenge window.
-- Reading how old a score is. Nothing on chain ages a score, so `lastUpdated` is the only age signal. `SigvaraReader` reports it as `scoreUpdatedAt`, and `isTrustedFresh` adds a limit on that age to `isTrusted`. The reader is not yet deployed anywhere.
+- Reading how old a score is. Nothing on chain ages a score, so `lastUpdated` is the only age signal. `SigvaraReader` reports it as `scoreUpdatedAt`, and `isTrustedFresh` adds a limit on that age to `isTrusted`. The reader is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`.
 
 These operations are exercised in tests and documented in the model and architecture files.
 

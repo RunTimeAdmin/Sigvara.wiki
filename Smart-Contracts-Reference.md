@@ -30,7 +30,7 @@ This document is a comprehensive reference for Sigvara’s Solidity contracts: t
 
 The system anchors AI agent identities on-chain, enforces slashable bonds, stores computed reputation scores, and optionally gates oracle operators behind a performance bond. All contracts are upgradeable via UUPS proxies and use OpenZeppelin AccessControl roles to separate governance, upgrades, and protocol operations.
 
-This page describes the contracts on `main`, which the Arc testnet proxies run. Since 26 October 2026 the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry, the stored proposer and fixed review window on scores, the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence are live there. The staking proxy took the bound on upholding a dispute on 28 October and the split that pays the committee nothing on 2 November, and the oracle bond proxy took the exit time fixed at unbonding on 2 November. The role administrators were written by the September initialisation, so the timelocked role grants of the shared bases below do not apply to them.
+This page describes the contracts on `main`, which the Arc testnet proxies run. Since 26 October 2026 the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry, the stored proposer and fixed review window on scores, the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence are live there. The staking proxy took the bound on upholding a dispute on 28 October and the split that pays the committee nothing on 2 November, the oracle bond proxy took the exit time fixed at unbonding on 2 November and the binding of a signer key to the operator that named it on 3 November, and the reputation proxy took the time kept toward the next maturity point on 4 November (`f35cbc6`). The role administrators were written by the September initialisation, so the timelocked role grants of the shared bases below do not apply to them.
 
 ## Project Structure
 The core protocol lives under `src/`:
@@ -39,7 +39,7 @@ The core protocol lives under `src/`:
 - `SigvaraReputation.sol` — Oracle-proposed 6-factor score store with challenge windows, maturity, and evidence roots.
 - `SigvaraOracleBond.sol` — Operator admission, partial slashing, and unbonding for the oracle operator set.
 - `TimelockedGrants.sol` and `InflowGuard.sol`: two small abstract bases that the four registries inherit. Neither is deployed on its own.
-- `SigvaraReader.sol`: a stateless, non-upgradeable read helper for contracts that check an agent's standing. It is not a registry, holds nothing, and is not read by the protocol; it has not been deployed anywhere.
+- `SigvaraReader.sol`: a stateless, non-upgradeable read helper for contracts that check an agent's standing. It is not a registry, holds nothing, and is not read by the protocol. It is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` (block 70760219, tag `arc-testnet-2026-11-04b`), and `isTrusted` has a three-argument form, `isTrusted(agent, minScore, minBond)`, for a bond floor the caller chooses ([src/SigvaraReader.sol:82-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L82-L85)).
 
 ```mermaid
 graph TB
@@ -217,7 +217,7 @@ Manages agent bonds and slashing.
 - `expireSlash(didHash)`. Permissionless once the execution period (14 days) has passed since the challenge deadline of a pending proposal.
 - `cancelSlash(didHash)`. Committee only.
 - `vetoSlash(didHash)`. Admin only; drops a pending or disputed proposal and records its evidence as rejected for the agent.
-- `executeSlash(didHash)`. Permissionless once the challenge deadline has passed, as long as the reporter still holds the committee role.
+- `executeSlash(didHash)`. Permissionless once the challenge deadline has passed, as long as the reporter still holds the committee role. As of 5 November 2026 two keepers make this call on Arc testnet (see [Slash Keeper](Slashing-Lifecycle-and-Dispute-Resolution#slash-keeper)).
 - `claimSlashProceeds()` returns amount.
 - Admin: `setMinimumStake`, `setChallengePeriod`, `setUnbondingPeriod`.
 - Views: `getStake`, `hasMinimumStake`, `getPendingWithdrawal`, `getSlashProposal`, `lastDroppedAt`, `unbondingClaimableAt`, `evidenceRejected`.
@@ -295,7 +295,7 @@ Stores oracle-proposed 6-factor reputation scores and exposes matured spendable 
 
 #### Score model
 - Six capped factors summing to 100: fee, success, age, external, community, propagation.
-- Matured score climbs toward earned score at a configurable rate per day.
+- Matured score climbs toward earned score at a configurable rate per day, and a finalize keeps the time built up toward the next point.
 - Handover restarts maturity to prevent immediate spending of purchased identities.
 
 #### Events

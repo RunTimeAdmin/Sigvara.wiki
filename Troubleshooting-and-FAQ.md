@@ -214,7 +214,7 @@ Resolution steps:
    - On `main` the admin resolves, not the committee: uphold executes the slash, but only after the challenge deadline fixed when the slash was filed (`ChallengePeriodActive` before then); drop cancels at any time and reinstates if bonded. The admin can also `vetoSlash` a pending or disputed proposal. The Arc testnet contracts have worked this way since 26 October 2026. An uphold is also refused once the dispute can be expired (`DisputeResolutionExpired`), on the testnet since the staking upgrade of 28 October 2026.
    - If unresolved, anyone may expireDispute after the resolution period (14 days).
 4. Execution:
-   - Anyone may executeSlash after the challenge period without dispute, as long as the reporter still holds the committee role. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly.
+   - Anyone may executeSlash after the challenge period without dispute, as long as the reporter still holds the committee role. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly. Until someone does, it can still be executed, so a late execution and an expiry race, and whichever lands first stands ([0005-governance-and-emergency-powers.md:232-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L232-L234)).
    - Distribution: 75% burn, 25% victim, nothing to the reporter.
    - Identity marked Slashed; reputation zeroed.
 
@@ -473,6 +473,7 @@ Checklist:
 - The admin must resolve disputed slashes; otherwise expireDispute after period.
 - ExecuteSlash requires undisputed window to have elapsed, and the reporter to still hold the committee role (`ReporterNotAuthorized` otherwise).
 - On `main`, a pending slash that nobody executes or cancels can be expired with `expireSlash` once 14 days have passed since its deadline.
+- On Arc testnet, as of 5 November 2026, two keepers execute a slash once its deadline has passed, unless its agent is on `KEEPER_SKIP_AGENTS`, and have not yet had one to execute. They do not execute past the lapse. Read `[keeper] run at block N: ...` in `docker logs sigvara-keeper` ([operations-runbook.md:678-687](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L678-L687)). `scripts/check-live.mjs services` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose.
 - After execution, identity becomes Slashed and reputation is zeroed.
 
 Errors to watch:
@@ -527,6 +528,10 @@ Operational questions:
   - Verify proof validity, replay protection, active status, and threshold.
 - How do I recover from a compromised key?
   - Suspend, rotate key, reinstate after rebonding.
+- Are the testnet services up?
+  - [sigvara.xyz/status](https://sigvara.xyz/status) reads each one from its public endpoint in your browser: the oracle operators and their last epoch, disagreements between them, and how far behind the event index is. The team runs them, so it is their own report of themselves.
+- How do I check an agent from my own service or contract?
+  - [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call: `isTrusted(agent, minScore, minBond)` on `SigvaraReader`, at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` on Arc testnet. It tells you about an address, not that your caller controls it.
 
 **Section sources**
 - [README.md:254-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L254-L275)

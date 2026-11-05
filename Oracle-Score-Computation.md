@@ -190,6 +190,7 @@ Determinism is central to multi-operator agreement:
 - Pure scoring: all six factors are pure functions over inputs.
 - Evidence roots: payment events are committed via Merkle roots, in a fixed order that does not depend on when each was credited ([architecture.md:97-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L97-L100)); divergences record each side’s evidence root.
 - Payer standing cache: cleared each epoch to avoid stale cross-agent trust. A throttled or dropped read of a payer's standing is retried; one that still fails skips the agent for that epoch instead of reading as no standing, which would lower the proposal and make an honest checker record a divergence.
+- External factor: read once per snapshot, from the same payers and to the same limits on both operators, so they read the same rows. A registry read the node cannot answer skips the agent in the same way ([external.js:20-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L20-L24), [external.js:178-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L178-L191), [index.js:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L473-L490)).
 - Checker audit reconstruction: when auditing a pending proposal, the checker recomputes at the proposal’s recorded time, over the evidence as it stood then, so comparisons reflect what the primary should have computed. It keeps the payments settled by `proposedAt`, and reads an outcome a payer signed after that as unreported when that is what makes the root match the one the proposal committed to (`evidence-as-of.js`). For a proposal made before evidence had a fixed order, it tries the operator's stored order too, since that proposal committed to its proposer's ([evidence-as-of.js:40-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L40-L44), [index.js:351-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L351-L362)). With a payment chain `on`, it also tries each whole-minute cut-off in the half hour before the proposal ([evidence-as-of.js:32-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L38), [payment-chains.js:261-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L261-L270)).
 - Payment chains: off by default, and a chain in `shadow`, the default mode, changes no score ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39), [payment-chains.js:225-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L225-L231)). A payment from a chain that is `on` enters a score once older than that chain's delay, with its amount converted into the scored chain's fee units for the arithmetic only ([payment-chains.js:299-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L299-L322), [payment-chains.js:324-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L324-L338)).
 
@@ -217,7 +218,7 @@ Batching avoids both RPC bursts and sequential round trips:
 - `mapChunked` limits concurrent mapper calls while preserving input order.
 - Phase one reads agent info, pending score, and coverage in parallel per chunk.
 - Phase two batches guard reads per chunk but processes writes sequentially due to nonce sharing.
-- Payer score lookups are deduplicated and awaited together to exploit ethers batching.
+- Payer score lookups are deduplicated and read 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`), each group awaited together to exploit ethers batching ([index.js:427-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L427-L433), [index.js:458-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L458-L466)).
 
 ```mermaid
 flowchart TD
@@ -363,8 +364,8 @@ Watcher["watcher.js"] --> Webhook["Webhook alerts"]
 - [watcher.js:98-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L98-L127)
 
 ### Performance Optimization and Caching Strategies
-- Chunked RPC reads limit burst pressure and leverage provider batching.
-- Payer score lookups are deduplicated and awaited concurrently.
+- Chunked RPC reads limit burst pressure and leverage provider batching. A log read a node refuses for its size is asked for in halves (`log-spans.js`).
+- Payer score lookups are deduplicated and awaited concurrently, 10 at a time and 1.5 seconds apart.
 - Evidence response cache is byte-bounded LRU with revision invalidation.
 - Payment event arrays are frozen to preserve revision identity.
 - Merkle leaves are built by hand rather than through the ABI coder and cached against each frozen event, and roots against each frozen array, so an agent whose evidence has not changed reuses its root (5,000 events took 1,450 ms before and 480 ms with the hand-built encoding, and a cache hit is a lookup).
@@ -400,7 +401,8 @@ ServeOnly --> Return
 - Payment scan failures do not abort scoring; checkpointing ensures resumption. A scan whose canary fails does not advance its checkpoint, so the range is scanned again at the next epoch.
 - Proposal and finalization errors distinguish rate limiting, slot taken, and real failures.
 - State persistence failures are exposed through health and last-persist tracking.
-- Watcher webhook delivery failures are logged without stopping the polling loop.
+- A node that cannot answer for the ERC-8004 registry is thrown rather than read as a score of 0, and the agent is skipped for the epoch. Only a real revert counts as the registry refusing ([external.js:178-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L178-L191)).
+- Watcher webhook delivery failures are logged without stopping the polling loop. Its alerts and logs carry the node's own words with any URL removed, and do not repeat what a checker sent instead of JSON ([watcher.js:76-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L76-L79), [watcher.js:90-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L90-L96)).
 
 **Section sources**
 - [index.js:681-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L701)
@@ -421,7 +423,7 @@ The following endpoints are referenced by the codebase. Exact route definitions 
 - `/health` — Reports configuration readiness, state writability, and basic service status. It answers 503 when the state path is not writable, when the last state save failed, or when two epoch intervals pass with no successful epoch (counted from process start until the first one succeeds).
 - `/metrics` — Exposes Prometheus-style counters and gauges.
 - `/divergence` — Returns recent divergences recorded by checker mode.
-- `/score/:didHash` — Retrieves computed score information; may proxy upstream reads and report RPC errors.
+- `/score/:didHash` — Retrieves computed score information; answers `502` with `code: "rpc_error"` when the node cannot answer for the chain or the ERC-8004 registry.
 - Token-gated endpoints: `POST /epoch`, `/flag`, `/flag/resolve` and `/link`, plus `/attest` for an outcome the payer did not sign. Each credential is a named bearer token: `ORACLE_ADMIN_TOKEN`, which is never restricted, or an `ORACLE_TOKEN_<NAME>`, which `ORACLE_SCOPES_<NAME>` can limit to the scopes `attest`, `flag`, `link` and `epoch`.
 
 Operational notes:
@@ -493,7 +495,7 @@ Common operational issues and diagnostics:
 - Epoch never advances: check `EPOCH_HOURS`, RPC connectivity, and `epochsStarted` vs `epochsFailed`. An epoch aborts, and is counted as failed, when the RPC serves a different chain from `EXPECTED_CHAIN_ID` or from the state file's, or when the chain clock and the host clock differ by more than `MAX_CLOCK_SKEW_SECONDS`.
 - Payments not reflected: verify payment scan configuration, asset setting, and `paymentScanCanaryFailures`; inspect `paymentsPulled`.
 - Divergences reported: review per-factor deltas, evidence roots, `evidenceMatchesProposal`, and `compareWith` URL; confirm both operators have the same payment evidence and the same payer-signed outcomes (`node scripts/check-live.mjs outcomes`).
-- State not persisting: check `isStatePathWritable`, disk space, and `lastPersist.ok`; inspect `getStatePath`.
+- State not persisting: `/health` shows `storeWritable` and `statePersisted`, and the log says where the state file is and what went wrong writing it. Check disk space.
 - High RPC errors: monitor `scoreRpcErrors`, `paymentRpcErrors`, and throttle counters; consider provider upgrades or backoff tuning.
 - Checker silence: watcher will alert if the checker is unreachable or silent beyond `maxSilenceMs`.
 

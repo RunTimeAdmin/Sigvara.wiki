@@ -6,7 +6,7 @@ on-chain identity and a raw feedback ledger. Sigvara adds the two parts it delib
 leaves out: turning that feedback into one normalized score, and putting slashable capital
 behind it.
 
-Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators.
+Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now.
 
 Last checked against the code on 4 November 2026 (main [`aa34e6f`](https://github.com/RunTimeAdmin/Sigvara/commit/aa34e6f)). The SDK pages describe 1.0.0-alpha.15.
 
@@ -16,6 +16,7 @@ Last checked against the code on 4 November 2026 (main [`aa34e6f`](https://githu
 |---|---|
 | Understand the design | [System Overview](System-Overview) |
 | Register an agent and get a score | [Getting Started](Getting-Started) |
+| Check an agent from your own code, in one call | [sigvara.xyz/integrate](https://sigvara.xyz/integrate) and [Integration Patterns and Examples](Integration-Patterns-and-Examples) |
 | Gate your own API on a score | [TypeScript SDK](TypeScript-SDK) |
 | Know how the score is computed | [Reputation System Design](Reputation-System-Design) |
 | Run an operator | [Oracle Production Deployment](Oracle-Production-Deployment) |
@@ -49,6 +50,8 @@ calendar tenure and an unflagged baseline, neither of which costs an attacker an
 
 Since 3 November 2026 an adversarial drill has been taking three more agents through the other ways a slash can end: a disputed slash the admin drops, a veto, a withdrawal, and a proposal left to lapse and expire, with the re-file cooldown and every guard checked along the way. Its predictions were written before it ran, every day-0 prediction held, and it ends on 24 November. It does not show that the admin rules well or that the committee files in good faith: one person holds both keys on testnet ([slash-drill.md:330-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L330-L423), [slash-drill-log.md:188-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md#L188-L267)).
 
+Nothing settles an undisputed slash unless someone calls `executeSlash`, so two keepers on separate hosts now call it once a window closes. They stop at the lapse and expire nothing, and as of 5 November 2026 they have not yet had a slash to execute ([oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30), [docs/operations-runbook.md:625-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L625-L703)).
+
 Payment evidence arrives by **pull** as well as push: each operator indexes `Transfer` logs
 itself, so a payment counts because it happened rather than because somebody posted it to
 one operator's HTTP endpoint. That closed a 29-point divergence between two honest operators
@@ -77,6 +80,8 @@ half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx
   computation on separate hardware and a separate RPC provider, but not independent
   corroboration.
 
+The public list of what is open, with dates, is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
+
 This is early protocol work with real engineering and a documented testnet lineage, not a
 mainnet product claim. The repository says the same thing in more detail.
 
@@ -87,14 +92,17 @@ links were repointed at the repository so you can check any claim against the co
 from, and generator placeholders were removed. Generated at commit
 [`f852051`](https://github.com/RunTimeAdmin/Sigvara/commit/f852051).
 
-The pages describe the code on main, and the Arc testnet proxies run it. All four were upgraded
+The pages describe the code on main, and the Arc testnet proxies run it, as of `f35cbc6`. All four were upgraded
 in place to the contracts on main on 26 October 2026 (`fdce1a7`), so the guardian pause,
-admin-ruled disputes and the rest are live there, and identity and reputation still run that code.
+admin-ruled disputes and the rest are live there, and identity still runs that code.
 The staking proxy moved to `f89b3b9` on 28 October, which added the bound on upholding a dispute,
 and to `25c2d59` on 2 November, where a slash pays the committee nothing. The oracle bond proxy
-moved to `76bbc97` on 2 November, where an operator's exit time is fixed when it starts to leave.
-Every testnet contract is source-verified on the Arc explorer and matches a build of `76bbc97`
-(tag `arc-testnet-2026-11-02b`, on the commit that records the upgrade). An upgrade does not rewrite role administrators, so the testnet
+moved to `76bbc97` on 2 November, where an operator's exit time is fixed when it starts to leave,
+and to `0483a3c` on 3 November, where a signer key stays bound to the operator that named it. The reputation proxy
+moved to `f35cbc6` on 4 November, where a finalize keeps the time built up toward the next maturity point (implementation `0x26CF380314962F0C912b51b40a5c123C0683ac8a`, tag `arc-testnet-2026-11-04`).
+`SigvaraReader`, deployed the same day at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` from `7e461f4`, is the one later change to `src/`.
+Every testnet contract is source-verified on the Arc explorer and matches a build of `7e461f4`
+(tag `arc-testnet-2026-11-04b`, on the commit that records the deployment). An upgrade does not rewrite role administrators, so the testnet
 keeps the older arrangement: its admin still grants the slasher, committee and staking-core roles,
 and the timelocked grants apply to a fresh deployment only.
 

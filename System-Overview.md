@@ -45,6 +45,7 @@ At a system level, Sigvara consists of:
 - An off-chain oracle process that scans chain data, computes scores, and proposes them.
 - A checker process that independently recomputes pending scores and records disagreements.
 - A watcher process that monitors checker divergence and escalates before challenge windows close.
+- Two slash keepers that call `executeSlash` once a slash's challenge window closes.
 - Client applications and SDKs that read finalized scores and gate access by thresholds.
 
 ```mermaid
@@ -93,7 +94,7 @@ Sigvara’s core components are:
 - **SigvaraStaking**: Agent stake, unbonding, slash initiation/dispute, and execution with reputation zeroing.
 - **SigvaraOracleBond**: Operator performance bond registry that gates who may propose scores when enabled.
 - **Oracle processes**: Primary oracle, checker, and watcher running on separate hosts and RPC providers.
-- **SigvaraReader**: A stateless, non-upgradeable read helper (`isTrusted`, `isTrustedFresh`, `trust`) for on-chain consumers. The protocol does not call it, and it is not yet deployed anywhere.
+- **SigvaraReader**: A stateless, non-upgradeable read helper (`isTrusted`, `isTrustedFresh`, `trust`) for on-chain consumers. The protocol does not call it. It is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`.
 - **Shared bases (main)**: `TimelockedGrants` and `InflowGuard`, inherited by the four registries. Roles that move funds or change an agent’s standing are granted by `UPGRADER_ROLE` (the timelock, on mainnet) and revoked by the admin at once, and a guardian can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time.
 
 Key responsibilities:
@@ -181,6 +182,8 @@ Sigvara intentionally runs three processes on separate hosts with different RPC 
 - **Watcher**: Polls checker divergence and escalates before challenge windows close. Holds no private key.
 
 Separation prevents shared infrastructure failures from hiding divergence and ensures a compromised watcher cannot touch the protocol.
+
+Beside these three run the event index, the ERC-8004 publisher with its policy signer, and two slash keepers. [docs/operations-runbook.md:19-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L19-L30) lists what runs where.
 
 ```mermaid
 graph LR
@@ -324,7 +327,7 @@ PR["Propagation ≤ 5"] --> SUM
 - [reputation-model.md:322-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L367)
 
 ### Maturity and Spendability
-A score is earned immediately upon finalization but becomes spendable over time. The matured score climbs toward the earned score at a fixed daily rate. Falls are immediate. Transfers restart maturity, however mature the score was, to prevent aged identities from becoming liquid commodities. The Arc testnet proxy has done this since 26 October 2026.
+A score is earned immediately upon finalization but becomes spendable over time. The matured score climbs toward the earned score at a fixed daily rate. Falls are immediate. A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures (the Arc testnet proxy has done this since its upgrade of 4 November 2026). Transfers restart maturity, however mature the score was, to prevent aged identities from becoming liquid commodities. The Arc testnet proxy has done this since 26 October 2026.
 
 ```mermaid
 flowchart TD
@@ -348,7 +351,7 @@ Slashing is the mechanism that makes reputation meaningful:
 - A slashing committee initiates a slash.
 - The agent is suspended during the challenge period.
 - The operator may dispute.
-- If undisputed, anyone can execute the slash.
+- If undisputed, anyone can execute the slash. As of 5 November 2026 two keepers on separate hosts do this on Arc testnet, and neither expires a slash or a dispute ([oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)).
 - On main the committee files and cancels but does not rule on disputes: the admin rules on a disputed slash (an upheld ruling waits for the challenge deadline fixed at filing and is refused once the dispute can be expired) and can veto a pending or disputed one. A dispute nobody rules on expires after 14 days, and a pending slash nobody executes can be lapsed by anyone 14 days after its deadline, so a bond is never frozen by silence. After any dropped proposal the committee waits one challenge period before it can file against the same agent again.
 - Execution burns 75% of the stake, credits 25% to the victim (the committee that filed it takes nothing), marks the agent slashed, and zeros reputation.
 
@@ -421,7 +424,7 @@ Common operational issues and their signals:
 - **Missing ERC-8004 feed**: Health reports `externalFeed` as disabled, configured, or unreachable; external score renders zero in multiple unrelated situations.
 
 Operational recommendations:
-- Monitor `/health`, `/metrics`, and watcher alerts.
+- Monitor `/health`, `/metrics`, and watcher alerts. sigvara.xyz/status reads the oracle operators and the event index from their public endpoints in the browser.
 - Ensure the checker epoch cadence is shorter than half the challenge window.
 - Run the watcher on a separate host from the checker.
 - Keep evidence endpoints reachable so third parties can audit scores without trusting the operator.

@@ -152,7 +152,7 @@ Staking->>Reputation : zeroReputation()
 
 ### Farm-and-Cash-Out Prevention
 Farm-and-cash-out is prevented by combining:
-- **Maturity**: A finalized score climbs toward being spendable at a fixed rate per day. Falls apply immediately.
+- **Maturity**: A finalized score climbs toward being spendable at a fixed rate per day, and a finalize keeps the time built up toward the next point. Falls apply immediately.
 - **Decay**: Payment volume and attestations decay over time so old activity does not permanently inflate scores.
 - **Activity requirements**: Tenure measures the span between first and last verified payment, weighted by recency. Idle agents earn little even if registered long ago.
 
@@ -167,7 +167,7 @@ Start(["Finalized Score"]) --> Earned["Earned Score Stored"]
 Earned --> Anchor["Anchor = Matured Score Before Finalize"]
 Anchor --> RateCheck{"Maturity Rate > 0?"}
 RateCheck --> |No| ReturnEarned["Return Earned Score"]
-RateCheck --> |Yes| TimeSince["Compute Time Since Last Finalize"]
+RateCheck --> |Yes| TimeSince["Compute Time Since maturedAt"]
 TimeSince --> Release["Released = Anchor + (time * ratePerDay)"]
 Release --> CapCheck{"Released >= Earned?"}
 CapCheck --> |Yes| ReturnEarned
@@ -191,7 +191,7 @@ CapCheck --> |No| ReturnReleased["Return Released"]
 ### Self-Payment Detection and Wash Trading Prevention
 Self-payment detection and wash trading prevention rely on:
 - **Payment verification**: Attestations must reference a settled ERC-20 transfer to the agent’s address. The payer is taken from the transfer log, not the submitter.
-- **Self-payment refusal**: Payments from the operator or agent address are rejected.
+- **Self-payment refusal**: Payments from the agent address, or from the operator at the payment's own block on every path, are rejected ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:1896-1906](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1896-L1906)).
 - **Diversity caps**: Each counterparty contributes at most `maxPerPayer` points to feeScore and attestations.
 - **Distinct counterparties**: Volume and success ratios are computed per payer and capped, preventing one wallet from simulating many customers. At the default of 4 points per payer, filling the 20-point fee factor takes five payers with no standing of their own, and three if each is fully trusted (a payer's cap rises with its own hard standing, up to double).
 - **Payments before registration**: A payment in a block before the one the agent registered in does not count, so whether it counts cannot depend on who reported it or when an operator scanned its block ([payment-backed-attestations.md:199-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L199-L202)).
@@ -323,7 +323,7 @@ Score manipulation is addressed through:
 - **Committee rejection**: A slashing committee can reject bad proposals during the window.
 - **Proposer check**: On main, finalization is still permissionless but refuses a proposal whose proposer has since been removed, had its signer cleared or lost `ORACLE_ROLE`, so a stolen key’s pending proposals can be ended at once. A successor replaces them.
 - **Evidence roots**: Each finalized score commits to a Merkle root of the underlying payments, enabling third-party verification.
-- **Slash proposals**: Misbehavior triggers slash initiation, dispute, and execution, with proceeds distributed and identity marked Slashed. On main the admin can veto a pending or disputed slash, a slash nobody executes can be lapsed by anyone 14 days after its deadline, and the committee cannot file again against an agent for one challenge period after a proposal against it was dropped.
+- **Slash proposals**: Misbehavior triggers slash initiation, dispute, and execution, with proceeds distributed and identity marked Slashed. On main the admin can veto a pending or disputed slash, a slash nobody executes can be lapsed by anyone 14 days after its deadline, and the committee cannot file again against an agent for one challenge period after a proposal against it was dropped. Two slash keepers execute a slash that falls due; as of 5 November 2026 both are live on Arc testnet and have not yet had one to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:689-690](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L689-L690)).
 
 ```mermaid
 sequenceDiagram
@@ -360,7 +360,7 @@ The oracle pipeline:
 - Computes six factors and proposes scores subject to challenge windows.
 - Is tested adversarially to bound what an attacker can buy with synthetic activity.
 - Does not trust the node for the clock or the chain. Whoever supplies the time chooses how old every payment looks, so an epoch does not run when the chain’s latest block time and the host clock differ by more than `MAX_CLOCK_SKEW_SECONDS` (600 by default). The chain id is checked against `EXPECTED_CHAIN_ID` (when set) and against the chain the state file was saved on, and the oracle will not sign a transaction whose fee is above `MAX_FEE_GWEI` or whose worst-case cost is above `MAX_TX_COST`.
-- Skips an agent for the epoch when a counterparty’s standing cannot be read, instead of scoring it as no standing.
+- Skips an agent for the epoch when a counterparty’s standing or the agent’s ERC-8004 feedback cannot be read, instead of scoring it as none.
 - Hardens its HTTP surface. Reads and writes are limited to 60 requests per caller per minute, in a separate bucket for each kind of route. `X-Forwarded-For` is believed only from loopback and the proxies in `TRUSTED_PROXIES`. A request target that is not a canonical path gets 400, a handler that throws costs one request rather than the process, and public routes do not echo upstream error text. Write credentials are named bearer tokens that can be limited to the scopes `attest`, `flag`, `link` and `epoch`.
 - Refuses to start on a numeric setting that is set but unusable. A misspelt `PAYMENT_MAX_PER_PAYER` would otherwise switch the per-payer cap off.
 

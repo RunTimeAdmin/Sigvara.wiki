@@ -8,6 +8,9 @@
 - [oracle/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md)
 - [oracle/watcher.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js)
 - [oracle/watcher-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js)
+- [oracle/keeper.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js)
+- [oracle/indexer.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js)
+- [scripts/check-live.mjs](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs)
 - [oracle/chain.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js)
 - [src/SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
 - [test/E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
@@ -36,6 +39,8 @@ The repository exposes:
 - A `/health` endpoint designed for production alerting.
 - A checker mode operator that independently recomputes scores and records divergences.
 - A divergence watcher that classifies divergences and sends escalation notifications.
+- Two slash keepers that execute a slash once its deadline has passed, and alert on what they leave to a person.
+- An outside check, `scripts/check-live.mjs`, run from GitHub Actions on a schedule, and a public status page at [sigvara.xyz/status](https://sigvara.xyz/status).
 - On-chain staking and slashing logic that zeroes reputation and distributes slashed stake.
 
 **Section sources**
@@ -107,6 +112,9 @@ This section maps the monitoring surface to concrete components.
 | Epoch fees | Charges taken, skipped, already paid, failed | `sigvara_oracle_fee_charges_total{result}` | `skipped` for long means proposals are being refused: look at the oracle's bond and the agents' status. |
 | Operator authority | Pending proposals whose proposer lost its authority | `sigvara_oracle_proposals_stranded_total` | Nonzero after a key rotation is expected; otherwise an operator was removed with proposals in flight. |
 | HTTP surface | Requests refused before routing, handlers that threw | `sigvara_oracle_http_refused_total{reason}` (`bad_target`, `handler_error`) | The second should stay at zero; either climbing means probing or a route bug. |
+| Event index | Whether it polls, how far behind it is, how full it is | `index.sigvara.xyz/health` (`ok`, `behind`, `logs`, `maxLogs`, `full`, `lastError`) | It answers 503 when it has not polled for a few minutes, is more than 3,600 blocks behind, or is full. At `INDEX_MAX_LOGS` it stops reading on and keeps answering with what it has, and `check-live` fails from 80% full ([indexer.js:292-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L292-L311), [check-live.mjs:194-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L194-L195)). |
+| Slash execution | Pending slashes past their deadline, and what each keeper did | `scripts/check-live.mjs services`, each keeper's webhook alerts, `[keeper] run at block N: ...` in its log | `check-live` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose. It shares nothing with the keepers, so it is what notices when both are down ([check-live.mjs:293-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L293-L315), [operations-runbook.md:662-676](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L662-L676)). |
+| Operator wallets | Each balance against its floor: the two operators, the publisher and both keepers | `wallets` in `deployments/5042002.json`, read by `scripts/check-live.mjs services` | A wallet with no gas stops proposing, finalizing or posting, so `check-live` fails when one is under its floor ([check-live.mjs:257-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L257-L273), [5042002.json:10-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L10-L16)). |
 
 **Section sources**
 - [oracle/metrics.js:8-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L120)
@@ -114,11 +122,12 @@ This section maps the monitoring surface to concrete components.
 - [oracle/README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L226)
 
 ## Architecture Overview
-The monitoring architecture spans three layers:
+The monitoring architecture spans four layers:
 
 1. **Service layer:** The oracle process emits structured console logs and Prometheus metrics.
 2. **Integrity layer:** A checker operator independently recomputes scores and records divergences.
 3. **Alerting layer:** A watcher polls the checker’s divergence endpoint, classifies findings, and forwards alerts to webhooks.
+4. **Outside layer:** `scripts/check-live.mjs` runs from GitHub Actions on a schedule, from a place that shares no account, host or credential with what it watches. A failed run emails the repository owner, a second alert path beside the watcher. The status page at [sigvara.xyz/status](https://sigvara.xyz/status) holds what it reads to the same limits ([live-checks.yml:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/live-checks.yml#L3-L6), [check-live.mjs:16-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L16-L28), [status.js:2-4](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/status.js#L2-L4)).
 
 ```mermaid
 sequenceDiagram
@@ -268,6 +277,8 @@ SlashedAgent --> [*]
 
 This is the lifecycle on `main`. The admin Safe, not the committee, rules on a dispute and cannot uphold one before the challenge deadline or once it can be expired; the admin can also veto a pending or disputed slash, a slash nobody finishes can be lapsed by anyone 14 days after its deadline, and a dispute the admin never rules on can be expired after 14 days. After any dropped proposal the committee waits one challenge period before filing against the agent again. The Arc testnet contracts have followed this lifecycle since 26 October 2026, and the refusal of a late uphold since the staking upgrade of 28 October, with the admin a single EOA rather than a Safe.
 
+As of 5 November 2026 two slash keepers (`oracle/keeper.js`) are live on Arc testnet, holding 20 USDC each, and have not yet had a slash to execute. Each alerts by webhook on an execution, a slash that is refused, a send that did not confirm, a dispute, a lapse, low gas and six failed runs in a row. They stop at the lapse and never call `expireSlash` or `expireDispute`, so those stay a person's decision ([operations-runbook.md:642-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L642-L650), [operations-runbook.md:669-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L669-L671), [operations-runbook.md:689-690](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L689-L690)).
+
 Recommended alert categories:
 | Event | Severity | Condition | Response |
 |---|---|---|---|
@@ -412,6 +423,8 @@ Incidents fall into several categories:
 | Watcher failing | Watcher alert after three polls in a row fail | Check the watcher's own RPC and the checker URL. Until it clears, silence means nothing. | Notify whoever runs the watcher. |
 | Slash proposal | New slash event | Verify evidence, freeze dependent services, preserve logs. | A decision is needed before action: the committee files and can cancel, and on `main` the admin rules on a dispute and can veto. |
 | Slash executed | Reputation zeroed | Stop trusting the agent, reconcile stake distribution, update dashboards. | Post-incident review and stake accounting. |
+| Slash overdue | `check-live` fails: a Pending slash is more than six hours past its deadline and not held on purpose | Read each keeper's log and `docker ps` on its host. | Both keepers are down, out of gas or refused: follow `docs/operations-runbook.md`, section 7, with most of the 14 days left. |
+| Wallet under its floor | `check-live` fails: a wallet in `deployments/5042002.json` is below its `minUsdc` | Send it testnet USDC. | Follow "Gas" in `docs/operations-runbook.md`. |
 
 Escalation workflow:
 1. Automated alert fires based on metrics or health checks.
@@ -424,7 +437,7 @@ Communication protocols:
 - Use a dedicated operations channel for automated alerts.
 - Include checker hostname and commit information where available.
 - Avoid sending raw private keys, RPC secrets, or admin tokens in messages.
-- The watcher builds its alert text only from fields it can check (a 32-byte hash, a fixed list of factor names, figures rendered as numbers). Discord alerts switch mentions off and Slack alerts are escaped, so text that arrives from the checker cannot ping a channel.
+- The watcher builds its divergence alerts only from fields it can check (a 32-byte hash, a fixed list of factor names, figures rendered as numbers). Discord alerts switch mentions off and Slack alerts are escaped, so text that arrives from the checker cannot ping a channel. Alerts and logs give a failed read in the node's own words (`wordsOf` in `log-spans.js`) with any URL removed, and say that a checker did not return JSON without repeating what it sent ([watcher.js:76-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L76-L79), [watcher.js:90-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L90-L96), [log-spans.js:11-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L11-L14)).
 - Keep a timeline of actions, including who acted and when.
 
 **Section sources**
@@ -527,7 +540,7 @@ Monitoring should not degrade the oracle:
 - Use Prometheus recording rules for heavy queries instead of repeated complex PromQL.
 - Monitor evidence cache hit ratios; falling hit rates indicate increased chain load.
 - Track badge RPC errors separately from general score RPC errors.
-- Use chunked RPC reads and backoff policies already implemented in `chain.js`.
+- Use chunked RPC reads and backoff policies already implemented in `chain.js` and `read-retry.js`. A log read a node refuses for its size is asked for in halves (`log-spans.js`).
 
 **Section sources**
 - [oracle/metrics.js:48-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L48-L57)
@@ -539,19 +552,23 @@ Common symptoms and diagnostics:
 
 | Symptom | Likely Cause | Diagnostic Step | Resolution |
 |---|---|---|---|
-| `/health` returns 503 | State path unwritable, last persist failed, or stale epoch | Check `storeWritable`, `statePersisted`, `lastSuccessfulEpochMs`, `timeSinceLastEpochMs` | Fix volume mount, free disk space, investigate epoch failure. |
+| `/health` returns 503 | State path unwritable, last persist failed, or stale epoch | Check `storeWritable`, `statePersisted`, `lastSuccessfulEpochMs`, `timeSinceLastEpochMs`, and the log for a failed save's error | Fix volume mount, free disk space, investigate epoch failure. |
 | Epochs failing repeatedly | RPC error, agent fetch failure, an RPC on a chain other than `EXPECTED_CHAIN_ID`, or a chain clock far from the host's | Inspect `epochsFailed`, epoch logs, RPC errors | Retry provider, reduce burst, check contract addresses, `EXPECTED_CHAIN_ID` and the host's clock. |
 | Payment scan credited nothing | Wrong asset, wrong chain, or broken filter | Check `paymentScanCanaryFailures` and scan config | Correct `PAYMENT_ASSET`, chain, and confirmations. |
-| `payment chain <id> scan failed` in the log, and `sigvara_oracle_payment_chain_scan_errors_total` rising | The chain's RPC is down or refusing. On Elysium, `could not coalesce error (rpc -32005)` means one call would return more than 10,000 logs | Read `paymentChains` on `/health`, and check that `lastBlockTs` moves between epochs | In shadow, scoring carries on and the next epoch resumes from the last block saved. On Elysium, lower `CHUNK` ([operations-runbook.md:607-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L607-L617)). |
+| `payment chain <id> scan failed` in the log, and `sigvara_oracle_payment_chain_scan_errors_total` rising | The chain's RPC is down or refusing. A range the node refuses for its size is halved, so a dense range alone should not stop a scan. `(rpc -32005)` or similar repeating at one block may be a refusal worded in a way `oracle/log-spans.js` does not know | Read `paymentChains` on `/health`, and check that `lastBlockTs` moves between epochs | In shadow, scoring carries on and the next epoch resumes from the last block saved. Lowering `CHUNK` gets it past the range in the meantime ([operations-runbook.md:607-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L607-L617)). |
 | `scoring nothing this epoch` naming a payment chain or the scored chain's payment scan, or `agent(s) left unscored` | A scan of a chain that is `on` has not passed its delay, or the scored chain's scan is too far behind for a proposal to land in time. A chain in shadow never holds an epoch | Read `paymentChainHold` on `/health`: `chains` when the whole epoch was held, which also counts as failed, or `agents` when scans fell behind while it ran, which counts only in `sigvara_oracle_epochs_held_by_payment_chain_total` | Fix that chain's RPC; the next epoch scores once the scan has caught up ([index.js:1156-1191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1156-L1191), [index.js:1817-1821](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1817-L1821), [payment-chains.js:340-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L340-L361)). |
 | Checker reports divergences | Different evidence or different scoring inputs | Compare `ownEvidenceRoot` and `proposedEvidenceRoot`, and read `evidenceMatchesProposal`: true means the checker scored exactly the proposal's evidence, so a remaining difference is arithmetic | Align operators, fix scanner, or escalate to committee. |
 | A payer-signed outcome on one operator only for more than two hours | The import is failing, stalled, or refused it | Read the `payer outcomes from` log lines and the import counters; run `node scripts/check-live.mjs outcomes` | Follow `docs/operations-runbook.md`, section 2. |
 | Proposals throttled | RPC provider rate limit | Check `proposeThrottled` and `rateLimitHits` | Pace requests or upgrade provider tier. |
-| `index.sigvara.xyz/health` fails, or the explorer pages say the event index did not answer | The index's RPC key revoked or out of credits, the poll lagging, or the container down | Read `lastError` and `behind` on `/health`, then `docker logs sigvara-index`; `node scripts/check-live.mjs services` checks it on the live-checks schedule | Follow `docs/operations-runbook.md`, section 4. |
-| The explorer pages fall back because a history takes more than 20 `/events` answers (`the event index has more than 20 pages for this history`), or the index's container runs out of memory | The history has outgrown the pages' 20 answers of up to 5,000 logs, or the 256 MB `mem_limit`, which holds somewhere between 100,000 and 150,000 logs | Read `logs` on `index.sigvara.xyz/health` | Settle what `docs/event-index.md` lists as not bounded before the index serves a much larger history ([explorer.js:33-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L33-L34), [explorer.js:488](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L488-L488), [event-index.md:54-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L54-L61), [docker-compose.indexer.vps.yml:55](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L55-L55)). |
+| `index.sigvara.xyz/health` fails, or the explorer pages say the event index did not answer | The index's RPC key revoked or out of credits, the poll lagging, the index full, or the container down | Read `lastError`, `behind` and `full` on `/health`, then `docker logs sigvara-index`; `node scripts/check-live.mjs services` checks it on the live-checks schedule | Follow `docs/operations-runbook.md`, section 4. |
+| The explorer pages fall back because a history takes more than 20 `/events` answers (`the event index has more than 20 pages for this history`), `/health` says `full: true`, or `check-live` says `index: holds N of at most M logs` | The history has outgrown the pages' 20 answers of up to 5,000 logs, or the index holds `INDEX_MAX_LOGS` logs (100,000 by default, which fits the 256 MB `mem_limit`), or more than 80% of them | Read `logs`, `maxLogs` and `full` on `index.sigvara.xyz/health` | A full index stops reading on and keeps answering with what it has, and the pages read the rest from the chain. Raise `INDEX_MAX_LOGS` and `mem_limit` together, by about 2 MB per thousand logs, and restart ([explorer.js:33-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L33-L34), [explorer.js:488](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L488-L488), [event-index.md:54-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L54-L61), [docker-compose.indexer.vps.yml:55](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L55-L55)). |
+| `/events` answers 429, `too many new questions; try again in a minute` | A client has had 120 new answers in a minute; an answer already in the cache does not count. With `TRUSTED_PROXIES` unset, everyone behind the proxy shares that limit | Read `TRUSTED_PROXIES` in the index's `.env` | Keep it at the proxy network's subnet ([indexer.js:332-335](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L332-L335), [operations-runbook.md:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L402-L406)). |
 | `the ERC-8004 link scan has not reached block N, today's snapshot`, or `scoring nothing this epoch` | The link scan is behind, its logs cannot be listed, or the registry's chain cannot be read (only with `EXTERNAL_LINK_FROM_BLOCK` set) | Read the epoch log, and compare `linkScanState.cursor` in the two operators' state files | Follow `docs/operations-runbook.md`, section 3, "ERC-8004 links made on chain". |
 | `[publisher] posting blocked: ...` | A live gate failed: the `agentWallet` changed, the signer is not answering or signs as another address, the balance is under the floor, or a transaction is pending | `docker logs sigvara-publisher` on the primary's host | Follow `docs/operations-runbook.md`, section 5. A pending transaction that never settles needs a look by hand. |
 | Slash proposal pending | Challenge window open | Read on-chain slash state and challenge deadline | Wait, dispute, or execute depending on evidence. |
+| `slashes: ... hours past its deadline and nobody has executed it` from `check-live` | Both keepers are down, out of gas or refused it | `docker ps` and `docker logs sigvara-keeper` on each keeper's host | Follow `docs/operations-runbook.md`, section 7. |
+| `[keeper] run at block N: ...` counts `refused`, `failed`, `blocked` or `lapsed` | `refused` with `ReporterNotAuthorized`: the reporter has left the committee. `failed`: it reverted, the fee is above `KEEPER_MAX_FEE_GWEI`, or it was sent with no receipt. `blocked`: a transaction of its own is pending. `lapsed`: nobody executed it for a fortnight | `docker logs sigvara-keeper`, and look the transaction up | A current committee member can `cancelSlash` a refused one, or it lapses. A failed one is tried again every run. A lapsed one is a person's decision: execute by hand, or `expireSlash` ([operations-runbook.md:678-687](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L678-L687)). |
+| `wallets: <name> ... under its floor` from `check-live` | A wallet in `deployments/5042002.json` has fallen below its `minUsdc` | Read the balances `check-live` logs | Send it testnet USDC ([operations-runbook.md:38-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L38-L42)). |
 
 **Section sources**
 - [oracle/README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)

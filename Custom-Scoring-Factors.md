@@ -166,7 +166,7 @@ External trust is normalized from recognized tags in the ERC-8004 registry, coun
 Integration steps:
 - Configure external RPC and contracts.
 - Verify NFT ownership matches expected operator wallet.
-- Read clients, last indices, and feedback rows.
+- Read clients, then for those that paid the agent (at most the 100 most paid) last indices and the newest 10 feedback rows. A node that cannot answer is thrown, and the agent is skipped for the epoch.
 - Normalize recognized tags to a rating from 0 to 1, rate each qualifying reviewer by its mean, and weight independent reviewers by how recently each paid.
 - Scale mean to the external score cap.
 
@@ -177,7 +177,7 @@ Enabled --> |No| Zero["externalScore = 0"]
 Enabled --> |Yes| Verify["verifyOwnership(agentId, owner)"]
 Verify --> Valid{"Owner matches?"}
 Valid --> |No| Zero
-Valid --> |Yes| Read["readFeedbackRows(agentId)"]
+Valid --> |Yes| Read["readFeedbackRows(agentId, blockTag, payers)"]
 Read --> Normalize["normalize recognized tags"]
 Normalize --> Mean["reviewers.scoreFeedback: qualifying reviewers, weighted mean, at most MAX_EXTERNAL_SCORE"]
 Mean --> Result["externalScoreFor returns score"]

@@ -42,7 +42,7 @@ Sigvara is a computed reputation and staked slashing layer built on top of ERC-8
 
 The repository includes a published security policy, site-specific security guidance, and a detailed mainnet readiness review that identifies critical gaps such as missing external audits, centralized oracle operation, and governance hardening requirements.
 
-This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity and reputation since 26 October 2026, staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. Every testnet contract is source-verified on the Arc explorer and matches a build of `76bbc97` (tag `arc-testnet-2026-11-02b`, on the commit that records the upgrade). They keep the role administrators written by the September initialisation, so the timelocked grants of the fund-moving roles do not apply there, and every privileged role on testnet is a single EOA.
+This page describes the contracts on `main`. The Arc testnet proxies run these contracts: identity since 26 October 2026, reputation since its upgrade to `f35cbc6` on 4 November (tag `arc-testnet-2026-11-04`), staking since its upgrade to `25c2d59` on 2 November (it took the bound on upholding a dispute on 28 October), and the oracle bond since its upgrade to `76bbc97` the same day. Every testnet contract is source-verified on the Arc explorer and matches a build of `7e461f4` (tag `arc-testnet-2026-11-04b`, on the commit that records the reader's deployment). They keep the role administrators written by the September initialisation, so the timelocked grants of the fund-moving roles do not apply there, and every privileged role on testnet is a single EOA.
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:98-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L98-L116)
@@ -178,7 +178,7 @@ Key security features:
 - Identity registry binding ensures only registered, non-slashed agents can be scored.
 - Minimum stake requirement enforced via stake view prevents unslashable reputation farming.
 - Evidence root commitment enables third-party verification of payment-backed scoring.
-- Maturity rate per day controls how quickly earned scores become spendable.
+- Maturity rate per day controls how quickly earned scores become spendable. A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures.
 - A proposal remembers who made it, and finalization (still permissionless) refuses one whose proposer has since lost ORACLE_ROLE or, when an operator registry is configured, its standing as an active operator or signer, so removing a key also ends what it has pending.
 - The review window is fixed when a score is proposed (`finalizableAt`), so changing the window later does not move the end of a pending proposal.
 - The challenge window (1 hour to 7 days) and the maturity rate (above 0, at most 100 points a day) have floors and ceilings.
@@ -195,7 +195,7 @@ subgraph "Finalize Flow"
 FinalizeStart["finalizeReputation Entry"] --> CheckWindow["Check challenge window<br/>and that the proposer is still authorized"]
 CheckWindow --> AnchorScore["Anchor matured score"]
 AnchorScore --> WriteReputation["Write finalized ReputationData"]
-WriteReputation --> ResetMaturity["Reset maturity anchor"]
+WriteReputation --> ResetMaturity["Set maturity anchor, keeping the time toward the next point"]
 ResetMaturity --> EmitUpdate["Emit ReputationUpdated"]
 EmitUpdate --> FinalizeEnd(["Exit"])
 end
@@ -223,6 +223,7 @@ Critical security properties:
 - Burn address accumulation invariant ensures slashed value cannot be recovered.
 - The committee files and the admin rules, so no single key is accuser, judge and payee. An upheld ruling waits for the challenge deadline, so a dispute never brings a slash forward, and is refused once the dispute can be expired. The admin can also veto a pending or disputed proposal.
 - A proposal nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before filing against the same agent again.
+- Two slash keepers execute a slash that falls due. Each key holds no role and only a little gas, so a stolen one can do only what anyone can. They stop at the lapse and never call `expireSlash` or `expireDispute`. As of 5 November 2026 both are live on Arc testnet and have not yet had a slash to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:689-690](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L689-L690)).
 - The challenge period (3 to 30 days) and the unbonding period (1 to 90 days) have floors and ceilings, in the initializer as well as the setters, and the minimum stake cannot be zero.
 - A guardian pause closes new stake deposits and nothing else: withdrawals, claims, disputes, rulings and slash execution are never covered.
 
@@ -443,7 +444,7 @@ Based on the security review, the following items must be addressed before mainn
 | Operations | Oracle monitoring/alerting | ⚠️ Partial |
 | Operations | Incident response plan | ❌ Not documented |
 
-The table follows the 17 September review. Since then ADR 0005 has recorded the split of upgrade and admin authority, the guardian pause and the launch floors and ceilings, ADR 0004 has recorded the operator signer registry, and a public challenge watcher has run since 20 September, which makes monitoring partial: the watcher alerts when the checker disagrees with the primary, while the primary's own epoch failures show only on `/health` and `/metrics`, which an operator has to scrape and alert on. Incident response is documented for the operators: a stolen operator key in `docs/incident-operator-key.md` (24 October 2026), and keeping and restoring state and two operators disagreeing in `docs/operations-runbook.md` (1 November 2026). The governance timelock and the committee multisig are still not deployed on a live network (the handover is rehearsed on a fork of the testnet), and no external audit has been completed.
+The table follows the 17 September review. Since then ADR 0005 has recorded the split of upgrade and admin authority, the guardian pause and the launch floors and ceilings, ADR 0004 has recorded the operator signer registry, and a public challenge watcher has run since 20 September, which makes monitoring partial: the watcher alerts when the checker disagrees with the primary, while the primary's own epoch failures show on `/health` and `/metrics`, and `scripts/check-live.mjs services`, run on a schedule from outside, reads `/health`. As of 5 November 2026 that check also fails when the event index is 80% full, when a Pending slash is more than six hours past its deadline unless it is held on purpose, and when a wallet under `wallets` in `deployments/5042002.json` is below its floor ([check-live.mjs:173-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L173-L197), [check-live.mjs:249-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L249-L253), [check-live.mjs:279-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L279-L283)). Incident response is documented for the operators: a stolen operator key in `docs/incident-operator-key.md` (24 October 2026), and keeping and restoring state and two operators disagreeing in `docs/operations-runbook.md` (1 November 2026). The governance timelock and the committee multisig are still not deployed on a live network (the handover is rehearsed on a fork of the testnet), and no external audit has been completed.
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:621-674](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L621-L674)

@@ -90,7 +90,7 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
   - Holds the clock-skew check that stops an epoch when the chain's clock and the host's disagree, and the rule `/health` uses to call scoring stale.
   - Decides when a pending proposal can be finalized in one place, `finalizableAtOf`: the contract's stored `finalizableAt`, or `proposedAt` plus the live window for a proposal made before that field existed (it reads zero), as the contract judges it. The primary, the checker, the divergence log and the watcher all use it, so a window changed after a proposal neither delays its finalization nor makes the oracle send a transaction the contract refuses with `ChallengeWindowActive`.
 - Chain layer (`chain.js`)
-  - Wraps RPC calls with exponential backoff and transient error detection.
+  - Wraps RPC calls with exponential backoff and transient error detection (`read-retry.js`), and asks for a log read the node refuses for its size in halves (`log-spans.js`).
   - Manages proposal finalization, pending score inspection, fee gating, and operator standing.
 - Scoring model (`scoring.js`)
   - Computes six factors: fee, success, age, external, community, propagation.
@@ -107,7 +107,7 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 - Evidence commitment (`merkle.js`)
   - Builds Merkle trees over payment events and generates proofs for auditors.
 - External feedback (`external.js`)
-  - Reads ERC-8004 feedback (as of the start of the UTC day when the registry is on the oracle's own chain, as on Arc testnet), normalizes recognized tags, counts only reviewers that pass `reviewers.js`, and caps the external score at 25. A counterparty's standing, as the web of trust reads it, is further limited by its matured total.
+  - Reads ERC-8004 feedback (as of the start of the UTC day when the registry is on the oracle's own chain, as on Arc testnet) from the addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each, normalizes recognized tags, counts only reviewers that pass `reviewers.js`, and caps the external score at 25. The factor is kept per snapshot unless the evidence changes, and a node failure is thrown, which skips the agent, rather than read as 0 ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [external.js:178-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L178-L191), [index.js:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L473-L490)). A counterparty's standing, as the web of trust reads it, is further limited by its matured total.
 - ERC-8004 links (`link-scan.js`, `link-claims.js`)
   - With `EXTERNAL_LINK_FROM_BLOCK` set and the registry on the oracle's own chain, each epoch reads the registry's `sigvara` `MetadataSet` logs since the last scan and keeps the claims made by the agent's operator ([index.js:595-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L595-L607)). An epoch whose scan has not reached the day's snapshot block skips the agents its unchecked logs name; one that cannot list those logs, or read the registry's chain, scores nothing ([index.js:1154-1219](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1154-L1219)).
 - Job registry (`jobs.js`)
@@ -240,13 +240,14 @@ Skip --> End
 
 ### Payment Scanning and Chain Synchronization
 - Backfilling
-  - Scans ERC-20 Transfer logs for agent addresses in configurable chunks and recipient batches (50 recipients to a call), with `PAYMENT_SCAN_PACE_MS` (500 ms by default) between calls so a long catch-up finishes instead of looping on refusals.
+  - Scans ERC-20 Transfer logs for agent addresses in configurable chunks and recipient batches (50 recipients to a call), with `PAYMENT_SCAN_PACE_MS` (500 ms by default) between calls so a long catch-up finishes instead of looping on refusals. A span the node refuses for its size is asked for in halves, at the same pace ([payment-scan.js:430-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L430-L433), [log-spans.js:44-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L44-L62)).
   - Plans credits using pure logic, then persists via store with deduplication keyed by transaction, recipient, and payer.
+  - Skips a payment from the agent's address, or from its operator at the payment's own block, as `self_payment`. The registry scan reads `OperatorTransferred` in one filter with `AgentRegistered` to know who that was ([chain.js:247-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L247-L268), [payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398)).
   - Skips a payment in a block before the one the agent registered in as `before_registration`; the registration's own block counts ([payment-scan.js:245-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L245-L249)).
   - Off by default (`PAYMENT_SCAN_ENABLED=1`), and it must be on for every operator or for none.
 - Safety and canary
   - Stays behind chain head by minimum confirmations (at least 6) to avoid reorg issues.
-  - Runs a canary check when no payments are credited to verify the filter shape still finds a known settlement. A canary that cannot find it (`failed`) holds the checkpoint, so the whole range is scanned again at the next epoch; one that cannot run (`unavailable`) does not.
+  - Runs a canary check when no payments are credited to verify the filter shape still finds the newest settlement the operator holds, of any agent. A canary that cannot find it (`failed`) holds the checkpoint, so the whole range is scanned again at the next epoch; one that cannot run (`unavailable`) does not.
 - Checkpointing
   - Advances only up to the earliest unresolved block timestamp to avoid losing future credits.
 - Payment chains ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md))
@@ -498,12 +499,13 @@ Index --> Score["scoring.js"]
 ## Performance Considerations
 - Chunked processing
   - Phase 1 reads use `mapChunked` to cap concurrent calls and preserve order.
-  - Payment scans split recipients and block ranges to avoid RPC limits.
+  - Payment scans split recipients and block ranges to avoid RPC limits. A span a node refuses for its size is read in halves.
 - Concurrent RPC calls
   - Batch independent reads using `Promise.all` within chunks to reduce round trips.
-  - Payer standing lookups are grouped and fetched concurrently.
+  - Payer standing lookups are grouped and fetched concurrently, 10 at a time and 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`).
 - Caching strategies
   - In-memory payer score cache cleared per epoch.
+  - External factor kept per snapshot, so the epoch, the checker's re-score and every `GET /score` share one reading, unless the evidence changes ([index.js:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L473-L490)).
   - Byte-bounded LRU response cache for evidence payloads keyed by revision token.
   - Merkle leaves cached against each frozen payment event and roots against each frozen event array, so an agent whose evidence has not changed reuses its root; leaves are also built by hand instead of through the ABI coder (5,000 events took 1,450 ms before and 480 ms after).
   - Badge cache with TTL and short TTL for unavailable states.
@@ -524,7 +526,7 @@ Index --> Score["scoring.js"]
 ## Troubleshooting Guide
 - Epoch failures
   - Aborted epochs are logged and counted; the guard prevents overlapping runs and protects against nonce collisions.
-  - A chain mismatch, or a chain clock more than `MAX_CLOCK_SKEW_SECONDS` from the host’s, aborts the epoch the same way. A payer standing that cannot be read skips only the agent it belongs to.
+  - A chain mismatch, or a chain clock more than `MAX_CLOCK_SKEW_SECONDS` from the host’s, aborts the epoch the same way. A payer standing or an ERC-8004 registry the node cannot answer for skips only the agent it belongs to.
   - Payment scan failures do not abort the epoch; they are retried next cycle with checkpoint resume.
 - RPC throttling and rate limits
   - Throttled proposals and finalizations are skipped and retried next epoch; metrics distinguish throttling from real errors.

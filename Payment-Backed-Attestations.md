@@ -193,16 +193,18 @@ ExtractValue --> PushLeg["Push {from, value}"]
 #### Self-Payment Detection
 A payment is rejected as a self-payment when the payer matches either:
 
-- The agent’s operator address.
+- The address that was the agent’s operator at the payment’s own block.
 - The agent’s own address.
 
 This prevents an operator from paying itself for only gas cost and treating the result as indistinguishable from a customer attestation. It raises the floor from free to deliberate but does not fully prevent an attacker from funding a separate wallet.
 
 The check is made for each sender. On the scan, a self-paying sender group is skipped as `self_payment` and the rest of the transaction is credited. On `/attest`, the request is refused with `self_payment` when the largest sender is the operator or the agent address, and any other self-paying leg is skipped, so an operator cannot slip its own leg into a transaction a real customer also paid into.
 
+The operator is the one at the payment's own block on every path, so whether a payment counts does not depend on when it is looked at: a former operator's earlier payment was its own, and a new operator's earlier payment was a customer's. The scan builds that from `OperatorTransferred`, read in one filter with `AgentRegistered` (`paymentScan.operatorAt`), and `/attest`, signed outcomes and imports ask the chain at the payment's block (`agentAtPayment`) ([chain.js:247-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L247-L268), [payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:1896-1906](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1896-L1906)).
+
 ```mermaid
 flowchart TD
-Payer["Payer address"] --> CompareOperator{"payer == operator?"}
+Payer["Payer address"] --> CompareOperator{"payer == operator at the payment block?"}
 CompareOperator --> |Yes| RejectSelf["Reject as self_payment"]
 CompareOperator --> |No| CompareAgent{"payer == agentAddress?"}
 CompareAgent --> |Yes| RejectSelf
@@ -313,9 +315,9 @@ The default of one is a statement about the chain. Arc's documentation says that
 `payment-scan.js` finds payments without waiting for anyone to submit them, so two operators with the same chain view converge. It is off by default (`PAYMENT_SCAN_ENABLED=1` turns it on) because enabling it changes scores, and it must be on for every operator or for none.
 
 - **Credits**: A scanned payment is credited with no outcome. It counts toward fee volume and tenure and stays out of both sides of the success ratio. Every refusal is named: `self_payment`, `below_minimum`, `zero_value`, `already_credited` and `before_registration` ([0003-evidence-intake.md:110-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L110-L111)).
-- **Query shape**: Recipients are batched 50 to a `getLogs` call, over block ranges of `PAYMENT_SCAN_CHUNK` (the log chunk size, 2000 by default).
+- **Query shape**: Recipients are batched 50 to a `getLogs` call, over block ranges of `PAYMENT_SCAN_CHUNK` (the log chunk size, 2000 by default). A span the node refuses for its size is asked for in halves, at the same pace ([payment-scan.js:430-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L430-L433), [log-spans.js:44-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L44-L62)).
 - **Pacing**: `PAYMENT_SCAN_PACE_MS` (500 ms by default, 0 to opt out) spaces the calls. Both Arc endpoints limit with a bucket of about 60 requests: back-to-back calls were refused about 60% of the time, 250 ms cleared the first 60 and then failed every call, and 500 ms sustained 72 of 72. It applies only between calls, so a steady scan of one chunk pays nothing.
-- **Canary**: A `getLogs` that matches nothing looks the same whether nobody was paid or the filter is wrong. When a scan credits nothing, it re-runs the same filter shape for one recipient and one block against a settlement the operator already holds. `passed` means the empty range was empty. `failed` means the range is unverified, so the checkpoint is held and the whole range is scanned again at the next epoch. `unavailable` (no settlement to point at, or the RPC could not answer) never holds the checkpoint.
+- **Canary**: A `getLogs` that matches nothing looks the same whether nobody was paid or the filter is wrong. When a scan credits nothing, it re-runs the same filter shape for one recipient and one block against the newest settlement the operator holds, of any agent ([payment-scan.js:298-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L298-L322)). `passed` means the empty range was empty. `failed` means the range is unverified, so the checkpoint is held and the whole range is scanned again at the next epoch. `unavailable` (no settlement to point at, or the RPC could not answer) never holds the checkpoint.
 - **Checkpoint**: It stops one block short of the earliest credit whose block time could not be read, so that payment is retried rather than skipped.
 - **Order**: Two operators credit the same payments in different orders, so the evidence root is built over one fixed order, by settlement time, then transaction and payer ([payment-chains.js:272-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L272-L281), [README.md:474-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L474-L477)).
 
@@ -433,7 +435,7 @@ Common verification errors and their meanings:
 | `unconfirmed` | Not enough confirmations | Submitted too early | Wait until `head - blockNumber + 1 >= minConfirmations`. |
 | `no_transfer` | No matching ERC-20 transfer to the agent | Wrong token, wrong recipient, wrong agent address, or only zero-value transfers | Confirm `PAYMENT_ASSET`, agent registry address, and token decimals. |
 | `below_minimum` | No sender paid the minimum | Every sender’s payment is under `PAYMENT_MIN_AMOUNT` | Increase the settlement amount. |
-| `self_payment` | Payer is operator or agent address | Self-dealing attempt | Use a genuine counterparty wallet. |
+| `self_payment` | Payer was the operator at the payment's block, or is the agent address | Self-dealing attempt | Use a genuine counterparty wallet. |
 | `before_registration` | The payment settled in a block before the one the agent registered in | Paid before the address was an agent | None; it does not count. The registration's own block does ([payment-backed-attestations.md:199-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L199-L202)). |
 | `already_credited` | Same settlement already counted for this agent | Duplicate submission | Do not resubmit the same `txHash` for the same agent. |
 | `replayed` | HTTP 409 from `/attest`: this settlement was already credited for this agent and payer | Duplicate submission | Do not resubmit it. A token holder, or anyone carrying the payer’s signed outcome, can still add an outcome if the first credit carried none. |
@@ -441,6 +443,7 @@ Common verification errors and their meanings:
 | `durable: false` | HTTP 202 from `/attest`: accepted, but the oracle could not save its state file, so a restart before its next good save loses it | A failing disk, a full volume or an unwritable state path | Do not resend: the payment is credited and the next save that works keeps it, and a resend is refused (409 for a settlement already credited, 429 inside the cooldown). Fix the volume; `/health` is 503 until a save works. |
 | `zero_value` | The scan skipped a log whose value is zero | Anyone can emit a zero-value `Transfer` naming any sender | None; it never counts as a payment. |
 | `payer_mismatch`, `bad_signature`, `outcome_window`, `negative_not_accepted` | A payer-signed outcome was refused: no leg from that payer in the transaction (402), a signature that is not the payer’s (400), a `signedAt` or `deadline` outside the allowed window (400), or a "not delivered" where only "delivered" is taken (400) | The wrong payer, a signature over other data or another deployment’s domain, a stale signature, or a negative | Sign with the paying wallet, over this payment, under the operator’s domain and before the deadline; negatives wait for a challenge process. |
+| `bad_signature_throttled` | HTTP 429 from `/attest`: five bad signatures in an hour from this client for this leg, counted only when the payer is a contract account | Signatures the payer's account keeps refusing | Wait out the hour, then send a signature the account accepts. |
 
 **Section sources**
 - [payments.js:167-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L204)

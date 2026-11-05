@@ -349,7 +349,7 @@ Validation examples:
 #### Example: Slashing Scenario
 - Committee calls `initiateSlash`; agent suspended.
 - Operator may dispute within challenge window.
-- If undisputed, anyone calls `executeSlash` after deadline.
+- If undisputed, anyone calls `executeSlash` after deadline. As of 5 November 2026 two keepers do this on Arc testnet (see [Slash Keeper](Slashing-Lifecycle-and-Dispute-Resolution#slash-keeper)).
 - 75% burned, 25% to victim, nothing to the reporter; agent marked `Slashed`; reputation zeroed.
 - The victim pulls its proceeds via `claimSlashProceeds`.
 

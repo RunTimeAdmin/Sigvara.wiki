@@ -58,10 +58,10 @@ The maturity mechanism is centered around these storage fields and functions:
 |---|---|---|
 | `maturityRatePerDay` | Points released per day | Set through admin initialization or update; zero is rejected to avoid freezing maturity forever, and so is anything above 100 (`MAX_MATURITY_RATE_PER_DAY`), which already releases a whole score in a day (the Arc testnet proxy has held the ceiling since 26 October 2026) |
 | `maturedScore[didHash]` | Anchor point for a given agent | The spendable score at `maturedAt`; written on finalize and slash. A handover is not written: `getTotalScore` restarts the anchor at zero on read |
-| `maturedAt[didHash]` | Anchor timestamp | Wall-clock time used to extrapolate how much has been released since the anchor |
+| `maturedAt[didHash]` | Anchor timestamp | Wall-clock time used to extrapolate how much has been released since the anchor. It is not when the score was last finalized: a finalize partway to the next point sets it earlier, so the time built up toward that point is kept |
 | `getTotalScore(didHash)` | Spendable score view | Returns matured value, capped at earned score |
 | `getEarnedScore(didHash)` | Raw score view | Sum of the six factors before maturity |
-| `finalizeReputation(didHash)` | Applies oracle proposal | Saves earned data and anchors maturity at the current spendable score |
+| `finalizeReputation(didHash)` | Applies oracle proposal | Saves earned data and anchors maturity at the current spendable score, keeping the time built up toward the next point |
 | `zeroReputation(didHash)` | Slash path | Zeros earned factors, pending proposals, evidence root, matured anchor, and anchor timestamp |
 | `meetsThreshold(didHash, threshold)` | Consumer gate | Uses `getTotalScore`, not `getEarnedScore` |
 
@@ -88,10 +88,10 @@ Contract->>Contract : "validate factor caps"
 Contract->>Contract : "store PendingScore"
 Note over Contract : "Challenge window must expire"
 Consumer->>Contract : "finalizeReputation(didHash)"
-Contract->>Contract : "read getTotalScore(didHash) as anchor"
+Contract->>Contract : "read the spendable score as anchor, and where the clock restarts"
 Contract->>Contract : "write earned ReputationData"
 Contract->>Contract : "set maturedScore = anchor"
-Contract->>Contract : "set maturedAt = block.timestamp"
+Contract->>Contract : "set maturedAt = clock, now or earlier if partway to the next point"
 Consumer->>Contract : "getTotalScore(didHash)"
 Contract->>Identity : "staticcall operatorChangedAt(didHash)"
 Identity-->>Contract : "operatorChangedAt or fallback"
@@ -116,6 +116,8 @@ Contract-->>Consumer : "spendable score"
 5. Guard against missing anchors or disabled maturity rates.
 6. Extrapolate the released amount using wall-clock time since the anchor and the configured daily rate.
 7. Cap the result at the earned score.
+
+A finalize runs the same calculation to set the new anchor. If the score is partway to the next point, the clock goes to the moment the agent reached this score rather than to now, so the time built up toward that point is kept. How often an agent is finalized therefore does not change how fast it matures, and a gap too short to release a point still counts. The time kept rounds down to a whole second, so a finalize can lose up to a second and never gains one. Time past full maturity is not kept: a later rise is released from its own finalize. The Arc testnet reputation proxy has done this since its upgrade to `f35cbc6` on 4 November 2026, at block 70741942 (implementation `0x26CF380314962F0C912b51b40a5c123C0683ac8a`, tag `arc-testnet-2026-11-04`) ([src/SigvaraReputation.sol:701-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L701-L770), [test/SigvaraReputation.t.sol:1014-1054](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1014-L1054)).
 
 ```mermaid
 flowchart TD
@@ -148,7 +150,7 @@ The farm-and-cash-out attack is the primary reason for maturity: an attacker cou
 Key protections include:
 
 - **Gradual release:** A new score does not become fully spendable immediately. Consumers reading `getTotalScore` see a value that climbs toward the earned score at `maturityRatePerDay`.
-- **Anchor-based growth:** Growth starts from the spendable anchor, not the earned total. Re-proposing a higher score does not instantly reset the maturity clock.
+- **Anchor-based growth:** Growth starts from the spendable anchor, not the earned total. Re-proposing a higher score does not instantly reset the maturity clock, and a finalize keeps the time built up toward the next point.
 - **Immediate drops:** Falls bypass maturity delay because slowing bad news would protect the agent rather than the party relying on the score.
 - **Operator handover restart:** Buying or transferring an aged, scored identity does not transfer the right to spend it immediately, however mature the score was.
 - **Thresholds use matured score:** Functions like `meetsThreshold` gate on spendable reputation, not raw earned reputation.
@@ -176,7 +178,7 @@ ImmediateUse --> |Yes| Risk["Trust exploited before penalties apply"]
 ### Operator Handover Handling
 When an agent changes operators, the maturity clock restarts. The implementation performs a low-level static call to the identity registry to read `operatorChangedAt(didHash)`:
 
-- If the operator change happened at or after the current anchor, the anchor timestamp moves forward to that change time. Equality counts: Arc timestamps have one second granularity and consecutive blocks can share one, so a transfer accepted in the same second as a finalize has `operatorChangedAt == maturedAt`. That finalize anchored what the seller had matured, so the transfer must still restart the clock. A finalize that runs after the transfer re-anchors from the restarted value.
+- If the operator change happened at or after the current anchor, the anchor timestamp moves forward to that change time. Equality counts: Arc timestamps have one second granularity and consecutive blocks can share one, so a transfer accepted in the same second as a finalize can have `operatorChangedAt == maturedAt`. That finalize anchored what the seller had matured, so the transfer must still restart the clock. A finalize that runs after the transfer re-anchors from the restarted value, and the time it keeps counts from the transfer, so its clock stays at or after it.
 - The anchor score resets to zero. A change time of zero (the agent has never changed hands) is not a handover.
 - This runs before the check on earned versus anchor, so a score that had fully matured, one the oracle has just finalized again, and one that has fallen below its anchor all start the buyer at zero. That order and the equality case have been live on the Arc testnet reputation proxy since 26 October 2026. The September code it replaced checked earned against anchor first and compared strictly, so a score already at or below its anchor went to the buyer whole.
 - The caller cannot claim instant access to a previously matured score simply by buying the identity.
@@ -246,6 +248,7 @@ The test suite demonstrates several concrete scenarios:
 | No further finalizations | Rate = 4 points/day | Maturity continues based on wall-clock time |
 | Score drop | Earned falls below anchor | Spendable score reflects the lower earned value immediately |
 | Re-finalize same high score | Rate = 4 points/day | Anchor stays at the previous spendable value; no jump |
+| Finalized every 7 hours for 42 hours | Rate = 4 points/day | Spendable score = 7, what the same time releases with no finalize in between |
 | Slash | Zero reputation | Anchor and timestamp reset; score stays at 0 |
 | Operator handover | Change at or after anchor | Anchor timestamp moves forward and anchor score resets to 0 |
 | Handover of a fully matured score | Rate = 4 points/day | Buyer’s spendable score starts at 0 and climbs from there, although the earned score is unchanged |
@@ -268,6 +271,8 @@ Several edge cases are explicitly handled:
 | Handover of a score that already sits at or below its anchor | The restart still applies, because the handover check runs before the earned-versus-anchor check |
 | Legacy identity registry without `operatorChangedAt` | Static call fails gracefully; maturity behaves as if no handover was recorded |
 | Re-proposing a higher score | Anchor is taken from the current spendable score, preventing a reset-to-peak exploit |
+| Finalizes closer together than one point takes | The time between them is kept, so the score still matures |
+| Time spent at full maturity | Not kept: a later rise is released from its own finalize, with no jump |
 | Slash during challenge window | Finalize still runs permissionlessly, but the write path validates scorability; slash clears both earned and matured state |
 | Threshold check before maturity | `meetsThreshold` uses `getTotalScore`, so a fresh high earned score cannot pass thresholds immediately |
 
@@ -371,7 +376,7 @@ The maturity mechanism is a deliberate economic control layer. It ensures that r
 |---|---|---|
 | `getTotalScore` | Spendable score | Extrapolates from anchor at `maturityRatePerDay`; caps at earned score |
 | `getEarnedScore` | Raw score | Sums six factors; unaffected by maturity |
-| `finalizeReputation` | Apply proposal | Anchors maturity at current spendable score |
+| `finalizeReputation` | Apply proposal | Anchors maturity at current spendable score, keeping the time built up toward the next point |
 | `zeroReputation` | Slash | Clears earned, pending, evidence, and matured state |
 | `initializeV4` | Set maturity rate | Rejects zero to avoid freezing maturity, and on main anything above 100 points a day |
 | `setMaturityRate` | Update maturity rate | Also rejects zero, and on main anything above 100 |
