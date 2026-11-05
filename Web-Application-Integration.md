@@ -72,14 +72,14 @@ VR --> ST
 ```
 
 **Diagram sources**
-- [packages/sdk/src/index.ts:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L73)
+- [packages/sdk/src/index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L73)
 - [packages/sdk/src/agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 - [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [packages/sdk/src/gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
 **Section sources**
-- [packages/sdk/src/index.ts:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L73)
+- [packages/sdk/src/index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L73)
 
 ## Core Components
 - SigvaraAgent: Generates Ed25519 keys, derives DIDs, signs challenges, and issues challenges for peer verification.
@@ -94,7 +94,7 @@ These components are exported from the SDK index and designed to be used by both
 - [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [packages/sdk/src/gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
-- [packages/sdk/src/index.ts:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L73)
+- [packages/sdk/src/index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L73)
 
 ## Architecture Overview
 The typical flow for a web application is:
@@ -127,8 +127,8 @@ BE-->>FE : Allow or deny with reason
 ```
 
 **Diagram sources**
-- [packages/sdk/src/gate.ts:300-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
-- [packages/sdk/src/verifier.ts:232-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L234-L314)
+- [packages/sdk/src/gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
+- [packages/sdk/src/verifier.ts:234-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L234-L314)
 
 ## Detailed Component Analysis
 
@@ -146,7 +146,7 @@ Recommended steps:
 **Section sources**
 - [packages/sdk/README.md:7-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L7-L11)
 - [docs/quickstart.md:11-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L11-L32)
-- [packages/sdk/src/verifier.ts:37-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L37-L49)
+- [packages/sdk/src/verifier.ts:37-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L37-L49)
 - [packages/sdk/src/agent.ts:15-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L25)
 
 ### Real-Time Reputation Updates
@@ -166,7 +166,7 @@ Implementation notes:
 **Section sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
 - [docs/reputation-model.md:416-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L437)
-- [packages/sdk/src/verifier.ts:90-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L92-L139)
+- [packages/sdk/src/verifier.ts:92-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L92-L139)
 
 ### User Experience Design Patterns
 Displaying reputation:
@@ -188,8 +188,8 @@ Error conditions:
 - below_threshold: Show the current score and required threshold; optionally link to guidance on improving reputation.
 
 **Section sources**
-- [packages/sdk/src/gate.ts:32-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L58)
-- [packages/sdk/src/gate.ts:314-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L438)
+- [packages/sdk/src/gate.ts:35-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L58)
+- [packages/sdk/src/gate.ts:362-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L438)
 
 ### Building Reputation-Gated Interfaces
 Use SigvaraGate to make consistent admission decisions:
@@ -225,11 +225,11 @@ Threshold --> |Yes| Allow["Allow Access"]
 ```
 
 **Diagram sources**
-- [packages/sdk/src/gate.ts:300-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
+- [packages/sdk/src/gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
 
 **Section sources**
-- [packages/sdk/src/gate.ts:159-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L300)
-- [packages/sdk/src/gate.ts:300-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
+- [packages/sdk/src/gate.ts:164-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L300)
+- [packages/sdk/src/gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
 
 ### Mobile Applications and Responsive Design
 - Use responsive layouts to adapt badges and meters across screen sizes.
@@ -252,8 +252,8 @@ Threshold --> |Yes| Allow["Allow Access"]
 
 **Section sources**
 - [packages/sdk/README.md:42-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L42-L59)
-- [packages/sdk/src/gate.ts:13-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L16-L58)
-- [packages/sdk/src/verifier.ts:232-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L234-L314)
+- [packages/sdk/src/gate.ts:16-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L16-L58)
+- [packages/sdk/src/verifier.ts:234-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L234-L314)
 
 ### Performance Optimization and Caching
 - Cache reputation data per DID with short TTLs; invalidate on events or periodic refresh.
@@ -265,8 +265,8 @@ Threshold --> |Yes| Allow["Allow Access"]
 - The verifier and the gate abandon a chain read after 30 seconds by default; `timeoutMs` changes that (alpha.9 waits the five minutes ethers allows).
 
 **Section sources**
-- [packages/sdk/src/verifier.ts:108-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L110-L139)
-- [packages/sdk/src/gate.ts:85-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L90-L125)
+- [packages/sdk/src/verifier.ts:110-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L110-L139)
+- [packages/sdk/src/gate.ts:90-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L90-L125)
 
 ## Dependency Analysis
 The SDK exports a cohesive set of modules:
@@ -323,7 +323,7 @@ SigvaraVerifier --> Types : "exports types"
 - [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
 **Section sources**
-- [packages/sdk/src/index.ts:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L73)
+- [packages/sdk/src/index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L73)
 
 ## Performance Considerations
 - Prefer matured score checks for consistency with on-chain behavior.
@@ -345,9 +345,9 @@ Operational tips:
 - Validate signature length and alphabet before decoding to prevent crashes.
 
 **Section sources**
-- [packages/sdk/src/gate.ts:32-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L58)
-- [packages/sdk/src/gate.ts:282-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L310-L326)
-- [packages/sdk/src/verifier.ts:285-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L287-L314)
+- [packages/sdk/src/gate.ts:35-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L58)
+- [packages/sdk/src/gate.ts:310-326](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L310-L326)
+- [packages/sdk/src/verifier.ts:287-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L287-L314)
 
 ## Conclusion
 Integrating Sigvara into web applications involves setting up the SDK, initializing verifier and agent instances, issuing and verifying challenges, and gating UI elements based on matured reputation scores. By following the recommended UX patterns, security practices, and performance optimizations, you can build robust, reputation-aware interfaces that scale across devices and browsers while maintaining strong security guarantees.

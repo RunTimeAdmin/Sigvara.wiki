@@ -116,7 +116,7 @@ Verifier->>Challenge : verifyChallenge(payload, signature, publicKey)
 
 **Diagram sources**
 - [agent.ts:15-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L124)
-- [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
+- [challenge.ts:49-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
 - [keys.ts:89-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L125)
 - [SigvaraIdentity.sol:258-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L258-L271)
 - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
@@ -194,7 +194,7 @@ These functions implement a two-phase operator transfer mechanism:
   - Only the offered recipient can accept.
   - Prevents acceptance if slashed or slash-suspended.
   - Requires minimum stake via stakeView oracle.
-  - Transfers operatorship, updates indexes, records change timestamp and transfer count. The change timestamp restarts the score’s maturity in `SigvaraReputation`, so the new operator re-earns the right to spend it. The oracle judges a payment by the operator at its own block, on every path, so a transfer does not change whether an earlier payment counts: a new operator's earlier payment was a customer's, and a former operator's was its own ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:1896-1906](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1897-L1907)).
+  - Transfers operatorship, updates indexes, records change timestamp and transfer count. The change timestamp restarts the score’s maturity in `SigvaraReputation`, so the new operator re-earns the right to spend it. The oracle judges a payment by the operator at its own block, on every path, so a transfer does not change whether an earlier payment counts: a new operator's earlier payment was a customer's, and a former operator's was its own ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:1897-1907](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1897-L1907)).
 
 ```mermaid
 sequenceDiagram
@@ -261,13 +261,13 @@ NaClVerify --> ReturnResult["Return verification result"]
 ```
 
 **Diagram sources**
-- [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
-- [challenge.ts:153-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L156-L168)
+- [challenge.ts:49-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
+- [challenge.ts:156-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L156-L168)
 - [keys.ts:7-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L7-L45)
 
 **Section sources**
-- [challenge.ts:49-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
-- [challenge.ts:95-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L98-L168)
+- [challenge.ts:49-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
+- [challenge.ts:98-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L98-L168)
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 
 ### Security Model Around Key Management
@@ -348,7 +348,7 @@ Common issues and resolutions:
 - [SigvaraIdentity.sol:258-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L258-L271)
 - [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
 - [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
-- [challenge.ts:84-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L87-L96)
+- [challenge.ts:87-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L87-L96)
 
 ## Conclusion
 SigvaraIdentity provides a robust framework for managing AI agent identities with strong cryptographic guarantees. Ed25519 public keys are securely stored and validated through operator-controlled rotation and challenge-response authentication. The two-phase operator transfer mechanism ensures safe handover of control with collateral and slash-state checks. Following the documented best practices and troubleshooting steps will help maintain secure and reliable key management operations.

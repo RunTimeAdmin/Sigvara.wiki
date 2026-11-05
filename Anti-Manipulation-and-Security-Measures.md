@@ -140,13 +140,13 @@ Staking->>Reputation : zeroReputation()
 
 **Diagram sources**
 - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
-- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
+- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraStaking.sol:543-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L563)
-- [SigvaraStaking.sol:583-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L587-L622)
-- [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L563)
+- [SigvaraStaking.sol:587-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L587-L622)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
 
 ## Detailed Component Analysis
 
@@ -175,15 +175,15 @@ CapCheck --> |No| ReturnReleased["Return Released"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:561-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L564-L581)
-- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
+- [SigvaraReputation.sol:564-581](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L564-L581)
+- [SigvaraReputation.sol:700-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
 - [scoring.js:57-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L57-L98)
 - [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
 
 **Section sources**
 - [reputation-model.md:279-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L310)
-- [SigvaraReputation.sol:561-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L564-L581)
-- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
+- [SigvaraReputation.sol:564-581](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L564-L581)
+- [SigvaraReputation.sol:700-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
 - [scoring.js:57-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L57-L98)
 - [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
 - [Deploy.s.sol:51-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L51-L77)
@@ -191,7 +191,7 @@ CapCheck --> |No| ReturnReleased["Return Released"]
 ### Self-Payment Detection and Wash Trading Prevention
 Self-payment detection and wash trading prevention rely on:
 - **Payment verification**: Attestations must reference a settled ERC-20 transfer to the agent’s address. The payer is taken from the transfer log, not the submitter.
-- **Self-payment refusal**: Payments from the agent address, or from the operator at the payment's own block on every path, are rejected ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:1896-1906](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1897-L1907)).
+- **Self-payment refusal**: Payments from the agent address, or from the operator at the payment's own block on every path, are rejected ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:1897-1907](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1897-L1907)).
 - **Diversity caps**: Each counterparty contributes at most `maxPerPayer` points to feeScore and attestations.
 - **Distinct counterparties**: Volume and success ratios are computed per payer and capped, preventing one wallet from simulating many customers. At the default of 4 points per payer, filling the 20-point fee factor takes five payers with no standing of their own, and three if each is fully trusted (a payer's cap rises with its own hard standing, up to double).
 - **Payments before registration**: A payment in a block before the one the agent registered in does not count, so whether it counts cannot depend on who reported it or when an operator scanned its block ([payment-backed-attestations.md:199-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L199-L202)).
@@ -299,23 +299,23 @@ SigvaraReputation --> SigvaraOracleBond : "require bonded operator"
 **Diagram sources**
 - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
-- [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
+- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
 - [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [SigvaraReputation.sol:542-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L545-L561)
-- [SigvaraOracleBond.sol:236-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L237-L264)
-- [SigvaraOracleBond.sol:392-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L406-L435)
+- [SigvaraReputation.sol:545-561](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L545-L561)
+- [SigvaraOracleBond.sol:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L237-L264)
+- [SigvaraOracleBond.sol:406-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L406-L435)
 
 **Section sources**
 - [SigvaraIdentity.sol:47-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L107)
-- [SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
-- [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
+- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
 - [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [SigvaraReputation.sol:542-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L545-L561)
-- [SigvaraOracleBond.sol:236-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L237-L264)
-- [SigvaraOracleBond.sol:392-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L406-L435)
+- [SigvaraReputation.sol:545-561](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L545-L561)
+- [SigvaraOracleBond.sol:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L237-L264)
+- [SigvaraOracleBond.sol:406-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L406-L435)
 
 ### Score Manipulation Defenses
 Score manipulation is addressed through:
@@ -343,15 +343,15 @@ Reputation-->>Consumer : getTotalScore(didHash)
 
 **Diagram sources**
 - [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
-- [SigvaraReputation.sol:514-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L527)
-- [SigvaraReputation.sol:779-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
+- [SigvaraReputation.sol:455-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
+- [SigvaraReputation.sol:517-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L527)
+- [SigvaraReputation.sol:782-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
 
 **Section sources**
 - [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
-- [SigvaraReputation.sol:514-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L527)
-- [SigvaraReputation.sol:779-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
+- [SigvaraReputation.sol:455-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
+- [SigvaraReputation.sol:517-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L527)
+- [SigvaraReputation.sol:782-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
 
 ### Oracle’s Role in Detecting and Preventing Manipulation
 The oracle pipeline:
@@ -439,9 +439,9 @@ Common issues and mitigations:
 
 **Section sources**
 - [SigvaraReputation.sol:409-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L409-L423)
-- [SigvaraStaking.sol:378-424](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L427)
-- [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraReputation.sol:779-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
+- [SigvaraStaking.sol:380-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L427)
+- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [SigvaraReputation.sol:782-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
 
 ## Conclusion
 Sigvara’s anti-manipulation and security measures combine on-chain collateral and governance with off-chain verified scoring. Farm-and-cash-out is constrained by maturity, decay, and activity requirements. Self-payment and wash trading are blocked by payment verification, diversity caps, and tenure metrics. Sybil attacks are resisted through bonding, slashing, and economic disincentives. Score manipulation is countered by challenge windows, committee rejection, and evidence roots. The oracle’s adversarial tests ensure that synthetic activity cannot easily buy high scores, preserving the integrity of the reputation system.

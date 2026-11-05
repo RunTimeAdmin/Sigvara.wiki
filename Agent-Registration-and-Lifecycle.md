@@ -81,7 +81,7 @@ Key responsibilities:
 
 **Section sources**
 - [SigvaraIdentity.sol:32-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L161)
-- [SigvaraStaking.sol:31-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L221)
+- [SigvaraStaking.sol:31-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L221)
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
 - [types.ts:7-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L7-L25)
 
@@ -117,7 +117,7 @@ end
 
 **Diagram sources**
 - [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
-- [SigvaraStaking.sol:309-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
+- [SigvaraStaking.sol:311-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
 - [types.ts:7-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L7-L25)
 
 ## Detailed Component Analysis
@@ -246,11 +246,11 @@ Credit --> Done
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:309-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
+- [SigvaraStaking.sol:311-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 
 **Section sources**
-- [SigvaraStaking.sol:309-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
+- [SigvaraStaking.sol:311-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 
 ### State Machine Transitions
@@ -282,14 +282,14 @@ Slashed --> [*]
 
 **Diagram sources**
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
 
 **Section sources**
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
-- [SigvaraStaking.sol:686-704](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L690-L708)
+- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraStaking.sol:690-708](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L690-L708)
 - [SigvaraIdentity.sol:537-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L537-L548)
 
 ### Events Emitted During Registration and Lifecycle Changes

@@ -327,7 +327,7 @@ ST-->>Op : bond recorded, agent Active
 **Section sources**
 - [README.md:349-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L349-L377)
 - [SigvaraIdentity.sol:222-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L222-L321)
-- [SigvaraStaking.sol:309-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
+- [SigvaraStaking.sol:311-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
 
 ### Contract-Level Flow: Slashing Lifecycle
 ```mermaid
@@ -364,7 +364,7 @@ This is the flow on main, which the testnet staking proxy runs: the admin ruling
 
 **Section sources**
 - [README.md:279-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L279-L345)
-- [SigvaraStaking.sol:468-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L471-L782)
+- [SigvaraStaking.sol:471-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L471-L782)
 
 ### Contract-Level Flow: Optimistic Reputation Updates
 ```mermaid
@@ -397,7 +397,7 @@ end
 
 **Section sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [SigvaraReputation.sol:370-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
+- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
 
 ## Dependency Analysis
 The contracts have a small but important dependency graph:
@@ -452,7 +452,7 @@ SigvaraReputation --> SigvaraIdentity : "validates agent"
 
 **Diagram sources**
 - [SigvaraIdentity.sol:22-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L160)
-- [SigvaraStaking.sol:31-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L221)
+- [SigvaraStaking.sol:31-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L221)
 - [SigvaraReputation.sol:12-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L92)
 
 **Section sources**

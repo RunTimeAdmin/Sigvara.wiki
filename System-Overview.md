@@ -138,8 +138,8 @@ Stk->>Rep : "Slash → zero reputation"
 **Diagram sources**
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 - [oracle README.md:228-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L228-L364)
-- [SigvaraReputation.sol:370-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
-- [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
 
 ### Optimistic Scoring Model
 The scoring model is optimistic:
@@ -168,12 +168,12 @@ Live --> End
 
 **Diagram sources**
 - [SigvaraReputation.sol:31-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L31-L75)
-- [SigvaraReputation.sol:370-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
+- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
 - [reputation-model.md:416-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L433)
 
 **Section sources**
 - [architecture.md:83-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L83-L100)
-- [SigvaraReputation.sol:370-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
+- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
 
 ### Three-Process Architecture
 Sigvara intentionally runs three processes on separate hosts with different RPC providers:
@@ -226,13 +226,13 @@ SigvaraReputation --> SigvaraOracleBond : "checks isActiveOperator"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:231-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L232-L435)
-- [SigvaraReputation.sol:601-605](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L604-L608)
+- [SigvaraOracleBond.sol:232-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L232-L435)
+- [SigvaraReputation.sol:604-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L604-L608)
 
 **Section sources**
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
-- [SigvaraOracleBond.sol:231-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L232-L435)
-- [SigvaraReputation.sol:601-605](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L604-L608)
+- [SigvaraOracleBond.sol:232-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L232-L435)
+- [SigvaraReputation.sol:604-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L604-L608)
 
 ## Detailed Component Analysis
 
@@ -289,8 +289,8 @@ K["Slashing"] --> L["Zero Reputation"]
 **Diagram sources**
 - [oracle README.md:228-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L228-L364)
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [SigvaraReputation.sol:370-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
-- [SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
 
 **Section sources**
 - [architecture.md:44-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L100)
@@ -339,11 +339,11 @@ Transfer["Agent Transfer"] --> Reset["Restart Maturity Clock"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:687-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L690-L773)
+- [SigvaraReputation.sol:690-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L690-L773)
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 
 **Section sources**
-- [SigvaraReputation.sol:687-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L690-L773)
+- [SigvaraReputation.sol:690-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L690-L773)
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 
 ### Slashing and Economic Finality
@@ -368,11 +368,11 @@ Slashed --> [*]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
+- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
 - [reputation-model.md:370-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L370-L381)
 
 **Section sources**
-- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
+- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
 - [reputation-model.md:370-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L370-L381)
 
 ## Dependency Analysis

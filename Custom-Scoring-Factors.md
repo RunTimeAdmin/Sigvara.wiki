@@ -64,7 +64,7 @@ IN --> REP
 - [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [index.js:1397-1419](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1398-L1420)
+- [index.js:1398-1420](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1398-L1420)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
@@ -118,10 +118,10 @@ Contract-->>Oracle : ReputationUpdated(totalScore)
 ```
 
 **Diagram sources**
-- [index.js:1397-1419](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1398-L1420)
+- [index.js:1398-1420](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1398-L1420)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [SigvaraReputation.sol:370-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
+- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
 
 ## Detailed Component Analysis
 
@@ -396,7 +396,7 @@ Test external feedback normalization, ownership verification, and error handling
 Verify that proposals with out-of-range factors revert, challenge windows work, finalization updates matured scores, and slashing zeroes everything.
 
 **Section sources**
-- [SigvaraReputation.sol:370-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L561)
+- [SigvaraReputation.sol:370-561](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L561)
 
 ### Performance Considerations
 
@@ -412,7 +412,7 @@ Verify that proposals with out-of-range factors revert, challenge windows work, 
 - Maintain divergence tolerance for float drift while aiming for fixed-point arithmetic in the future.
 
 **Section sources**
-- [epoch-policy.js:70-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L71-L111)
+- [epoch-policy.js:71-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L71-L111)
 - [scoring.js:116-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L116-L129)
 
 ## Dependency Analysis
@@ -432,7 +432,7 @@ Index --> Contract["SigvaraReputation.sol"]
 ```
 
 **Diagram sources**
-- [index.js:1397-1419](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1398-L1420)
+- [index.js:1398-1420](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1398-L1420)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)

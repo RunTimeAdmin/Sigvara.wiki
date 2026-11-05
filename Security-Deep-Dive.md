@@ -157,12 +157,12 @@ Staking->>Reputation : zeroReputation(didHash)
 
 **Diagram sources**
 - [src/SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [src/SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
-- [src/SigvaraReputation.sol:514-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L527)
-- [src/SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [src/SigvaraStaking.sol:543-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L563)
-- [src/SigvaraStaking.sol:583-601](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L587-L605)
-- [src/SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [src/SigvaraReputation.sol:455-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
+- [src/SigvaraReputation.sol:517-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L527)
+- [src/SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [src/SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L563)
+- [src/SigvaraStaking.sol:587-605](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L587-L605)
+- [src/SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:118-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L118-L147)
@@ -203,14 +203,14 @@ end
 
 **Diagram sources**
 - [src/SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [src/SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
-- [src/SigvaraReputation.sol:621-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
+- [src/SigvaraReputation.sol:455-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
+- [src/SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
 
 **Section sources**
 - [src/SigvaraReputation.sol:14-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L76)
 - [src/SigvaraReputation.sol:130-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L130-L135)
 - [src/SigvaraReputation.sol:428-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L449)
-- [src/SigvaraReputation.sol:621-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
+- [src/SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
 
 ### Staking and Slashing Mechanics
 The staking contract manages stake bonds, unbonding queues, slashing initiation, dispute resolution, and proceeds distribution. It enforces minimum stake floors, refuses the reporter or any other committee member as the victim, pays the committee nothing from a slash, and ensures slashed agents remain terminal.
@@ -244,15 +244,15 @@ Suspended --> Active : "operator self-resume"
 ```
 
 **Diagram sources**
-- [src/SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [src/SigvaraStaking.sol:543-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L563)
-- [src/SigvaraStaking.sol:583-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L587-L622)
-- [src/SigvaraStaking.sol:690-704](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L694-L708)
+- [src/SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [src/SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L563)
+- [src/SigvaraStaking.sol:587-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L587-L622)
+- [src/SigvaraStaking.sol:694-708](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L694-L708)
 
 **Section sources**
 - [src/SigvaraStaking.sol:31-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L52)
-- [src/SigvaraStaking.sol:474-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [src/SigvaraStaking.sol:715-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [src/SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
+- [src/SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
 
 ### Identity and Operator Transfer Security
 The identity contract anchors agent identities, manages operator control, and enforces collateral checks during status transitions. It also supports secure operator transfers with handover tracking to restart score maturity.
@@ -300,8 +300,8 @@ SigvaraReputation --> SigvaraIdentity : "scorable checks"
 - [src/SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
 - [src/SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
 - [src/SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
-- [src/SigvaraStaking.sol:321-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
-- [src/SigvaraReputation.sol:621-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
+- [src/SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
+- [src/SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
 
 **Section sources**
 - [src/SigvaraIdentity.sol:22-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L64)
@@ -338,14 +338,14 @@ ExitCooldown --> Withdraw["withdrawBond()"]
 ```
 
 **Diagram sources**
-- [src/SigvaraOracleBond.sol:236-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L237-L264)
-- [src/SigvaraOracleBond.sol:269-282](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L270-L283)
-- [src/SigvaraOracleBond.sol:392-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L406-L435)
+- [src/SigvaraOracleBond.sol:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L237-L264)
+- [src/SigvaraOracleBond.sol:270-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L270-L283)
+- [src/SigvaraOracleBond.sol:406-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L406-L435)
 
 **Section sources**
 - [src/SigvaraOracleBond.sol:14-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L48)
-- [src/SigvaraOracleBond.sol:236-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L237-L264)
-- [src/SigvaraOracleBond.sol:392-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L406-L435)
+- [src/SigvaraOracleBond.sol:237-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L237-L264)
+- [src/SigvaraOracleBond.sol:406-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L406-L435)
 
 ## Dependency Analysis
 The contracts have carefully managed dependencies to avoid circular imports while maintaining necessary cross-contract interactions.

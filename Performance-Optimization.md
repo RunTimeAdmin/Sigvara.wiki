@@ -116,7 +116,7 @@ Staking->>Reputation : zeroReputation() on slash
 
 **Diagram sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [SigvaraReputation.sol:370-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L527)
+- [SigvaraReputation.sol:370-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L527)
 
 **Section sources**
 - [README.md:123-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
@@ -154,9 +154,9 @@ Gas-saving patterns:
 
 **Section sources**
 - [SigvaraReputation.sol:387-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L387-L449)
-- [SigvaraReputation.sol:451-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L451-L508)
-- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
-- [SigvaraReputation.sol:779-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
+- [SigvaraReputation.sol:451-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L451-L508)
+- [SigvaraReputation.sol:700-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
+- [SigvaraReputation.sol:782-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
 
 #### Operator Index Optimization in Identity
 - `SigvaraIdentity` maintains an operator-to-agents list and a position map to support constant-time removal via swap-and-pop.
@@ -183,7 +183,7 @@ Operational performance benefits:
 
 **Section sources**
 - [SigvaraReputation.sol:317-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L317-L364)
-- [SigvaraReputation.sol:560-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L563-L581)
+- [SigvaraReputation.sol:563-581](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L563-L581)
 - [SigvaraIdentity.sol:197-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L197-L216)
 
 ### Oracle Service Performance Tuning
@@ -201,8 +201,8 @@ Tuning recommendations:
 
 **Section sources**
 - [index.js:640-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L640-L701)
-- [index.js:1227-1260](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1259)
-- [index.js:1283-1339](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1282-L1340)
+- [index.js:1227-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1259)
+- [index.js:1282-1340](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1282-L1340)
 
 #### Payment Scanning and Decoupled Evidence Intake
 - The oracle can scan chain `Transfer` logs for registered agent addresses, crediting payments even if no attestation was submitted.
@@ -261,7 +261,7 @@ Tuning recommendations:
 
 **Section sources**
 - [index.js:446-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L446-L471)
-- [index.js:1295-1309](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1294-L1310)
+- [index.js:1294-1310](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1294-L1310)
 
 ### Monitoring and Metrics Collection
 
@@ -306,7 +306,7 @@ Detection strategies:
 - Review `badgeCacheHits` vs `badgeRequests` for cache effectiveness.
 
 **Section sources**
-- [index.js:1227-1260](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1259)
+- [index.js:1227-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1259)
 - [index.js:868-909](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L868-L909)
 - [metrics.js:48-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L48-L53)
 
@@ -344,8 +344,8 @@ Recommendations:
 - Ensure the checker epoch cadence is shorter than half the challenge window.
 
 **Section sources**
-- [index.js:1227-1260](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1259)
-- [index.js:1283-1339](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1282-L1340)
+- [index.js:1227-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1259)
+- [index.js:1282-1340](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1282-L1340)
 - [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
 
 #### Memory Management
@@ -444,7 +444,7 @@ ORC --> METRICS["metrics.js"]
 **Section sources**
 - [index.js:640-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L640-L701)
 - [index.js:868-909](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L868-L909)
-- [index.js:1427-1571](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1428-L1572)
+- [index.js:1428-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1428-L1572)
 - [metrics.js:86-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L86-L115)
 
 ### Contract-Level Issues
@@ -454,7 +454,7 @@ ORC --> METRICS["metrics.js"]
 
 **Section sources**
 - [SigvaraIdentity.sol:197-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L197-L216)
-- [SigvaraReputation.sol:601-632](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L604-L635)
+- [SigvaraReputation.sol:604-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L604-L635)
 - [SigvaraReputation.sol:387-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L387-L449)
 
 ## Conclusion

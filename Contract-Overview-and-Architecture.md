@@ -267,9 +267,9 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:474-778](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
+- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [SigvaraReputation.sol:542-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L545-L561)
+- [SigvaraReputation.sol:545-561](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L545-L561)
 
 **Section sources**
 - [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
@@ -309,7 +309,7 @@ UpdateReputation --> Maturity["Set anchor and maturedAt"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:379-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L508)
+- [SigvaraReputation.sol:379-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L508)
 
 **Section sources**
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
@@ -341,7 +341,7 @@ Active --> Bonded : "slash() drops below bondAmount"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:236-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L237-L435)
+- [SigvaraOracleBond.sol:237-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L237-L435)
 
 **Section sources**
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
@@ -434,8 +434,8 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 **Section sources**
 - [SigvaraIdentity.sol:177-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L177-L216)
 - [SigvaraReputation.sol:280-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L280-L364)
-- [SigvaraStaking.sol:238-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L240-L305)
-- [SigvaraOracleBond.sol:181-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L182-L226)
+- [SigvaraStaking.sol:240-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L240-L305)
+- [SigvaraOracleBond.sol:182-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L182-L226)
 
 ### Migration Considerations for Upgrades
 - Always run slot-pinning tests to ensure storage layout compatibility.

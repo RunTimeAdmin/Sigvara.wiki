@@ -123,8 +123,8 @@ Contract-->>Client : getTotalScore() returns matured value
 - [external.js:277-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L277-L295)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [SigvaraReputation.sol:455-505](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
-- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
+- [SigvaraReputation.sol:455-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
+- [SigvaraReputation.sol:700-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
 
 ## Detailed Component Analysis
 
@@ -505,13 +505,13 @@ Slashed --> [*]
 
 **Diagram sources**
 - [reputation-model.md:322-337](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L337)
-- [SigvaraReputation.sol:542-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L545-L561)
+- [SigvaraReputation.sol:545-561](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L545-L561)
 
 **Section sources**
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 - [reputation-model.md:339-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L339-L366)
-- [SigvaraReputation.sol:561-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L564-L581)
-- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
+- [SigvaraReputation.sol:564-581](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L564-L581)
+- [SigvaraReputation.sol:700-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
 
 ## Dependency Analysis
 The scoring system has clear layering:
@@ -584,7 +584,7 @@ Common issues and diagnostics:
 - [reputation-model.md:339-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L339-L366)
 - [payments.js:46-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L104)
 - [external.js:277-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L277-L295)
-- [SigvaraReputation.sol:697-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
+- [SigvaraReputation.sol:700-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
 
 ## Conclusion
 Sigvara’s six-factor model balances measurable economic activity, outcome quality, sustained operation, external reputation, community signals, and trusted counterparties. Decay and half-life keep scores current; per-payer caps and external-standing-only propagation resist Sybil and wash-trading attacks; maturity prevents farm-and-cash-out exploitation; and the bond requirement makes reputation accountable. The result is a score that favors agents with real, ongoing, slashable work from diverse counterparties and established external trust.

@@ -299,7 +299,7 @@ Maturity mechanics:
 
 **Section sources**
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
-- [SigvaraReputation.sol:687-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L690-L773)
+- [SigvaraReputation.sol:690-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L690-L773)
 
 #### Self-Payment Detection
 Self-payments are refused when the payer equals the agent’s address, or its operator at the payment’s own block. This raises the cost of fake activity from gas-only to deliberate funding of separate wallets.
@@ -342,7 +342,7 @@ Maturity controls spendability:
 
 **Section sources**
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
-- [SigvaraReputation.sol:687-770](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L690-L773)
+- [SigvaraReputation.sol:690-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L690-L773)
 
 ### Oracle Role, Challenge Windows, and Finalization
 
@@ -367,7 +367,7 @@ Finalization:
 - Sets maturity anchor from matured score before update, and keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures.
 
 **Section sources**
-- [SigvaraReputation.sol:370-524](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L527)
+- [SigvaraReputation.sol:370-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L527)
 
 #### Evidence Verification
 Each proposal includes a Merkle root over evidence leaves. Verifiers can rebuild leaves from the on-chain transaction plus the outcome the oracle reports, and verify them against the stored root without trusting the oracle’s state file.
@@ -379,7 +379,7 @@ Leaf encoding:
 
 **Section sources**
 - [payment-backed-attestations.md:221-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L221-L283)
-- [SigvaraReputation.sol:773-787](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L776-L790)
+- [SigvaraReputation.sol:776-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L776-L790)
 
 ### Concrete Score Calculation Examples
 
@@ -421,7 +421,7 @@ This ensures thresholds reflect spendable reputation, not instantly claimable pe
 
 **Section sources**
 - [reputation-model.md:385-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L385-L413)
-- [SigvaraReputation.sol:804-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L807-L809)
+- [SigvaraReputation.sol:807-809](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L807-L809)
 
 ## Dependency Analysis
 The reputation system depends on several components working together:
@@ -485,7 +485,7 @@ When an agent is slashed:
 
 **Section sources**
 - [reputation-model.md:370-382](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L370-L382)
-- [SigvaraReputation.sol:537-558](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L540-L561)
+- [SigvaraReputation.sol:540-561](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L540-L561)
 
 ## Conclusion
 Sigvara’s reputation system combines six complementary factors to produce a robust, decay-aware, and maturity-gated score. Fee Activity and Success Rate measure economic signals with anti-sybil caps; Tenure rewards sustained verified activity; External Trust imports independent standing; Community penalizes unresolved flags; and Propagation spreads trust only through credible counterparties. The oracle proposes scores with verifiable evidence, challenge windows allow oversight, and the contract enforces bond requirements, slashing resets, and maturity curves. Consumers should rely on matured scores and thresholds to gate trust safely.
