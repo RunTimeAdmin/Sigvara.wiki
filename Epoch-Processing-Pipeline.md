@@ -501,7 +501,7 @@ Index --> Score["scoring.js"]
   - Phase 1 reads use `mapChunked(items, size, mapper, paceMs)` to cap concurrent calls and preserve order. `paceMs` is a wait between chunks, not before the first or after the last.
   - Payment scans split recipients and block ranges to avoid RPC limits. A span a node refuses for its size is read in halves.
 - Concurrent RPC calls
-  - Batch independent reads using `Promise.all` within chunks to reduce round trips. Both providers send at most 20 calls in a batch (`MAX_BATCH_CALLS` in `read-retry.js`, `batchMaxCount`).
+  - Batch independent reads using `Promise.all` within chunks to reduce round trips. The providers in `chain.js` and `external.js` send at most 20 calls in a batch (`MAX_BATCH_CALLS` in `read-retry.js`, `batchMaxCount`).
   - Payer standing lookups are grouped and fetched concurrently, 10 at a time and 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`).
 - Caching strategies
   - In-memory payer score cache cleared per epoch.

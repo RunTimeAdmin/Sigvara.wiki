@@ -293,7 +293,7 @@ Horizontal scaling:
 Load balancing strategies:
 - Route reads through Caddy/Nginx with rate limiting and caching headers.
 - Use connection pooling and keep-alive to RPC providers.
-- Prefer batched RPC calls; the client library batches concurrent calls automatically, at most 20 to a batch on the oracle's providers.
+- Prefer batched RPC calls; the client library batches concurrent calls automatically, at most 20 to a batch on the providers in `chain.js` and `external.js`.
 
 Network considerations:
 - Keep admin endpoints loopback-only.

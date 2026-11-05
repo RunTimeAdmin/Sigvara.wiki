@@ -116,7 +116,7 @@ Suspended --> Slashed : executeSlash()
 Slashed --> [*] : terminal
 ```
 
-Any move into `Active` requires the agent to hold `minimumStake`, including the ones the staking core makes when a slash is dropped. On main a slash is also dropped when the committee cancels it, when the admin vetoes it, and when anyone lapses it 14 days after its challenge deadline; the veto and the lapse have been on the testnet since 26 October 2026 ([README.md:93-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L93-L96)).
+Any move into `Active` requires the agent to hold `minimumStake`, including the ones the staking core makes when a slash is dropped. On main a slash is also dropped when the committee cancels it, when the admin vetoes it, and when anyone lapses it 14 days after its challenge deadline; the veto and the lapse have been on the testnet since 26 October 2026 ([README.md:91-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L91-L96)).
 
 **Diagram sources**
 - [README.md:226-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L226-L251)

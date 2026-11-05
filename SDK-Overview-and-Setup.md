@@ -315,7 +315,7 @@ Threshold --> |Yes| Admit["Return ok=true"]
 ### Before Paying or Hiring
 The gate asks a caller to prove who it is. To decide whether to pay or hire an address, what matters is who the money goes to. `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the gate's question with no proof, and takes `rpcUrl`, `addresses`, `chainId` and `minScore`, with optional `minBond`, `maxScoreAgeSeconds` and `timeoutMs`. `check(agent)` returns `{ ok, agent, reason?, detail?, score? }`, with `not_an_address` as one more reason. A failed read throws, with URLs removed, since it is neither a yes nor a no.
 
-`sigvaraX402Fetch(fetch, trust)` goes underneath an x402 client, and `sigvaraTrustTool` and `requireTrustedAgent` take LangChain's `tool` from you, so neither x402 nor LangChain becomes a dependency of the SDK. [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck) has the detail.
+`sigvaraX402Fetch(fetch, trust)` goes underneath an x402 client, `sigvaraTrustTool` takes LangChain's `tool` from you, and `requireTrustedAgent` wraps a function of yours that you then hand to `tool`, so neither x402 nor LangChain becomes a dependency of the SDK. [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck) has the detail.
 
 **Section sources**
 - [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L92-L153)

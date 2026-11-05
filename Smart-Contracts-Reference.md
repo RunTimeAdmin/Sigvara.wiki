@@ -258,7 +258,7 @@ Settle --> ZeroRep["Zero Reputation"]
 - `MinimumStakeUpdated`, `ChallengePeriodUpdated`, `UnbondingPeriodUpdated`
 
 #### Errors
-- `InsufficientStake`, `NoStake`, `AgentNotActive`, `SlashAlreadyPending`, `NoActivePendingSlash`, `ChallengePeriodActive`, `ChallengePeriodExpired`, `NotOperator`, `ZeroAddress`, `NoWithdrawalPending`, `WithdrawalAlreadyPending`, `UnbondingPeriodActive`, `VictimIsReporter`, `VictimIsCommittee`, `VictimIsAdmin`, `ZeroWithdrawal`, `PeriodTooShort`, `PeriodTooLong`, `MinimumStakeZero`, `SlashNotDisputed`, `SlashCooldownActive`, `DisputeResolutionActive`, `DisputeResolutionExpired`, `ExecutionPeriodActive`, `NothingClaimable`.
+- `InsufficientStake`, `NoStake`, `AgentNotActive`, `SlashAlreadyPending`, `NoActivePendingSlash`, `ChallengePeriodActive`, `ChallengePeriodExpired`, `NotOperator`, `ZeroAddress`, `NoWithdrawalPending`, `WithdrawalAlreadyPending`, `UnbondingPeriodActive`, `VictimIsReporter`, `VictimIsCommittee`, `VictimIsAdmin`, `ZeroWithdrawal`, `PeriodTooShort`, `PeriodTooLong`, `MinimumStakeZero`, `SlashNotDisputed`, `SlashCooldownActive`, `DisputeResolutionActive`, `DisputeResolutionExpired`, `ExecutionPeriodActive`, `ReporterNotAuthorized`, `EvidenceAlreadyRejected`, `NothingClaimable`.
 
 #### Security and economic notes
 - Fee-on-transfer tokens are handled safely by measuring actual received amounts.
@@ -360,7 +360,7 @@ Bonded --> None : slash() reduces bond to 0
 - `SignerSet`, `SignerCleared`
 
 #### Errors
-- `ZeroAddress`, `ZeroAmount`, `PeriodTooShort`, `PeriodTooLong`, `WrongStatus`, `InsufficientBond`, `SlashExceedsBond`, `UnbondingActive`, `NoBond`, `SignerNotFree`, `AlreadySigner`, `NoSigner`, `NotASigner`, `SlasherIsBeneficiary`.
+- `ZeroAddress`, `ZeroAmount`, `PeriodTooShort`, `PeriodTooLong`, `WrongStatus`, `InsufficientBond`, `SlashExceedsBond`, `UnbondingActive`, `NoBond`, `SignerNotFree`, `AlreadySigner`, `NoSigner`, `NotASigner`, `SignerBoundElsewhere`, `SlasherIsBeneficiary`.
 
 **Section sources**
 - [SigvaraOracleBond.sol:48-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L48-L172)

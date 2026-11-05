@@ -539,7 +539,7 @@ External --> Scoring
 ## Performance Considerations
 The oracle is designed for bounded concurrency and RPC efficiency:
 
-- Epoch reads are chunked in calls and paced 1.5 seconds apart to avoid overwhelming public RPC endpoints.
+- The epoch's two read steps, phase one and the guards, are chunked in calls and paced 1.5 seconds apart to avoid overwhelming public RPC endpoints.
 - Batched JSON-RPC calls, at most 20 to a batch, reduce round trips.
 - Payer standing is cached per epoch and read 10 at a time, 1.5 seconds apart, and the external factor is kept per snapshot.
 - Decayed arithmetic uses integer scaling to preserve precision.

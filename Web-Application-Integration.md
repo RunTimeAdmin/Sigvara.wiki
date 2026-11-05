@@ -238,7 +238,7 @@ Threshold --> |Yes| Allow["Allow Access"]
 - [packages/sdk/src/gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
 
 ### Before Paying or Hiring an Agent
-A gate asks a caller to prove who it is. When your backend is about to pay or hire an address, what matters is who the money goes to, so `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the same question with no proof, by the same rule, and `sigvaraX402Fetch` puts it under an x402 client. A seller without standing rejects the request with `X402SellerRefused`, and nothing is signed. A failed read throws, since it is neither a yes nor a no, so show it as a retryable error and do not pay. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck).
+A gate asks a caller to prove who it is. When your backend is about to pay or hire an address, what matters is who the money goes to, so `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the same question with no proof, by the same rule, and `sigvaraX402Fetch` puts it under an x402 client. If a seller has no standing, the request rejects with `X402SellerRefused`, and nothing is signed. A failed read throws, since it is neither a yes nor a no, so show it as a retryable error and do not pay. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck).
 
 **Section sources**
 - [packages/sdk/README.md:291-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L291-L358)

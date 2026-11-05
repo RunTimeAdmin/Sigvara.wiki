@@ -328,7 +328,7 @@ The gate asks a caller to prove who it is. To decide whether to pay or hire an a
 - A 402 it cannot read is refused. Anything else, including a 402 whose sellers all pass, comes back exactly as it arrived.
 - It checks who is paid, not that work will be delivered. A seller paid anywhere but the agent's registered address reads as having no standing, and is refused.
 
-`sigvaraTrustTool(tool, trust)` and `requireTrustedAgent(fn, trust, agentFrom)` put the check in an agent framework's tools. They take LangChain's `tool` from you, so LangChain is not a dependency of the SDK.
+`sigvaraTrustTool(tool, trust)` and `requireTrustedAgent(fn, trust, agentFrom)` put the check in an agent framework's tools. `sigvaraTrustTool` takes LangChain's `tool` from you, and `requireTrustedAgent` wraps a function of yours that you then hand to `tool`, so LangChain is not a dependency of the SDK.
 
 - `sigvaraTrustTool` makes a tool the model can call. It answers in JSON: `ok`, and `reason` and `detail` when it is false.
 - `requireTrustedAgent` makes a function of yours run only for an agent with standing, and otherwise throw `UntrustedAgentError`, whose `verdict` says why. A chain read that fails throws too, and the function does not run. It is the one to rely on: a model can be talked out of calling a check, and cannot be talked out of a refusal in the code it calls.
