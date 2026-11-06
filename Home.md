@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now.
 
-Last checked against the code on 6 November 2026 (main [`826880a`](https://github.com/RunTimeAdmin/Sigvara/commit/826880a)). The SDK pages describe 1.0.0-alpha.16.
+Last checked against the code on 6 November 2026 (main [`6d05125`](https://github.com/RunTimeAdmin/Sigvara/commit/6d05125)). The SDK pages describe 1.0.0-alpha.16.
 
 ## Start here
 
