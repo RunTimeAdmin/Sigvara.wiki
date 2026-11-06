@@ -129,7 +129,7 @@ ST->>REP : "Zero reputation"
 - [architecture.md:44-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L87)
 - [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
 - [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
-- [watcher.js:134-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L135-L222)
+- [watcher.js:135-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L135-L222)
 
 ## Detailed Component Analysis
 
@@ -296,7 +296,7 @@ WAT-->>CMT : "Alert to reject before window closes"
 
 **Section sources**
 - [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
-- [watcher.js:134-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L135-L222)
+- [watcher.js:135-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L135-L222)
 - [watcher-policy.js:25-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L25-L147)
 
 ### Rate Limiting and Abuse Prevention
@@ -344,7 +344,7 @@ Recommendations:
 
 **Section sources**
 - [0003-evidence-intake.md:80-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L80-L86)
-- [watcher.js:43-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L44-L58)
+- [watcher.js:44-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L44-L58)
 - [store.js:911-946](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L911-L946)
 
 ## Troubleshooting Guide
@@ -366,7 +366,7 @@ Operational checks:
 - [SigvaraReputation.sol:455-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L527)
 - [SigvaraStaking.sol:547-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L622)
 - [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [watcher.js:98-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L99-L128)
+- [watcher.js:99-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L99-L128)
 
 ## Conclusion
 Community flag processing in Sigvara integrates watchdog-scanner inputs, oracle scoring, Merkle-backed evidence, and a robust governance path. Flags influence community standing and can lead to divergence detection, committee review, and, ultimately, slashing when warranted. The design emphasizes verifiability, time-bound windows, and economic accountability: bonds are frozen, stakeholders are rewarded, and misbehaving agents face terminal consequences. Automated monitoring ensures human decision-makers receive timely alerts, while evidence integrity and rate-limiting measures protect the system from abuse.
