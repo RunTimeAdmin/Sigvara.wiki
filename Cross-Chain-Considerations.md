@@ -34,7 +34,7 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document explains how to deploy Sigvara across multiple blockchain networks and how cross-chain operations should be designed around the current codebase. The repository currently implements a single-chain trust layer on top of ERC-8004 identity, with an off-chain oracle that computes reputation scores and writes them to `SigvaraReputation`. Cross-chain state mirroring is planned for Solana and Base via LayerZero, but no bridge contracts or cross-chain message-passing logic are present in this repository today.
+This document explains how to deploy Sigvara across multiple blockchain networks and how cross-chain operations should be designed around the current codebase. The repository currently implements a single-chain trust layer on top of ERC-8004 identity, with an off-chain oracle that computes reputation scores and writes them to `SigvaraReputation`. No cross-chain state mirroring is planned, and no bridge contracts or cross-chain message-passing logic are present in this repository today. Solana payments are a candidate on the [roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md).
 
 Payments can already come from a second chain: a payment chain ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md)). Identities, bonds, proposals and scores stay on the scored chain, and the oracle only reads payments from the other ([payment-chains.js:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L9)). It is off by default ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). Base Sepolia is the first chain the ADR names, and on 4 November 2026 its rollout had reached step 1, the build ([0009-payments-on-base.md:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L3-L6)). That day Elysium testnet ran in shadow on the checker only, which credits nothing ([0009-payments-on-base.md:236-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L236-L237)).
 
@@ -120,7 +120,7 @@ For multi-chain deployment, the following components must be understood and repl
 - [arc.md:20-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L37)
 
 ## Architecture Overview
-Sigvara is not itself a cross-chain protocol. It is a computed-reputation and staked-slashing layer built on top of ERC-8004 identity and raw feedback. The roadmap explicitly lists cross-chain work as a future phase involving Solana and Base state mirroring via LayerZero.
+Sigvara is not itself a cross-chain protocol. It is a computed-reputation and staked-slashing layer built on top of ERC-8004 identity and raw feedback. The [roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md) has no state mirroring: Base payments come from [ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), read directly, and Solana payments are a candidate on the same pattern.
 
 ```mermaid
 graph TB
@@ -136,7 +136,7 @@ subgraph "Planned Cross-Chain Phase"
 ARC["Arc / Ethereum-like Chain"]
 BASE["Base"]
 SOL["Solana"]
-LZ["LayerZero Bridge (planned)"]
+LZ["Bridge (none, not planned)"]
 end
 EID --> ORA
 EREP --> ORA
@@ -146,7 +146,7 @@ SIG_ID --> SIG_REP
 ARC --- LZ
 BASE --- LZ
 SOL --- LZ
-Note["Cross-chain state mirroring is planned for Q2 2027.<br/>No bridge implementation exists in this repository."]
+Note["No cross-chain state mirroring is planned.<br/>No bridge implementation exists in this repository."]
 ```
 
 **Diagram sources**
@@ -534,14 +534,14 @@ Common multi-chain and cross-chain readiness issues:
 - [arc.md:160-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L160-L202)
 
 ## Conclusion
-Sigvara’s current codebase is a single-chain computed-reputation and staked-slashing layer. Cross-chain support is planned for Solana and Base via LayerZero, but no bridge contracts or cross-chain protocols exist in this repository. For multi-chain deployments today, the correct pattern is to deploy independent Sigvara instances per chain, configure per-chain oracle nodes, and enforce strict separation of identity, reputation, staking, and governance.
+Sigvara’s current codebase is a single-chain computed-reputation and staked-slashing layer. Base payments are read directly under [ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), Solana payments are a candidate on the [roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md), and no bridge contracts or cross-chain protocols exist in this repository. For multi-chain deployments today, the correct pattern is to deploy independent Sigvara instances per chain, configure per-chain oracle nodes, and enforce strict separation of identity, reputation, staking, and governance.
 
 Any future cross-chain bridge must treat identity as chain-bound, reputation as recomputable only from verified evidence, and slashing as non-transferable unless explicitly modeled. The safest cross-chain strategy is to mirror verifiable inputs—such as payment settlement proofs or ERC-8004 feedback roots—and let each destination chain compute its own matured, slashable reputation.
 
 ## Appendices
 
 ### Current Roadmap Context
-The repository’s roadmap identifies cross-chain as a future phase. Until then, treat every chain as an isolated trust domain.
+The repository’s [roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md) lists Solana payments as a candidate and no state mirroring. Treat every chain as an isolated trust domain.
 
 **Section sources**
 - [README.md:784-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L784-L797)

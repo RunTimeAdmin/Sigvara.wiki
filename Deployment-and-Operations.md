@@ -619,7 +619,8 @@ Sigvara’s production model combines UUPS-upgradeable contracts with a robust O
   - Post-upgrade, record live implementations and verify with `scripts/record-implementations.mjs --check`, then compare the deployed code with a build (`scripts/check-bytecode.mjs`) and verify the source on the Arc explorer.
 - Mainnet readiness:
   - Move admin rights to a Safe and upgrade rights to a timelock with `script/SplitAuthority.s.sol` (rehearsed on a fork of the testnet, not yet run on a live deployment). Its renounce step refuses to run without a fresh passing report from `scripts/check-before-renounce.mjs`.
-  - The documented end-to-end testnet slash is done (executed 3 October 2026). The tier-1 audit is not.
+  - The documented end-to-end testnet slash is done (executed 3 October 2026). The external audit is not.
+  - `docs/roadmap.md` is the one list of what comes next and what starts each step ([roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md)).
   - `docs/launch-checklist.md` opens with "Where this stands", the public list of what is open ([launch-checklist.md:5-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#L5-L38)).
 
 **Section sources**

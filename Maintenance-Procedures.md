@@ -412,6 +412,7 @@ Runbooks:
 - Checker setup and divergence watcher configuration.
 - Payment scan tuning and canary interpretation.
 - State backup and restore, payer-outcome import lag, the two operators disagreeing, the event index, the ERC-8004 publisher, payment chains and the slash keepers (`docs/operations-runbook.md`, which opens with what runs what).
+- What comes next and what starts it (`docs/roadmap.md`).
 - What is open before mainnet (`docs/launch-checklist.md`, "Where this stands").
 
 **Section sources**

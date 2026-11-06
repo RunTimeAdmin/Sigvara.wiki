@@ -213,7 +213,7 @@ ScoringModule --> ReputationContract : "proposes capped data"
 - [SigvaraReputation.sol:370-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L527)
 
 ### Cross-Chain Considerations
-Cross-chain strategy centers on mirroring state via LayerZero while preserving trust assumptions:
+No state mirroring is planned. Other chains enter as payment chains the oracle reads directly ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md)), and Solana payments are a candidate on the [roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md). If state were ever mirrored, these assumptions would have to hold:
 - Identity and feedback are canonical on ERC-8004; Sigvara computes and slashes on target chains.
 - Bridge strategies should mirror only what is necessary: agent identity linkage, external feedback references, and slash outcomes.
 - Multi-chain deployments require independent oracle operators per chain, with shared input standards and deterministic scoring.
@@ -221,7 +221,7 @@ Cross-chain strategy centers on mirroring state via LayerZero while preserving t
 ```mermaid
 graph TB
 SRC["Source Chain<br/>ERC-8004 + Sigvara"]
-LZ["LayerZero Messaging"]
+LZ["Messaging bridge (not planned)"]
 DST["Destination Chain<br/>Mirrored State"]
 ORASRC["Source Oracle"]
 ORADST["Destination Oracle"]

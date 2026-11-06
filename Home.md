@@ -80,7 +80,7 @@ half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx
   computation on separate hardware and a separate RPC provider, but not independent
   corroboration.
 
-The public list of what is open, with dates, is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
+The public list of what is open, with dates, is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist. What comes next, and what starts each step, is the [roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md).
 
 This is early protocol work with real engineering and a documented testnet lineage, not a
 mainnet product claim. The repository says the same thing in more detail.
