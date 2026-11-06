@@ -71,7 +71,7 @@ Watcher["Divergence Watcher<br/>watcher.js"] --> HTTP
 - [response-cache.js:1-102](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L103)
 - [metrics.js:1-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L159)
 - [jobs.js:1-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L140)
-- [watcher.js:1-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L69)
+- [watcher.js:1-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L70)
 
 ## Core Components
 - Epoch scheduler and runner: validates interval, guards against overlapping runs, imports payer-signed outcomes from the other operators, scans payments, batches agent reads, computes scores, proposes or finalizes on-chain, and tracks outcomes.
@@ -91,7 +91,7 @@ Watcher["Divergence Watcher<br/>watcher.js"] --> HTTP
 - [response-cache.js:35-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L100)
 - [metrics.js:8-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L159)
 - [jobs.js:143-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L143-L316)
-- [watcher.js:43-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L43-L127)
+- [watcher.js:43-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L44-L128)
 
 ## Architecture Overview
 The oracle runs an HTTP server that exposes endpoints for attestation, evidence, jobs, health, metrics, and administrative operations. Internally it coordinates:
@@ -282,7 +282,7 @@ Checker --> Store : "writes"
 - [epoch-policy.js:139-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L139-L222)
 - [store.js:887-933](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L887-L933)
 - [index.js:1428-1624](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1428-L1624)
-- [watcher.js:1-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L127)
+- [watcher.js:1-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L128)
 
 ### Challenge Handling and Divergence Detection
 - Divergence detection reports both total difference and per-factor deltas.
@@ -310,7 +310,7 @@ FinalizeOrSkip --> |No| Skip["skip, or defer to the primary"]
 **Section sources**
 - [epoch-policy.js:71-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L71-L222)
 - [index.js:1486-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1486-L1572)
-- [watcher.js:171-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L171-L218)
+- [watcher.js:171-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L172-L222)
 
 ### State Management and Checkpointing
 - Attestations, flags, links, cooldowns, payment events, used-payment transaction keys, divergences, and scan checkpoints are persisted.
@@ -356,12 +356,12 @@ Watcher["watcher.js"] --> Webhook["Webhook alerts"]
 **Diagram sources**
 - [metrics.js:8-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L159)
 - [metrics.js:149-419](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L149-L419)
-- [watcher.js:98-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L98-L127)
+- [watcher.js:98-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L99-L128)
 
 **Section sources**
 - [metrics.js:8-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L159)
 - [metrics.js:149-419](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L149-L419)
-- [watcher.js:98-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L98-L127)
+- [watcher.js:98-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L99-L128)
 
 ### Performance Optimization and Caching Strategies
 - Chunked RPC reads limit burst pressure and leverage provider batching. A log read a node refuses for its size is asked for in halves (`log-spans.js`).
@@ -402,7 +402,7 @@ ServeOnly --> Return
 - Proposal and finalization errors distinguish rate limiting, slot taken, and real failures.
 - State persistence failures are exposed through health and last-persist tracking.
 - A node that cannot answer for the ERC-8004 registry is thrown rather than read as a score of 0, and the agent is skipped for the epoch. Only a real revert counts as the registry refusing ([external.js:178-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L178-L191)).
-- Watcher webhook delivery failures are logged without stopping the polling loop. Its alerts and logs carry the node's own words with any URL removed, and do not repeat what a checker sent instead of JSON ([watcher.js:76-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L76-L79), [watcher.js:90-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L90-L96)).
+- Watcher webhook delivery failures are logged without stopping the polling loop. Its alerts and logs carry the node's own words with any URL removed, and do not repeat what a checker sent instead of JSON ([watcher.js:76-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L77-L80), [watcher.js:90-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L91-L97)).
 
 **Section sources**
 - [index.js:681-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L681-L701)
@@ -410,7 +410,7 @@ ServeOnly --> Return
 - [index.js:1342-1378](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1342-L1378)
 - [index.js:1609-1624](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1609-L1624)
 - [store.js:435-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L435-L569)
-- [watcher.js:116-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L116-L127)
+- [watcher.js:116-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L117-L128)
 
 ### API Endpoints Summary
 The following endpoints are referenced by the codebase. Exact route definitions live in the HTTP layer; this section summarizes behavior derived from the implementation.

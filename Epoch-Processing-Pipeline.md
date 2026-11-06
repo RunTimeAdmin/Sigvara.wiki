@@ -324,12 +324,12 @@ end
 **Diagram sources**
 - [index.js:1428-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1428-L1572)
 - [epoch-policy.js:160-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L160-L222)
-- [chain.js:927-967](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L927-L967)
+- [chain.js:927-967](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L932-L972)
 
 **Section sources**
 - [index.js:1428-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1428-L1572)
 - [epoch-policy.js:160-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L160-L222)
-- [chain.js:927-967](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L927-L967)
+- [chain.js:927-967](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L932-L972)
 
 ### Divergence Detection Mechanism
 - Factor-level comparison

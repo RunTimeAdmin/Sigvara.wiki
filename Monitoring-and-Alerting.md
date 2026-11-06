@@ -80,7 +80,7 @@ SLASH --> STK
 - [oracle/index.js:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L44)
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
 - [oracle/chain.js:206-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L206-L231)
-- [oracle/watcher.js:68-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L96)
+- [oracle/watcher.js:68-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L69-L97)
 - [oracle/watcher-policy.js:147-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L147-L176)
 - [src/SigvaraStaking.sol:389-412](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L389-L412)
 
@@ -160,7 +160,7 @@ end
 - [oracle/index.js:1422-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1422-L1572)
 - [oracle/metrics.js:229-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L229-L243)
 - [oracle/README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
-- [oracle/watcher.js:68-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L96)
+- [oracle/watcher.js:68-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L69-L97)
 
 ## Detailed Component Analysis
 
@@ -437,12 +437,12 @@ Communication protocols:
 - Use a dedicated operations channel for automated alerts.
 - Include checker hostname and commit information where available.
 - Avoid sending raw private keys, RPC secrets, or admin tokens in messages.
-- The watcher builds its divergence alerts only from fields it can check (a 32-byte hash, a fixed list of factor names, figures rendered as numbers). Discord alerts switch mentions off and Slack alerts are escaped, so text that arrives from the checker cannot ping a channel. Alerts and logs give a failed read in the node's own words (`wordsOf` in `log-spans.js`) with any URL removed, and say that a checker did not return JSON without repeating what it sent ([watcher.js:76-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L76-L79), [watcher.js:90-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L90-L96), [log-spans.js:11-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L11-L14)).
+- The watcher builds its divergence alerts only from fields it can check (a 32-byte hash, a fixed list of factor names, figures rendered as numbers). Discord alerts switch mentions off and Slack alerts are escaped, so text that arrives from the checker cannot ping a channel. Alerts and logs give a failed read in the node's own words (`wordsOf` in `log-spans.js`) with any URL removed, and say that a checker did not return JSON without repeating what it sent ([watcher.js:76-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L77-L80), [watcher.js:90-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L91-L97), [log-spans.js:11-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L11-L14)).
 - Keep a timeline of actions, including who acted and when.
 
 **Section sources**
 - [oracle/README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
-- [oracle/watcher.js:68-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L96)
+- [oracle/watcher.js:68-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L69-L97)
 - [oracle/watcher-policy.js:147-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L147-L176)
 - [README.md:285-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L345)
 
@@ -520,7 +520,7 @@ Prometheus --> Grafana["Grafana"]
 - [oracle/index.js:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L44)
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
 - [oracle/chain.js:206-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L206-L231)
-- [oracle/watcher.js:68-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L96)
+- [oracle/watcher.js:68-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L69-L97)
 - [oracle/README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
 
 Potential coupling risks:

@@ -347,13 +347,13 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 - [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L468)
 - [SigvaraStaking.sol:323-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L782)
 - [SigvaraReputation.sol:370-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L790)
-- [chain.js:813-974](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L974)
+- [chain.js:813-974](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L979)
 
 **Section sources**
 - [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L468)
 - [SigvaraStaking.sol:323-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L782)
 - [SigvaraReputation.sol:370-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L790)
-- [chain.js:813-974](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L974)
+- [chain.js:813-974](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L979)
 
 ## Performance Considerations
 Gas optimization tips:
