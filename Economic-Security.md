@@ -344,6 +344,7 @@ Slash penalties are designed to deter misbehavior and compensate harmed parties:
 - Three quarters of the slashable stake is burned.
 - One quarter goes to the victim.
 - The reporter, like every other committee member, gets nothing (ADR 0007).
+- What can be slashed is policy, listed in [ADR 0010](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md). A fleet of agents that breaks none of its rules is not slashable, so the bond costs that fleet capital and scoring has to do the rest.
 - The agent becomes Slashed and its reputation is zeroed.
 - Both active stake and queued withdrawal are swept.
 

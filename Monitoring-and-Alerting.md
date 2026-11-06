@@ -126,7 +126,7 @@ The monitoring architecture spans four layers:
 
 1. **Service layer:** The oracle process emits structured console logs and Prometheus metrics.
 2. **Integrity layer:** A checker operator independently recomputes scores and records divergences.
-3. **Alerting layer:** A watcher polls the checker’s divergence endpoint, classifies findings, and forwards alerts to webhooks.
+3. **Alerting layer:** A watcher polls the checker’s divergence endpoint, classifies findings, and forwards alerts to webhooks. It reads each disputed agent's proposal one at a time, with retries, because a node can refuse a whole JSON-RPC batch over its limit ([watcher.js:175-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L175-L192)).
 4. **Outside layer:** `scripts/check-live.mjs` runs from GitHub Actions on a schedule, from a place that shares no account, host or credential with what it watches. A failed run emails the repository owner, a second alert path beside the watcher. The status page at [sigvara.xyz/status](https://sigvara.xyz/status) holds the operators, the disagreements and the index's `/health` to the same limits, and does not read slashes or wallets ([live-checks.yml:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/live-checks.yml#L3-L6), [check-live.mjs:16-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L16-L28), [status.js:2-4](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/status.js#L2-L4)).
 
 ```mermaid
@@ -420,7 +420,7 @@ Incidents fall into several categories:
 | Payment scan broken | `paymentScanCanaryFailures` > 0 | Validate asset, chain, confirmations, and filter. | Investigate provider indexing or configuration drift. |
 | Checker divergence | `checkerDivergences` increases | Compare evidence roots, check code versions, inspect scoring inputs. | Alert slashing committee if challenge window is open. |
 | Checker not checking | Watcher alert: checker unreachable, reporting itself not ok, its divergence list unreadable, not a checker, too slow to see proposals, or no epoch completed within `MAX_SILENCE_MINUTES` | Check the checker's host, RPC and `/health`. Until it clears, an empty divergence list means nothing was looked at. | Notify the checker operator. |
-| Watcher failing | Watcher alert after three polls in a row fail | Check the watcher's own RPC and the checker URL. Until it clears, silence means nothing. | Notify whoever runs the watcher. |
+| Watcher failing | Watcher alert after three polls in a row fail. A poll fails when a disputed agent's proposal could not be read, after the agents it could read have alerted ([watcher.js:230-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L230-L233)) | Check the watcher's own RPC and the checker URL. Until it clears, silence means nothing. | Notify whoever runs the watcher. |
 | Slash proposal | New slash event | Verify evidence, freeze dependent services, preserve logs. | A decision is needed before action: the committee files and can cancel, and on `main` the admin rules on a dispute and can veto. |
 | Slash executed | Reputation zeroed | Stop trusting the agent, reconcile stake distribution, update dashboards. | Post-incident review and stake accounting. |
 | Slash overdue | `check-live` fails: a Pending slash is more than six hours past its deadline and not held on purpose | Read each keeper's log and `docker ps` on its host. | Both keepers are down, out of gas or refused: follow `docs/operations-runbook.md`, section 7, with most of the 14 days left. |

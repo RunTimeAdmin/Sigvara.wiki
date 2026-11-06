@@ -9,6 +9,8 @@
 - [demo-page.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js)
 - [Deploy.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
 - [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
+- [0010-what-can-be-slashed.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md)
+- [token.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md)
 </cite>
 
 ## Table of Contents
@@ -110,6 +112,37 @@ Note over S : Anyone may call executeSlash after challenge window closes<br/>whi
 - [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
 
 ## Detailed Component Analysis
+
+### What Can Be Slashed
+
+The contract takes any `evidenceHash` bytes from the committee and does not say what a slash is for. [ADR 0010](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md) does. It is policy: nothing here is enforced on chain, and the committee and the admin are the check on it.
+
+An agent slash has one size, so it is only for deliberate wrongdoing that a stranger can check from chain data or signatures:
+
+| Ground | Violation | What proves it |
+|---|---|---|
+| A1 | Theft: moving a counterparty's funds beyond what it signed for. | The signed authorization, and the transaction that exceeds it. |
+| A2 | Closed-loop wash trading: at least half of the payment volume counted toward the score in the last 90 days came from wallets the agent or its operator funded first, within two hops, or that sent the money back within 7 days. | The on-chain trail between the agent or operator and the payer. |
+| A3 | Non-delivery: paid and neither delivered nor refunded, by 3 independent payers in 30 days, or one unrefunded loss of at least 25% of the bond. It cannot be used until the challenge process for payer negatives exists. | Payer-signed claims tied to settled payments, a deadline in signed terms, and no delivery proof from the agent during the challenge period. |
+| A4 | Forged proof: submitting a forged signature or delivery record under the agent's own key. | The signature or hash fails to verify, and the submission is signed by the agent. |
+
+A refund before the ruling cures A3, and only A3.
+
+An operator's bond answers for fabricated evidence, which takes the whole bond, and for a score its own published evidence does not produce on replay, outside the divergence tolerance, which takes 10% for a first offence and the whole bond if repeated within 90 days. `rejectReputation` comes first. The contract gives an operator no window, so policy gives three days' public notice before any `slash()`.
+
+Not slashable: running many agents, or a fleet that commits nothing above; a common funder, a graph pattern or a flag on its own; poor quality, late delivery, an outage or an honest bug; and, for operators, downtime or disagreement explained by timing. The bond costs a fleet like that capital and nothing more, and scoring has to do the rest.
+
+The victim's 25% goes to one address. With several payers under A3 it is the largest unrefunded payer. Where nobody was harmed, the committee names `0xdead` and the credit stays locked in `claimable`.
+
+After execution a slash cannot be undone. The admin may publish a finding that it was wrong, and treasury SVR may then return what the slash took to the operator who lost it. That is not owed, is limited to what the treasury holds, and never goes to a team-operated agent or oracle operator. The victim keeps its 25%, and an agent's operator starts a new DID from zero.
+
+**Section sources**
+- [0010-what-can-be-slashed.md:31-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L31-L46)
+- [0010-what-can-be-slashed.md:48-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L48-L62)
+- [0010-what-can-be-slashed.md:64-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L64-L76)
+- [0010-what-can-be-slashed.md:78-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L78-L87)
+- [0010-what-can-be-slashed.md:95-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L95-L107)
+- [token.md:87-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L87-L93)
 
 ### initiateSlash
 Purpose:
