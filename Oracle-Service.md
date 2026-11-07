@@ -178,7 +178,7 @@ API --> Metrics
 Request/response patterns:
 - Positive verified payment: minimal request with settlement transaction hash; response includes credited payer, amount, updated tally, and whether an outcome was recorded.
 - Negative or unverified: requires auth; returns appropriate rejection code when credentials or payment checks fail.
-- Payer-signed outcome: `payment.txHash` plus `payerOutcome`, no token. The response carries `outcomeHash`, and a second outcome for the same leg gets 409 `outcome_recorded` with `heldOutcomeHash` and `sameOutcome`.
+- Payer-signed outcome: `payment.txHash` plus `payerOutcome`, no token. The response carries `outcomeHash`, and a second outcome for the same leg gets 409 `outcome_recorded` with `heldOutcomeHash` and `sameOutcome`. For a payment on a payment chain the request adds `payment.chainId`, the signature is in that chain's domain, and the answer is a 503 until the payment is finalized there.
 
 **Section sources**
 - [README.md:228-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L228-L364)
