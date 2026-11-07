@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now.
 
-Last checked against the code on 6 November 2026 (main [`5627f51`](https://github.com/RunTimeAdmin/Sigvara/commit/5627f51)). The SDK pages describe 1.0.0-alpha.16.
+Last checked against the code on 7 November 2026 (main [`8bbe91c`](https://github.com/RunTimeAdmin/Sigvara/commit/8bbe91c)). The SDK pages describe 1.0.0-alpha.17.
 
 ## Start here
 
@@ -66,6 +66,8 @@ Registry, tagged `sigvara`/`score`, from the address that registration names as 
 Sigvara's own scoring ignores the `sigvara` tag, so its posts never count toward a score ([0008-sigvara-as-erc8004-signal-provider.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L68-L83)).
 On 3 November 2026 it posted for the first time, for one allow-listed simulation agent, the first
 half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Since 4 November it posts for every agent linked on chain, and on 4 November that agent was still the only one. The check finished that day: when the agent's score changed, the publisher revoked its first feedback ([0xea811f75...](https://explorer.testnet.arc.io/tx/0xea811f75fca7f6be85beb8ce4fbb6d21494a5d37927ca19a62fbe9e36a5f5a1e)) and posted the new score ([0x7039099e...](https://explorer.testnet.arc.io/tx/0x7039099ea6952df5aeab9feac4383dd134e0e8e3316ae36a16cdefe1cee5268d)), and `getSummary` read back one live feedback ([operations-runbook.md:574-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L574-L578)).
+
+Payments can also settle on a second chain. Base Sepolia has counted on both operators since 7 November 2026 ([0009-payments-on-base.md:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L3-L6)). A test payment and its signed outcome are held alike by both, and the checker audited the first proposal holding them, with no divergence ([simulation.md:81-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#L81-L127)). It is Sigvara paying itself in free faucet USDC, so it tests the mechanism and says nothing about demand.
 
 ## What is not
 

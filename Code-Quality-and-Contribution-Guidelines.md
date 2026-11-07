@@ -355,7 +355,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
   - `main` is the active development target.
   - Feature branches derive from `main`; release branches may be used for coordinated deployments.
 - Versioning:
-  - SDK uses semantic versioning with pre-release tags (e.g., alpha). npm has 1.0.0-alpha.16, published on 5 November 2026, as its latest release, and changes made after it are recorded under an Unreleased heading in `packages/sdk/CHANGELOG.md` until the next publish.
+  - SDK uses semantic versioning with pre-release tags (e.g., alpha). npm has 1.0.0-alpha.17, published on 7 November 2026, as its latest release, and changes made after it are recorded under an Unreleased heading in `packages/sdk/CHANGELOG.md` until the next publish.
   - Oracle and other Node packages use npm versioning.
   - Contract upgrades are tracked via UUPS proxies and deployment manifests.
 - Releases:
