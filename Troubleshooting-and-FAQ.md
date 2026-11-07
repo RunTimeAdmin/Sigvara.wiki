@@ -473,7 +473,7 @@ Checklist:
 - The admin must resolve disputed slashes; otherwise expireDispute after period.
 - ExecuteSlash requires undisputed window to have elapsed, and the reporter to still hold the committee role (`ReporterNotAuthorized` otherwise).
 - On `main`, a pending slash that nobody executes or cancels can be expired with `expireSlash` once 14 days have passed since its deadline.
-- On Arc testnet, as of 5 November 2026, two keepers execute a slash once its deadline has passed, unless its agent is on `KEEPER_SKIP_AGENTS`, and have not yet had one to execute. They do not execute past the lapse. Read `[keeper] run at block N: ...` in `docker logs sigvara-keeper` ([operations-runbook.md:683-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L683-L692)). `scripts/check-live.mjs services` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose.
+- On Arc testnet, as of 5 November 2026, two keepers execute a slash once its deadline has passed, unless its agent is on `KEEPER_SKIP_AGENTS`, and have not yet had one to execute. They do not execute past the lapse. Read `[keeper] run at block N: ...` in `docker logs sigvara-keeper` ([operations-runbook.md:683-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L689-L698)). `scripts/check-live.mjs services` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose.
 - After execution, identity becomes Slashed and reputation is zeroed.
 
 Errors to watch:

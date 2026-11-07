@@ -201,8 +201,8 @@ Tuning recommendations:
 
 **Section sources**
 - [index.js:640-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L640-L701)
-- [index.js:1227-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1259)
-- [index.js:1282-1340](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1282-L1340)
+- [index.js:1227-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1229-L1261)
+- [index.js:1282-1340](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1284-L1342)
 
 #### Payment Scanning and Decoupled Evidence Intake
 - The oracle can scan chain `Transfer` logs for registered agent addresses, crediting payments even if no attestation was submitted.
@@ -216,7 +216,7 @@ Tuning recommendations:
 - The Arc testnet endpoints limit with a bucket of about 60 requests. Measured on 3 October 2026, back-to-back `getLogs` calls were refused about 60% of the time, 250 ms between calls failed every call after the first 60, and the default 500 ms sustained 72 of 72. Do not lower `LOG_CHUNK_SIZE` to ease throttling: the limit is on request rate, so a smaller chunk means more calls. A mainnet note in `oracle/.env.mainnet.checker.example` records QuickNode refusing 16 of 60 calls at two a second.
 - A log read a node refuses for its size is asked for in halves, in the link scan, the registry scan, the payment scans and the indexer ([log-spans.js:44-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L44-L50)).
 - Payer standing reads go 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`, [index.js:427-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L427-L433)). These are constants, not settings.
-- Both providers (`chain.js`, `external.js`) send at most 20 calls in a JSON-RPC batch (`MAX_BATCH_CALLS`, `batchMaxCount`), where ethers would otherwise send up to 100. Arc's public RPC answered 20 and refused the rest when measured on 4 November 2026 ([read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12), [chain.js:184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L184-L184), [external.js:123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L123-L123)). The epoch's two read steps size their chunks in calls with `chunkForReads` and wait `READ_PACE_MS`, 1.5 seconds, between chunks. The guard step waits before every chunk, since its first follows phase 1 ([epoch-policy.js:295-308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L295-L308), [index.js:1247-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1247-L1259), [index.js:1292-1296](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1292-L1296)). These are constants too. Both testnet operators have run this since 5 November 2026 ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L24-L25)).
+- Both providers (`chain.js`, `external.js`) send at most 20 calls in a JSON-RPC batch (`MAX_BATCH_CALLS`, `batchMaxCount`), where ethers would otherwise send up to 100. Arc's public RPC answered 20 and refused the rest when measured on 4 November 2026 ([read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12), [chain.js:184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L184-L184), [external.js:123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L123-L123)). The epoch's two read steps size their chunks in calls with `chunkForReads` and wait `READ_PACE_MS`, 1.5 seconds, between chunks. The guard step waits before every chunk, since its first follows phase 1 ([epoch-policy.js:295-308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L295-L308), [index.js:1247-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1249-L1261), [index.js:1292-1296](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1294-L1298)). These are constants too. Both testnet operators have run this since 5 November 2026 ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L24-L25)).
 
 **Section sources**
 - [index.js:703-909](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L703-L909)
@@ -262,7 +262,7 @@ Tuning recommendations:
 
 **Section sources**
 - [index.js:446-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L446-L471)
-- [index.js:1294-1310](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1294-L1310)
+- [index.js:1294-1310](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1296-L1312)
 
 ### Monitoring and Metrics Collection
 
@@ -307,7 +307,7 @@ Detection strategies:
 - Review `badgeCacheHits` vs `badgeRequests` for cache effectiveness.
 
 **Section sources**
-- [index.js:1227-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1259)
+- [index.js:1227-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1229-L1261)
 - [index.js:868-909](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L868-L909)
 - [metrics.js:48-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L48-L53)
 
@@ -345,8 +345,8 @@ Recommendations:
 - Ensure the checker epoch cadence is shorter than half the challenge window.
 
 **Section sources**
-- [index.js:1227-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1259)
-- [index.js:1282-1340](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1282-L1340)
+- [index.js:1227-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1229-L1261)
+- [index.js:1282-1340](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1284-L1342)
 - [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
 
 #### Memory Management
@@ -445,7 +445,7 @@ ORC --> METRICS["metrics.js"]
 **Section sources**
 - [index.js:640-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L640-L701)
 - [index.js:868-909](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L868-L909)
-- [index.js:1428-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1428-L1572)
+- [index.js:1428-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1430-L1574)
 - [metrics.js:86-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L86-L115)
 
 ### Contract-Level Issues

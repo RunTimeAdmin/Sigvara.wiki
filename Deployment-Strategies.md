@@ -242,22 +242,22 @@ Renounce --> [*]
 ```
 
 **Diagram sources**
-- [script/SplitAuthority.s.sol:248-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L248-L258)
-- [script/SplitAuthority.s.sol:374-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L374-L399)
-- [script/SplitAuthority.s.sol:405-439](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L405-L439)
-- [script/SplitAuthority.s.sol:456-489](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L456-L489)
-- [script/SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L547-L607)
+- [script/SplitAuthority.s.sol:248-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L263-L273)
+- [script/SplitAuthority.s.sol:374-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L389-L414)
+- [script/SplitAuthority.s.sol:405-439](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L420-L454)
+- [script/SplitAuthority.s.sol:456-489](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L471-L504)
+- [script/SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
 
 **Section sources**
 - [script/Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [script/Upgrade.s.sol:71-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L71-L108)
 - [script/Upgrade.s.sol:123-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L209)
 - [script/SplitAuthority.s.sol:7-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L7-L134)
-- [script/SplitAuthority.s.sol:248-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L248-L258)
-- [script/SplitAuthority.s.sol:374-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L374-L399)
-- [script/SplitAuthority.s.sol:405-439](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L405-L439)
-- [script/SplitAuthority.s.sol:456-489](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L456-L489)
-- [script/SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L547-L607)
+- [script/SplitAuthority.s.sol:248-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L263-L273)
+- [script/SplitAuthority.s.sol:374-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L389-L414)
+- [script/SplitAuthority.s.sol:405-439](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L420-L454)
+- [script/SplitAuthority.s.sol:456-489](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L471-L504)
+- [script/SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
 
 ### Migration Strategies
 - Use Deploy.s.sol for initial registry deployment and role wiring.
@@ -407,7 +407,7 @@ D --> E["Governed Upgrades"]
 
 **Section sources**
 - [script/Upgrade.s.sol:57-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L57-L59)
-- [script/SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L547-L607)
+- [script/SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
 
 ## Dependency Analysis
 The deployment scripts establish explicit dependencies:
@@ -467,7 +467,7 @@ Common issues and resolutions:
 - [foundry.toml:29-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L29-L33)
 - [script/Deploy.s.sol:363-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L363-L392)
 - [script/Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
-- [script/SplitAuthority.s.sol:639-705](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L639-L705)
+- [script/SplitAuthority.s.sol:639-705](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L671-L737)
 - [docs/deploy-testnet.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 
 ## Conclusion
