@@ -191,8 +191,8 @@ Determinism is central to multi-operator agreement:
 - Evidence roots: payment events are committed via Merkle roots, in a fixed order that does not depend on when each was credited ([architecture.md:97-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L97-L100)); divergences record each side’s evidence root.
 - Payer standing cache: cleared each epoch to avoid stale cross-agent trust. A throttled or dropped read of a payer's standing is retried; one that still fails skips the agent for that epoch instead of reading as no standing, which would lower the proposal and make an honest checker record a divergence.
 - External factor: read once per snapshot, from the same payers and to the same limits on both operators, so they read the same rows. A registry read the node cannot answer skips the agent in the same way ([external.js:20-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L20-L24), [external.js:178-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L178-L191), [index.js:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L473-L490)).
-- Checker audit reconstruction: when auditing a pending proposal, the checker recomputes at the proposal’s recorded time, over the evidence as it stood then, so comparisons reflect what the primary should have computed. It keeps the payments settled by `proposedAt`, and reads an outcome a payer signed after that as unreported when that is what makes the root match the one the proposal committed to (`evidence-as-of.js`). For a proposal made before evidence had a fixed order, it tries the operator's stored order too, since that proposal committed to its proposer's ([evidence-as-of.js:40-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L40-L44), [index.js:351-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L351-L362)). With a payment chain `on`, it also tries each whole-minute cut-off in the half hour before the proposal ([evidence-as-of.js:32-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L38), [payment-chains.js:261-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L262-L271)).
-- Payment chains: off by default, and a chain in `shadow`, the default mode, changes no score ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39), [payment-chains.js:225-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L226-L232)). A payment from a chain that is `on` enters a score once older than that chain's delay, with its amount converted into the scored chain's fee units for the arithmetic only ([payment-chains.js:299-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L300-L323), [payment-chains.js:324-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L325-L339)).
+- Checker audit reconstruction: when auditing a pending proposal, the checker recomputes at the proposal’s recorded time, over the evidence as it stood then, so comparisons reflect what the primary should have computed. It keeps the payments settled by `proposedAt`, and reads an outcome a payer signed after that as unreported when that is what makes the root match the one the proposal committed to (`evidence-as-of.js`). For a proposal made before evidence had a fixed order, it tries the operator's stored order too, since that proposal committed to its proposer's ([evidence-as-of.js:40-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L40-L44), [index.js:351-362](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L351-L362)). With a payment chain `on`, it also tries each whole-minute cut-off in the half hour before the proposal ([evidence-as-of.js:32-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L38), [payment-chains.js:262-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L262-L271)).
+- Payment chains: off by default, and a chain in `shadow`, the default mode, changes no score ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39), [payment-chains.js:226-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L226-L232)). A payment from a chain that is `on` enters a score once older than that chain's delay, with its amount converted into the scored chain's fee units for the arithmetic only ([payment-chains.js:300-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L300-L323), [payment-chains.js:325-339](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L325-L339)).
 
 ```mermaid
 flowchart TD
@@ -275,12 +275,12 @@ Checker --> Store : "writes"
 
 **Diagram sources**
 - [epoch-policy.js:16-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L222)
-- [store.js:887-933](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L894-L940)
+- [store.js:894-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L894-L940)
 - [index.js:1428-1624](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1428-L1624)
 
 **Section sources**
 - [epoch-policy.js:139-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L139-L222)
-- [store.js:887-933](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L894-L940)
+- [store.js:894-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L894-L940)
 - [index.js:1428-1624](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1428-L1624)
 - [watcher.js:1-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L1-L128)
 
@@ -305,7 +305,7 @@ FinalizeOrSkip --> |No| Skip["skip, or defer to the primary"]
 **Diagram sources**
 - [epoch-policy.js:71-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L71-L222)
 - [index.js:1486-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1486-L1572)
-- [store.js:887-933](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L894-L940)
+- [store.js:894-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L894-L940)
 
 **Section sources**
 - [epoch-policy.js:71-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L71-L222)
@@ -388,13 +388,13 @@ ServeOnly --> Return
 - [response-cache.js:35-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L100)
 - [index.js:1227-1314](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1314)
 - [index.js:435-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L435-L471)
-- [store.js:694-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L697-L884)
+- [store.js:697-884](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L697-L884)
 
 **Section sources**
 - [response-cache.js:35-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L100)
 - [index.js:1227-1314](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1227-L1314)
 - [index.js:435-471](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L435-L471)
-- [store.js:694-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L697-L884)
+- [store.js:697-884](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L697-L884)
 
 ### Error Handling
 - Epoch failures are caught and logged without killing the process; the next tick retries.
@@ -437,7 +437,7 @@ Operational notes:
 - [metrics.js:149-419](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L149-L419)
 - [response-cache.js:35-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L100)
 - [jobs.js:322-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L322-L389)
-- [store.js:955-969](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L962-L976)
+- [store.js:962-976](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L962-L976)
 
 ## Dependency Analysis
 The oracle’s internal dependencies emphasize separation of concerns:
