@@ -516,7 +516,7 @@ A payment chain is a chain the oracle only reads payments from ([ADR 0009](https
 **Section sources**
 - [operations-runbook.md:580-634](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L580-L634)
 - [README.md:1107-1186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1107-L1186)
-- [0009-payments-on-base.md:243-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L243-L283)
+- [0009-payments-on-base.md:243-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L243-L284)
 
 ### ERC-8004 publisher and signer
 
