@@ -74,7 +74,7 @@ ORB_PROXY --> ORB_IMPL
 
 **Diagram sources**
 - [SplitAuthority.s.sol:8-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L24)
-- [SplitAuthority.s.sol:360-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L375-L414)
+- [SplitAuthority.s.sol:375-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L375-L414)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [SigvaraIdentity.sol:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L42)
 - [SigvaraStaking.sol:46-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
@@ -126,8 +126,8 @@ Proxy-->>Dev : Upgrade complete
 ```
 
 **Diagram sources**
-- [SplitAuthority.s.sol:360-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L375-L414)
-- [SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
+- [SplitAuthority.s.sol:375-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L375-L414)
+- [SplitAuthority.s.sol:562-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [SplitAuthorityFork.t.sol:252-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L252-L284)
 
@@ -144,7 +144,7 @@ The migration is intentionally phased to avoid bricking proxies:
 4. **Safe Calldata**: Generate the exact call the Safe must make on each target: revoke the deployer's `DEFAULT_ADMIN_ROLE`. It can only land if the Safe holds admin and can really execute on this chain, which is what proves the Safe works.
 5. **Renounce**: Irreversible phase in which the deployer drops `UPGRADER_ROLE`, the one role it still holds, only if all checks pass.
 
-Between phases 4 and 5, run `SAFE=.. TIMELOCK=.. COMMITTEE=.. ORACLE=.. GUARDIAN=.. SAFE_CREATION_BLOCK=.. node scripts/check-before-renounce.mjs`. Phase 5 refuses to run without the report it writes (the owner's decision of 2 November 2026: a hard gate, not a checklist step). It replays the grant history (`scripts/check-role-holders.mjs` with `BEFORE_RENOUNCE=1`) and the Safe's own log from the block it was made in, and fails on a DelegateCall to anything but Safe's MultiSendCallOnly, a module ever enabled or acting, an implementation change after creation, owners or a threshold the log does not explain, an on-chain approval still waiting, or a nonce the logged transactions do not account for. The Safe must be a SafeL2, whose log records each transaction's operation. The check also lists the timelock's queue from its log, since anyone may execute a ready operation and one scheduled before the renounce would run after it: an operation still waiting or ready fails the check unless its id is in `REVIEWED_TIMELOCK_OPERATIONS` ([timelock-operations.mjs:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/timelock-operations.mjs#L1-L25)). Everything is read at one finalized block, which the role replay is given with its hash, so the report describes one moment ([check-before-renounce.mjs:5-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-before-renounce.mjs#L5-L23)). The report counts for an hour, and only until the Safe or the deployer makes a transaction or a timelock operation runs ([check-before-renounce.mjs:22-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-before-renounce.mjs#L25-L33)). The script's own checks read the contracts it is shown, and AccessControl cannot list holders, so only the history shows a holder nobody expected. Once the deployer is gone the upgrader role answers only to the timelock, so an extra holder is cheap to remove before phase 5 and slow to remove after it. In this mode the deployer is expected to hold `UPGRADER_ROLE` beside the timelock. Run `scripts/check-role-holders.mjs` without `BEFORE_RENOUNCE` after phase 5, when the timelock alone should hold it.
+Between phases 4 and 5, run `SAFE=.. TIMELOCK=.. COMMITTEE=.. ORACLE=.. GUARDIAN=.. SAFE_CREATION_BLOCK=.. node scripts/check-before-renounce.mjs`. Phase 5 refuses to run without the report it writes (the owner's decision of 2 November 2026: a hard gate, not a checklist step). It replays the grant history (`scripts/check-role-holders.mjs` with `BEFORE_RENOUNCE=1`) and the Safe's own log from the block it was made in, and fails on a DelegateCall to anything but Safe's MultiSendCallOnly, a module ever enabled or acting, an implementation change after creation, owners or a threshold the log does not explain, an on-chain approval still waiting, or a nonce the logged transactions do not account for. The Safe must be a SafeL2, whose log records each transaction's operation. The check also lists the timelock's queue from its log, since anyone may execute a ready operation and one scheduled before the renounce would run after it: an operation still waiting or ready fails the check unless its id is in `REVIEWED_TIMELOCK_OPERATIONS` ([timelock-operations.mjs:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/timelock-operations.mjs#L1-L25)). Everything is read at one finalized block, which the role replay is given with its hash, so the report describes one moment ([check-before-renounce.mjs:5-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-before-renounce.mjs#L5-L23)). The report counts for an hour, and only until the Safe or the deployer makes a transaction or a timelock operation runs ([check-before-renounce.mjs:25-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-before-renounce.mjs#L25-L33)). The script's own checks read the contracts it is shown, and AccessControl cannot list holders, so only the history shows a holder nobody expected. Once the deployer is gone the upgrader role answers only to the timelock, so an extra holder is cheap to remove before phase 5 and slow to remove after it. In this mode the deployer is expected to hold `UPGRADER_ROLE` beside the timelock. Run `scripts/check-role-holders.mjs` without `BEFORE_RENOUNCE` after phase 5, when the timelock alone should hold it.
 
 ```mermaid
 flowchart TD
@@ -159,12 +159,12 @@ Renounce --> End(["Migration Complete"])
 ```
 
 **Diagram sources**
-- [SplitAuthority.s.sol:248-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L263-L272)
-- [SplitAuthority.s.sol:264-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L279-L313)
-- [SplitAuthority.s.sol:374-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L389-L414)
-- [SplitAuthority.s.sol:405-439](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L420-L454)
-- [SplitAuthority.s.sol:456-489](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L471-L504)
-- [SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
+- [SplitAuthority.s.sol:263-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L263-L272)
+- [SplitAuthority.s.sol:279-313](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L279-L313)
+- [SplitAuthority.s.sol:389-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L389-L414)
+- [SplitAuthority.s.sol:420-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L420-L454)
+- [SplitAuthority.s.sol:471-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L471-L504)
+- [SplitAuthority.s.sol:562-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
 
 Key safeguards:
 - Phase 3 is additive; the deployer still holds roles if something fails.
@@ -177,15 +177,15 @@ Key safeguards:
   - Every target has granted admin to Safe and upgrader to timelock.
   - The Safe has already removed the deployer's admin on every target, which is the evidence that it can execute there.
   - On every target `UPGRADER_ROLE` administers itself, and the admin cannot grant the slasher, slashing committee or staking-core role. A registry initialized by older code fails these two checks.
-  - A passing report from `scripts/check-before-renounce.mjs` exists for this chain, Safe, timelock, deployer and deployment artifact, is under an hour old, neither the Safe nor the deployer has made a transaction since, the deployer has no code (an EIP-7702 delegation could act without moving its nonce), no timelock operation the report recorded has run or been cancelled since, and every pending one is in `REVIEWED_TIMELOCK_OPERATIONS`, which must be the list the report was made with ([SplitAuthority.s.sol:781-859](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L820-L898)).
+  - A passing report from `scripts/check-before-renounce.mjs` exists for this chain, Safe, timelock, deployer and deployment artifact, is under an hour old, neither the Safe nor the deployer has made a transaction since, the deployer has no code (an EIP-7702 delegation could act without moving its nonce), no timelock operation the report recorded has run or been cancelled since, and every pending one is in `REVIEWED_TIMELOCK_OPERATIONS`, which must be the list the report was made with ([SplitAuthority.s.sol:820-898](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L820-L898)).
 
 **Section sources**
 - [SplitAuthority.s.sol:8-134](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L134)
-- [SplitAuthority.s.sol:248-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L263-L272)
-- [SplitAuthority.s.sol:360-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L375-L414)
-- [SplitAuthority.s.sol:405-439](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L420-L454)
-- [SplitAuthority.s.sol:456-489](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L471-L504)
-- [SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
+- [SplitAuthority.s.sol:263-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L263-L272)
+- [SplitAuthority.s.sol:375-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L375-L414)
+- [SplitAuthority.s.sol:420-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L420-L454)
+- [SplitAuthority.s.sol:471-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L471-L504)
+- [SplitAuthority.s.sol:562-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
 
 ### Upgrade Script and UUPS Pattern
 The upgrade script performs a controlled, verifiable upgrade:
@@ -328,7 +328,7 @@ The fork test rehearses the migration against a live-like chain:
 - [SplitAuthorityFork.t.sol:224-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L224-L235)
 - [SplitAuthorityFork.t.sol:252-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L252-L284)
 - [SplitAuthorityFork.t.sol:288-304](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L288-L304)
-- [SplitAuthorityFork.t.sol:313-501](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L313-L546)
+- [SplitAuthorityFork.t.sol:313-546](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L313-L546)
 
 ## Dependency Analysis
 The upgrade process must respect inter-contract dependencies:
@@ -378,9 +378,9 @@ Actions:
 - Do not proceed to renounce until the Safe's removal of the deployer's admin has landed on every target.
 
 **Section sources**
-- [SplitAuthority.s.sol:264-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L279-L313)
-- [SplitAuthority.s.sol:456-489](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L471-L504)
-- [SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
+- [SplitAuthority.s.sol:279-313](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L279-L313)
+- [SplitAuthority.s.sol:471-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L471-L504)
+- [SplitAuthority.s.sol:562-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
 
 ### Renounce Refuses on a Role Check
 Symptoms:
@@ -449,7 +449,7 @@ Actions:
 - To remove a compromised slasher, committee member or staking core, the admin revokes the role at once. Granting a replacement takes the timelock's delay on a registry initialized by the current code.
 
 **Section sources**
-- [SplitAuthority.s.sol:547-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
+- [SplitAuthority.s.sol:562-627](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L562-L627)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
 ## Conclusion
@@ -479,6 +479,6 @@ Sigvara’s governance model separates administration from code changes. The Saf
 - Record implementation addresses and histories in the deployment artifact.
 
 **Section sources**
-- [SplitAuthority.s.sol:360-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L375-L414)
+- [SplitAuthority.s.sol:375-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L375-L414)
 - [SplitAuthorityFork.t.sol:252-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L252-L284)
 - [5042002.json:17-122](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L17-L122)

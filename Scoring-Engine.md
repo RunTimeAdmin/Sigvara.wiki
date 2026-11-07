@@ -123,7 +123,7 @@ Contract-->>Consumers : "getTotalScore / meetsThreshold"
 
 **Diagram sources**
 - [index.js:383-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L383-L413)
-- [index.js:1386-1420](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1388-L1422)
+- [index.js:1388-1422](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1388-L1422)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
 - [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
@@ -552,9 +552,9 @@ Trade-offs:
 - Float drift tolerance allows minor differences between operators while preserving auditability.
 
 **Section sources**
-- [index.js:1227-1259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1229-L1261)
-- [index.js:1282-1335](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1284-L1337)
-- [index.js:1422-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1424-L1574)
+- [index.js:1229-1261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1229-L1261)
+- [index.js:1284-1337](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1284-L1337)
+- [index.js:1424-1574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1424-L1574)
 - [payments.js:274-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
 
 ## Troubleshooting Guide
@@ -578,7 +578,7 @@ Recommended steps:
 **Section sources**
 - [index.js:165-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L165-L250)
 - [index.js:688-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L688-L701)
-- [index.js:1422-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1424-L1574)
+- [index.js:1424-1574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1424-L1574)
 - [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
 - [SigvaraReputation.sol:545-561](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L545-L561)
 
@@ -601,7 +601,7 @@ The following parameters influence scoring behavior and security trade-offs:
 | `PAYMENT_HALF_LIFE_DAYS` | 90 days | Controls decay speed | Shorter half-life favors recent activity; longer half-life rewards history |
 | `PAYMENT_MAX_PER_PAYER` | 4 points per payer, so five payers with no standing of their own fill the fee factor; 0 disables the cap | Limits Sybil concentration | Lower cap increases diversity requirements |
 | `PAYMENT_TRUST_WEIGHT` | Configurable multiplier | Raises caps for trusted counterparties | Higher weight amplifies external standing but risks collusion if external trust is weak |
-| `PAYMENT_CHAIN_IDS` | Unset, so only the scored chain's payments count | With a chain listed and switched `on`, its payments enter the score once older than its delay, converted into the scored chain's fee units under one per-payer cap ([payment-chains.js:325-339](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L330-L344), [index.js:390-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L390-L392)) | One more provider to keep up: a scan that falls behind holds the epoch. A chain's default mode, `shadow`, credits nothing ([payment-chains.js:152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L156-L156), [payment-chains.js:500](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L532-L532)) |
+| `PAYMENT_CHAIN_IDS` | Unset, so only the scored chain's payments count | With a chain listed and switched `on`, its payments enter the score once older than its delay, converted into the scored chain's fee units under one per-payer cap ([payment-chains.js:330-344](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L330-L344), [index.js:390-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L390-L392)) | One more provider to keep up: a scan that falls behind holds the epoch. A chain's default mode, `shadow`, credits nothing ([payment-chains.js:156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L156-L156), [payment-chains.js:532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L532-L532)) |
 | `EPOCH_HOURS` | 24 hours | Oracle epoch interval | Shorter intervals improve freshness but increase RPC load |
 | `LOG_CHUNK_SIZE` | 2000 blocks | Event scan chunk size | Larger chunks improve throughput; a span a node refuses for its size is read in halves |
 | `DIVERGENCE_TOLERANCE` | Configurable tolerance | Allows minor float drift between operators | Higher tolerance hides disagreements; lower tolerance demands fixed-point arithmetic |
