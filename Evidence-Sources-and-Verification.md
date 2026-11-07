@@ -276,7 +276,7 @@ Merkle --> SigvaraReputation : "verifies leaves against root"
 - [SigvaraReputation.sol:782-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
 
 **Section sources**
-- [payment-backed-attestations.md:222-291](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
+- [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
 - [merkle.js:78-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L218)
 - [SigvaraReputation.sol:782-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
 

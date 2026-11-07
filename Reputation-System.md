@@ -394,7 +394,7 @@ MerkleModule --> LeafEncoding : "encodes"
 - [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
 
 **Section sources**
-- [payment-backed-attestations.md:222-291](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
+- [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
 - [merkle.js:178-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L206)
 - [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
@@ -671,7 +671,7 @@ Common issues and resolutions:
 
 **Section sources**
 - [payment-backed-attestations.md:133-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L133-L149)
-- [payment-backed-attestations.md:222-291](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
+- [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
 - [external.js:230-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L230-L293)
 - [challenge.ts:87-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L87-L96)
 

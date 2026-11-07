@@ -223,13 +223,13 @@ Root --> Propose["Propose score + evidenceRoot"]
 
 **Diagram sources**
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
-- [payment-backed-attestations.md:222-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L298)
+- [payment-backed-attestations.md:222-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L298)
 - [SigvaraReputation.sol:776-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L776-L790)
 
 **Section sources**
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
 - [payment-backed-attestations.md:150-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L186)
-- [payment-backed-attestations.md:222-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L298)
+- [payment-backed-attestations.md:222-298](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L298)
 
 ### Staking, Slashing, and Economic Incentives
 SigvaraStaking holds agent collateral, enforces unbonding periods, and manages slash lifecycle: initiation, suspension, dispute freezing, resolution, and execution. Execution burns 75% of the bond, credits 25% to the victim and nothing to the reporter, marks the agent `Slashed`, and zeros reputation. Disputes freeze the bond; unresolved disputes expire after a fixed period. Withdrawals remain slashable until claimed. On main the committee files and cancels slashes but no longer rules on disputes: the admin does, and an upheld ruling waits for the challenge deadline fixed when the slash was filed and is refused once the dispute can be expired. The admin can also veto a pending or disputed slash, a pending slash that nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before it can file against the same agent again. As of 5 November 2026 two keepers on separate hosts call `executeSlash` on Arc testnet once a window closes, and neither expires a slash or a dispute ([oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)).
