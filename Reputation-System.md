@@ -184,8 +184,8 @@ Points --> End(["Return feeScore"])
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
-- [payment-backed-attestations.md:149-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L185)
-- [payment-backed-attestations.md:187-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L213)
+- [payment-backed-attestations.md:149-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L186)
+- [payment-backed-attestations.md:187-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L214)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [payments.js:370-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L370-L389)
 - [payments.js:453-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L453-L481)
@@ -212,12 +212,12 @@ Clamp --> R(["Return successScore"])
 
 **Diagram sources**
 - [scoring.js:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
-- [payment-backed-attestations.md:149-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L174)
+- [payment-backed-attestations.md:149-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L175)
 
 **Section sources**
 - [reputation-model.md:50-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L92)
 - [scoring.js:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
-- [payment-backed-attestations.md:149-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L174)
+- [payment-backed-attestations.md:149-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L175)
 
 #### Tenure
 Tenure measures the span between an agent’s first and most recent verified payment, multiplied by recency. It deliberately does not measure time since registration because waiting is free and trading is not. With payment verification on, an agent with no verified payments scores zero tenure regardless of registration age; with verification off the factor falls back to the calendar curve over time since registration. Abandoned activity fades quickly.
@@ -345,13 +345,13 @@ Merkle --> Commit["Commit root on-chain"]
 
 **Diagram sources**
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
-- [payment-backed-attestations.md:149-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L185)
+- [payment-backed-attestations.md:149-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L186)
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
 - [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
 
 **Section sources**
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
-- [payment-backed-attestations.md:149-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L149-L185)
+- [payment-backed-attestations.md:149-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L186)
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
 - [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
 
@@ -394,7 +394,7 @@ MerkleModule --> LeafEncoding : "encodes"
 - [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
 
 **Section sources**
-- [payment-backed-attestations.md:221-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L221-L283)
+- [payment-backed-attestations.md:221-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L290)
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
 - [merkle.js:178-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L206)
 - [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
@@ -502,13 +502,13 @@ TransferRestart --> Safe
 ```
 
 **Diagram sources**
-- [payment-backed-attestations.md:187-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L213)
+- [payment-backed-attestations.md:187-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L214)
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 - [reputation-model.md:322-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L381)
 - [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
 
 **Section sources**
-- [payment-backed-attestations.md:187-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L213)
+- [payment-backed-attestations.md:187-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L214)
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 - [reputation-model.md:322-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L381)
 - [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
@@ -535,7 +535,7 @@ If one payer sends 2,000 USDC alone:
 
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [payment-backed-attestations.md:187-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L187-L213)
+- [payment-backed-attestations.md:187-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L214)
 - [payments.js:453-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L453-L481)
 - [payments.js:545-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
 
@@ -670,8 +670,8 @@ Common issues and resolutions:
 - **Challenge response replayed**: Nonce reuse is rejected; generate a fresh challenge.
 
 **Section sources**
-- [payment-backed-attestations.md:133-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L133-L148)
-- [payment-backed-attestations.md:221-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L221-L283)
+- [payment-backed-attestations.md:133-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L133-L149)
+- [payment-backed-attestations.md:221-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L290)
 - [external.js:230-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L230-L293)
 - [challenge.ts:87-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L87-L96)
 

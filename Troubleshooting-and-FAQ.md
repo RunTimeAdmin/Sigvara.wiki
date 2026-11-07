@@ -347,13 +347,13 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 - [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L468)
 - [SigvaraStaking.sol:323-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L782)
 - [SigvaraReputation.sol:370-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L790)
-- [chain.js:813-979](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L979)
+- [chain.js:813-979](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L819-L985)
 
 **Section sources**
 - [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L468)
 - [SigvaraStaking.sol:323-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L782)
 - [SigvaraReputation.sol:370-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L790)
-- [chain.js:813-979](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L979)
+- [chain.js:813-979](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L819-L985)
 
 ## Performance Considerations
 Gas optimization tips:
@@ -375,7 +375,7 @@ Caching strategies:
 **Section sources**
 - [chain.js:217-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L217-L232)
 - [chain.js:258-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L258-L294)
-- [chain.js:483-503](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L483-L503)
+- [chain.js:483-503](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L489-L509)
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
 - [response-cache.js:35-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L99)
 
@@ -459,8 +459,8 @@ Errors to watch:
 - Provider throttling (-32005, 429)
 
 **Section sources**
-- [chain.js:813-920](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L813-L920)
-- [chain.js:327-342](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L327-L342)
+- [chain.js:813-920](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L819-L926)
+- [chain.js:327-342](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L333-L348)
 
 ### Slash Lifecycle Problems
 Symptoms:
@@ -473,7 +473,7 @@ Checklist:
 - The admin must resolve disputed slashes; otherwise expireDispute after period.
 - ExecuteSlash requires undisputed window to have elapsed, and the reporter to still hold the committee role (`ReporterNotAuthorized` otherwise).
 - On `main`, a pending slash that nobody executes or cancels can be expired with `expireSlash` once 14 days have passed since its deadline.
-- On Arc testnet, as of 5 November 2026, two keepers execute a slash once its deadline has passed, unless its agent is on `KEEPER_SKIP_AGENTS`, and have not yet had one to execute. They do not execute past the lapse. Read `[keeper] run at block N: ...` in `docker logs sigvara-keeper` ([operations-runbook.md:678-687](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L678-L687)). `scripts/check-live.mjs services` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose.
+- On Arc testnet, as of 5 November 2026, two keepers execute a slash once its deadline has passed, unless its agent is on `KEEPER_SKIP_AGENTS`, and have not yet had one to execute. They do not execute past the lapse. Read `[keeper] run at block N: ...` in `docker logs sigvara-keeper` ([operations-runbook.md:678-687](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L683-L692)). `scripts/check-live.mjs services` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose.
 - After execution, identity becomes Slashed and reputation is zeroed.
 
 Errors to watch:

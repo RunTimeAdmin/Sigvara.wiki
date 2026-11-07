@@ -397,7 +397,7 @@ Operational notes:
 - [SigvaraReputation.sol:517-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L517-L527)
 - [SigvaraReputation.sol:604-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L604-L635)
 - [index.js:1755-1795](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1755-L1795)
-- [chain.test.js:199-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L199-L224)
+- [chain.test.js:199-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L213-L238)
 
 ## Conclusion
 The proposal workflow centers on an optimistic scoring model with a bounded challenge window. Oracles propose scores backed by evidence; the slashing committee can reject bad proposals; and anyone can finalize once the window closes. `proposeIfEmpty` enables backup operators to cover gaps safely using compare-and-swap semantics, and it may replace a proposal whose proposer has lost its authority. Finalization stays permissionless, but a proposal is made live only while its proposer could still make it. Scorability and bonding checks ensure only accountable agents receive reputation, while maturity prevents instant spending of newly earned trust. Together, these mechanisms balance liveness, security, and economic accountability.

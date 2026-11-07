@@ -238,7 +238,7 @@ Decay --> ScoreInput["Provide decayed inputs to scoring"]
 
 **Diagram sources**
 - [store.js:112-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L112-L176)
-- [store.js:647-702](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L647-L702)
+- [store.js:647-702](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L650-L705)
 
 **Section sources**
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
@@ -462,7 +462,7 @@ Common issues and resolutions:
 **Section sources**
 - [external.js:139-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L139-L164)
 - [store.js:435-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L435-L569)
-- [store.js:880-929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L880-L929)
+- [store.js:880-929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L887-L936)
 
 ## Conclusion
 Extending Sigvara’s reputation scoring system requires careful integration of evidence sources, pure factor functions, and robust testing. The current architecture supports adding custom factors while maintaining determinism, decay, and on-chain validation. By following the extension patterns and considering performance and security implications, you can implement domain-specific trust signals, social graph analysis, or transaction pattern recognition without compromising the integrity of the scoring pipeline.
