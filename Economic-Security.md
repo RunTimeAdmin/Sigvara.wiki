@@ -291,7 +291,7 @@ Operator --> Status : "has"
 
 Test coverage confirms:
 
-- Partial slashing transfers funds to the slash beneficiary.
+- Partial slashing transfers funds to the slash beneficiary, which on mainnet is the treasury timelock: nothing leaves it without 48 hours of notice.
 - Slashing below the bond threshold demotes the operator.
 - Slashing works during unbonding.
 - Raising the bond requirement immediately affects incumbents via `isActiveOperator`.

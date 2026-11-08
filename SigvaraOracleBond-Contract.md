@@ -109,7 +109,7 @@ SigvaraOracleBond implements:
 - Governance parameters:
   - Minimum bond amount (zero is refused).
   - Unbonding period (between 1 and 90 days, in `initialize` and in the setter). A change applies to operators that start to leave afterwards.
-  - Slash beneficiary (changed through the timelock, and never an address that holds the slasher role).
+  - Slash beneficiary (changed through the timelock, and never an address that holds the slasher role). On mainnet it is the treasury, itself a timelock the admin Safe drives, so slashed SVR leaves it only through a payment scheduled 48 hours ahead.
 - Read-only checks:
   - `isActiveOperator(operator)` returns true only if the operator is Active and their bond meets the current requirement. A registered signer is answered for as the operator that named it.
   - `bondOf(operator)` returns the recorded bond.
