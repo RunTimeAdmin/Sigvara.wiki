@@ -405,7 +405,7 @@ Gate --> Config["GateConfig"]
 - It reads the status, the bond and the score together (and the time the score was proposed if `maxScoreAgeSeconds` is set, and the stake if `minBond` is set), so an admit costs two round trips and not three, and each read gives up after 30 seconds by default.
 - Nonce pruning runs opportunistically and stops at the first live entry in the default store, keeping admission cost proportional to recent activity rather than total lifetime state.
 - Use a shared nonce store with atomic `consume` in production fleets to avoid race conditions and reduce round trips.
-- The verifier keeps to 20 calls in a JSON-RPC batch, because Arc's public RPC answers 20 and refuses the rest with a rate limit, and a gate sends up to five reads together per admission, after the one for the agent's key ([verifier.ts:44-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L50-L52)).
+- The verifier keeps to 20 calls in a JSON-RPC batch, because Arc's public RPC answers 20 and refuses the rest with a rate limit, and a gate sends up to five reads together per admission, after the one for the agent's key ([verifier.ts:50-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L50-L52)).
 
 **Section sources**
 - [gate.ts:353-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L353-L361)
