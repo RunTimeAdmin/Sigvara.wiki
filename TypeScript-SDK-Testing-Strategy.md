@@ -123,7 +123,7 @@ Verifier-->>Test : boolean
 **Diagram sources**
 - [packages/sdk/src/agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [packages/sdk/src/challenge.ts:49-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
-- [packages/sdk/src/verifier.ts:244-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L244-L314)
+- [packages/sdk/src/verifier.ts:244-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L283-L353)
 
 ## Detailed Component Analysis
 
@@ -223,7 +223,7 @@ V-->>Test : boolean
 
 **Diagram sources**
 - [packages/sdk/test/verifier.test.ts:1-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L113)
-- [packages/sdk/src/verifier.ts:244-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L244-L314)
+- [packages/sdk/src/verifier.ts:244-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L283-L353)
 
 **Section sources**
 - [packages/sdk/test/verifier.test.ts:1-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/verifier.test.ts#L1-L113)
@@ -271,7 +271,7 @@ Register --> Run["Run identity, challenge-response, DID doc, reputation tests"]
 
 **Diagram sources**
 - [packages/sdk/test/integration.test.ts:1-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
-- [packages/sdk/src/verifier.ts:355-395](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L355-L395)
+- [packages/sdk/src/verifier.ts:355-395](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L434)
 
 **Section sources**
 - [packages/sdk/test/integration.test.ts:1-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L1-L130)
