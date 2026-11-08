@@ -156,7 +156,7 @@ Commands:
 - Oracle: `cd oracle && node --test`
 - SDK: `cd packages/sdk && npx vitest run`
 
-The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 7 November 2026 the contract suite has 768 tests in 34 files (each of the 21 invariants counts once), the oracle suite 1328 and the SDK suite 369, in 18 files. Without a fork URL, 756 of the contract tests run and 12 skip. After `npm run build`, 360 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
+The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 8 November 2026 the contract suite has 768 tests in 34 files (each of the 21 invariants counts once), the oracle suite 1328 and the SDK suite 371, in 19 files. Without a fork URL, 756 of the contract tests run and 12 skip. After `npm run build`, 362 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
 
 The Solidity dependencies are fetched into `lib/` before the first build with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin and forge-std each by commit, because `lib/` is gitignored and there are no submodules.
 
