@@ -331,7 +331,7 @@ SVRMain["SVR (mainnet)"] --> ERC20
 
 **Section sources**
 - [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
-- [token.md:219-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L219-L246)
+- [token.md:219-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L234-L261)
 - [SigvaraEpochFees.sol:72-84](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L72-L84)
 
 ## Troubleshooting Guide
@@ -374,7 +374,7 @@ SVR serves as the core bond and fee asset enabling agent activation, oracle part
 
 **Section sources**
 - [token.md:6-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L6-L15)
-- [token.md:154-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L154-L188)
+- [token.md:154-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L169-L203)
 - [tokenomics.md:49-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L49-L67)
 
 ### Examples of Interactions
@@ -401,4 +401,4 @@ SVR serves as the core bond and fee asset enabling agent activation, oracle part
 **Section sources**
 - [SVR.sol:30-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/src/SVR.sol#L30-L74)
 - [tokenomics.md:16-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L16-L28)
-- [token.md:182-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L182-L217)
+- [token.md:182-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L197-L232)
