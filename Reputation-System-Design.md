@@ -174,7 +174,7 @@ Evidence sources:
 Anti-sybil measures:
 - Payer identity is taken from chain logs.
 - Per-payer caps apply to success weight similarly to volume.
-- Without an oracle token or the payer's signature no outcome is recorded, and a negative needs a token (the operators refuse a payer's signed "not delivered" until an agent can contest it), which prevents cheap downgrade attacks.
+- Without an oracle token or the payer's signature no outcome is recorded, and a negative needs a token (the operators refuse a payer's signed "not delivered" for now; once they take them, each is held for 7 days and a full refund from the agent cancels it, per ADR 0011), which prevents cheap downgrade attacks.
 
 **Section sources**
 - [reputation-model.md:50-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L92)

@@ -123,7 +123,7 @@ An agent slash has one size, so it is only for deliberate wrongdoing that a stra
 |---|---|---|
 | A1 | Theft: moving a counterparty's funds beyond what it signed for. | The signed authorization, and the transaction that exceeds it. |
 | A2 | Closed-loop wash trading: at least half of the payment volume counted toward the score in the last 90 days came from wallets the agent or its operator funded first, within two hops, or that sent the money back within 7 days. | The on-chain trail between the agent or operator and the payer. |
-| A3 | Non-delivery: paid and neither delivered nor refunded, by 3 independent payers in 30 days, or one unrefunded loss of at least 25% of the bond. It cannot be used until the challenge process for payer negatives exists. | Payer-signed claims tied to settled payments, a deadline in signed terms, and no delivery proof from the agent during the challenge period. |
+| A3 | Non-delivery: paid and neither delivered nor refunded, by 3 independent payers in 30 days, or one unrefunded loss of at least 25% of the bond. Under [ADR 0011](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md) it can be filed only on payer negatives that counted, unrefunded, and the committee files it and the admin Safe rules as for any slash. It cannot be used until the operators take negatives. | Payer-signed claims tied to settled payments, a deadline in signed terms, and no delivery proof from the agent during the challenge period. |
 | A4 | Forged proof: submitting a forged signature or delivery record under the agent's own key. | The signature or hash fails to verify, and the submission is signed by the agent. |
 
 A refund before the ruling cures A3, and only A3.

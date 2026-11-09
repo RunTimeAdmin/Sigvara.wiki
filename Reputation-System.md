@@ -198,7 +198,7 @@ Key behaviors:
 - Pseudo-observations stabilize low-volume ratios.
 - Decayed weights pull the score toward zero as evidence ages.
 - Only the payer's own signature or a caller holding an oracle token records an outcome. A stranger's attestation with a verified payment credits the payment as fee volume and tenure and records no outcome, because a settlement hash is public and says nothing about how the work went. Either can add the outcome later, once; a recorded outcome is final, except that the payer's signed outcome can replace a token holder's within 14 days of the payment, when the payer's is the transaction's only paying leg.
-- Without a token, anything other than `success: true` or a payer-signed outcome is refused, so a negative outcome always needs a credential; the operators also refuse a payer's signed "not delivered" until an agent has a way to contest it.
+- Without a token, anything other than `success: true` or a payer-signed outcome is refused, so a negative outcome always needs a credential; the operators also refuse a payer's signed "not delivered" for now. Under [ADR 0011](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md), once they take them, each is held for 7 days and counts only if the agent has not refunded the payer in full.
 
 ```mermaid
 flowchart TD

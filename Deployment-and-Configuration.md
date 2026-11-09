@@ -173,6 +173,7 @@ The oracle validates required variables at startup and exits if they are missing
 | `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` | Default `6` | How long after an outcome's deadline an import from a peer may still arrive |
 | `PAYER_OUTCOME_WINDOW_DAYS` | Default `14` | How long after the payment a payer-signed outcome may replace a token holder's |
 | `PAYER_NEGATIVE_MIN_AMOUNT` | Default `PAYMENT_MIN_AMOUNT` | Smallest payment leg whose payer's "not delivered" counts |
+| `PAYER_NEGATIVE_HOLD_DAYS` | Default `7` | Days a payer's "not delivered" is held before it counts (1 to 30), from the time of the block its signature was checked at. A full refund from the agent to the payer inside the hold cancels it ([ADR 0011](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md)). Set it the same on every operator |
 | `PAYMENT_SCAN_ENABLED` | Default `0` | Enable pull-based payment scanning |
 | `PAYMENT_SCAN_FROM_BLOCK` | Default `FROM_BLOCK` | First block for scan catch-up |
 | `PAYMENT_SCAN_CHUNK` | Default `LOG_CHUNK_SIZE` | Blocks per scan request |

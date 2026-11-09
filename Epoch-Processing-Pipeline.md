@@ -137,6 +137,7 @@ The epoch pipeline follows a two-phase design, after a pre-flight check:
   - Fetch registered agents and their info concurrently in chunks.
   - Read pending scores and fee coverage.
   - Run payment scan to backfill historical settlements.
+  - Read refunds for payers' held "not delivered" outcomes, from where the last read stopped, before any evidence is chosen ([index.js:1307-1308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1307-L1308)). Phase 2 skips an agent whose negative is due but whose read is not finished, proposal and audit alike ([index.js:1463-1469](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1463-L1469)).
 - Phase 2: Sequential writes
   - Guard reads per chunk to validate current status and bonding.
   - Decide action based on challenge window and mode (primary vs checker).

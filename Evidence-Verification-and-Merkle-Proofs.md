@@ -184,9 +184,9 @@ The oracle builds a single JSON payload per agent and payment set. It includes:
 - `committedFields`
 - `unverifiedFields`, naming `counterauditPacketId`, and, where `PAYER_OUTCOMES_PUBLISH=on`, `payerOutcomeDomain`, the EIP-712 domain payers sign in
 - With a payment chain configured, `paymentChainCommittedFields`, `paymentChains` (each chain's `chainId` and `delaySeconds`) and, once a chain is `on`, `evidenceCut` (`quantumSeconds`, `windowSeconds`) ([index.js:2425-2436](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2425-L2436))
-- `evidence[i]` with `chainId` on a payment that settled on a payment chain ([index.js:2449](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2449-L2449)), `txHash`, `payer`, `amount`, `settledAt`, `success`, `outcomeSource` (`payer_signed`, `credentialed` or `null`), `leaf`, `proof`, optional corroboration metadata such as `counterauditPacketId`, and, where publishing is on, the payer's signed `payerOutcome`
+- `evidence[i]` with `chainId` on a payment that settled on a payment chain ([index.js:2449](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2449-L2449)), `txHash`, `payer`, `amount`, `settledAt`, `success`, `outcomeSource` (`payer_signed`, `credentialed` or `null`), on a payer's "not delivered" `payerNegative` (`countsFrom`, `settled`, `refundTx`; [index.js:2458-2467](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2458-L2467)), `leaf`, `proof`, optional corroboration metadata such as `counterauditPacketId`, and, where publishing is on, the payer's signed `payerOutcome`
 
-Corroboration identifiers, `outcomeSource` and the signed payload are served but deliberately excluded from the leaf and root.
+Corroboration identifiers, `outcomeSource`, `payerNegative` and the signed payload are served but deliberately excluded from the leaf and root. A payer's "not delivered" that has not started to count is committed with `success` `null`.
 
 ```mermaid
 classDiagram
