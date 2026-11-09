@@ -142,7 +142,7 @@ After execution a slash cannot be undone. The admin may publish a finding that i
 - [0010-what-can-be-slashed.md:64-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L64-L76)
 - [0010-what-can-be-slashed.md:78-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L78-L87)
 - [0010-what-can-be-slashed.md:95-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L95-L107)
-- [token.md:108-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L108-L114)
+- [token.md:108-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L109-L115)
 
 ### initiateSlash
 Purpose:
@@ -273,7 +273,7 @@ Purpose:
 - Execute a slash after the challenge period has elapsed without dispute.
 
 Behavior:
-- Permissionless: anyone may call it once the challenge window is closed. It stays open until someone lapses the proposal with `expireSlash`, which is possible 14 days after the deadline. From then a late execution and an expiry race, and whichever lands first stands ([docs/adr/0005-governance-and-emergency-powers.md:247-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L247-L249)).
+- Permissionless: anyone may call it once the challenge window is closed. It stays open until someone lapses the proposal with `expireSlash`, which is possible 14 days after the deadline. From then a late execution and an expiry race, and whichever lands first stands ([docs/adr/0005-governance-and-emergency-powers.md:247-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L248-L250)).
 - Validates that the proposal is still Pending and that the challenge deadline has passed.
 - Refuses with `ReporterNotAuthorized` if the reporter no longer holds `SLASHING_COMMITTEE_ROLE`, checked after the window. Revoking a compromised member therefore defuses the proposals it filed that nobody had executed: any current member can `cancelSlash` them, anyone can lapse them with `expireSlash`, and the committee can file again after the cooldown. The admin's `resolveDispute` ruling does not depend on the reporter. `SigvaraReputation` applies the same rule to a pending score whose proposer has lost its role.
 - Calls `_settleSlash` to distribute proceeds and finalize the slash.
