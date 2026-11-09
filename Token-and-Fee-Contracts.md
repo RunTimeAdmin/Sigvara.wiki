@@ -101,7 +101,7 @@ Econ --> SVRMain
 - SVR.sol (archived, never deployed):
   - Fixed total supply of 1 billion tokens.
   - No mint, no owner, no upgrade path.
-  - Allocations at TGE in this design: treasury, team, ecosystem, public sale, liquidity. The current plan has none of these: SVR launches as Tolly's `TollyToken` with no team or treasury allocation, vesting or sale (`docs/token.md`).
+  - Allocations at TGE in this design: treasury, team, ecosystem, public sale, liquidity. The token that launched has none of these: SVR launched on Arc mainnet on 9 November 2026 as Tolly's `TollyToken`, at [`0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B`](https://explorer.arc.io/address/0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B), with no team or treasury allocation, vesting or sale (`docs/token.md`).
 - Shelved launch contracts (never deployed):
   - Public sale: fixed-price purchase with hard/soft caps, claim/refund flows, unsold tokens burned.
   - Vesting: team (4-year linear, 1-year cliff) and treasury (5-year linear) release schedules.
@@ -229,7 +229,7 @@ SigvaraEpochFees --> Stage : "uses"
 - [SigvaraEpochFees.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol)
 
 ### SVR.sol (Archived Launch Contract, Never Deployed)
-Shelved and never deployed. SVR launches as Tolly's `TollyToken` with no team or treasury allocation, vesting or sale; see `docs/token.md`. What follows describes the archived design.
+Shelved and never deployed. SVR launched on 9 November 2026 as Tolly's `TollyToken`, with no team or treasury allocation, vesting or sale; see `docs/token.md`. What follows describes the archived design.
 
 Responsibilities:
 - Define fixed total supply and immutable allocation constants.
@@ -299,7 +299,7 @@ end
   - The operator bond registry (through `IOperatorSet`), when one is configured.
 - SVRToken and SVR are both ERC-20 implementations but serve different environments:
   - SVRToken: testnet, mintable, faucet-enabled.
-  - SVR: the mainnet token, launched through Tolly with a fixed supply and no privileges (the archived `SVR.sol` is not what ships).
+  - SVR: the mainnet token, launched through Tolly on 9 November 2026 at [`0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B`](https://explorer.arc.io/address/0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B), with a fixed supply and no privileges (the archived `SVR.sol` is not what shipped).
 
 ```mermaid
 graph LR
