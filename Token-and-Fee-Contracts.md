@@ -299,7 +299,7 @@ end
   - The operator bond registry (through `IOperatorSet`), when one is configured.
 - SVRToken and SVR are both ERC-20 implementations but serve different environments:
   - SVRToken: testnet, mintable, faucet-enabled.
-  - SVR: the mainnet token, launched through Tolly on 9 November 2026 at [`0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B`](https://explorer.arc.io/address/0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B), with a fixed supply and no privileges (the archived `SVR.sol` is not what shipped).
+  - SVR: the mainnet token, launched through Tolly on 9 November 2026 at [`0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B`](https://explorer.arc.io/address/0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B), with a fixed supply and no privileges (the archived `SVR.sol` is not what shipped). Of the team's launch-day buy, the 17,283,004 SVR treasury share is locked until 9 May 2027 in [`0xE246eaF919a39d7E0ff656320f7132Ee8AfBB8FB`](https://explorer.arc.io/address/0xE246eaF919a39d7E0ff656320f7132Ee8AfBB8FB), and the 5,000,000 for the two oracle operator bonds stays with the deployer until the bonds are posted (`docs/token.md`).
 
 ```mermaid
 graph LR
