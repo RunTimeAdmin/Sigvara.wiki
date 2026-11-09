@@ -79,7 +79,7 @@ SR --> SI
 **Diagram sources**
 - [SigvaraReputation.sol:12-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L75)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1739-L1750)
+- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1797-L1808)
 - [chain.js:819-831](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L819-L831)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [epoch-policy.js:83-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L83-L111)
@@ -180,7 +180,7 @@ Contract-->>Consumer : Matured score (climbs toward earned)
 
 **Diagram sources**
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1739-L1750)
+- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1797-L1808)
 - [chain.js:819-831](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L819-L831)
 - [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
 - [SigvaraReputation.sol:455-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L455-L508)
@@ -315,14 +315,14 @@ Contract-->>Verifier : True if leaf in committed set
 ```
 
 **Diagram sources**
-- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1739-L1750)
+- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1797-L1808)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [merkle.test.js:188-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L188-L270)
 - [SigvaraReputation.sol:200-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L200-L221)
 - [SigvaraReputation.sol:782-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
 
 **Section sources**
-- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1739-L1750)
+- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1797-L1808)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [merkle.test.js:188-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L188-L270)
 - [SigvaraReputation.sol:200-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L200-L221)
@@ -422,14 +422,14 @@ SC --> SR
 - [SigvaraReputation.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L11)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1739-L1750)
+- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1797-L1808)
 - [chain.js:819-831](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L819-L831)
 
 **Section sources**
 - [SigvaraReputation.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L11)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1739-L1750)
+- [index.js:1739-1750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1797-L1808)
 - [chain.js:819-831](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L819-L831)
 
 ## Performance Considerations

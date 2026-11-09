@@ -345,7 +345,7 @@ Recommendations:
 **Section sources**
 - [0003-evidence-intake.md:80-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L80-L86)
 - [watcher.js:44-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L44-L58)
-- [store.js:918-953](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L918-L953)
+- [store.js:918-953](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L946-L981)
 
 ## Troubleshooting Guide
 Common issues and resolutions:

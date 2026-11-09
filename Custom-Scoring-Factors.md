@@ -64,7 +64,7 @@ IN --> REP
 - [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [index.js:1396-1418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1396-L1418)
+- [index.js:1396-1418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1447-L1476)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
@@ -118,7 +118,7 @@ Contract-->>Oracle : ReputationUpdated(totalScore)
 ```
 
 **Diagram sources**
-- [index.js:1396-1418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1396-L1418)
+- [index.js:1396-1418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1447-L1476)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
@@ -432,7 +432,7 @@ Index --> Contract["SigvaraReputation.sol"]
 ```
 
 **Diagram sources**
-- [index.js:1396-1418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1396-L1418)
+- [index.js:1396-1418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1447-L1476)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
@@ -462,7 +462,7 @@ Common issues and resolutions:
 **Section sources**
 - [external.js:139-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L139-L164)
 - [store.js:435-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L435-L569)
-- [store.js:887-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L887-L936)
+- [store.js:887-936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L915-L964)
 
 ## Conclusion
 Extending Sigvara’s reputation scoring system requires careful integration of evidence sources, pure factor functions, and robust testing. The current architecture supports adding custom factors while maintaining determinism, decay, and on-chain validation. By following the extension patterns and considering performance and security implications, you can implement domain-specific trust signals, social graph analysis, or transaction pattern recognition without compromising the integrity of the scoring pipeline.
