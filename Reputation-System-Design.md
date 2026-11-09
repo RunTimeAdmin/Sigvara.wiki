@@ -209,7 +209,7 @@ Anti-sybil measures:
 - [payments.js:506-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L506-L532)
 
 #### External Trust (25 points)
-External Trust carries reputation already established under ERC-8004. The oracle reads feedback for an agent linked to an ERC-8004 identity owned by the same operator wallet, only from addresses that paid the agent (at most the 100 most paid, and the newest 10 rows of each), normalizes recognized rating dimensions, counts only reviewers that pass `reviewers.js`, and scales the recency-weighted mean over independent reviewers to 25 points. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [index.js:473-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L469-L486)).
+External Trust carries reputation already established under ERC-8004. The oracle reads feedback for an agent linked to an ERC-8004 identity owned by the same operator wallet, only from addresses that paid the agent (at most the 100 most paid, and the newest 10 rows of each), normalizes recognized rating dimensions, counts only reviewers that pass `reviewers.js`, and scales the recency-weighted mean over independent reviewers to 25 points. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [index.js:469-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L469-L486)).
 
 Mathematical summary:
 - Recognized tags are normalized to 0–1 values.
@@ -219,7 +219,7 @@ Mathematical summary:
 Rationale:
 - External standing counts only feedback from bonded Sigvara agents registered for 30 days that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:155-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L155-L197)).
 - Ownership verification ensures the linked ERC-8004 identity belongs to the operator.
-- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:277-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L277-L295)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1195-1206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1191-L1202)).
+- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:277-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L277-L295)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1191-1202](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1191-L1202)).
 
 Evidence sources:
 - ERC-8004 Reputation Registry feedback rows.
