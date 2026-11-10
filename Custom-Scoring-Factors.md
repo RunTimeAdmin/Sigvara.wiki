@@ -64,7 +64,7 @@ IN --> REP
 - [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [index.js:1575-1633](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1659-L1723)
+- [index.js:1659-1723](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1659-L1723)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
@@ -118,7 +118,7 @@ Contract-->>Oracle : ReputationUpdated(totalScore)
 ```
 
 **Diagram sources**
-- [index.js:1575-1633](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1659-L1723)
+- [index.js:1659-1723](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1659-L1723)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [SigvaraReputation.sol:375-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L513)
@@ -161,7 +161,7 @@ Sum --> Return(["Return {factors, total}"])
 ### Evidence Source Integration Patterns
 
 #### ERC-8004 External Feedback
-External trust is normalized from recognized tags in the ERC-8004 registry, counted only from reviewers that pass [reviewers.js:3-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L54): bonded Sigvara agents registered for 30 days, with a matured score of at least 40, that paid the agent, one vote per cluster of reviewers sharing an operator or a funder. The module verifies ownership of the linked identity. CounterAudit feedback uses its own tag, which is not recognised, so it is not counted twice.
+External trust is normalized from recognized tags in the ERC-8004 registry, counted only from reviewers that pass [reviewers.js:3-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L54): bonded Sigvara agents registered for 30 days, with a matured score of at least 40, that paid the agent, one vote per cluster of reviewers sharing an operator or a funder. The module verifies ownership of the linked identity. CounterAudit feedback uses its own tag, which is not recognised, so it is not counted twice.
 
 Integration steps:
 - Configure external RPC and contracts.
@@ -237,8 +237,8 @@ Decay --> ScoreInput["Provide decayed inputs to scoring"]
 ```
 
 **Diagram sources**
-- [store.js:121-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L131-L195)
-- [store.js:669-728](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L693-L755)
+- [store.js:131-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L131-L195)
+- [store.js:693-755](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L693-L755)
 
 **Section sources**
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
@@ -291,7 +291,7 @@ Decay is applied uniformly across signals:
 Shared decay functions ensure consistency across components.
 
 **Section sources**
-- [store.js:153-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L163-L181)
+- [store.js:163-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L163-L181)
 - [reputation-model.md:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L38-L45)
 
 ### Implementing Custom Scoring Factors
@@ -432,7 +432,7 @@ Index --> Contract["SigvaraReputation.sol"]
 ```
 
 **Diagram sources**
-- [index.js:1575-1633](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1659-L1723)
+- [index.js:1659-1723](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1659-L1723)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
@@ -461,8 +461,8 @@ Common issues and resolutions:
 
 **Section sources**
 - [external.js:145-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L145-L174)
-- [store.js:454-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L476-L612)
-- [store.js:987-1045](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1046-L1104)
+- [store.js:476-612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L476-L612)
+- [store.js:1046-1104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1046-L1104)
 
 ## Conclusion
 Extending Sigvara’s reputation scoring system requires careful integration of evidence sources, pure factor functions, and robust testing. The current architecture supports adding custom factors while maintaining determinism, decay, and on-chain validation. By following the extension patterns and considering performance and security implications, you can implement domain-specific trust signals, social graph analysis, or transaction pattern recognition without compromising the integrity of the scoring pipeline.

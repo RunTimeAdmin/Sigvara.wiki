@@ -220,7 +220,7 @@ Cancelled --> [*]
 ### Slashing Proposal Generation and Economic Penalties
 - **Initiation**: Only the slashing committee role can initiate a slash. The call includes the agent DID hash, victim address, and an evidence hash referencing off-chain evidence. On main it is refused for one challenge period after a proposal against the agent was dropped.
 - **Suspension and freeze**: The agent is suspended and its stake is frozen during the challenge window.
-- **Execution**: After the challenge window, anyone can execute the slash. On main, once 14 days have passed since the deadline, anyone can instead lapse it with `expireSlash`; until someone does it can still be executed, and whichever lands first stands ([0005-governance-and-emergency-powers.md:250-252](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L252-L254)). Two slash keepers run for this on separate hosts, the primary with no grace and the backup an hour behind. Each simulates `executeSlash` before sending, stops at the lapse though the contract does not, and never calls `expireSlash` or `expireDispute`. As of 5 November 2026 both are live on Arc testnet, holding 20 USDC each with alerts on, and have not yet had a slash to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:700-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L700-L701)).
+- **Execution**: After the challenge window, anyone can execute the slash. On main, once 14 days have passed since the deadline, anyone can instead lapse it with `expireSlash`; until someone does it can still be executed, and whichever lands first stands ([0005-governance-and-emergency-powers.md:252-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L252-L254)). Two slash keepers run for this on separate hosts, the primary with no grace and the backup an hour behind. Each simulates `executeSlash` before sending, stops at the lapse though the contract does not, and never calls `expireSlash` or `expireDispute`. As of 5 November 2026 both are live on Arc testnet, holding 20 USDC each with alerts on, and have not yet had a slash to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:700-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L700-L701)).
 - **Distribution**: 75% burned and 25% to the victim; the reporter gets nothing. Proceeds are credited and must be claimed.
 - **Consequences**: Identity becomes permanently slashed; reputation is zeroed.
 
@@ -345,7 +345,7 @@ Recommendations:
 **Section sources**
 - [0003-evidence-intake.md:80-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L80-L86)
 - [watcher.js:43-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L43-L57)
-- [store.js:1027-1062](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1086-L1121)
+- [store.js:1086-1121](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1086-L1121)
 
 ## Troubleshooting Guide
 Common issues and resolutions:

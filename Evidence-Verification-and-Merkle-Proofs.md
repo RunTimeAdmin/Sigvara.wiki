@@ -60,7 +60,7 @@ Fixture --> Test
 **Diagram sources**
 - [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
 - [SigvaraReputation.sol:809-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L809-L817)
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
+- [index.js:2828-2905](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [merkle.js:1-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L242)
 - [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
 - [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
@@ -68,7 +68,7 @@ Fixture --> Test
 
 **Section sources**
 - [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
+- [index.js:2828-2905](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [merkle.js:1-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L242)
 - [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
 
@@ -87,7 +87,7 @@ Key responsibilities:
 
 **Section sources**
 - [merkle.js:20-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L20-L242)
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
+- [index.js:2828-2905](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
 - [SigvaraReputation.sol:809-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L809-L817)
 - [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
@@ -114,7 +114,7 @@ Contract-->>Verifier : bool (root exists and proof verifies)
 
 **Diagram sources**
 - [payment-backed-attestations.md:238-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L238-L244)
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
+- [index.js:2828-2905](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [merkle.js:78-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L238)
 - [SigvaraReputation.sol:809-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L809-L817)
 
@@ -183,8 +183,8 @@ The oracle builds a single JSON payload per agent and payment set. It includes:
 - `count`
 - `committedFields`
 - `unverifiedFields`, naming `counterauditPacketId`, and, where `PAYER_OUTCOMES_PUBLISH=on`, `payerOutcomeDomain`, the EIP-712 domain payers sign in
-- With a payment chain configured, `paymentChainCommittedFields`, `paymentChains` (each chain's `chainId` and `delaySeconds`) and, once a chain is `on`, `evidenceCut` (`quantumSeconds`, `windowSeconds`) ([index.js:2708-2719](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2853-L2864))
-- `evidence[i]` with `chainId` on a payment that settled on a payment chain ([index.js:2732](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2877-L2877)), `txHash`, `payer`, `amount`, `settledAt`, `success`, `outcomeSource` (`payer_signed`, `credentialed` or `null`), on a payer's "not delivered" `payerNegative` (`countsFrom`, `settled`, `refundTx`; [index.js:2741-2750](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2886-L2895)), `leaf`, `proof`, optional corroboration metadata such as `counterauditPacketId`, and, where publishing is on, the payer's signed `payerOutcome`
+- With a payment chain configured, `paymentChainCommittedFields`, `paymentChains` (each chain's `chainId` and `delaySeconds`) and, once a chain is `on`, `evidenceCut` (`quantumSeconds`, `windowSeconds`) ([index.js:2853-2864](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2853-L2864))
+- `evidence[i]` with `chainId` on a payment that settled on a payment chain ([index.js:2877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2877-L2877)), `txHash`, `payer`, `amount`, `settledAt`, `success`, `outcomeSource` (`payer_signed`, `credentialed` or `null`), on a payer's "not delivered" `payerNegative` (`countsFrom`, `settled`, `refundTx`; [index.js:2886-2895](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2886-L2895)), `leaf`, `proof`, optional corroboration metadata such as `counterauditPacketId`, and, where publishing is on, the payer's signed `payerOutcome`
 
 Corroboration identifiers, `outcomeSource`, `payerNegative` and the signed payload are served but deliberately excluded from the leaf and root. A payer's "not delivered" that has not started to count is committed with `success` `null`.
 
@@ -211,10 +211,10 @@ EvidenceBody "1" o-- "*" EvidenceItem
 ```
 
 **Diagram sources**
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
+- [index.js:2828-2905](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 
 **Section sources**
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
+- [index.js:2828-2905](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 
 ### On-chain Storage and Verification
 Each finalized score stores its associated Merkle root in `evidenceRoots`. The contract exposes `verifyEvidence(didHash, leaf, proof)` which returns false if no root exists for the agent and otherwise delegates to OpenZeppelin’s `MerkleProof.verify`. The root held is the one from the proposal that was last finalized, so a check applies to the payments as they stood then; a payment credited, given an outcome or pruned afterwards changes what `/evidence` serves, not what was committed.
@@ -263,10 +263,10 @@ E --> F["Include leaf and proof in /evidence"]
 
 **Diagram sources**
 - [merkle.js:78-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L231)
-- [index.js:2690-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2835-L2905)
+- [index.js:2835-2905](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2835-L2905)
 
 #### Example: Verifying a Payment Against the Stored Root
-1. Read the payment receipt and block timestamp from the chain it settled on: the chain an entry's `chainId` names, or the scored chain when it has none ([store.js:717-719](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L744-L746)).
+1. Read the payment receipt and block timestamp from the chain it settled on: the chain an entry's `chainId` names, or the scored chain when it has none ([store.js:744-746](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L744-L746)).
 2. Fetch the `/evidence` response for the agent. The outcome in each leaf (0 failed, 1 succeeded, 2 not reported) is not on the chain, so it comes from here. Where the oracle publishes a payer-signed outcome's payload, check its signature under `payerOutcomeDomain` as well: that shows the committed outcome is one the payer signed.
 3. Rebuild the leaf using the documented ABI encoding, with `chainId` first when the entry has one ([merkle.js:105-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L105-L109)).
 4. Call `verifyEvidence(didHash, leaf, proof)` on-chain or validate locally.
@@ -290,7 +290,7 @@ Result --> |No| Reject["Reject or investigate mismatch"]
 
 **Section sources**
 - [merkle.js:78-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L231)
-- [index.js:2690-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2835-L2905)
+- [index.js:2835-2905](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2835-L2905)
 - [payment-backed-attestations.md:238-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L238-L244)
 - [SigvaraReputation.sol:809-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L809-L817)
 
@@ -308,7 +308,7 @@ External trust integration:
 
 **Section sources**
 - [payment-backed-attestations.md:238-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L238-L292)
-- [index.js:2696-2754](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2841-L2899)
+- [index.js:2841-2899](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2841-L2899)
 
 ## Dependency Analysis
 The components depend on each other as follows:
@@ -326,7 +326,7 @@ Test["test/SigvaraReputation.t.sol"] --> Contract
 
 **Diagram sources**
 - [merkle.js:1-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L242)
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
+- [index.js:2828-2905](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
 - [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
 - [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)
@@ -334,7 +334,7 @@ Test["test/SigvaraReputation.t.sol"] --> Contract
 
 **Section sources**
 - [merkle.js:1-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L242)
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
+- [index.js:2828-2905](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L222-L292)
 - [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
 - [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)

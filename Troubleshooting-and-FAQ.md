@@ -75,7 +75,7 @@ OR --> CACHE
 - [SigvaraStaking.sol:31-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L221)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [chain.js:66-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L67-L194)
+- [chain.js:67-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L67-L194)
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
 
 ## Architecture Overview
@@ -214,7 +214,7 @@ Resolution steps:
    - On `main` the admin resolves, not the committee: uphold executes the slash, but only after the challenge deadline fixed when the slash was filed (`ChallengePeriodActive` before then); drop cancels at any time and reinstates if bonded. The admin can also `vetoSlash` a pending or disputed proposal. The Arc testnet contracts have worked this way since 26 October 2026. An uphold is also refused once the dispute can be expired (`DisputeResolutionExpired`), on the testnet since the staking upgrade of 28 October 2026.
    - If unresolved, anyone may expireDispute after the resolution period (14 days).
 4. Execution:
-   - Anyone may executeSlash after the challenge period without dispute, as long as the reporter still holds the committee role. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly. Until someone does, it can still be executed, so a late execution and an expiry race, and whichever lands first stands ([0005-governance-and-emergency-powers.md:250-252](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L252-L254)).
+   - Anyone may executeSlash after the challenge period without dispute, as long as the reporter still holds the committee role. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly. Until someone does, it can still be executed, so a late execution and an expiry race, and whichever lands first stands ([0005-governance-and-emergency-powers.md:252-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L252-L254)).
    - Distribution: 75% burn, 25% victim, nothing to the reporter.
    - Identity marked Slashed; reputation zeroed.
 
@@ -347,13 +347,13 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:323-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L794)
 - [SigvaraReputation.sol:375-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L817)
-- [chain.js:819-985](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L863-L1029)
+- [chain.js:863-1029](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L863-L1029)
 
 **Section sources**
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:323-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L794)
 - [SigvaraReputation.sol:375-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L817)
-- [chain.js:819-985](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L863-L1029)
+- [chain.js:863-1029](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L863-L1029)
 
 ## Performance Considerations
 Gas optimization tips:
@@ -373,9 +373,9 @@ Caching strategies:
 - Invalidate via revision tokens rather than explicit invalidation calls.
 
 **Section sources**
-- [chain.js:217-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L218-L233)
-- [chain.js:258-294](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L259-L295)
-- [chain.js:489-509](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L490-L510)
+- [chain.js:218-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L218-L233)
+- [chain.js:259-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L259-L295)
+- [chain.js:490-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L490-L510)
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
 - [response-cache.js:35-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L99)
 
@@ -459,8 +459,8 @@ Errors to watch:
 - Provider throttling (-32005, 429)
 
 **Section sources**
-- [chain.js:819-926](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L863-L970)
-- [chain.js:333-348](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L334-L349)
+- [chain.js:863-970](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L863-L970)
+- [chain.js:334-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L334-L349)
 
 ### Slash Lifecycle Problems
 Symptoms:
