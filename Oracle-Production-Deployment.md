@@ -251,6 +251,7 @@ Operational guidance:
 - Alert on storeWritable=false or statePersisted=false.
 - Treat a `stateSource` other than `file` after a restart as a state that was recovered from the `.bak` or started empty.
 - Track externalFeed status and externalChainId to detect misconfiguration.
+- Alert when `chainId` differs from `expectedChainId`. `chainId` is the chain the node answered with at the last check (at startup and before every epoch), whether or not it matched. After a failover to another chain while the oracle runs, every epoch aborts while `ok` stays true until scoring goes stale ([index.js:784-809](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L784-L809), [index.js:3011-3015](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3011-L3015), [index.js:3031-3033](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3031-L3033)).
 
 **Section sources**
 - [index.js:2994-3080](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2994-L3080)
@@ -261,7 +262,7 @@ State contents:
 
 Persistence model:
 - Atomic writes via temp file + rename + fsync to avoid partial corruption. The file is written in pieces of about 1 MB, so a save does not need several copies of it in memory, and the file it replaces is kept as `<state>.bak` (a hard link, so it costs no copy).
-- The file records a `schemaVersion` and the `chainId` it belongs to. Version 2 marks a file holding anything from a payment chain, which a build from before payment chains refuses. Anything else is written as version 1, so a rollback stays possible until a chain is used. A cursor from a chain in shadow does not count, and an older build drops it ([store.js:197-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L197-L221), [store.js:578](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L578-L578)).
+- The file records a `schemaVersion` and the `chainId` it belongs to. Version 2 marks a file holding anything from a payment chain, which a build from before payment chains refuses. Version 3 marks one holding a payer's "not delivered", which a build from before the negative hold refuses, and version 4 one whose replay set has lost the keys of pruned payments, which a build from before the age limit on credits refuses. Anything else is written as version 1, so a rollback stays possible until the state needs a later version. A cursor from a chain in shadow does not count, and an older build drops it ([store.js:197-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L197-L221), [store.js:578](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L578-L578)).
 - Periodic pruning of expired flags, payment events, and divergences to bound growth.
 - Writability probe integrated into /health.
 

@@ -267,7 +267,7 @@ Below are step-by-step flows without embedding code content. Use the referenced 
 
 4. Transaction Submission
    - Call `registerAgent(agentAddress, ed25519PubKey, signature)` from the operator wallet.
-   - Wait for the transaction receipt and parse the `AgentRegistered` event to obtain `didHash`.
+   - Wait for the transaction receipt and parse the `AgentRegistered` event to obtain `didHash`. When no such event decodes, the SDK's `registerAgent` computes `didHash` from the agent address and the chain id it reads from the signer's provider, and throws if the signer has none; the registration has gone through either way.
 
    References:
    - [verifier.ts:418-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L418-L442)

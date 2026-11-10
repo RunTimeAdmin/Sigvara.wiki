@@ -164,7 +164,7 @@ Configuration:
 
 Session management:
 - In-memory map of outstanding challenges keyed by payload, so a second caller asking about one DID does not replace the first's. Expired ones are dropped when a new challenge is issued.
-- Single-use per challenge; removed once the proof holds, so a bad signature from anyone leaves the real agent's challenge in place.
+- Single-use per challenge; removed once the proof holds, so a bad signature from anyone leaves the real agent's challenge in place. If `gate.admit` throws because a chain read failed, the challenge is dropped too and the caller is answered `read_failed`: the gate may already have spent its nonce, and a retry with it would be refused as `replayed` ([server.mjs:155-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L155-L166)).
 
 ```mermaid
 flowchart TD
@@ -386,6 +386,7 @@ Common refusal reasons and remediation:
 - `bad_proof`: Signature does not verify against the registered Ed25519 key, or was issued for a different agent, audience, or challenge. Ensure the client signs the exact payload returned by `sigvara_challenge` and that the server’s audience matches the configuration.
 - `replayed`: The same challenge has already been consumed. Request a fresh challenge.
 - `unknown_challenge`: The example's own refusal, when the submitted challenge is not one it has outstanding. Call `sigvara_challenge` first.
+- `read_failed`: The example's own refusal, when a chain read failed during `gate.admit`. The challenge is gone, so call `sigvara_challenge` for a new one. The detail, like any error the server returns, carries only the error's short message, with every URL replaced by `<url>` and cut to 200 characters, because a failed read's full message holds the RPC URL and often its key ([server.mjs:107-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L107-L116), [server.mjs:195-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L195-L199)).
 - `not_active`: The agent is not Active (unbonded, bonded below the current minimum stake, suspended, or slashed). Deposit minimum stake or address slashing status.
 - `below_bond`: Only if the server sets `minBond`. The agent is active and holds the protocol's minimum, but less than this server asks for.
 - `stale_score`: Only if the server sets `maxScoreAgeSeconds`. The score was proposed longer ago than the limit, or never; the oracle may have stopped writing, or the limit may be under two of its proposals apart.

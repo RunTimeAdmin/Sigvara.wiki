@@ -396,7 +396,7 @@ The `registerAgent` helper allows an operator to register an agent on-chain. It 
 - **Agent signer mode**: The operator passes a signer that can sign the registration digest.
 - **Precomputed signature mode**: The operator passes a signature string, useful when the agent is a contract or its key is managed externally.
 
-After registration, the helper parses transaction logs to extract the emitted `AgentRegistered` event and returns the DID hash and transaction hash.
+After registration, the helper parses transaction logs to extract the emitted `AgentRegistered` event and returns the DID hash and transaction hash. When no `AgentRegistered` log decodes, for instance from a receipt served without its logs, it derives the DID hash from the agent address and the chain id read from the signer's provider, the same derivation the contract makes, instead of returning an empty string. If the signer has no provider it throws, and the error names the transaction, which has succeeded ([verifier.ts:418-441](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L418-L441)).
 
 ```mermaid
 flowchart TD

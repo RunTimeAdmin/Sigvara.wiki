@@ -132,14 +132,14 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 The epoch pipeline follows a two-phase design, after a pre-flight check:
 - Pre-flight
   - Confirm the RPC serves the chain named by `EXPECTED_CHAIN_ID` (when set) and the chain the state file was saved on, warn about transactions from this wallet still pending from an earlier epoch, and compare the chain's latest block time with the host clock.
-  - A gap past `MAX_CLOCK_SKEW_SECONDS` (600 by default) means one of the two clocks is wrong, because every payment is dated and every score aged by the block time the RPC reports. No epoch runs until they agree. A failed pre-flight aborts the epoch, which is logged and counted, and the next tick tries again.
+  - A gap past `MAX_CLOCK_SKEW_SECONDS` (600 by default) means one of the two clocks is wrong, because every payment is dated and every score aged by the block time the RPC reports. No epoch runs until they agree. A failed pre-flight aborts the epoch, which is logged and counted, and the next tick tries again. The latest block is read with the same backoff as the other chain reads, up to four tries on a throttle, timeout or dropped connection, so one throttled answer does not abort the epoch ([chain.js:1039-1044](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1039-L1044), [read-retry.js:42-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L42-L63)).
 - Phase 1: Stateless reads
   - Fetch registered agents and their info concurrently in chunks.
   - Read pending scores and fee coverage.
   - Run payment scan to backfill historical settlements.
   - Leave agents below the minimum stake out of the per-epoch reads. One is read again when a stake, withdrawal, slash or status event names it or the minimum changes, and everyone is read after a restart, once a day and after any failed read.
   - Propose only a score that changed, or one whose last write is `SCORE_REFRESH_HOURS` old, and at most `MAX_WRITES_PER_EPOCH` of them; the checker reads a slot left empty that way as not due.
-  - Read refunds for payers' held "not delivered" outcomes, from where the last read stopped, before any evidence is chosen ([index.js:1498-1500](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1498-L1500)). Phase 2 skips an agent whose negative is due but whose read is not finished, proposal and audit alike ([index.js:1682-1699](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1682-L1699)).
+  - Read refunds for payers' held "not delivered" outcomes, from where the last read stopped, before any evidence is chosen ([index.js:1498-1500](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1498-L1500)). Phase 2 skips an agent whose negative is due but whose read is not finished, proposal and audit alike, and only for a negative in the agent's evidence, so one on a payment chain this operator has not switched `on` holds nothing. A primary also skips an agent whose negative starts to count after the agent's evidence cut-off and before a proposal could land ([index.js:1682-1699](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1682-L1699)). Each negative's read stops once past the hold's end, is given enough reads to reach it by the time the negative counts, and keeps its progress when it fails; all of them share 10 minutes an epoch ([index.js:459-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L459-L533)). These agents count in `sigvara_oracle_agents_held_by_payer_negative_total` and as `payer_negative` in `paymentChainHold.reasons`, not as scans behind, and an epoch that held every agent it would have scored, for a scan behind, a payer's negative or a full ledger, counts as failed ([index.js:2171-2217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2171-L2217)).
 - Phase 2: Sequential writes
   - Guard reads per chunk to validate current status and bonding.
   - Decide action based on challenge window and mode (primary vs checker).
@@ -299,6 +299,7 @@ L --> M["Report metrics and summary"]
   - Re-reads the pending slot immediately before writing to avoid races.
   - Recomputes the expected score at the proposal’s `proposedAt` time, over the evidence as it stood then, to compare apples-to-apples. A payment that settled after the proposal is one its proposer could not have had, so it is left out, and an outcome a payer signed later reads as unreported when that makes the root match the one the proposal committed to. It reads only the fixed order, which every proposal commits to ([evidence-as-of.js:40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L40-L40), [index.js:399-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L399-L406)). With a payment chain `on`, it also tries each whole-minute cut-off in the half hour before the proposal, and waits until its own scans have passed the proposal's time ([evidence-as-of.js:32-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L38), [index.js:1794-1801](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1794-L1801)).
   - Finalizes an agreed score, or proposes into an empty slot, only once the primary is `CHECKER_GRACE_MINUTES` late: the window past by that long, or the slot empty that long. On main, a proposal whose proposer has lost its authority counts as an empty slot and is covered at once.
+  - When its finalize fails and a re-read finds the slot empty, it reads the live score with `getReputation`. A live score dated the proposal's `proposedAt` and holding the same factors means another party finalized it, which counts as a finalize success. Anything else is logged as `the pending proposal is gone, and the live score is not the one it proposed` and counted as neither a finalize nor a rejection. It is never taken for a committee rejection: the checker finalizes only once `finalizableAt` is a grace past, and `rejectReputation` reverts from `finalizableAt` on ([index.js:1955-1977](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1955-L1977)).
   - Records divergence details including factor deltas and evidence roots for auditability, and whether its evidence as of the proposal matched the proposal's root (`evidenceMatchesProposal`).
 
 ```mermaid
@@ -342,7 +343,7 @@ end
   - Stores each side’s Merkle evidence root and event counts, under `evidence` (`ownEvidenceRoot`, `proposedEvidenceRoot`, `ownPaymentEvents`, `ownDistinctPayers` and `compareWith`), so auditors can diff evidence sets.
   - Provides a named endpoint for fetching the other side’s evidence.
 - Persistence and pruning
-  - Divergences are persisted per agent with bounded history and age-based pruning.
+  - Divergences are persisted per agent with bounded history and age-based pruning. There is one record per disputed proposal, matched by its `proposedAt`: each checker epoch that still disagrees replaces it, so `at` is the newest sighting and `firstAt` the first, and pruning by age counts from `at` ([store.js:1053-1084](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1053-L1084), [store.js:1095-1104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1095-L1104)). An agent found slashed, at the batch read or at the guard read before its write, loses its records ([index.js:1509-1514](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1509-L1514), [index.js:1567-1572](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1567-L1572)).
 
 ```mermaid
 classDiagram
@@ -379,7 +380,7 @@ Store --> DivergenceRecord : "persists"
 - Safety and rejection rules
   - Refuses self-paid and self-evaluated jobs; expired/refunded jobs produce no evidence.
 - Configuration and visibility
-  - Disabled unless a registry address is provided; health endpoint reports feed status and chain id.
+  - Disabled unless a registry address is provided; health endpoint reports feed status and chain id. The chain id is asked of the registry's node when a `/jobs/<address>` request is served, and asked again on each one while it is unknown, so `jobsChainId` on `/health` is `null` until a `/jobs` request has had an answer from that node ([index.js:2241-2254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2241-L2254), [index.js:3067-3069](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3067-L3069)).
   - Exposes `/jobs/<address>` for diagnostic queries with bounded scan windows.
 
 ```mermaid

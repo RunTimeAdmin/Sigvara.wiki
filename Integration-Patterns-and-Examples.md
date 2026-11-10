@@ -421,7 +421,7 @@ Common issues and resolutions:
 
 - Gas estimation errors:
   - Causes: insufficient balance, incorrect token decimals, missing approvals.
-  - Actions: pre-check allowance; approve exact shortfall; ensure signer has enough native currency for gas; inspect transaction receipts for revert reasons.
+  - Actions: pre-check allowance; approve the full deposit amount, not the shortfall, since `approve` sets the allowance rather than adding to it; ensure signer has enough native currency for gas; inspect transaction receipts for revert reasons.
 
 - Replay attacks:
   - Cause: reusing a valid signature across processes without shared nonce store.

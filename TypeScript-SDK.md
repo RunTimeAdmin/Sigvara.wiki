@@ -289,7 +289,7 @@ Issued --> |No| BadProof
 Issued --> |Yes| Verify["Verifier.verifySignature"]
 Verify --> Proved{"Proof valid?"}
 Proved --> |No| BadProof["Return bad_proof"]
-Proved --> |Yes| ComputeExpiry["Compute expiresAt from signed timestamp + TTL"]
+Proved --> |Yes| ComputeExpiry["Compute expiresAt: signed timestamp + TTL + MAX_FUTURE_SKEW_SECONDS + 1"]
 ComputeExpiry --> ConsumeNonce["consumeNonce(hash of agent, audience and nonce, expiresAt)"]
 ConsumeNonce --> Spent{"Nonce already spent?"}
 Spent --> |Yes| Replayed["Return replayed"]
@@ -379,7 +379,7 @@ Complexity notes:
 - [challenge.ts:98-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L98-L168)
 
 ### Stake Management
-- depositStake automates ERC-20 approval shortfall and deposits stake
+- depositStake reads the bond token from the staking contract and, when the signer's allowance is below `amount`, approves `amount` itself, not the shortfall, because `approve` sets the allowance rather than adding to it. Then it deposits ([stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L40))
 - Returns transaction hashes for both approval and deposit when applicable
 
 **Section sources**
