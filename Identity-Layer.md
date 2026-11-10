@@ -74,14 +74,14 @@ REP -. reads .-> E8004
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:22-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L107)
-- [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraIdentity.sol:22-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L109)
+- [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [ADR 0001 — ERC-8004 as the identity layer:11-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L11-L36)
 
 **Section sources**
-- [SigvaraIdentity.sol:22-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L107)
-- [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraIdentity.sol:22-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L109)
+- [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [did.ts:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L1-L29)
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
@@ -102,8 +102,8 @@ Key responsibilities:
 - Reputation computed off-chain but enforced on-chain via bonding and slashing.
 
 **Section sources**
-- [SigvaraIdentity.sol:22-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L107)
-- [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraIdentity.sol:22-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L109)
+- [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [did.ts:18-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L18-L28)
 - [agent.ts:27-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L27-L124)
@@ -138,9 +138,9 @@ Reputation-. reads .-> E8004 : external feedback
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
+- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
 - [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
-- [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L449)
+- [SigvaraReputation.sol:379-449](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
 - [ADR 0001 — ERC-8004 as the identity layer:24-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L24-L36)
 
 ## Detailed Component Analysis
@@ -195,11 +195,11 @@ Registry-->>Client : didHash (status = PendingBond)
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:240-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L271)
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
+- [SigvaraIdentity.sol:240-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L273)
+- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
 
 **Section sources**
-- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
+- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 - [SigvaraIdentity.t.sol:499-634](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L499-L634)
 
 ### Operator Management and Agent Transfer
@@ -223,10 +223,10 @@ CheckBond --> |Yes| Update["Update operator,<br/>record changedAt,<br/>increment
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
 
 **Section sources**
-- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
 - [SigvaraIdentity.t.sol:145-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L145-L219)
 
 ### Status State Machine
@@ -257,15 +257,15 @@ Slashed --> [*] : "terminal"
 
 **Diagram sources**
 - [SigvaraIdentity.sol:56-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L56-L64)
-- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
 
 **Section sources**
 - [SigvaraIdentity.sol:56-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L56-L64)
-- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
-- [SigvaraStaking.sol:690-708](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L690-L708)
-- [SigvaraIdentity.sol:537-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L537-L548)
+- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraStaking.sol:690-708](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L696-L720)
+- [SigvaraIdentity.sol:537-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L545-L556)
 - [SigvaraIdentity.t.sol:55-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L55-L132)
 
 ### Integration Between Off-Chain Ed25519 Keys and On-Chain Registry
@@ -292,13 +292,13 @@ Verifier->>Verifier : verifyChallenge(payload, signature, publicKey)
 **Diagram sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [challenge.ts:49-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
-- [SigvaraIdentity.sol:564-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L564-L566)
+- [SigvaraIdentity.sol:564-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L572-L574)
 
 **Section sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [challenge.ts:49-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
 - [keys.ts:89-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L125)
-- [SigvaraIdentity.sol:564-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L564-L566)
+- [SigvaraIdentity.sol:564-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L572-L574)
 
 ### Reputation Layer on Top of ERC-8004
 - ERC-8004 provides canonical identity and raw feedback; Sigvara computes a normalized 6-factor score.
@@ -319,14 +319,14 @@ Finalize --> Mature["Matured score over time"]
 
 **Diagram sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [SigvaraReputation.sol:379-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L508)
-- [SigvaraReputation.sol:700-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
+- [SigvaraReputation.sol:379-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L513)
+- [SigvaraReputation.sol:700-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
 
 **Section sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
 - [reputation-model.md:143-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L202)
-- [SigvaraReputation.sol:379-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L379-L508)
-- [SigvaraReputation.sol:700-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L700-L773)
+- [SigvaraReputation.sol:379-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L513)
+- [SigvaraReputation.sol:700-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
 
 ### Practical Lifecycle Examples
 - Agent creation:
@@ -349,11 +349,11 @@ Finalize --> Mature["Matured score over time"]
 
 **Section sources**
 - [agent.ts:43-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L51)
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
+- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
 - [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
-- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
+- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
 - [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L465)
-- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
 
 ## Dependency Analysis
 - `SigvaraIdentity` depends on:
@@ -416,10 +416,10 @@ Common issues and resolutions:
   - A guardian pause is running. It ends by itself within three days.
 
 **Section sources**
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
-- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L344-L397)
-- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
-- [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
+- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
+- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
+- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
+- [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
 - [SigvaraIdentity.t.sol:55-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L55-L132)
 
 ## Conclusion

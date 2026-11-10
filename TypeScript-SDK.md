@@ -92,7 +92,7 @@ Agent --> Keys
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [did.ts:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L1-L29)
 - [keys.ts:1-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
-- [stake.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L40)
+- [stake.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L41)
 - [abis.ts:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L43)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
@@ -122,11 +122,11 @@ Key responsibilities:
 **Section sources**
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
 - [verifier.ts:32-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L32-L379)
-- [gate.ts:218-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L218-L438)
+- [gate.ts:218-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L218-L444)
 - [challenge.ts:49-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L168)
 - [did.ts:8-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L8-L28)
 - [keys.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L7-L125)
-- [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L15-L39)
+- [stake.ts:15-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L16-L40)
 
 ## Architecture Overview
 The SDK separates concerns across modules and integrates with Ethereum contracts via ethers. Agents generate keys and DIDs, verifiers read state and verify signatures, and gates enforce policy using verified proofs and on-chain reputation.
@@ -158,10 +158,10 @@ Gate-->>Client : AdmitResult(ok, reason, score, threshold, did)
 
 **Diagram sources**
 - [agent.ts:43-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L124)
-- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L434)
+- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L442)
 - [verifier.ts:81-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L81-L155)
 - [verifier.ts:283-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L283-L353)
-- [gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
+- [gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 - [challenge.ts:49-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
 
 ## Detailed Component Analysis
@@ -307,12 +307,12 @@ Threshold --> |Yes| Admit["Return ok=true with score"]
 ```
 
 **Diagram sources**
-- [gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L438)
+- [gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 - [verifier.ts:283-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L283-L353)
 
 **Section sources**
 - [gate.ts:8-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L8-L125)
-- [gate.ts:164-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L438)
+- [gate.ts:164-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L444)
 
 ### Before Paying or Hiring: `SigvaraTrustCheck`
 The gate asks a caller to prove who it is. To decide whether to pay or hire an address, what matters is who the money goes to, so `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the gate's question about a bare address, with no proof. It shares `standingDecision` with the gate and `sigvara-mcp`, so they cannot come to different answers, and the order is the same: `not_active`, `below_bond`, `stale_score`, `below_threshold`.
@@ -339,9 +339,9 @@ The real LangChain package and x402 clients were run against this release. [AI F
 - [standing.ts:23-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L23-L42)
 - [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L92-L153)
 - [x402.ts:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L3-L21)
-- [x402.ts:70-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L70-L93)
+- [x402.ts:70-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L141)
 - [tools.ts:37-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/tools.ts#L37-L82)
-- [README.md:291-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L291-L358)
+- [README.md:291-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L291-L360)
 
 ### Cryptographic Functions and Encoding
 - Base58 encode/decode with strict alphabet validation
@@ -383,7 +383,7 @@ Complexity notes:
 - Returns transaction hashes for both approval and deposit when applicable
 
 **Section sources**
-- [stake.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L39)
+- [stake.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L40)
 - [abis.ts:23-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L23-L43)
 
 ## Dependency Analysis
@@ -435,7 +435,7 @@ Stake --> Abis
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [did.ts:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L1-L29)
 - [keys.ts:1-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
-- [stake.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L40)
+- [stake.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L41)
 - [abis.ts:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L43)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
@@ -447,7 +447,7 @@ Stake --> Abis
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [did.ts:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L1-L29)
 - [keys.ts:1-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L1-L126)
-- [stake.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L40)
+- [stake.ts:1-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L41)
 - [abis.ts:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L43)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 

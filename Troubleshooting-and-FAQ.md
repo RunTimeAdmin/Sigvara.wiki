@@ -71,9 +71,9 @@ OR --> CACHE
 - Response cache: LRU cache with revision-based invalidation for expensive evidence responses.
 
 **Section sources**
-- [SigvaraIdentity.sol:22-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L160)
+- [SigvaraIdentity.sol:22-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L162)
 - [SigvaraStaking.sol:31-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L221)
-- [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L75)
+- [SigvaraReputation.sol:14-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [chain.js:66-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L66-L193)
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
@@ -106,11 +106,11 @@ end
 
 **Diagram sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [SigvaraReputation.sol:370-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L527)
+- [SigvaraReputation.sol:370-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L533)
 
 **Section sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [SigvaraReputation.sol:370-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L527)
+- [SigvaraReputation.sol:370-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L533)
 
 ## Detailed Component Analysis
 
@@ -149,12 +149,12 @@ Error --> End
 
 **Diagram sources**
 - [README.md:349-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L349-L376)
-- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
+- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 - [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
 
 **Section sources**
 - [README.md:349-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L349-L376)
-- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
+- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 - [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
 
 ### Score Computation Troubleshooting
@@ -189,12 +189,12 @@ Mature --> End(["Live score"])
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:428-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L508)
-- [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
+- [SigvaraReputation.sol:428-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L513)
+- [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
 
 **Section sources**
-- [SigvaraReputation.sol:428-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L508)
-- [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
+- [SigvaraReputation.sol:428-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L513)
+- [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
 
 ### Slash Dispute Handling
 Common symptoms:
@@ -214,7 +214,7 @@ Resolution steps:
    - On `main` the admin resolves, not the committee: uphold executes the slash, but only after the challenge deadline fixed when the slash was filed (`ChallengePeriodActive` before then); drop cancels at any time and reinstates if bonded. The admin can also `vetoSlash` a pending or disputed proposal. The Arc testnet contracts have worked this way since 26 October 2026. An uphold is also refused once the dispute can be expired (`DisputeResolutionExpired`), on the testnet since the staking upgrade of 28 October 2026.
    - If unresolved, anyone may expireDispute after the resolution period (14 days).
 4. Execution:
-   - Anyone may executeSlash after the challenge period without dispute, as long as the reporter still holds the committee role. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly. Until someone does, it can still be executed, so a late execution and an expiry race, and whichever lands first stands ([0005-governance-and-emergency-powers.md:248-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L248-L250)).
+   - Anyone may executeSlash after the challenge period without dispute, as long as the reporter still holds the committee role. On `main`, a pending slash that nobody executes can be dropped by anyone with `expireSlash` 14 days after its deadline, so execute promptly. Until someone does, it can still be executed, so a late execution and an expiry race, and whichever lands first stands ([0005-governance-and-emergency-powers.md:248-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L250-L252)).
    - Distribution: 75% burn, 25% victim, nothing to the reporter.
    - Identity marked Slashed; reputation zeroed.
 
@@ -241,11 +241,11 @@ end
 
 **Diagram sources**
 - [README.md:285-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L314)
-- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
+- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
 
 **Section sources**
 - [README.md:285-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L314)
-- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
+- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
 
 ### Integration Scenarios
 Common symptoms:
@@ -344,15 +344,15 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L468)
-- [SigvaraStaking.sol:323-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L782)
-- [SigvaraReputation.sol:370-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L790)
+- [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
+- [SigvaraStaking.sol:323-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L794)
+- [SigvaraReputation.sol:370-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L817)
 - [chain.js:819-985](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L819-L985)
 
 **Section sources**
-- [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L468)
-- [SigvaraStaking.sol:323-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L782)
-- [SigvaraReputation.sol:370-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L790)
+- [SigvaraIdentity.sol:295-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
+- [SigvaraStaking.sol:323-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L794)
+- [SigvaraReputation.sol:370-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L817)
 - [chain.js:819-985](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L819-L985)
 
 ## Performance Considerations
@@ -402,9 +402,9 @@ Errors to watch:
 - SlashSuspensionLocked
 
 **Section sources**
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
-- [SigvaraIdentity.sol:328-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L397)
-- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
+- [SigvaraIdentity.sol:328-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L399)
+- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
 - [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
 
 ### Score Computation Failures
@@ -433,9 +433,9 @@ Errors to watch:
 - AgentNotBonded
 
 **Section sources**
-- [SigvaraReputation.sol:428-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L428-L508)
-- [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L635)
-- [SigvaraReputation.sol:782-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L782-L790)
+- [SigvaraReputation.sol:428-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L513)
+- [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
+- [SigvaraReputation.sol:782-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L809-L817)
 
 ### Oracle Operator Errors
 Symptoms:
@@ -488,7 +488,7 @@ Errors to watch:
 - VictimIsReporter, VictimIsCommittee and VictimIsAdmin, when filing
 
 **Section sources**
-- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
+- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
 
 ### Security Incident Response
 Key procedures:

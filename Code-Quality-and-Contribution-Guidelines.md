@@ -172,7 +172,7 @@ Merge --> |No| Iterate["Address feedback"]
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [.github/workflows/ci.yml:20-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L20-L52)
 - [.github/workflows/ci.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
-- [src/SigvaraIdentity.sol:1-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L1-L211)
+- [src/SigvaraIdentity.sol:1-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L1-L213)
 
 ### TypeScript SDK
 Code quality expectations:

@@ -83,10 +83,10 @@ Key responsibilities:
 
 **Section sources**
 - [SigvaraIdentity.sol:58-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L58-L64)
-- [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L253)
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
-- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
-- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
+- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
+- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
+- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
 
 ## Architecture Overview
 The architecture separates on-chain identity anchoring from off-chain cryptographic operations:
@@ -118,8 +118,8 @@ Verifier->>Challenge : verifyChallenge(payload, signature, publicKey)
 - [agent.ts:15-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L124)
 - [challenge.ts:49-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
 - [keys.ts:89-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L89-L125)
-- [SigvaraIdentity.sol:258-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L258-L271)
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
+- [SigvaraIdentity.sol:258-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L260-L273)
+- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
 
 ## Detailed Component Analysis
 
@@ -139,8 +139,8 @@ Security implications:
 
 **Section sources**
 - [SigvaraIdentity.sol:58-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L58-L64)
-- [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L253)
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
+- [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
+- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
 - [keys.ts:102-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/keys.ts#L102-L125)
 
 ### rotatePublicKey Function
@@ -171,10 +171,10 @@ RevertSlashed --> End
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
+- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
 
 **Section sources**
-- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
+- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
 - [SigvaraIdentity.t.sol:655-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L709)
 
 ### updateOperator Functions (Offer, Cancel, Accept)
@@ -194,7 +194,7 @@ These functions implement a two-phase operator transfer mechanism:
   - Only the offered recipient can accept.
   - Prevents acceptance if slashed or slash-suspended.
   - Requires minimum stake via stakeView oracle.
-  - Transfers operatorship, updates indexes, records change timestamp and transfer count. The change timestamp restarts the score’s maturity in `SigvaraReputation`, so the new operator re-earns the right to spend it. The oracle judges a payment by the operator at its own block, on every path, so a transfer does not change whether an earlier payment counts: a new operator's earlier payment was a customer's, and a former operator's was its own ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:1953-1963](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1953-L1963)).
+  - Transfers operatorship, updates indexes, records change timestamp and transfer count. The change timestamp restarts the score’s maturity in `SigvaraReputation`, so the new operator re-earns the right to spend it. The oracle judges a payment by the operator at its own block, on every path, so a transfer does not change whether an earlier payment counts: a new operator's earlier payment was a customer's, and a former operator's was its own ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:1953-1963](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2149-L2159)).
 
 ```mermaid
 sequenceDiagram
@@ -212,10 +212,10 @@ Registry-->>NewOp : emit OperatorTransferred
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
 
 **Section sources**
-- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
 - [SigvaraIdentity.t.sol:145-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L145-L466)
 
 ### Challenge-Response Authentication Workflow
@@ -287,9 +287,9 @@ Best practices:
 - Monitor slash events and suspend agents proactively if needed.
 
 **Section sources**
-- [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L253)
-- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
-- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
+- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
+- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
 - [challenge.ts:27-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L27-L47)
 
 ## Dependency Analysis
@@ -345,9 +345,9 @@ Common issues and resolutions:
   - Validate timestamp is within TTL, and not more than 60 seconds ahead of the verifier’s clock (main).
 
 **Section sources**
-- [SigvaraIdentity.sol:258-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L258-L271)
-- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L328-L336)
-- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L410-L468)
+- [SigvaraIdentity.sol:258-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L260-L273)
+- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
+- [SigvaraIdentity.sol:410-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
 - [challenge.ts:87-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L87-L96)
 
 ## Conclusion

@@ -54,8 +54,8 @@ verifier --> identity
 **Diagram sources**
 - [did.ts:14-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L14-L28)
 - [agent.ts:7-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L68)
-- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L434)
-- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
+- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L442)
+- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 
 **Section sources**
 - [did.ts:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L1-L29)
@@ -80,9 +80,9 @@ verifier --> identity
 **Section sources**
 - [did.ts:14-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L14-L28)
 - [agent.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L68)
-- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L434)
-- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
-- [SigvaraIdentity.sol:560-562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L560-L562)
+- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L442)
+- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
+- [SigvaraIdentity.sol:560-562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L568-L570)
 
 ## Architecture Overview
 The registration flow binds three identities together:
@@ -112,8 +112,8 @@ Verifier-->>Client : { didHash, txHash }
 
 **Diagram sources**
 - [agent.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L68)
-- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L434)
-- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L321)
+- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L442)
+- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 
 ## Detailed Component Analysis
 
@@ -135,11 +135,11 @@ OutputHash --> End
 
 **Diagram sources**
 - [did.ts:14-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L14-L28)
-- [SigvaraIdentity.sol:560-562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L560-L562)
+- [SigvaraIdentity.sol:560-562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L568-L570)
 
 **Section sources**
 - [did.ts:14-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L14-L28)
-- [SigvaraIdentity.sol:560-562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L560-L562)
+- [SigvaraIdentity.sol:560-562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L568-L570)
 
 ### Agent Initialization: SigvaraAgent
 - `SigvaraAgent.generate(options)` creates a random Ed25519 seed and wraps it into an agent instance.
@@ -198,11 +198,11 @@ Verifier->>Contract : registerAgent(agentAddress, ed25519PubKey, signature)
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L253)
+- [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
 - [verifier.ts:394-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L416)
 
 **Section sources**
-- [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L253)
+- [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
 - [verifier.ts:394-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L416)
 
 ### On-chain Registration: registerAgent()
@@ -228,14 +228,14 @@ Emit --> End(["Return didHash"])
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
-- [SigvaraIdentity.sol:258-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L258-L271)
-- [SigvaraIdentity.sol:560-562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L560-L562)
+- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
+- [SigvaraIdentity.sol:258-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L260-L273)
+- [SigvaraIdentity.sol:560-562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L568-L570)
 
 **Section sources**
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
-- [SigvaraIdentity.sol:258-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L258-L271)
-- [SigvaraIdentity.sol:560-562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L560-L562)
+- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
+- [SigvaraIdentity.sol:258-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L260-L273)
+- [SigvaraIdentity.sol:560-562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L568-L570)
 
 ### Step-by-step Registration Examples
 Below are step-by-step flows without embedding code content. Use the referenced files for exact implementations.
@@ -262,7 +262,7 @@ Below are step-by-step flows without embedding code content. Use the referenced 
    - Alternatively, provide a precomputed signature if signing externally.
 
    References:
-   - [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L253)
+   - [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
    - [verifier.ts:394-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L416)
 
 4. Transaction Submission
@@ -270,8 +270,8 @@ Below are step-by-step flows without embedding code content. Use the referenced 
    - Wait for the transaction receipt and parse the `AgentRegistered` event to obtain `didHash`.
 
    References:
-   - [verifier.ts:418-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L418-L434)
-   - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L295-L321)
+   - [verifier.ts:418-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L418-L442)
+   - [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
 
 ### Relationship Between Agent Addresses, DIDs, and On-chain Identity Records
 - Agent address forms part of the DID and determines the `didHash`.
@@ -306,12 +306,12 @@ DID_HASH ||--o{ AGENT_IDENTITY : "indexes"
 **Diagram sources**
 - [SigvaraIdentity.sol:58-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L58-L64)
 - [SigvaraIdentity.sol:70-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L70-L79)
-- [SigvaraIdentity.sol:310-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L310-L316)
+- [SigvaraIdentity.sol:310-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L312-L318)
 
 **Section sources**
 - [SigvaraIdentity.sol:58-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L58-L64)
 - [SigvaraIdentity.sol:70-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L70-L79)
-- [SigvaraIdentity.sol:310-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L310-L316)
+- [SigvaraIdentity.sol:310-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L312-L318)
 
 ## Dependency Analysis
 The registration process depends on:
@@ -352,18 +352,18 @@ Common registration failures and resolutions:
   - Cause: Wrong digest, wrong signer, or double-prefixing issues.
   - Resolution: Ensure the digest is retrieved from the contract and signed with the agent’s Ethereum private key. Do not pass hex strings to `signMessage`; use raw bytes.
   - References:
-    - [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L240-L253)
+    - [SigvaraIdentity.sol:240-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
     - [verifier.ts:411-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L411-L416)
 - Duplicate registration:
   - Cause: Attempting to register an existing `didHash`.
   - Resolution: Check `getIdentity(didHash)` before registering; reuse existing DID if present.
   - References:
-    - [SigvaraIdentity.sol:308](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L308)
+    - [SigvaraIdentity.sol:308](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L310)
 - Zero inputs:
   - Cause: Passing zero address or zero public key.
   - Resolution: Validate inputs before calling `registerAgent()`.
   - References:
-    - [SigvaraIdentity.sol:300-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L300-L301)
+    - [SigvaraIdentity.sol:300-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L302-L303)
 - Registration paused:
   - Cause: A guardian pause is running and `registerAgent()` reverts with `InflowsPausedUntil`. A pause ends by itself within three days.
   - Resolution: Retry after the time in the error, or once the guardian or admin lifts the pause.
@@ -371,12 +371,12 @@ Common registration failures and resolutions:
   - Cause: Agent remains `PendingBond` until sufficient stake is deposited.
   - Resolution: Deposit stake of at least `minimumStake` to transition to `Active`. The deposit that reaches it activates the agent; no separate status call is needed.
   - References:
-    - [SigvaraIdentity.sol:314](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L314)
-    - [SigvaraIdentity.sol:382-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L382-L385)
+    - [SigvaraIdentity.sol:314](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L316)
+    - [SigvaraIdentity.sol:382-385](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L384-L387)
     - [SigvaraStaking.sol:355-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L355-L361)
 
 **Section sources**
-- [SigvaraIdentity.sol:300-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L300-L321)
+- [SigvaraIdentity.sol:300-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L302-L323)
 - [verifier.ts:411-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L411-L416)
 
 ## Conclusion

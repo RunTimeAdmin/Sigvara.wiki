@@ -78,7 +78,7 @@ CLIENTS --> REP
 
 **Diagram sources**
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
-- [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 
@@ -107,7 +107,7 @@ Key responsibilities:
 **Section sources**
 - [0001-erc8004-as-identity-layer.md:22-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md#L22-L67)
 - [SigvaraIdentity.sol:22-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L64)
-- [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L75)
+- [SigvaraReputation.sol:15-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 
@@ -138,8 +138,8 @@ Stk->>Rep : "Slash → zero reputation"
 **Diagram sources**
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 - [oracle README.md:228-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L228-L364)
-- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
-- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L513)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
 
 ### Optimistic Scoring Model
 The scoring model is optimistic:
@@ -167,13 +167,13 @@ Live --> End
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:31-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L31-L75)
-- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
+- [SigvaraReputation.sol:31-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L31-L77)
+- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L513)
 - [reputation-model.md:416-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L433)
 
 **Section sources**
 - [architecture.md:83-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L83-L100)
-- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
+- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L513)
 
 ### Three-Process Architecture
 Sigvara intentionally runs three processes on separate hosts with different RPC providers:
@@ -226,13 +226,13 @@ SigvaraReputation --> SigvaraOracleBond : "checks isActiveOperator"
 ```
 
 **Diagram sources**
-- [SigvaraOracleBond.sol:232-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L232-L435)
-- [SigvaraReputation.sol:604-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L604-L608)
+- [SigvaraOracleBond.sol:232-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L235-L442)
+- [SigvaraReputation.sol:604-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L619-L623)
 
 **Section sources**
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
-- [SigvaraOracleBond.sol:232-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L232-L435)
-- [SigvaraReputation.sol:604-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L604-L608)
+- [SigvaraOracleBond.sol:232-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L235-L442)
+- [SigvaraReputation.sol:604-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L619-L623)
 
 ## Detailed Component Analysis
 
@@ -289,8 +289,8 @@ K["Slashing"] --> L["Zero Reputation"]
 **Diagram sources**
 - [oracle README.md:228-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L228-L364)
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L370-L508)
-- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719-L782)
+- [SigvaraReputation.sol:370-508](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L513)
+- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
 
 **Section sources**
 - [architecture.md:44-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L100)
@@ -339,11 +339,11 @@ Transfer["Agent Transfer"] --> Reset["Restart Maturity Clock"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:690-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L690-L773)
+- [SigvaraReputation.sol:690-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L717-L800)
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 
 **Section sources**
-- [SigvaraReputation.sol:690-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L690-L773)
+- [SigvaraReputation.sol:690-773](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L717-L800)
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 
 ### Slashing and Economic Finality
@@ -368,11 +368,11 @@ Slashed --> [*]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
+- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
 - [reputation-model.md:370-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L370-L381)
 
 **Section sources**
-- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L782)
+- [SigvaraStaking.sol:477-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
 - [reputation-model.md:370-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L370-L381)
 
 ## Dependency Analysis
@@ -414,7 +414,7 @@ WAT["Watcher"] --> CHK
 - Maturity accrues on read, so an outage cannot hold an honest agent below its earned score indefinitely.
 - The checker comparison uses a tolerance to absorb float drift, which is acknowledged as a trade-off rather than perfect determinism.
 - Payment scanning ships off by default (`PAYMENT_SCAN_ENABLED=0`) because enabling it changes scores and has to be done on every operator or none. It has been **enabled on both live operators since 3 October 2026**, forward-only from a recent block.
-- Payment chains, payments read from a chain other than the scored one, ship off by default too (`PAYMENT_CHAIN_IDS` unset), and a chain's default mode, `shadow`, credits nothing ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39), [payment-chains.js:156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L156-L156), [payment-chains.js:532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L532-L532)). Since 7 November 2026 Base Sepolia has counted on both operators, and Elysium testnet is scanned in shadow on the checker only, changing no score ([simulation.md:81-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#L81-L149), [0009-payments-on-base.md:245-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L245-L246)).
+- Payment chains, payments read from a chain other than the scored one, ship off by default too (`PAYMENT_CHAIN_IDS` unset), and a chain's default mode, `shadow`, credits nothing ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39), [payment-chains.js:156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L156-L156), [payment-chains.js:532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L564-L564)). Since 7 November 2026 Base Sepolia has counted on both operators, and Elysium testnet is scanned in shadow on the checker only, changing no score ([simulation.md:81-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#L81-L149), [0009-payments-on-base.md:245-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L245-L246)).
 ## Troubleshooting Guide
 Common operational issues and their signals:
 - **Stale scoring**: Health endpoint returns 503 if no successful epoch occurred within twice the epoch interval.

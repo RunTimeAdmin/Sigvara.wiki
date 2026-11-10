@@ -217,7 +217,7 @@ Challenges include a timestamp and TTL. Expired or malformed payloads are treate
   - Unique nonce per challenge reduces replay risk.
   - Audience binding prevents reuse across verifiers.
   - TTL limits the window for replay.
-  - `verifySignature` has no memory, so without a gate the nonce is yours to track. `SigvaraGate` records a spent nonce for one agent and one audience, as a hash of agent, audience and nonce read from the signed bytes ([gate.ts:397-403](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L397-L403)).
+  - `verifySignature` has no memory, so without a gate the nonce is yours to track. `SigvaraGate` records a spent nonce for one agent and one audience, as a hash of agent, audience and nonce read from the signed bytes ([gate.ts:397-403](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L403-L409)).
   - A gate accepts any fresh challenge for its audience that the agent signed, including one the agent wrote itself. With `challengeSecret` it accepts only the ones it issued, and refuses any other with `bad_proof` before any read ([gate.ts:201-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L201-L208)).
 
 ```mermaid

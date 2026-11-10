@@ -80,9 +80,9 @@ Key responsibilities:
 
 **Section sources**
 - [index.js:98-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L98-L153)
-- [index.js:2479-2612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2479-L2612)
+- [index.js:2479-2612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2762-L2932)
 - [store.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1-L22)
-- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
+- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L548-L588)
 
 ## Architecture Overview
 The Oracle runs inside a container bound to host loopback. A reverse proxy exposes only the necessary public paths while keeping administrative endpoints private. State persists to a named volume. The service communicates with one or more blockchain RPCs and optionally an external RPC for ERC-8004 data.
@@ -106,8 +106,8 @@ Note over Oracle,Store : Attestations, flags, payments, divergences persisted to
 
 **Diagram sources**
 - [Caddyfile.oracle.example:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L85-L132)
-- [index.js:3280-3309](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3280-L3309)
-- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
+- [index.js:3280-3309](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3631-L3660)
+- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L548-L588)
 
 ## Detailed Component Analysis
 
@@ -221,19 +221,19 @@ Optional variables:
 - PAYER_NEGATIVE_HOLD_DAYS: How long a payer's "not delivered" is held before it counts (7 days, 1 to 30), from the time of the block its signature was checked at. A full refund from the agent to the payer inside the hold cancels it ([ADR 0011](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md)). Set it the same on every operator
 - PAYMENT_CHAIN_IDS: Chains to read payments from beside the scored one ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md)). Off by default: unset, no chain is read ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39)). Since 7 November 2026 both operators read Base Sepolia (84532) `on`, and the checker also reads Elysium testnet (99801) in shadow, which credits nothing ([simulation.md:81-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#L81-L149), [0009-payments-on-base.md:245-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L245-L246))
 - `PAYMENT_CHAIN_<id>_RPC_URL`, `_ASSET`, `_FROM_BLOCK`, `_FEE_UNIT`, `_MIN_AMOUNT`: Required for each chain. The minimum must be above 0, and the RPC URL is never logged or served ([payment-chains.js:150-165](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L150-L165), [README.md:1117](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1117-L1117))
-- `PAYMENT_CHAIN_<id>_MODE`, `_DELAY_SECONDS`, `_CHUNK`, `_PACE_MS`, `_MAX_BLOCKS`: `shadow` by default, which credits nothing; 3600 seconds and at least 1800; 200 blocks a call; 500 ms between calls; 36000 blocks a scan ([payment-chains.js:48-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L48-L58), [payment-chains.js:156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L156-L156), [payment-chains.js:532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L532-L532))
+- `PAYMENT_CHAIN_<id>_MODE`, `_DELAY_SECONDS`, `_CHUNK`, `_PACE_MS`, `_MAX_BLOCKS`: `shadow` by default, which credits nothing; 3600 seconds and at least 1800; 200 blocks a call; 500 ms between calls; 36000 blocks a scan ([payment-chains.js:48-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L48-L58), [payment-chains.js:156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L156-L156), [payment-chains.js:532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L564-L564))
 
 Startup validation:
 - Missing required variables cause immediate failure.
 - Invalid epoch intervals or tolerance values abort startup.
 - Any numeric setting that is set and is not a plain number in range aborts startup, with every offending setting named. A blank value means unset and takes the default.
-- An `ORACLE_MODE` other than `primary` or `checker`, or both forms of the signing key, abort startup, as does a non-loopback bind with no write credential. A named `ORACLE_TOKEN_<NAME>` counts as one, for that refusal and for the startup warning that writes are unauthenticated ([http-helpers.js:367-374](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L367-L374), [index.js:3393-3395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3393-L3395)).
+- An `ORACLE_MODE` other than `primary` or `checker`, or both forms of the signing key, abort startup, as does a non-loopback bind with no write credential. A named `ORACLE_TOKEN_<NAME>` counts as one, for that refusal and for the startup warning that writes are unauthenticated ([http-helpers.js:367-374](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L367-L374), [index.js:3393-3395](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3744-L3746)).
 - Checker mode rejects fee gating configuration to prevent double-charging.
 - A payment chain aborts startup when `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` or `EXPECTED_CHAIN_ID` is missing, when it names the scored chain, or when one of its settings is unusable. So does a `TX_WAIT_SECONDS` too long for a proposal to land in time once a chain is `on` ([payment-chains.js:139-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L139-L184), [index.js:186-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L186-L202)).
 
 **Section sources**
 - [index.js:98-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L98-L153)
-- [index.js:169-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L169-L254)
+- [index.js:169-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L169-L257)
 - [store.js:22-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L22-L46)
 - [config.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/config.js)
 - [secrets.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/secrets.js)
@@ -241,10 +241,10 @@ Startup validation:
 ### Health Check and Metrics
 Health endpoint:
 - Returns 200 when the state path is writable, last persistence succeeded, and the last successful epoch is within two epochs’ duration. Before the first success the two epochs are counted from process start, so a primary that has never completed an epoch reports 503 once it has been up that long.
-- Reports uptime, epoch timing, store writability, last persist status, where the state was loaded from (`stateSource`), attest cooldown, current epoch status, commit info, the chain the RPC was last seen on beside the configured one (`chainId`, `expectedChainId`), external feed status and chain id, payment scan status, and jobs feed status. With a payment chain configured it also reports `paymentChains` and `paymentChainHold` ([index.js:2595-2601](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2595-L2601)).
+- Reports uptime, epoch timing, store writability, last persist status, where the state was loaded from (`stateSource`), attest cooldown, current epoch status, commit info, the chain the RPC was last seen on beside the configured one (`chainId`, `expectedChainId`), external feed status and chain id, payment scan status, and jobs feed status. With a payment chain configured it also reports `paymentChains` and `paymentChainHold` ([index.js:2595-2601](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2915-L2921)).
 
 Metrics endpoint:
-- Exposes Prometheus-compatible text metrics including request counts, epoch counters, rate-limit hits, refused or unconfirmed transactions, epoch-fee charges, payment chain scans and the epochs they held ([metrics.js:350-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L350-L363)), and cache statistics.
+- Exposes Prometheus-compatible text metrics including request counts, epoch counters, rate-limit hits, refused or unconfirmed transactions, epoch-fee charges, payment chain scans and the epochs they held ([metrics.js:350-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L354-L367)), and cache statistics.
 
 Operational guidance:
 - Monitor timeSinceLastEpochMs against EPOCH_HOURS to detect stalled epochs.
@@ -253,15 +253,15 @@ Operational guidance:
 - Track externalFeed status and externalChainId to detect misconfiguration.
 
 **Section sources**
-- [index.js:2533-2612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2533-L2612)
+- [index.js:2533-2612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2849-L2932)
 
 ### Persistent State and Backup Strategy
 State contents:
-- Attestations, flags, links, attestation cooldowns, payment events (with each payer-signed outcome and when this oracle took it, `acceptedAt`), used payment transactions, divergence records, scan checkpoints (a payment chain's under `paymentChainScanState`, by chain id, or `<id>/shadow` for a chain in shadow, [store.js:90-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L90-L91), [payment-chains.js:208-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L208-L211)), and timestamps.
+- Attestations, flags, links, attestation cooldowns, payment events (with each payer-signed outcome and when this oracle took it, `acceptedAt`), used payment transactions, divergence records, scan checkpoints (a payment chain's under `paymentChainScanState`, by chain id, or `<id>/shadow` for a chain in shadow, [store.js:90-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L99-L100), [payment-chains.js:208-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L221-L224)), and timestamps.
 
 Persistence model:
 - Atomic writes via temp file + rename + fsync to avoid partial corruption. The file is written in pieces of about 1 MB, so a save does not need several copies of it in memory, and the file it replaces is kept as `<state>.bak` (a hard link, so it costs no copy).
-- The file records a `schemaVersion` and the `chainId` it belongs to. Version 2 marks a file holding anything from a payment chain, which a build from before payment chains refuses. Anything else is written as version 1, so a rollback stays possible until a chain is used. A cursor from a chain in shadow does not count, and an older build drops it ([store.js:178-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L178-L194), [store.js:537](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L537-L537)).
+- The file records a `schemaVersion` and the `chainId` it belongs to. Version 2 marks a file holding anything from a payment chain, which a build from before payment chains refuses. Anything else is written as version 1, so a rollback stays possible until a chain is used. A cursor from a chain in shadow does not count, and an older build drops it ([store.js:178-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L187-L207), [store.js:537](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L556-L556)).
 - Periodic pruning of expired flags, payment events, and divergences to bound growth.
 - Writability probe integrated into /health.
 
@@ -282,9 +282,9 @@ Disaster recovery:
 
 **Section sources**
 - [store.js:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1-L22)
-- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
-- [store.js:901-912](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L901-L912)
-- [store.js:955-964](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L955-L964)
+- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L548-L588)
+- [store.js:901-912](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L973-L984)
+- [store.js:955-964](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1036-L1045)
 
 ### Scaling Considerations and Load Balancing
 Horizontal scaling:
@@ -302,7 +302,7 @@ Network considerations:
 
 **Section sources**
 - [Caddyfile.oracle.example:85-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L85-L132)
-- [index.js:1273-1305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1273-L1305)
+- [index.js:1273-1305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1393-L1425)
 
 ### Security Hardening
 - Restrict public paths to read-only endpoints; keep write endpoints behind authentication and loopback.
@@ -315,7 +315,7 @@ Network considerations:
 
 **Section sources**
 - [Caddyfile.oracle.example:144-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L144-L155)
-- [index.js:2631-2967](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2631-L2967)
+- [index.js:2631-2967](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2951-L3287)
 
 ### Monitoring and Observability
 - Scrape /metrics with Prometheus.
@@ -329,12 +329,12 @@ Network considerations:
   - storeWritable=false or statePersisted=false
   - stateSource other than `file` after a restart
   - `sigvara_oracle_payer_outcome_import_refused_total`, `sigvara_oracle_payer_outcome_import_errors_total` or `sigvara_oracle_payer_outcome_conflicts_total` climbing: a peer serving outcomes this oracle refuses, a peer or this node not answering, or the two operators holding different outcomes for one payment
-- From outside, `scripts/check-live.mjs services` fails on a schedule when `/health` does, and also watches overdue slashes and wallet floors ([check-live.mjs:173-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L173-L233)).
+- From outside, `scripts/check-live.mjs services` fails on a schedule when `/health` does, and also watches overdue slashes and wallet floors ([check-live.mjs:173-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L187-L247)).
 - Integrate with log aggregation for structured logs from Caddy and the Oracle service.
 
 **Section sources**
-- [index.js:2608-2612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2608-L2612)
-- [index.js:2533-2612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2533-L2612)
+- [index.js:2608-2612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2928-L2932)
+- [index.js:2533-2612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2849-L2932)
 
 ## Dependency Analysis
 The Oracle service depends on:
@@ -379,16 +379,16 @@ Tuning guidelines:
 - Monitor RPC throttling and adjust pacing or provider tier accordingly.
 
 **Section sources**
-- [index.js:1273-1305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1273-L1305)
-- [index.js:1894-1901](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1894-L1901)
-- [store.js:901-912](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L901-L912)
-- [store.js:164-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L164-L176)
+- [index.js:1273-1305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1393-L1425)
+- [index.js:1894-1901](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2088-L2095)
+- [store.js:901-912](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L973-L984)
+- [store.js:164-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L173-L185)
 
 ## Troubleshooting Guide
 Common issues and resolutions:
 - Missing required environment variables: The process exits immediately with an error message.
 - Stalled epochs: Check /health timeSinceLastEpochMs and metrics epochsFailed; verify RPC connectivity and fee gating configuration. An epoch does not run while the RPC reports a chain other than `EXPECTED_CHAIN_ID`, or a clock more than `MAX_CLOCK_SKEW_SECONDS` from the host's; the log says which.
-- State persistence failures: Inspect storeWritable and statePersisted in /health, which fails while `statePersisted` is false. It returns neither the state path nor the error: both are in the log, where a failed save says `[oracle] state persist FAILED: ...` ([index.js:2548-2562](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2548-L2562), [store.js:566](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L566-L566)). Ensure the volume is mounted and has sufficient space. While a save is failing, `/attest`, `/flag`, `/flag/resolve` and `/link` answer 202 with `durable: false`. `sigvara_oracle_attest_total{result="accepted_not_durable"}` counts the attestations and `sigvara_oracle_writes_not_durable_total` counts the other three.
+- State persistence failures: Inspect storeWritable and statePersisted in /health, which fails while `statePersisted` is false. It returns neither the state path nor the error: both are in the log, where a failed save says `[oracle] state persist FAILED: ...` ([index.js:2548-2562](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2866-L2880), [store.js:566](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L585-L585)). Ensure the volume is mounted and has sufficient space. While a save is failing, `/attest`, `/flag`, `/flag/resolve` and `/link` answer 202 with `durable: false`. `sigvara_oracle_attest_total{result="accepted_not_durable"}` counts the attestations and `sigvara_oracle_writes_not_durable_total` counts the other three.
 - Rate limiting: High rateLimitHits indicate excessive requests; adjust client behavior; the oracle's limit is a constant in `http-helpers.js` (60 requests per caller per minute in each route's bucket), not a setting. If every visitor behind a proxy is limited at once, `TRUSTED_PROXIES` is missing.
 - Checker divergence: Review /divergence endpoints and compare evidence roots to identify discrepancies. A record's `evidenceMatchesProposal` says whether the checker's evidence as it stood at the proposal matched the proposal's root. A payer-signed outcome one operator holds and the other has not imported, or a recent restore, shows up as different roots.
 - Payer-signed outcomes slow to cross between operators: [operations-runbook.md:197-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L197-L306) covers the import log lines, the counters, `node scripts/check-live.mjs outcomes`, and what to do for each.
@@ -399,9 +399,9 @@ Recovery steps:
 - Restore state from backups if corruption is detected.
 
 **Section sources**
-- [index.js:169-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L169-L254)
-- [index.js:2533-2612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2533-L2612)
-- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L529-L569)
+- [index.js:169-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L169-L257)
+- [index.js:2533-2612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2849-L2932)
+- [store.js:529-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L548-L588)
 
 ## Conclusion
 Deploying the Oracle service in production requires careful attention to container orchestration, reverse proxy exposure, environment configuration, state persistence, and observability. By following the guidance above—binding to loopback, exposing only safe public paths, enabling robust health checks and metrics, and implementing disciplined backup and recovery—you can operate a resilient, auditable, and scalable Oracle service.

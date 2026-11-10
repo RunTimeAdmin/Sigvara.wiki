@@ -57,9 +57,9 @@ Test --> EdgeCases["Edge Cases<br/>FeeOnTransfer.t.sol<br/>DisputeFreeze.t.sol<b
 - [RegistrationHelper.sol:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
 - [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
 - [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
-- [SigvaraStaking.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L1-L200)
+- [SigvaraStaking.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L1-L207)
 - [SigvaraIdentity.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L1-L200)
-- [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
+- [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L321)
 - [DisputeFreeze.t.sol:1-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L1-L202)
 - [SecurityFixes.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L1-L200)
 
@@ -85,7 +85,7 @@ Key responsibilities:
 - [RegistrationHelper.sol:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
 - [E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
 - [StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
-- [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
+- [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L321)
 - [DisputeFreeze.t.sol:1-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L1-L202)
 - [SecurityFixes.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SecurityFixes.t.sol#L1-L200)
 
@@ -111,7 +111,7 @@ Staking --> MockToken
 **Diagram sources**
 - [E2E.t.sol:1-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L1-L110)
 - [StakingInvariant.t.sol:207-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L269)
-- [SigvaraStaking.t.sol:46-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L46-L98)
+- [SigvaraStaking.t.sol:46-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L53-L105)
 - [RegistrationHelper.sol:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L1-L43)
 
 ## Detailed Component Analysis
@@ -243,7 +243,7 @@ SigvaraStaking.t.sol and SigvaraIdentity.t.sol provide granular coverage:
 These tests isolate single functions while still wiring up proxies and roles to reflect realistic interactions.
 
 **Section sources**
-- [SigvaraStaking.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L1-L200)
+- [SigvaraStaking.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L1-L207)
 - [SigvaraIdentity.t.sol:1-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L1-L200)
 
 ### Fee-on-Transfer Accounting Tests
@@ -258,7 +258,7 @@ FeeOnTransfer.t.sol introduces a token that charges a transfer fee and verifies:
 It also includes sibling tests for OracleBond and EpochFees to ensure consistent accounting across contracts.
 
 **Section sources**
-- [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L307)
+- [FeeOnTransfer.t.sol:1-306](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/FeeOnTransfer.t.sol#L1-L321)
 
 ### Dispute Freeze and Security Fixes
 DisputeFreeze.t.sol and SecurityFixes.t.sol pin regression paths:

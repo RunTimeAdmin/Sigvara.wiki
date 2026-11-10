@@ -129,7 +129,7 @@ Key responsibilities by method:
 
 **Section sources**
 - [verifier.ts:32-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L32-L379)
-- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L434)
+- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L442)
 
 ## Architecture Overview
 At a high level, verification flows through these layers:
@@ -295,7 +295,7 @@ Reputation is modeled as a six-factor score computed off-chain by the oracle and
 Important concepts:
 
 - **Earned vs matured score**: The earned score is finalized by the oracle; the matured score climbs toward it over time. Threshold checks use the matured score.
-- **A score's age**: `lastUpdated` counts from the proposal, and finalizing late does not change it ([src/SigvaraReputation.sol:487-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L487-L490)). A healthy agent's score reaches two of the oracle's proposals apart just before the next one lands, so a limit on its age must be more than that. See [Gate Access Control](Gate-Access-Control#how-old-a-score-may-be).
+- **A score's age**: `lastUpdated` counts from the proposal, and finalizing late does not change it ([src/SigvaraReputation.sol:487-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L492-L495)). A healthy agent's score reaches two of the oracle's proposals apart just before the next one lands, so a limit on its age must be more than that. See [Gate Access Control](Gate-Access-Control#how-old-a-score-may-be).
 - **New agents start low**: A newly bonded agent begins with minimal score and must build activity, tenure, external trust, and counterparty standing.
 - **Slashing resets reputation**: Slashed agents have their reputation zeroed and cannot be reactivated under the same DID.
 
@@ -413,10 +413,10 @@ ParseLogs --> Result(["Return didHash and txHash"])
 ```
 
 **Diagram sources**
-- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L434)
+- [verifier.ts:394-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L394-L442)
 
 **Section sources**
-- [verifier.ts:381-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L381-L434)
+- [verifier.ts:381-434](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L381-L442)
 
 ## Dependency Analysis
 The verifier depends on several lower-level modules:

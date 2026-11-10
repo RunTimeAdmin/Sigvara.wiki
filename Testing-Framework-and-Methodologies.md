@@ -340,7 +340,7 @@ Sigvara’s testing framework combines rigorous Foundry-based Solidity tests (un
 - [E2E.t.sol:53-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L53-L109)
 - [E2E.t.sol:116-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L116-L506)
 - [StakingInvariant.t.sol:225-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L225-L268)
-- [StakingInvariant.t.sol:271-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L363)
+- [StakingInvariant.t.sol:271-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L377)
 - [integration.test.ts:49-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/integration.test.ts#L49-L129)
 - [adversarial.test.js:96-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L96-L255)
 

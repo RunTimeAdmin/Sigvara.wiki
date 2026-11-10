@@ -93,7 +93,7 @@ TS_SDK --> STK
 **Diagram sources**
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
 - [Upgrade.s.sol:176-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L176-L199)
-- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
+- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L163)
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 
 **Section sources**
@@ -324,12 +324,12 @@ ExternalRPC --> ExternalContracts["External Identity/Reputation"]
 **Diagram sources**
 - [arc.md:20-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L37)
 - [arc.md:92-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L92-L119)
-- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
+- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L163)
 
 **Section sources**
 - [arc.md:20-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L20-L37)
 - [arc.md:92-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L92-L119)
-- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
+- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L163)
 
 ### Security Considerations for Cross-Chain Operations
 Because cross-chain bridges are not yet implemented, the most important security guidance is to avoid assumptions about trustless identity or reputation movement.
@@ -400,11 +400,11 @@ Cache --> Health["Report health status"]
 ```
 
 **Diagram sources**
-- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
+- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L163)
 - [arc.md:121-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L171)
 
 **Section sources**
-- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
+- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L163)
 - [arc.md:121-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L171)
 
 ### Managing Gas Optimization Across Networks
@@ -494,12 +494,12 @@ STK --> ID
 
 **Diagram sources**
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
-- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
+- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L163)
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
 
 **Section sources**
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
-- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L119-L153)
+- [external.js:119-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L163)
 - [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L141-L212)
 
 ## Performance Considerations
