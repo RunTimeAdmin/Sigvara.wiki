@@ -252,10 +252,10 @@ Actions --> Assert["Assert invariants:<br/>custodyMatchesRecordedObligations<br/
 ```
 
 **Diagram sources**
-- [test/StakingInvariant.t.sol:207-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L378)
+- [test/StakingInvariant.t.sol:207-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L378)
 
 **Section sources**
-- [test/StakingInvariant.t.sol:18-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L18-L378)
+- [test/StakingInvariant.t.sol:18-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L18-L378)
 
 ### Oracle Service Testing
 The oracle service is a Node.js application with its own test suite using the built-in test runner. Package scripts define `start` and `test`. Dependencies include dotenv and ethers.
@@ -356,4 +356,4 @@ Sigvara’s development and testing infrastructure combines robust Foundry confi
 
 **Section sources**
 - [README.md:597-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L608)
-- [test/StakingInvariant.t.sol:271-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L378)
+- [test/StakingInvariant.t.sol:271-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L378)

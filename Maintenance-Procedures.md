@@ -80,8 +80,8 @@ Key maintenance responsibilities:
 - Oracle ops: run primary/checker/watcher, manage credentials, monitor health/metrics, back up state, tune payment scanning.
 
 **Section sources**
-- [SigvaraIdentity.sol:32-107](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L109)
-- [SigvaraReputation.sol:76-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L78-L223)
+- [SigvaraIdentity.sol:32-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L109)
+- [SigvaraReputation.sol:78-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L78-L223)
 - [SigvaraStaking.sol:46-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L143)
 - [SigvaraEpochFees.sol:49-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L49-L115)
 - [oracle README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
@@ -143,13 +143,13 @@ Record --> End(["Complete"])
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:657-676](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L684-L703)
-- [SigvaraStaking.sol:799-845](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L811-L864)
+- [SigvaraReputation.sol:684-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L684-L703)
+- [SigvaraStaking.sol:811-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L811-L864)
 - [SigvaraEpochFees.sol:347-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L347-L361)
 
 **Section sources**
-- [SigvaraReputation.sol:657-676](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L684-L703)
-- [SigvaraStaking.sol:799-845](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L811-L864)
+- [SigvaraReputation.sol:684-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L684-L703)
+- [SigvaraStaking.sol:811-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L811-L864)
 - [SigvaraEpochFees.sol:347-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L347-L361)
 
 ### Fee Adjustments and Configuration Changes
@@ -263,8 +263,8 @@ Operational guidance:
 
 **Section sources**
 - [README.md:701-728](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L701-L728)
-- [SigvaraIdentity.sol:177-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L179-L197)
-- [SigvaraReputation.sol:280-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L285-L320)
+- [SigvaraIdentity.sol:179-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L179-L197)
+- [SigvaraReputation.sol:285-320](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L285-L320)
 - [SigvaraStaking.sol:240-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L240-L280)
 
 ### Database Maintenance for Oracle Service
@@ -277,7 +277,7 @@ The Oracle persists state to a file path configured by `ORACLE_STATE_PATH`. Oper
   - Ensure `/attest` idempotency and deduplication remain effective after restarts.
   - A state file that exists but cannot be read falls back to the `.bak` and is kept aside as `<state>.corrupt-<time>`; with no usable backup the process stops rather than start empty. Deleting the file is the documented way to rescan, but a rescan rebuilds only what the chain holds, so a token holder's outcomes, flags, links and the record of used settlements are lost with it. Payer-signed outcomes the other operator holds come back through the import at the next epoch, unless their deadline passed more than `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` before it runs. Any `.bak` beside it is moved aside as `<state>.bak.orphaned-<time>`.
   - The oracle holds state in memory and rewrites the file at every save, so edit it only with the oracle stopped.
-  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor ([store.js:178-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L187-L207), [operations-runbook.md:631-634](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L631-L634)).
+  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor ([store.js:187-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L187-L207), [operations-runbook.md:631-634](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L631-L634)).
 - Performance optimization:
   - Tune `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_PACE_MS`, and confirmation depths.
   - Monitor `/metrics` counters for epoch failures, propose attempts, finalize attempts, evidence cache hits/misses.
@@ -357,15 +357,15 @@ Rollback --> |No| Monitor["Monitor stability"]
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
-- [SigvaraReputation.sol:517-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L523-L533)
-- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
+- [SigvaraReputation.sol:523-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L523-L533)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 
 **Section sources**
-- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
-- [SigvaraReputation.sol:517-527](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L523-L533)
-- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
+- [SigvaraReputation.sol:523-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L523-L533)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 
 ### Compliance Maintenance, Audit Trail Preservation, Regulatory Reporting
@@ -380,7 +380,7 @@ Operational practices:
 - Maintain versioned documentation of governance decisions and their effects.
 
 **Section sources**
-- [SigvaraReputation.sol:200-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
+- [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
 - [SigvaraStaking.sol:87-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L87-L99)
 - [README.md:735-764](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L735-L764)
 
@@ -436,14 +436,14 @@ FEES["SigvaraEpochFees"] --> ID
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
+- [SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
 - [SigvaraStaking.sol:274-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L274-L280)
 - [SigvaraEpochFees.sol:219-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L219-L237)
 - [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
 
 **Section sources**
 - [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
-- [SigvaraReputation.sol:624-635](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
+- [SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
 - [SigvaraStaking.sol:274-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L274-L280)
 - [SigvaraEpochFees.sol:219-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L219-L237)
 
@@ -484,4 +484,4 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 
 **Section sources**
 - [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)
-- [5042002.json:1-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L162)
+- [5042002.json:1-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L162)

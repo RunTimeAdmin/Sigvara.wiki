@@ -130,7 +130,7 @@ BE-->>FE : Allow or deny with reason
 ```
 
 **Diagram sources**
-- [packages/sdk/src/gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
+- [packages/sdk/src/gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 - [packages/sdk/src/verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L273-L353)
 
 ## Detailed Component Analysis
@@ -193,7 +193,7 @@ Error conditions:
 
 **Section sources**
 - [packages/sdk/src/gate.ts:35-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L58)
-- [packages/sdk/src/gate.ts:362-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
+- [packages/sdk/src/gate.ts:362-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
 
 ### Building Reputation-Gated Interfaces
 Use SigvaraGate to make consistent admission decisions:
@@ -231,19 +231,19 @@ Threshold --> |Yes| Allow["Allow Access"]
 ```
 
 **Diagram sources**
-- [packages/sdk/src/gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
+- [packages/sdk/src/gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 
 **Section sources**
 - [packages/sdk/src/gate.ts:164-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L300)
-- [packages/sdk/src/gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
+- [packages/sdk/src/gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 
 ### Before Paying or Hiring an Agent
 A gate asks a caller to prove who it is. When your backend is about to pay or hire an address, what matters is who the money goes to, so `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the same question with no proof, by the same rule, and `sigvaraX402Fetch` puts it under an x402 client. If a seller has no standing, the request rejects with `X402SellerRefused`, and nothing is signed. A failed read throws, since it is neither a yes nor a no, so show it as a retryable error and do not pay. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck).
 
 **Section sources**
-- [packages/sdk/README.md:291-358](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L291-L360)
+- [packages/sdk/README.md:291-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L291-L360)
 - [packages/sdk/src/standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L92-L153)
-- [packages/sdk/src/x402.ts:70-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L141)
+- [packages/sdk/src/x402.ts:106-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L141)
 
 ### Mobile Applications and Responsive Design
 - Use responsive layouts to adapt badges and meters across screen sizes.
@@ -276,7 +276,7 @@ A gate asks a caller to prove who it is. When your backend is about to pay or hi
 - Batch UI updates and debounce frequent changes.
 - Use optimistic UI for non-critical paths while waiting for on-chain confirmation.
 - Monitor RPC rate limits and implement retries with jitter.
-- Put many contract reads in one request. The site reads through Multicall3 (`0xcA11bde05977b3631167028862bE2a173976CA11` on Arc), at most 500 reads in a call, and asks each read directly if that call fails or a read in it reverts ([site/assets/explorer.js:279-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L285-L295), [site/assets/explorer.js:340-350](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L346-L356)).
+- Put many contract reads in one request. The site reads through Multicall3 (`0xcA11bde05977b3631167028862bE2a173976CA11` on Arc), at most 500 reads in a call, and asks each read directly if that call fails or a read in it reverts ([site/assets/explorer.js:285-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L285-L295), [site/assets/explorer.js:346-356](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L346-L356)).
 - The verifier and the gate abandon a chain read after 30 seconds by default; `timeoutMs` changes that (alpha.9 waits the five minutes ethers allows).
 
 **Section sources**

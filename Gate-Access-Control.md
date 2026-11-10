@@ -49,7 +49,7 @@ Verifier --> Chain["On-chain Reputation Data"]
 ```
 
 **Diagram sources**
-- [gate.ts:218-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L218-L444)
+- [gate.ts:218-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L218-L444)
 
 **Section sources**
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
@@ -79,7 +79,7 @@ Key responsibilities:
 **Section sources**
 - [gate.ts:60-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L60-L88)
 - [gate.ts:164-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L300)
-- [gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
+- [gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 
 ## Architecture Overview
 The gate implements a challenge-response protocol with explicit replay protection and reputation gating.
@@ -133,7 +133,7 @@ end
 ```
 
 **Diagram sources**
-- [gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
+- [gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 - [gate.test.ts:57-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L57-L148)
 
 ## Detailed Component Analysis
@@ -167,10 +167,10 @@ Threshold --> |Yes| Admit["Return ok with score"]
 ```
 
 **Diagram sources**
-- [gate.ts:362-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
+- [gate.ts:362-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
 
 **Section sources**
-- [gate.ts:362-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
+- [gate.ts:362-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
 - [gate.test.ts:57-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L57-L148)
 
 ### Nonce Management and Replay Prevention
@@ -179,7 +179,7 @@ Nonces are central to preventing replay attacks. The gate owns nonce lifecycle b
 Important behaviors:
 - Each challenge contains a unique nonce inside the signed payload.
 - The gate spends the nonce only after successful signature verification, so invalid proofs cannot burn nonces.
-- A spent nonce is recorded for one agent and one audience. From 1.0.0-alpha.16 the gate hands its store a hash of the agent, the audience and the nonce, read from the signed bytes, so spending a nonce for one agent leaves a challenge issued to another untouched ([gate.ts:397-403](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L403-L409)).
+- A spent nonce is recorded for one agent and one audience. From 1.0.0-alpha.16 the gate hands its store a hash of the agent, the audience and the nonce, read from the signed bytes, so spending a nonce for one agent leaves a challenge issued to another untouched ([gate.ts:403-409](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L403-L409)).
 - By default the gate remembers what was spent, not what it issued, so it accepts any challenge for its audience that the agent signed in the last `ttlSeconds`, including one the agent wrote itself. Set `challengeSecret` (from 1.0.0-alpha.16, at least 32 characters) and the gate marks each nonce it issues with a keyed hash and refuses any other with `bad_proof`, before any read. It keeps no state: give every instance the same secret, and they accept each other's challenges. It adds to the nonce store and does not replace it, because a challenge the gate did issue can still be presented twice ([gate.ts:201-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L201-L208), [gate.ts:328-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L351)).
 - The expiration time comes from the signed timestamp plus the gate’s TTL, not from a caller-supplied wrapper field.
 - The default `MemoryNonceStore` is process-local. For multiple instances behind a load balancer, set `instances: 'multiple'` and pass a shared `NonceStore` with an atomic `consume` method; the gate refuses to start as `'multiple'` without one. `atomicNonceStore(setIfAbsent)` builds such a store from any atomic insert-if-absent, such as a Redis `SET ... NX EXAT` or a database insert that does nothing on a conflict, and its `seen` and `add` throw, so the gate cannot fall back to the non-atomic pair. `instances` defaults to `'single'`, so a fleet that leaves out both it and `nonceStore` runs on per-process stores without a warning. The SDK README shows a Redis store (one key per nonce, `SET ... NX` with an expiry that outlasts the challenge) and what a SQL one has to do. With only `seen` and `add`, two instances that receive one response at the same moment can both admit it.
@@ -266,16 +266,16 @@ Matured --> ThresholdCheck["Gate compares matured score to threshold"]
 
 **Diagram sources**
 - [reputation-model.md:279-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
-- [gate.ts:427-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L433-L443)
+- [gate.ts:433-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L433-L443)
 
 **Section sources**
-- [gate.ts:427-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L433-L443)
+- [gate.ts:433-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L433-L443)
 - [reputation-model.md:279-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L297)
 - [reputation-model.md:339-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L339-L367)
 - [reputation-model.md:385-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L385-L413)
 
 ### How Old a Score May Be
-`maxScoreAgeSeconds` reads the score's `lastUpdated`, the same field as `SigvaraReader.isTrustedFresh` and `trust().scoreUpdatedAt`. That is when the score now in force was proposed, not when it was finalized ([src/SigvaraReputation.sol:487-490](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L492-L495)). Finalizing stays open to anyone at any time after the window, and when it is called no longer changes the score's age: a score a late finalize makes live can still go live, and it reads as old as it is. A score zeroed by a slash is dated at the slash.
+`maxScoreAgeSeconds` reads the score's `lastUpdated`, the same field as `SigvaraReader.isTrustedFresh` and `trust().scoreUpdatedAt`. That is when the score now in force was proposed, not when it was finalized ([src/SigvaraReputation.sol:492-495](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L492-L495)). Finalizing stays open to anyone at any time after the window, and when it is called no longer changes the score's age: a score a late finalize makes live can still go live, and it reads as old as it is. A score zeroed by a slash is dated at the slash.
 
 A proposal goes live when the next one is made, so a healthy agent's score reaches two proposals' spacing old just before the next one lands. Choose a limit above that. On Arc testnet the oracle runs hourly and the window is 6 hours, so proposals land 6.4 to 7.4 hours apart (measured 5 November 2026), a score reaches about 15 hours old, and a day (`86_400`) is a sensible limit. On mainnet's daily epoch with a 6 hour window a score reaches about two days, and three days tolerates one late epoch.
 
@@ -305,7 +305,7 @@ For multi-instance deployments, set `instances: 'multiple'` and provide a shared
 
 **Section sources**
 - [gate.ts:164-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L300)
-- [gate.ts:328-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
+- [gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 - [README.md:214-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L214-L289)
 
 #### Integrating With Existing Access Control Systems
@@ -411,7 +411,7 @@ Gate --> Config["GateConfig"]
 - [gate.ts:353-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L353-L361)
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [gate.ts:90-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L90-L125)
-- [gate.test.ts:475-525](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L518-L568)
+- [gate.test.ts:518-568](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L518-L568)
 
 ## Troubleshooting Guide
 

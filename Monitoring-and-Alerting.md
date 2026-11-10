@@ -80,8 +80,8 @@ SLASH --> STK
 - [oracle/index.js:1-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L45)
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
 - [oracle/chain.js:206-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L206-L231)
-- [oracle/watcher.js:69-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L101)
-- [oracle/watcher-policy.js:147-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L155-L201)
+- [oracle/watcher.js:68-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L101)
+- [oracle/watcher-policy.js:155-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L155-L201)
 - [src/SigvaraStaking.sol:389-412](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L389-L412)
 
 **Section sources**
@@ -101,9 +101,9 @@ This section maps the monitoring surface to concrete components.
 | Attestation intake | Accepted, accepted but not saved (`accepted_not_durable`), rejected cooldown, rejected payment, other rejections | `sigvara_oracle_attest_total{result}` | Tracks abuse patterns and verification failures. A count of `accepted_not_durable` means the state file could not be written. |
 | Write durability | Flags, resolves and links accepted but not saved | `sigvara_oracle_writes_not_durable_total` | A count above zero means the state file could not be written; the change is in memory only until a save works. |
 | Payment evidence | Verified payments, RPC errors, scan counts, pulled payments, canary failures | `sigvara_oracle_payments_verified_total`, `sigvara_oracle_payment_rpc_errors_total`, `sigvara_oracle_payment_scans_total`, `sigvara_oracle_payments_pulled_total`, `sigvara_oracle_payment_scan_canary_failures_total` | Ensures the pull scanner is working and not silently missing settlements. |
-| Payment chains | Scans completed and failed, epochs held back by a scan that is behind, each chain's mode, cursor and last scan | `sigvara_oracle_payment_chain_scans_total`, `sigvara_oracle_payment_chain_scan_errors_total`, `sigvara_oracle_epochs_held_by_payment_chain_total`, `/health` (`paymentChains`, `paymentChainHold`) | Without a payment chain configured, which is off by default, the counters stay at 0 and the `/health` fields are absent ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39), [metrics.js:350-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L354-L367), [index.js:2595-2601](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2915-L2921)). In shadow, scoring carries on when a scan fails ([operations-runbook.md:620](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L620-L620)). A chain that is `on` and falls behind holds the epoch ([index.js:1202-1237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1322-L1357)). |
+| Payment chains | Scans completed and failed, epochs held back by a scan that is behind, each chain's mode, cursor and last scan | `sigvara_oracle_payment_chain_scans_total`, `sigvara_oracle_payment_chain_scan_errors_total`, `sigvara_oracle_epochs_held_by_payment_chain_total`, `/health` (`paymentChains`, `paymentChainHold`) | Without a payment chain configured, which is off by default, the counters stay at 0 and the `/health` fields are absent ([payment-chains.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L37-L39), [metrics.js:354-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L354-L367), [index.js:2915-2921](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2915-L2921)). In shadow, scoring carries on when a scan fails ([operations-runbook.md:620](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L620-L620)). A chain that is `on` and falls behind holds the epoch ([index.js:1322-1357](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1322-L1357)). |
 | Checker agreement | Divergences vs agreements | `sigvara_oracle_checker_comparisons_total{verdict}` | Independent recomputation disagreement is a critical integrity signal. |
-| Checker deferrals | Finalizes and empty slots left to the primary | `sigvara_oracle_checker_deferred_total{action}` | Counts only while the primary is not yet `CHECKER_GRACE_MINUTES` late; a checker whose own finalize or propose successes climb means the primary was late ([metrics.js:233-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L237-L242)). |
+| Checker deferrals | Finalizes and empty slots left to the primary | `sigvara_oracle_checker_deferred_total{action}` | Counts only while the primary is not yet `CHECKER_GRACE_MINUTES` late; a checker whose own finalize or propose successes climb means the primary was late ([metrics.js:237-242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L237-L242)). |
 | Payer-outcome import | Outcomes imported from the other operator, refused, imports stopped early, and conflicting outcomes | `sigvara_oracle_payer_outcomes_imported_total`, `sigvara_oracle_payer_outcome_import_refused_total`, `sigvara_oracle_payer_outcome_import_errors_total`, `sigvara_oracle_payer_outcome_conflicts_total` | An outcome one operator holds and the other does not shows up as different evidence roots. Refused or conflicts climbing means a peer serves outcomes that fail this oracle's checks or differ from what it holds. |
 | External feeds | Flags received/resolved, links created, jobs reads/errors, score RPC errors | `sigvara_oracle_flags_total`, `sigvara_oracle_links_total`, `sigvara_oracle_jobs_reads_total`, `sigvara_oracle_score_rpc_errors_total` | Observes watchdog and ERC-8183 feed health. |
 | Cache performance | Evidence cache hits/misses/evictions, badge requests/hits/RPC errors | `sigvara_oracle_evidence_cache_total`, `sigvara_oracle_badge_requests_total` | High miss rates increase chain load and latency. |
@@ -112,13 +112,13 @@ This section maps the monitoring surface to concrete components.
 | Epoch fees | Charges taken, skipped, already paid, failed | `sigvara_oracle_fee_charges_total{result}` | `skipped` for long means proposals are being refused: look at the oracle's bond and the agents' status. |
 | Operator authority | Pending proposals whose proposer lost its authority | `sigvara_oracle_proposals_stranded_total` | Nonzero after a key rotation is expected; otherwise an operator was removed with proposals in flight. |
 | HTTP surface | Requests refused before routing, handlers that threw | `sigvara_oracle_http_refused_total{reason}` (`bad_target`, `handler_error`) | The second should stay at zero; either climbing means probing or a route bug. |
-| Event index | Whether it polls, how far behind it is, how full it is | `index.sigvara.xyz/health` (`ok`, `behind`, `logs`, `maxLogs`, `full`, `lastError`) | It answers 503 when it has not polled for a few minutes, is more than 3,600 blocks behind, or is full. At `INDEX_MAX_LOGS` it stops reading on and keeps answering with what it has, and `check-live` fails from 80% full ([indexer.js:292-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L292-L311), [check-live.mjs:194-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L208-L209)). |
-| Slash execution | Pending slashes past their deadline, and what each keeper did | `scripts/check-live.mjs services`, each keeper's webhook alerts, `[keeper] run at block N: ...` in its log | `check-live` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose. It shares nothing with the keepers, so it is what notices when both are down ([check-live.mjs:293-315](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L328-L349), [operations-runbook.md:673-687](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L673-L687)). |
-| Operator wallets | Each balance against its floor: the two operators, the publisher and both keepers | `wallets` in `deployments/5042002.json`, read by `scripts/check-live.mjs services` | A wallet with no gas stops proposing, finalizing or posting, so `check-live` fails when one is under its floor ([check-live.mjs:257-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L271-L287), [5042002.json:10-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L10-L31)). |
+| Event index | Whether it polls, how far behind it is, how full it is | `index.sigvara.xyz/health` (`ok`, `behind`, `logs`, `maxLogs`, `full`, `lastError`) | It answers 503 when it has not polled for a few minutes, is more than 3,600 blocks behind, or is full. At `INDEX_MAX_LOGS` it stops reading on and keeps answering with what it has, and `check-live` fails from 80% full ([indexer.js:292-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L292-L311), [check-live.mjs:208-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L208-L209)). |
+| Slash execution | Pending slashes past their deadline, and what each keeper did | `scripts/check-live.mjs services`, each keeper's webhook alerts, `[keeper] run at block N: ...` in its log | `check-live` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose. It shares nothing with the keepers, so it is what notices when both are down ([check-live.mjs:328-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L328-L349), [operations-runbook.md:673-687](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L673-L687)). |
+| Operator wallets | Each balance against its floor: the two operators, the publisher and both keepers | `wallets` in `deployments/5042002.json`, read by `scripts/check-live.mjs services` | A wallet with no gas stops proposing, finalizing or posting, so `check-live` fails when one is under its floor ([check-live.mjs:271-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L271-L287), [5042002.json:10-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L10-L31)). |
 
 **Section sources**
-- [oracle/metrics.js:8-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L124)
-- [oracle/metrics.js:149-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L153-L432)
+- [oracle/metrics.js:8-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L124)
+- [oracle/metrics.js:153-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L153-L432)
 - [oracle/README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L226)
 
 ## Architecture Overview
@@ -126,7 +126,7 @@ The monitoring architecture spans four layers:
 
 1. **Service layer:** The oracle process emits structured console logs and Prometheus metrics.
 2. **Integrity layer:** A checker operator independently recomputes scores and records divergences.
-3. **Alerting layer:** A watcher polls the checker’s divergence endpoint, classifies findings, and forwards alerts to webhooks. It reads each disputed agent's proposal one at a time, with retries, because a node can refuse a whole JSON-RPC batch over its limit ([watcher.js:175-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L199-L218)).
+3. **Alerting layer:** A watcher polls the checker’s divergence endpoint, classifies findings, and forwards alerts to webhooks. It reads each disputed agent's proposal one at a time, with retries, because a node can refuse a whole JSON-RPC batch over its limit ([watcher.js:199-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L199-L218)).
 4. **Outside layer:** `scripts/check-live.mjs` runs from GitHub Actions on a schedule, from a place that shares no account, host or credential with what it watches. A failed run emails the repository owner, a second alert path beside the watcher. The status page at [sigvara.xyz/status](https://sigvara.xyz/status) holds the operators, the disagreements and the index's `/health` to the same limits, and does not read slashes or wallets ([live-checks.yml:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/live-checks.yml#L3-L6), [check-live.mjs:16-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L16-L28), [status.js:2-4](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/status.js#L2-L4)).
 
 ```mermaid
@@ -155,12 +155,12 @@ end
 ```
 
 **Diagram sources**
-- [oracle/index.js:725-745](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L790-L810)
-- [oracle/index.js:1086-1271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1181-L1391)
-- [oracle/index.js:1478-1628](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1636-L1791)
-- [oracle/metrics.js:229-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L233-L247)
+- [oracle/index.js:790-810](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L790-L810)
+- [oracle/index.js:1181-1391](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1181-L1391)
+- [oracle/index.js:1636-1791](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1636-L1791)
+- [oracle/metrics.js:233-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L233-L247)
 - [oracle/README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
-- [oracle/watcher.js:69-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L101)
+- [oracle/watcher.js:68-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L101)
 
 ## Detailed Component Analysis
 
@@ -175,7 +175,7 @@ Key metric families include:
 - Attestation intake: accepted, accepted but not saved (`accepted_not_durable`), rejected cooldown, rejected payment, rejected other.
 - Write durability: flags, resolves and links taken while the state file could not be written (`sigvara_oracle_writes_not_durable_total`).
 - Payment verification: verified payments, RPC errors, scans, pulled payments, refused credits, canary failures.
-- Payment chains: scans completed, scans that could not complete, and epochs held back by a scan that was behind, wholly or for some agents ([metrics.js:350-363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L354-L367)).
+- Payment chains: scans completed, scans that could not complete, and epochs held back by a scan that was behind, wholly or for some agents ([metrics.js:354-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L354-L367)).
 - Checker comparisons: diverged vs agreed.
 - Payer-signed outcome import: imported, refused, stopped early, conflicts.
 - Committee rejection count.
@@ -210,16 +210,16 @@ ClassifyFailure --> |Error| IncProposeError["Increment proposeErrors"]
 ```
 
 **Diagram sources**
-- [oracle/index.js:725-745](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L790-L810)
-- [oracle/index.js:1391-1426](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1512-L1554)
-- [oracle/index.js:1664-1680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1827-L1842)
-- [oracle/metrics.js:8-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L119)
-- [oracle/metrics.js:156-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L160-L247)
+- [oracle/index.js:790-810](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L790-L810)
+- [oracle/index.js:1512-1554](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1512-L1554)
+- [oracle/index.js:1827-1842](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1827-L1842)
+- [oracle/metrics.js:8-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L119)
+- [oracle/metrics.js:160-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L160-L247)
 
 **Section sources**
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
-- [oracle/metrics.js:122-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L126-L142)
-- [oracle/metrics.js:149-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L153-L432)
+- [oracle/metrics.js:126-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L126-L142)
+- [oracle/metrics.js:153-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L153-L432)
 - [oracle/README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L226)
 
 ### Reputation Score Monitoring
@@ -240,11 +240,11 @@ Operational guidance:
 - Use `skippedUnbonded` to detect stake withdrawals or insufficient bonding.
 
 **Section sources**
-- [oracle/metrics.js:117-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L121-L124)
-- [oracle/metrics.js:241-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L245-L247)
-- [oracle/metrics.js:250-258](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L254-L262)
-- [oracle/metrics.js:396-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L410-L413)
-- [oracle/index.js:1375-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1496-L1500)
+- [oracle/metrics.js:121-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L121-L124)
+- [oracle/metrics.js:245-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L245-L247)
+- [oracle/metrics.js:254-262](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L254-L262)
+- [oracle/metrics.js:410-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L410-L413)
+- [oracle/index.js:1496-1500](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1496-L1500)
 
 ### Slash Proposals and Stake Withdrawal Alerts
 Slashing is the primary economic enforcement mechanism. The staking contract freezes bonds during pending or disputed slash proposals, prevents active agents from withdrawing below minimum stake, and zeros reputation when a slash executes.
@@ -277,7 +277,7 @@ SlashedAgent --> [*]
 
 This is the lifecycle on `main`. The admin Safe, not the committee, rules on a dispute and cannot uphold one before the challenge deadline or once it can be expired; the admin can also veto a pending or disputed slash, a slash nobody finishes can be lapsed by anyone 14 days after its deadline, and a dispute the admin never rules on can be expired after 14 days. After any dropped proposal the committee waits one challenge period before filing against the agent again. The Arc testnet contracts have followed this lifecycle since 26 October 2026, and the refusal of a late uphold since the staking upgrade of 28 October, with the admin a single EOA rather than a Safe.
 
-As of 5 November 2026 two slash keepers (`oracle/keeper.js`) are live on Arc testnet, holding 20 USDC each, and have not yet had a slash to execute. Each alerts by webhook on an execution, a slash that is refused, a send that did not confirm, a dispute, a lapse, low gas and six failed runs in a row. They stop at the lapse and never call `expireSlash` or `expireDispute`, so those stay a person's decision ([operations-runbook.md:653-661](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L653-L661), [operations-runbook.md:680-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L680-L683), [operations-runbook.md:700-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L700-L701)).
+As of 5 November 2026 two slash keepers (`oracle/keeper.js`) are live on Arc testnet, holding 20 USDC each, and have not yet had a slash to execute. Each alerts by webhook on an execution, a slash that is refused, a send that did not confirm, a dispute, a lapse, low gas and six failed runs in a row. They stop at the lapse and never call `expireSlash` or `expireDispute`, so those stay a person's decision ([operations-runbook.md:653-661](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L653-L661), [operations-runbook.md:680-683](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L680-L683), [operations-runbook.md:700-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L700-L701)).
 
 Recommended alert categories:
 | Event | Severity | Condition | Response |
@@ -328,14 +328,14 @@ CanaryFail --> |No| Normal["Normal operation"]
 
 **Diagram sources**
 - [oracle/README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
-- [oracle/metrics.js:340-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L344-L397)
-- [oracle/index.js:725-745](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L790-L810)
-- [oracle/index.js:912-942](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L980-L1010)
+- [oracle/metrics.js:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L344-L397)
+- [oracle/index.js:790-810](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L790-L810)
+- [oracle/index.js:980-1010](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L980-L1010)
 
 **Section sources**
 - [oracle/README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
-- [oracle/metrics.js:340-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L344-L397)
-- [oracle/index.js:912-942](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L980-L1010)
+- [oracle/metrics.js:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L344-L397)
+- [oracle/index.js:980-1010](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L980-L1010)
 
 ### Log Aggregation Strategy
 The oracle writes structured console logs prefixed with `[oracle]`. These logs describe:
@@ -364,10 +364,10 @@ Log retention policy:
 | RPC throttle noise | 7 days | Capacity planning only. |
 
 **Section sources**
-- [oracle/index.js:725-745](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L790-L810)
-- [oracle/index.js:1086-1271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1181-L1391)
-- [oracle/index.js:1375-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1496-L1500)
-- [oracle/index.js:1596-1628](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1759-L1791)
+- [oracle/index.js:790-810](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L790-L810)
+- [oracle/index.js:1181-1391](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1181-L1391)
+- [oracle/index.js:1496-1500](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1496-L1500)
+- [oracle/index.js:1759-1791](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1759-L1791)
 - [oracle/chain.js:206-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L206-L231)
 
 ### Dashboard Setup
@@ -406,7 +406,7 @@ Grafana integration recommendations:
 
 **Section sources**
 - [oracle/README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L226)
-- [oracle/metrics.js:149-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L153-L432)
+- [oracle/metrics.js:153-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L153-L432)
 - [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
 
 ### Incident Response Procedures
@@ -420,7 +420,7 @@ Incidents fall into several categories:
 | Payment scan broken | `paymentScanCanaryFailures` > 0 | Validate asset, chain, confirmations, and filter. | Investigate provider indexing or configuration drift. |
 | Checker divergence | `checkerDivergences` increases | Compare evidence roots, check code versions, inspect scoring inputs. | Alert slashing committee if challenge window is open. |
 | Checker not checking | Watcher alert: checker unreachable, reporting itself not ok, its divergence list unreadable, not a checker, too slow to see proposals, or no epoch completed within `MAX_SILENCE_MINUTES` | Check the checker's host, RPC and `/health`. Until it clears, an empty divergence list means nothing was looked at. | Notify the checker operator. |
-| Watcher failing | Watcher alert after three polls in a row fail. A poll fails when a disputed agent's proposal could not be read, after the agents it could read have alerted ([watcher.js:230-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L257-L260)) | Check the watcher's own RPC and the checker URL. Until it clears, silence means nothing. | Notify whoever runs the watcher. |
+| Watcher failing | Watcher alert after three polls in a row fail. A poll fails when a disputed agent's proposal could not be read, after the agents it could read have alerted ([watcher.js:257-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L257-L260)) | Check the watcher's own RPC and the checker URL. Until it clears, silence means nothing. | Notify whoever runs the watcher. |
 | Slash proposal | New slash event | Verify evidence, freeze dependent services, preserve logs. | A decision is needed before action: the committee files and can cancel, and on `main` the admin rules on a dispute and can veto. |
 | Slash executed | Reputation zeroed | Stop trusting the agent, reconcile stake distribution, update dashboards. | Post-incident review and stake accounting. |
 | Slash overdue | `check-live` fails: a Pending slash is more than six hours past its deadline and not held on purpose | Read each keeper's log and `docker ps` on its host. | Both keepers are down, out of gas or refused: follow `docs/operations-runbook.md`, section 7, with most of the 14 days left. |
@@ -437,13 +437,13 @@ Communication protocols:
 - Use a dedicated operations channel for automated alerts.
 - Include checker hostname and commit information where available.
 - Avoid sending raw private keys, RPC secrets, or admin tokens in messages.
-- The watcher builds its divergence alerts only from fields it can check (a 32-byte hash, a fixed list of factor names, figures rendered as numbers). Discord alerts switch mentions off and Slack alerts are escaped, so text that arrives from the checker cannot ping a channel. Alerts and logs give a failed read in the node's own words (`wordsOf` in `log-spans.js`) with any URL removed, and say that a checker did not return JSON without repeating what it sent ([watcher.js:77-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L76-L79), [watcher.js:91-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L95-L101), [log-spans.js:11-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L11-L14)).
+- The watcher builds its divergence alerts only from fields it can check (a 32-byte hash, a fixed list of factor names, figures rendered as numbers). Discord alerts switch mentions off and Slack alerts are escaped, so text that arrives from the checker cannot ping a channel. Alerts and logs give a failed read in the node's own words (`wordsOf` in `log-spans.js`) with any URL removed, and say that a checker did not return JSON without repeating what it sent ([watcher.js:76-79](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L76-L79), [watcher.js:95-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L95-L101), [log-spans.js:11-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L11-L14)).
 - Keep a timeline of actions, including who acted and when.
 
 **Section sources**
 - [oracle/README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
-- [oracle/watcher.js:69-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L101)
-- [oracle/watcher-policy.js:147-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L155-L201)
+- [oracle/watcher.js:68-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L101)
+- [oracle/watcher-policy.js:155-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L155-L201)
 - [README.md:285-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L345)
 
 ### Best Practices for Monitoring
@@ -498,7 +498,7 @@ Existing Sigvara tooling:
 **Section sources**
 - [oracle/README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 - [oracle/README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L226)
-- [oracle/watcher-policy.js:147-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L155-L201)
+- [oracle/watcher-policy.js:155-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L155-L201)
 
 ## Dependency Analysis
 Monitoring depends on stable interactions between the oracle, chain RPC, checker, and watcher.
@@ -520,7 +520,7 @@ Prometheus --> Grafana["Grafana"]
 - [oracle/index.js:1-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L45)
 - [oracle/metrics.js:1-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L10)
 - [oracle/chain.js:206-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L206-L231)
-- [oracle/watcher.js:69-97](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L101)
+- [oracle/watcher.js:68-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L68-L101)
 - [oracle/README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L880-L939)
 
 Potential coupling risks:
@@ -544,7 +544,7 @@ Monitoring should not degrade the oracle:
 
 **Section sources**
 - [oracle/metrics.js:48-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L48-L57)
-- [oracle/metrics.js:401-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L415-L432)
+- [oracle/metrics.js:415-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L415-L432)
 - [oracle/chain.js:206-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L206-L231)
 
 ## Troubleshooting Guide
@@ -556,12 +556,12 @@ Common symptoms and diagnostics:
 | Epochs failing repeatedly | RPC error, agent fetch failure, an RPC on a chain other than `EXPECTED_CHAIN_ID`, or a chain clock far from the host's | Inspect `epochsFailed`, epoch logs, RPC errors | Retry provider, reduce burst, check contract addresses, `EXPECTED_CHAIN_ID` and the host's clock. |
 | Payment scan credited nothing | Wrong asset, wrong chain, or broken filter | Check `paymentScanCanaryFailures` and scan config | Correct `PAYMENT_ASSET`, chain, and confirmations. |
 | `payment chain <id> scan failed` in the log, and `sigvara_oracle_payment_chain_scan_errors_total` rising | The chain's RPC is down or refusing. A range the node refuses for its size is halved, so a dense range alone should not stop a scan. `(rpc -32005)` or similar repeating at one block may be a refusal worded in a way `oracle/log-spans.js` does not know | Read `paymentChains` on `/health`, and check that `lastBlockTs` moves between epochs | In shadow, scoring carries on and the next epoch resumes from the last block saved. Lowering `CHUNK` gets it past the range in the meantime ([operations-runbook.md:612-626](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L612-L626)). |
-| `scoring nothing this epoch` naming a payment chain or the scored chain's payment scan, or `agent(s) left unscored` | A scan of a chain that is `on` has not passed its delay, or the scored chain's scan is too far behind for a proposal to land in time. A chain in shadow never holds an epoch | Read `paymentChainHold` on `/health`: `chains` when the whole epoch was held, which also counts as failed, or `agents` when scans fell behind while it ran, which counts only in `sigvara_oracle_epochs_held_by_payment_chain_total` | Fix that chain's RPC; the next epoch scores once the scan has caught up ([index.js:1202-1237](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1322-L1357), [index.js:1874-1878](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2039-L2067), [payment-chains.js:346-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L359-L380)). |
+| `scoring nothing this epoch` naming a payment chain or the scored chain's payment scan, or `agent(s) left unscored` | A scan of a chain that is `on` has not passed its delay, or the scored chain's scan is too far behind for a proposal to land in time. A chain in shadow never holds an epoch | Read `paymentChainHold` on `/health`: `chains` when the whole epoch was held, which also counts as failed, or `agents` when scans fell behind while it ran, which counts only in `sigvara_oracle_epochs_held_by_payment_chain_total` | Fix that chain's RPC; the next epoch scores once the scan has caught up ([index.js:1322-1357](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1322-L1357), [index.js:2039-2067](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2039-L2067), [payment-chains.js:359-380](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L359-L380)). |
 | Checker reports divergences | Different evidence or different scoring inputs | Compare `ownEvidenceRoot` and `proposedEvidenceRoot`, and read `evidenceMatchesProposal`: true means the checker scored exactly the proposal's evidence, so a remaining difference is arithmetic | Align operators, fix scanner, or escalate to committee. |
 | A payer-signed outcome on one operator only for more than two hours | The import is failing, stalled, or refused it | Read the `payer outcomes from` log lines and the import counters; run `node scripts/check-live.mjs outcomes` | Follow `docs/operations-runbook.md`, section 2. |
 | Proposals throttled | RPC provider rate limit | Check `proposeThrottled` and `rateLimitHits` | Pace requests or upgrade provider tier. |
 | `index.sigvara.xyz/health` fails, or the explorer pages say the event index did not answer | The index's RPC key revoked or out of credits, the poll lagging, the index full, or the container down | Read `lastError`, `behind` and `full` on `/health`, then `docker logs sigvara-index`; `node scripts/check-live.mjs services` checks it on the live-checks schedule | Follow `docs/operations-runbook.md`, section 4. |
-| The explorer pages fall back because a history takes more than 20 `/events` answers (`the event index has more than 20 pages for this history`), `/health` says `full: true`, or `check-live` says `index: holds N of at most M logs` | The history has outgrown the pages' 20 answers of up to 5,000 logs, or the index holds `INDEX_MAX_LOGS` logs (100,000 by default, which fits the 256 MB `mem_limit`), or more than 80% of them | Read `logs`, `maxLogs` and `full` on `index.sigvara.xyz/health` | A full index stops reading on and keeps answering with what it has, and the pages read the rest from the chain. Raise `INDEX_MAX_LOGS` and `mem_limit` together, by about 2 MB per thousand logs, and restart. That does not change the pages' 20 answers: settle what `docs/event-index.md` lists as not bounded before the index serves a much larger history ([explorer.js:33-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L33-L34), [explorer.js:488](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L494-L494), [event-index.md:54-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L54-L61), [docker-compose.indexer.vps.yml:55](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L55-L55)). |
+| The explorer pages fall back because a history takes more than 20 `/events` answers (`the event index has more than 20 pages for this history`), `/health` says `full: true`, or `check-live` says `index: holds N of at most M logs` | The history has outgrown the pages' 20 answers of up to 5,000 logs, or the index holds `INDEX_MAX_LOGS` logs (100,000 by default, which fits the 256 MB `mem_limit`), or more than 80% of them | Read `logs`, `maxLogs` and `full` on `index.sigvara.xyz/health` | A full index stops reading on and keeps answering with what it has, and the pages read the rest from the chain. Raise `INDEX_MAX_LOGS` and `mem_limit` together, by about 2 MB per thousand logs, and restart. That does not change the pages' 20 answers: settle what `docs/event-index.md` lists as not bounded before the index serves a much larger history ([explorer.js:33-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L33-L34), [explorer.js:494](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L494-L494), [event-index.md:54-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L54-L61), [docker-compose.indexer.vps.yml:55](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L55-L55)). |
 | `/events` answers 429, `too many new questions; try again in a minute` | A client has had 120 new answers in a minute; an answer already in the cache does not count. With `TRUSTED_PROXIES` unset, everyone behind the proxy shares that limit | Read `TRUSTED_PROXIES` in the index's `.env` | Keep it at the proxy network's subnet ([indexer.js:332-335](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L332-L335), [operations-runbook.md:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L402-L406)). |
 | `the ERC-8004 link scan has not reached block N, today's snapshot`, or `scoring nothing this epoch` | The link scan is behind, its logs cannot be listed, or the registry's chain cannot be read (only with `EXTERNAL_LINK_FROM_BLOCK` set) | Read the epoch log, and compare `linkScanState.cursor` in the two operators' state files | Follow `docs/operations-runbook.md`, section 3, "ERC-8004 links made on chain". |
 | `[publisher] posting blocked: ...` | A live gate failed: the `agentWallet` changed, the signer is not answering or signs as another address, the balance is under the floor, or a transaction is pending | `docker logs sigvara-publisher` on the primary's host | Follow `docs/operations-runbook.md`, section 5. A pending transaction that never settles needs a look by hand. |
@@ -572,8 +572,8 @@ Common symptoms and diagnostics:
 
 **Section sources**
 - [oracle/README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
-- [oracle/metrics.js:340-383](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L344-L397)
-- [oracle/index.js:912-942](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L980-L1010)
+- [oracle/metrics.js:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L344-L397)
+- [oracle/index.js:980-1010](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L980-L1010)
 - [src/SigvaraStaking.sol:389-412](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L389-L412)
 
 ## Conclusion
@@ -598,7 +598,7 @@ When deployed correctly, this system makes oracle failures, evidence inconsisten
 | Attestation durability | `sigvara_oracle_attest_total{result="accepted_not_durable"}` | Alert on any increase: the state file cannot be written. Fix the volume or free disk space; `/health` is 503 meanwhile. |
 | Write durability | `sigvara_oracle_writes_not_durable_total` | Alert on any increase: a flag, resolve or link was taken while the state file cannot be written. Fix the volume or free disk space; `/health` is 503 meanwhile. |
 | Payment evidence | `sigvara_oracle_payment_scan_canary_failures_total` | Alert immediately. |
-| Payment chains | `sigvara_oracle_epochs_held_by_payment_chain_total` | A run of them means that chain's RPC, or the scored chain's, needs a look ([index.js:1231-1234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1350-L1354), [metrics.js:71-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L71-L72)). |
+| Payment chains | `sigvara_oracle_epochs_held_by_payment_chain_total` | A run of them means that chain's RPC, or the scored chain's, needs a look ([index.js:1350-1354](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1350-L1354), [metrics.js:71-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L71-L72)). |
 | Checker integrity | `sigvara_oracle_checker_comparisons_total{verdict="diverged"}` | Escalate if challenge window open. |
 | Committee action | `sigvara_oracle_proposals_rejected_total` | Alert on new rejections. |
 | Economic state | `sigvara_oracle_skipped_unbonded_total` | Monitor stake withdrawals. |
@@ -607,6 +607,6 @@ When deployed correctly, this system makes oracle failures, evidence inconsisten
 | Payer-outcome import | `sigvara_oracle_payer_outcome_conflicts_total` | Investigate any increase: a peer serves a different outcome for a payment this oracle holds one for (`docs/operations-runbook.md`, section 3). |
 
 **Section sources**
-- [oracle/metrics.js:8-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L124)
-- [oracle/metrics.js:149-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L153-L432)
+- [oracle/metrics.js:8-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L124)
+- [oracle/metrics.js:153-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L153-L432)
 - [oracle/README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L226)

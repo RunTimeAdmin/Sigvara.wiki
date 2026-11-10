@@ -80,7 +80,7 @@ Key responsibilities:
 - Status transitions are gated by collateral checks and role permissions. Slashed is terminal.
 
 **Section sources**
-- [SigvaraIdentity.sol:32-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L163)
+- [SigvaraIdentity.sol:32-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L163)
 - [SigvaraStaking.sol:31-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L221)
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
 - [types.ts:7-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L7-L25)
@@ -116,7 +116,7 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
+- [SigvaraIdentity.sol:242-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 - [SigvaraStaking.sol:311-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
 - [types.ts:7-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L7-L25)
 
@@ -193,11 +193,11 @@ Emit --> End(["Return didHash"])
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
-- [SigvaraIdentity.sol:240-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L273)
+- [SigvaraIdentity.sol:297-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
+- [SigvaraIdentity.sol:242-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L273)
 
 **Section sources**
-- [SigvaraIdentity.sol:240-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
+- [SigvaraIdentity.sol:242-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 - [RegistrationHelper.sol:13-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/helpers/RegistrationHelper.sol#L13-L42)
 - [SigvaraIdentity.t.sol:499-534](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L499-L534)
 
@@ -247,11 +247,11 @@ Credit --> Done
 
 **Diagram sources**
 - [SigvaraStaking.sol:311-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
-- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
+- [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
 
 **Section sources**
 - [SigvaraStaking.sol:311-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L311-L366)
-- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
+- [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
 
 ### State Machine Transitions
 Allowed transitions and constraints:
@@ -281,16 +281,16 @@ Slashed --> [*]
 ```
 
 **Diagram sources**
-- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
+- [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
 - [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
 
 **Section sources**
-- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
+- [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
 - [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraStaking.sol:719-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
-- [SigvaraStaking.sol:690-708](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L696-L720)
-- [SigvaraIdentity.sol:537-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L545-L556)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraStaking.sol:696-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L696-L720)
+- [SigvaraIdentity.sol:545-556](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L545-L556)
 
 ### Events Emitted During Registration and Lifecycle Changes
 - AgentRegistered: Emitted upon successful registration with didHash, operator, agentAddress, and ed25519PubKey.
@@ -302,13 +302,13 @@ Slashed --> [*]
 These events enable off-chain systems to track registrations, ownership changes, key rotations, and status transitions.
 
 **Section sources**
-- [SigvaraIdentity.sol:129-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L131-L142)
-- [SigvaraIdentity.sol:320-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L322-L323)
-- [SigvaraIdentity.sol:334-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L336-L338)
-- [SigvaraIdentity.sol:395-396](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L397-L398)
-- [SigvaraIdentity.sol:419-420](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L421-L422)
-- [SigvaraIdentity.sol:432-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L434-L435)
-- [SigvaraIdentity.sol:467-468](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L469-L470)
+- [SigvaraIdentity.sol:131-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L131-L142)
+- [SigvaraIdentity.sol:322-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L322-L323)
+- [SigvaraIdentity.sol:336-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L336-L338)
+- [SigvaraIdentity.sol:397-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L397-L398)
+- [SigvaraIdentity.sol:421-422](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L421-L422)
+- [SigvaraIdentity.sol:434-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L434-L435)
+- [SigvaraIdentity.sol:469-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L469-L470)
 
 ## Dependency Analysis
 - SigvaraIdentity depends on:
@@ -354,9 +354,9 @@ Staking --> Token["IERC20 / SafeERC20"]
   - Activation requires collateral checks via stake view, adding minimal overhead.
 
 **Section sources**
-- [SigvaraIdentity.sol:108-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L110-L125)
-- [SigvaraIdentity.sol:470-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L472-L518)
-- [SigvaraIdentity.sol:598-615](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L606-L623)
+- [SigvaraIdentity.sol:110-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L110-L125)
+- [SigvaraIdentity.sol:472-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L472-L518)
+- [SigvaraIdentity.sol:606-623](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L606-L623)
 
 ## Troubleshooting Guide
 Common errors and resolutions:
@@ -378,10 +378,10 @@ Operational tips:
 - Monitor events AgentRegistered and AgentStatusUpdated for off-chain state synchronization.
 
 **Section sources**
-- [SigvaraIdentity.sol:146-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L148-L162)
-- [SigvaraIdentity.sol:295-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
-- [SigvaraIdentity.sol:328-336](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
-- [SigvaraIdentity.sol:344-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
+- [SigvaraIdentity.sol:148-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L148-L162)
+- [SigvaraIdentity.sol:297-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
+- [SigvaraIdentity.sol:330-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
+- [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
 - [SigvaraIdentity.t.sol:529-534](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L529-L534)
 - [SigvaraIdentity.t.sol:614-634](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L614-L634)
 
