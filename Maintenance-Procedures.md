@@ -145,12 +145,12 @@ Record --> End(["Complete"])
 **Diagram sources**
 - [SigvaraReputation.sol:684-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L684-L703)
 - [SigvaraStaking.sol:811-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L811-L864)
-- [SigvaraEpochFees.sol:347-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L347-L361)
+- [SigvaraEpochFees.sol:347-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L347-L365)
 
 **Section sources**
 - [SigvaraReputation.sol:684-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L684-L703)
 - [SigvaraStaking.sol:811-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L811-L864)
-- [SigvaraEpochFees.sol:347-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L347-L361)
+- [SigvaraEpochFees.sol:347-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L347-L365)
 
 ### Fee Adjustments and Configuration Changes
 `SigvaraEpochFees` has never been deployed and is left out of the mainnet launch, so what follows applies to a later deployment.
@@ -277,7 +277,7 @@ The Oracle persists state to a file path configured by `ORACLE_STATE_PATH`. Oper
   - Ensure `/attest` idempotency and deduplication remain effective after restarts.
   - A state file that exists but cannot be read falls back to the `.bak` and is kept aside as `<state>.corrupt-<time>`; with no usable backup the process stops rather than start empty. Deleting the file is the documented way to rescan, but a rescan rebuilds only what the chain holds, so a token holder's outcomes, flags, links and the record of used settlements are lost with it. Payer-signed outcomes the other operator holds come back through the import at the next epoch, unless their deadline passed more than `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` before it runs. Any `.bak` beside it is moved aside as `<state>.bak.orphaned-<time>`.
   - The oracle holds state in memory and rewrites the file at every save, so edit it only with the oracle stopped.
-  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor ([store.js:187-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L187-L207), [operations-runbook.md:631-634](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L631-L634)).
+  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor ([store.js:187-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L197-L221), [operations-runbook.md:631-634](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L631-L634)).
 - Performance optimization:
   - Tune `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_PACE_MS`, and confirmation depths.
   - Monitor `/metrics` counters for epoch failures, propose attempts, finalize attempts, evidence cache hits/misses.

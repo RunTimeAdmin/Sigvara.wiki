@@ -79,7 +79,7 @@ SDK --> |"Read Scores + Verify Evidence"| REP
 - [SigvaraReputation.sol:15-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
-- [index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L43)
+- [index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L46)
 
 **Section sources**
 - [README.md:123-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
@@ -99,7 +99,7 @@ SDK --> |"Read Scores + Verify Evidence"| REP
 - [SigvaraReputation.sol:15-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
-- [index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L43)
+- [index.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L46)
 - [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L73)
 
 ## Architecture Overview
@@ -296,8 +296,8 @@ SigvaraReputation --> SigvaraOracleBond : "checks isActiveOperator"
 
 **Section sources**
 - [whitepaper.md:257-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L257-L319)
-- [index.js:129-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L129-L257)
-- [index.js:1636-1791](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1636-L1791)
+- [index.js:129-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L132-L282)
+- [index.js:1636-1791](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1726-L1896)
 
 ### ERC-8004 Integration and External Trust
 Sigvara adopted ERC-8004 as the canonical identity layer. The `did:sigvara` method is deprecated in favor of ERC-8004 agent IDs, while Sigvara retains computed reputation and staking. That is the direction of travel, not the present state: the cutover has not happened (ADR 0001, update of 22 October 2026). Every agent registered today still gets a `did:sigvara` and is keyed by its `didHash`, and `SigvaraIdentity` is the registry every deployed component reads and writes. The oracle reads ERC-8004 feedback for linked agents to compute `externalScore`, ignoring CounterAudit's own tag, which it does not recognise, to avoid double counting. Until counterparties hold ERC-8004 standing, propagation remains zero network-wide, capping reachable scores accordingly.
@@ -379,17 +379,17 @@ Potential circularities are avoided by using minimal interfaces (e.g., `IStakeVi
 - [SigvaraStaking.sol:12-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L12-L29)
 
 ## Performance Considerations
-- **Epoch batching**: The oracle batches phase-one reads and guard reads in chunks to avoid RPC bursts while preserving order and minimizing round trips. A chunk is sized in calls to fit one JSON-RPC batch of at most 20, and the epoch waits 1.5 seconds between chunks (`chunkForReads`, `READ_PACE_MS`, [epoch-policy.js:295-308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L295-L308)).
-- **Paced payer score resolution**: Unique payers’ scores are read 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`), concurrently within each group ([oracle/index.js:531-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L531-L532), [oracle/index.js:558-565](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L558-L565)).
+- **Epoch batching**: The oracle batches phase-one reads and guard reads in chunks to avoid RPC bursts while preserving order and minimizing round trips. A chunk is sized in calls to fit one JSON-RPC batch of at most 20, and the epoch waits 1.5 seconds between chunks (`chunkForReads`, `READ_PACE_MS`, [epoch-policy.js:295-308](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L366-L379)).
+- **Paced payer score resolution**: Unique payers’ scores are read 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`), concurrently within each group ([oracle/index.js:531-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L563-L564), [oracle/index.js:558-565](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L590-L597)).
 - **State persistence**: Attestations, flags, links, payment events, and scan checkpoints are persisted atomically to survive restarts and resume scans.
 - **Maturity extrapolation**: Maturity accrues on read, so outages do not indefinitely delay honest agents below their earned score.
 - **Gas and storage layout**: Contracts append storage fields carefully to preserve proxy compatibility; linear scans were replaced with constant-time swap-and-pop indexing for operator agent lists.
 - **Scalability limits**: Unbounded operator agent lists require paging; large agent sets benefit from chunked processing and provider-specific backoff.
 
 **Section sources**
-- [index.js:1393-1425](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1393-L1425)
-- [index.js:503-570](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L503-L570)
-- [index.js:882-1021](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L882-L1021)
+- [index.js:1393-1425](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1452-L1496)
+- [index.js:503-570](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L535-L602)
+- [index.js:882-1021](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L920-L1061)
 - [SigvaraIdentity.sol:472-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L472-L518)
 - [SigvaraReputation.sol:717-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L717-L800)
 
@@ -406,8 +406,8 @@ Common operational issues and mitigations:
 
 **Section sources**
 - [payment-backed-attestations.md:133-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L133-L149)
-- [index.js:838-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L838-L880)
-- [index.js:1759-1791](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1759-L1791)
+- [index.js:838-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L876-L918)
+- [index.js:1759-1791](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1864-L1896)
 - [SigvaraStaking.sol:547-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L622)
 - [SigvaraOracleBond.sol:413-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L413-L442)
 

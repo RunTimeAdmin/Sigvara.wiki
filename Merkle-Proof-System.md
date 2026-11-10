@@ -50,7 +50,7 @@ F --> D
 ```
 
 **Diagram sources**
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2683-L2760)
+- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [merkle.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js)
 - [SigvaraReputation.sol:7](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L7-L7)
 - [SigvaraReputation.sol:809-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L809-L817)
@@ -59,7 +59,7 @@ F --> D
 
 **Section sources**
 - [merkle.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L17)
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2683-L2760)
+- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
 - [check-evidence-fixture.mjs:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L12)
 
@@ -96,7 +96,7 @@ The leaf is double-hashed using `keccak256`. This prevents an internal node from
 - [merkle.js:20-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L20-L40)
 - [merkle.js:42-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L42-L76)
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
-- [index.js:2702-2707](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2702-L2707)
+- [index.js:2702-2707](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2847-L2852)
 
 ### Tree Construction and Odd Nodes
 The tree is built bottom-up:
@@ -167,7 +167,7 @@ Chain-->>Consumer : bool
 ```
 
 **Diagram sources**
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2683-L2760)
+- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [merkle.js:192-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L231)
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
 - [SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L513)
@@ -230,10 +230,10 @@ The oracle builds a JSON evidence payload per agent and payment set. The payload
 - Committed evidence root
 - Event count
 - List of committed fields
-- Per-event evidence with leaf and proof, and `chainId` on a payment that settled on a payment chain ([index.js:2732](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2732-L2732))
-- With a payment chain configured, `paymentChainCommittedFields`, `paymentChains` and, once a chain is `on`, `evidenceCut` ([index.js:2708-2719](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2708-L2719))
+- Per-event evidence with leaf and proof, and `chainId` on a payment that settled on a payment chain ([index.js:2732](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2877-L2877))
+- With a payment chain configured, `paymentChainCommittedFields`, `paymentChains` and, once a chain is `on`, `evidenceCut` ([index.js:2708-2719](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2853-L2864))
 
-The events are in one fixed order, by settlement time, then transaction and payer, with a payment chain's after the scored chain's, so the order an operator credited them in cannot change the root ([README.md:474-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L474-L477)). With no payment chain `on`, they are every stored payment of the scored chain. With one `on`, they are what counted by a whole-minute cut-off before this host's clock ([index.js:3391-3399](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3391-L3399), [payment-chains.js:307-317](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L307-L317)). The evidence body is cached because it is a pure function of the underlying events. It is recomputed only when payments are credited, given an outcome or pruned, or, with a payment chain `on`, when the cut-off admits another payment ([payment-chains.js:302-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L302-L305)). The route needs no token, because a commitment only its maker can open is not a commitment to anyone else, but it is limited to 60 requests per caller per minute, since a cache miss rebuilds the tree. The `didHash` is read in its one lowercase spelling, so an agent has a single cache entry.
+The events are in one fixed order, by settlement time, then transaction and payer, with a payment chain's after the scored chain's, so the order an operator credited them in cannot change the root ([README.md:474-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L474-L477)). With no payment chain `on`, they are every stored payment of the scored chain. With one `on`, they are what counted by a whole-minute cut-off before this host's clock ([index.js:3391-3399](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3545-L3553), [payment-chains.js:307-317](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L307-L317)). The evidence body is cached because it is a pure function of the underlying events. It is recomputed only when payments are credited, given an outcome or pruned, or, with a payment chain `on`, when the cut-off admits another payment ([payment-chains.js:302-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L302-L305)). The route needs no token, because a commitment only its maker can open is not a commitment to anyone else, but it is limited to 60 requests per caller per minute, since a cache miss rebuilds the tree. The `didHash` is read in its one lowercase spelling, so an agent has a single cache entry.
 
 ```mermaid
 flowchart TD
@@ -248,11 +248,11 @@ Body --> Cache["Cache per (agent, payment set)"]
 ```
 
 **Diagram sources**
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2683-L2760)
+- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [merkle.js:192-231](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L231)
 
 **Section sources**
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2683-L2760)
+- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 
 ### On-Chain Reputation Contract
 The reputation contract integrates Merkle proofs into the scoring lifecycle.
@@ -342,7 +342,7 @@ FIXTURE["scripts/check-evidence-fixture.mjs"] --> JS
 
 **Diagram sources**
 - [merkle.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js)
-- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2683-L2760)
+- [index.js:2683-2760](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2828-L2905)
 - [SigvaraReputation.sol:7](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L7-L7)
 - [SigvaraReputation.t.sol:1370-1453](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1370-L1453)
 - [check-evidence-fixture.mjs:1-81](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-evidence-fixture.mjs#L1-L82)

@@ -259,12 +259,12 @@ Floor --> End
 - [scoring.test.js:160-221](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.test.js#L160-L221)
 
 ### External Trust (25 points)
-External Trust carries reputation already held under ERC-8004. The oracle reads recognized rating tags for a linked agent, normalizes them into a scale of 0 to 1, keeps only reviewers that pass [reviewers.js:3-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L52), and scales the recency-weighted mean over independent reviewers to 25 points, in full only with five of them.
+External Trust carries reputation already held under ERC-8004. The oracle reads recognized rating tags for a linked agent, normalizes them into a scale of 0 to 1, keeps only reviewers that pass [reviewers.js:3-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L54), and scales the recency-weighted mean over independent reviewers to 25 points, in full only with five of them.
 
 Key behavior:
 - Ownership of the ERC-8004 identity NFT is verified against the Sigvara operator.
 - Unrecognized tags are excluded rather than guessed.
-- Only addresses that paid the agent are read, at most the 100 most paid and the newest 10 rows of each, so a reviewer's older reviews stop counting after ten newer ones. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [index.js:572-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L572-L589)).
+- Only addresses that paid the agent are read, at most the 100 most paid and the newest 10 rows of each, so a reviewer's older reviews stop counting after ten newer ones. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [index.js:572-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L604-L621)).
 - The module is opt-in: without configuration, externalScore is zero. A node that cannot answer is not read as zero: the agent is skipped for the epoch ([external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L287-L305)).
 - CounterAudit publishes its feedback under its own `counteraudit` tag, which is not a recognised tag, so it is not counted here as well as in the success factor.
 

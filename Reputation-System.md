@@ -78,7 +78,7 @@ REP --> CHAL
 - [architecture.md:10-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L42)
 - [payment-backed-attestations.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L1-L20)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
-- [index.js:1-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L45)
+- [index.js:1-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L48)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [merkle.js:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L1-L17)
 - [challenge.ts:1-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L16)
@@ -88,7 +88,7 @@ REP --> CHAL
 - [architecture.md:10-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L42)
 - [payment-backed-attestations.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L1-L20)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
-- [index.js:1-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L45)
+- [index.js:1-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L48)
 
 ## Core Components
 Sigvara’s reputation is a deterministic 0–100 score composed of six factors:
@@ -136,7 +136,7 @@ Contract-->>Client : meetsThreshold / getTotalScore
 ```
 
 **Diagram sources**
-- [index.js:395-425](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L395-L425)
+- [index.js:395-425](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L427-L457)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [external.js:288-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L288-L303)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
@@ -145,7 +145,7 @@ Contract-->>Client : meetsThreshold / getTotalScore
 
 **Section sources**
 - [architecture.md:44-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L100)
-- [index.js:395-425](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L395-L425)
+- [index.js:395-425](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L427-L457)
 
 ## Detailed Component Analysis
 
@@ -249,7 +249,7 @@ Cap --> TEnd(["Return ageScore"])
 - [payments.js:520-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 #### External Trust
-External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags, only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48)), and counts them only from reviewers that pass [reviewers.js:3-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L52): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. The factor is kept per snapshot, unless the evidence changes ([index.js:572-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L572-L589)), and a reviewer's older reviews stop counting after ten newer ones. Only the thirteen recognised tags are read ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)). CounterAudit publishes under its own `counteraudit` tag and Sigvara's publisher under `sigvara`, so neither is counted. The link to the ERC-8004 identity is made on chain with its `sigvara` metadata key, or with `POST /link` ([reputation-model.md:498-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L498-L515)).
+External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags, only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48)), and counts them only from reviewers that pass [reviewers.js:3-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L54): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. The factor is kept per snapshot, unless the evidence changes ([index.js:572-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L604-L621)), and a reviewer's older reviews stop counting after ten newer ones. Only the thirteen recognised tags are read ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)). CounterAudit publishes under its own `counteraudit` tag and Sigvara's publisher under `sigvara`, so neither is counted. The link to the ERC-8004 identity is made on chain with its `sigvara` metadata key, or with `POST /link` ([reputation-model.md:498-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L498-L515)).
 
 Key behaviors:
 - Ownership verification ties external reputation to the operator.
@@ -640,7 +640,7 @@ CHALLENGE --> REP
 ```
 
 **Diagram sources**
-- [index.js:1-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L45)
+- [index.js:1-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L48)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [external.js:1-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L25)
@@ -649,7 +649,7 @@ CHALLENGE --> REP
 - [challenge.ts:1-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L16)
 
 **Section sources**
-- [index.js:1-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L45)
+- [index.js:1-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L48)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 
 ## Performance Considerations

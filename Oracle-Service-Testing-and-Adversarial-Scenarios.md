@@ -109,7 +109,7 @@ This section maps the core components exercised by the tests and their responsib
 - [scoring.js:11-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L11-L157)
 - [payments.js:46-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L574)
 - [metrics.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
-- [epoch-policy.js:16-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L314)
+- [epoch-policy.js:16-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L386)
 - [payment-scan.js:84-458](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L84-L458)
 
 ## Architecture Overview
@@ -141,7 +141,7 @@ Checker->>Reputation : finalize only if agreed
 
 **Diagram sources**
 - [README.md:407-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L407-L432)
-- [epoch-policy.js:139-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L139-L222)
+- [epoch-policy.js:139-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L139-L228)
 
 **Section sources**
 - [README.md:123-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L159)
@@ -287,8 +287,8 @@ Render --> Output["Prometheus text output"]
 ```
 
 **Diagram sources**
-- [metrics.js:126-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L126-L157)
-- [metrics.js:153-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L153-L432)
+- [metrics.js:126-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L130-L161)
+- [metrics.js:153-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L157-L446)
 
 **Section sources**
 - [metrics.test.js:9-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L9-L30)
@@ -327,7 +327,7 @@ Diverged --> Pending : "committee action"
 
 **Diagram sources**
 - [epoch-policy.js:16-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L21)
-- [epoch-policy.js:160-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L160-L222)
+- [epoch-policy.js:160-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L160-L228)
 
 **Section sources**
 - [epoch-policy.test.js:12-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.test.js#L12-L73)
@@ -396,7 +396,7 @@ EP["epoch-policy.js"] --> |pure| EPTEST["epoch-policy.test.js"]
 - [payments.js:551-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
 - [payment-scan.js:441-458](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L441-L458)
 - [metrics.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
-- [epoch-policy.js:310-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L310-L314)
+- [epoch-policy.js:310-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L381-L386)
 
 **Section sources**
 - [adversarial.test.js:31-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L31-L35)
@@ -404,7 +404,7 @@ EP["epoch-policy.js"] --> |pure| EPTEST["epoch-policy.test.js"]
 - [payments.js:551-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L551-L574)
 - [payment-scan.js:441-458](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L441-L458)
 - [metrics.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js)
-- [epoch-policy.js:310-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L310-L314)
+- [epoch-policy.js:310-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L381-L386)
 
 ## Performance Considerations
 Recommended strategies aligned with the test suite:
