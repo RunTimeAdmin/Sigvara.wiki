@@ -285,7 +285,7 @@ These rules ensure that:
 - Disputes do not cancel the proposal; they freeze the stake and require an admin ruling.
 - If the admin never rules, anyone (the operator included) can expire the dispute after the fixed period, but this does not reinstate the agent automatically if collateral is insufficient.
 - The admin can also drop a `Pending` or `Disputed` proposal at any point with `vetoSlash`, and a `Pending` proposal that nobody executes can be lapsed by anyone 14 days after its deadline.
-- Dropping or expiring a proposal clears the slash suspension; if the agent still meets `minimumStake`, it is reinstated to `Active`; otherwise it remains `Suspended` until the operator tops up. After any drop the committee must wait one challenge period before filing against the same agent again.
+- Dropping or expiring a proposal clears the slash suspension; if the agent still meets `minimumStake`, it is reinstated to `Active`; otherwise it remains `Suspended` until the operator tops up. On `main` the drop asks the identity registry's `stakeView` (`hasMinimumStake`), the check `updateStatus` makes before it lets an agent back to `Active`, and an unset view counts as not bonded; under the default wiring the view is this contract, so the answer is the same. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:700-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L700-L720)). After any drop the committee must wait one challenge period before filing against the same agent again.
 
 ```mermaid
 sequenceDiagram
@@ -512,7 +512,7 @@ Common issues and resolutions:
 - **Withdrawal of zero refused**: `ZeroWithdrawal` means the amount was zero; name an amount above zero.
 - **Unbonding not elapsed**: Wait until `claimableAt`; check `getPendingWithdrawal`.
 - **Cannot claim slash proceeds**: Call `claimSlashProceeds` as the victim; a slash credits nobody else, and proceeds are pull-based.
-- **Admin period too short**: `setChallengePeriod` and `setUnbondingPeriod` enforce minimums (`PeriodTooShort`) and ceilings (`PeriodTooLong`); adjust within bounds.
+- **Admin period too short**: `setChallengePeriod` and `setUnbondingPeriod` enforce minimums (`PeriodTooShort`) and ceilings (`PeriodTooLong`); adjust within bounds. On `main` they also keep the unbonding period longer than the challenge period: `setUnbondingPeriod` reverts `PeriodTooShort` for a period at or below `challengePeriod`, and `setChallengePeriod` reverts `PeriodTooLong` for one at or above `unbondingPeriod`. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:845-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L845-L864)).
 - **Cannot file a slash again**: `SlashCooldownActive` means a proposal against the agent was dropped less than one challenge period ago; wait until `refileAt`.
 - **Cannot file the same evidence again**: `EvidenceAlreadyRejected` means the admin vetoed or ruled against that evidence for this agent; file new evidence.
 - **Victim refused**: `VictimIsReporter`, `VictimIsCommittee` or `VictimIsAdmin` means the victim named is the filing member, another holder of `SLASHING_COMMITTEE_ROLE` or a holder of `DEFAULT_ADMIN_ROLE`; name the harmed party, which may not sit on the committee or hold the admin role.

@@ -197,7 +197,7 @@ class VitestConfig {
 }
 class PackageJSON {
 +name @sigvara/protocol-sdk
-+version 1.0.0-alpha.16
++version 1.0.0-alpha.19
 +scripts build,test,typecheck
 +dependencies ethers,tweetnacl
 +devDependencies typescript,vitest

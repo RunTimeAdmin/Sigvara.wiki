@@ -564,7 +564,7 @@ Common issues and resolutions:
   - `SignerBoundElsewhere`: the address is bound to another operator, which named it first, or is an address that has bonded and since left (a current operator gets `SignerNotFree`).
   - Use `clearSigner` (any status) to drop a signer; it reverts `NoSigner` when there is none.
 - `releaseSigner` reverts `NotASigner` for an address no operator has named, an operator calling it for itself included.
-- `depositBond` reverts `InflowsPausedUntil`: the guardian has paused new bonds; the pause ends by itself after three days. `depositBond` also reverts `AlreadySigner` for an address that is some operator's signer.
+- `depositBond` reverts `InflowsPausedUntil`: the guardian has paused new bonds; the pause ends by itself after three days. `depositBond` also reverts `AlreadySigner` for an address that is some operator's signer. On `main` it reverts `ZeroAmount` when the transfer credits nothing, so a fresh address does not become Bonded with no bond. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraOracleBond.sol:256-262](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L256-L262)).
 
 **Section sources**
 - [RUNBOOK-second-operator.md:169-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L169-L213)

@@ -298,7 +298,7 @@ Test references:
 
 #### Stranded Proposal After an Operator Is Removed
 - The operator that made a pending proposal is removed (or its signer cleared, or its `ORACLE_ROLE` revoked) before the proposal is finalized.
-- Expected outcome: `finalizeReputation` reverts with `ProposerNotAuthorized` and the score is not made live. A checking operator replaces the proposal with `proposeIfEmpty` at once, and a primary or another authorized operator replaces it with `proposeReputation`. The committee did not have to reject it inside its window.
+- Expected outcome: `finalizeReputation` reverts with `ProposerNotAuthorized` and the score is not made live. A checking operator replaces the proposal with `proposeIfEmpty` at once, and a primary or another authorized operator replaces it with `proposeReputation`. The committee did not have to reject it inside its window. On `main` anyone can also delete it with `discardStrandedScore(didHash)`, which emits `StrandedScoreDiscarded` and reverts `ScoreAlreadyPending` while the proposer is still authorized. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraReputation.sol:535-554](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L535-L554)).
 
 Test references:
 - [SigvaraReputation.t.sol:1578-1594](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1578-L1594)

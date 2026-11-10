@@ -384,7 +384,7 @@ Important fields:
 - `commit`: reported git revision of the cloned or built code, or `null` when the deployment does not report one. It catches a box that missed a deploy; it is not a trust anchor.
 - `externalFeed`: status of ERC-8004 external feed.
 - `paymentScan` and `paymentScanBlock`: status of pull-based payment scanning, and how far it has got.
-- `paymentChains` and `paymentChainHold`: only with a payment chain configured. Each chain's mode, asset, `fromBlock`, fee unit, minimum, delay, cursor and last scan, so two operators can compare what they must share, and what held back the last epoch, or `null` ([index.js:3060-3066](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3060-L3066), [payment-chains.js:382-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L382-L400)).
+- `paymentChains` and `paymentChainHold`: only with a payment chain configured. Each chain's mode, asset, `fromBlock`, fee unit, minimum, delay, cursor and last scan, so two operators can compare what they must share, and what held back the last epoch, or `null`. A hold lists the `chains` when a scan behind held the whole epoch, or counts the `agents` left unscored while it ran, and `reasons` says why: `scan_behind`, `payer_negative`, `ledger_full` or `write_budget` ([index.js:1407-1411](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1407-L1411), [index.js:2193-2204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2193-L2204), [index.js:3060-3066](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3060-L3066), [payment-chains.js:382-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L382-L400)).
 - `jobsFeed`: status of ERC-8183 job feed.
 
 **Section sources**
@@ -398,10 +398,11 @@ Important fields:
 - Flag operations.
 - Rate limits.
 - Checker comparisons and divergences.
-- Proposal rejection count.
+- Proposal rejections: `sigvara_oracle_proposals_rejected_total` is still exposed but reads 0, since the oracle does not count them; read `ScoreRejected` events on `SigvaraReputation` instead.
 - Evidence cache hit rates.
 - Payment scan canary failures.
 - Payment chain scans, the ones that could not complete, and epochs held back by a scan that was behind (`sigvara_oracle_payment_chain_scans_total`, `sigvara_oracle_payment_chain_scan_errors_total`, `sigvara_oracle_epochs_held_by_payment_chain_total`, [metrics.js:358-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L358-L371)).
+- Agents left unscored for a payer's negative, a full payment ledger or a spent write budget (`sigvara_oracle_agents_held_by_payer_negative_total`, `sigvara_oracle_agents_held_by_ledger_cap_total`, `sigvara_oracle_agents_held_by_write_budget_total`, [metrics.js:374-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L374-L386)). None of them counts in `sigvara_oracle_epochs_held_by_payment_chain_total`.
 - Transactions refused for their fee or sent and never seen mined (`sigvara_oracle_tx_refused_total`).
 - Epoch-fee charges, including the ones skipped because the contract would have refused the proposal.
 - Pending proposals stranded behind a proposer that lost its authority.

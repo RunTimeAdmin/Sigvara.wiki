@@ -151,7 +151,7 @@ Base registry for agent identities and operator control.
 - `offerOperatorTransfer(didHash, newOperator)`.
 - `cancelOperatorTransfer(didHash)`.
 - `acceptOperatorTransfer(didHash)`.
-- `setStakeView(stakeView_)`, callable only by `UPGRADER_ROLE` (the timelock), because what it points at decides who counts as bonded.
+- `setStakeView(stakeView_)`, callable only by `UPGRADER_ROLE` (the timelock), because what it points at decides who counts as bonded. Resolve every Pending or Disputed slash proposal before calling it, or before revoking `STAKING_CORE_ROLE` from staking, since every drop and every executed slash calls back into the registry with that role.
 - `clearSlashSuspension(didHash)`.
 - View functions: `computeDidHash`, `getIdentity`, `isActive`, `getOperatorAgents`, `operatorAgentCount`, `getOperatorAgentsPaged`.
 
@@ -219,7 +219,7 @@ Manages agent bonds and slashing.
 - `vetoSlash(didHash)`. Admin only; drops a pending or disputed proposal and records its evidence as rejected for the agent.
 - `executeSlash(didHash)`. Permissionless once the challenge deadline has passed, as long as the reporter still holds the committee role. As of 5 November 2026 two keepers make this call on Arc testnet (see [Slash Keeper](Slashing-Lifecycle-and-Dispute-Resolution#slash-keeper)).
 - `claimSlashProceeds()` returns amount.
-- Admin: `setMinimumStake`, `setChallengePeriod`, `setUnbondingPeriod`.
+- Admin: `setMinimumStake`, `setChallengePeriod`, `setUnbondingPeriod`. On `main` the two period setters keep the unbonding period longer than the challenge period (`PeriodTooShort`, `PeriodTooLong`), in effect on a proxy once it is upgraded to that implementation.
 - Views: `getStake`, `hasMinimumStake`, `getPendingWithdrawal`, `getSlashProposal`, `lastDroppedAt`, `unbondingClaimableAt`, `evidenceRejected`.
 
 #### Slash lifecycle flow
@@ -289,6 +289,7 @@ Stores oracle-proposed 6-factor reputation scores and exposes matured spendable 
 - `proposeIfEmpty(didHash, data, evidenceRoot)`. Reverts instead of replacing a pending proposal, unless that proposal's proposer is no longer authorized.
 - `finalizeReputation(didHash)`. Permissionless, but refuses a proposal whose proposer no longer holds ORACLE_ROLE or, with an operator registry configured, is no longer an active operator or signer. It dates the score `proposedAt`, so when it is called does not change the score's age.
 - `rejectReputation(didHash)`. Committee only, within the window fixed at proposal time.
+- `discardStrandedScore(didHash)`, on `main`, in effect on a proxy once it is upgraded to that implementation. Permissionless: deletes a pending proposal whose proposer is no longer authorized and emits `StrandedScoreDiscarded`; reverts `ScoreAlreadyPending` while the proposer is still authorized.
 - `zeroReputation(didHash)` (STAKING_CORE_ROLE). Dates the zeroed score at the slash.
 - Admin: `initializeV2`, `initializeV3`, `initializeV4`, `setOperatorBond` (`UPGRADER_ROLE`, the timelock's role), `setMaturityRate` (above 0, at most 100 points a day), `setChallengeWindow` (1 hour to 7 days).
 - Views: `getReputation`, `getPendingScore`, `getTotalScore`, `verifyEvidence`, `getEarnedScore`, `meetsThreshold`.
@@ -325,7 +326,7 @@ Performance-bond registry for oracle operators.
 - Unbonding cooldown before withdrawal.
 
 #### Public interface summary
-- `depositBond(amount)`. Closed while a guardian pause is running, and refused for an address that is some operator's signer.
+- `depositBond(amount)`. Closed while a guardian pause is running, and refused for an address that is some operator's signer. On `main`, in effect on a proxy once it is upgraded to that implementation, it also reverts `ZeroAmount` when the transfer credits nothing.
 - `initiateUnbond()`. Fixes when the operator may withdraw (`unbondingClaimableAt`).
 - `withdrawBond()`. Waits for that time, and also releases the operator's signer.
 - `setSigner(signer)`. Active operators only; names the key that signs for the operator, which must be an address nobody else uses in the registry and not one bound to another operator (`boundTo`).

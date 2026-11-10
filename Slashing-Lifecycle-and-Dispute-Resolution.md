@@ -169,7 +169,7 @@ Events:
 Security notes:
 - The committee takes no share of a slash and no member can be named as the victim, so the member who files is never paid by it (ADR 0007). A victim from outside the committee named in bad faith is what the operator's dispute and the admin's ruling are for.
 - Checking total slashable stake blocks escape attempts using queued withdrawals.
-- The re-file cooldown stops a file, cancel and file-again loop that would keep the agent suspended and its stake frozen for good. It leaves the operator a window to act, and a withdrawal queued in that window stays slashable.
+- The re-file cooldown stops a file, cancel and file-again loop that would keep the agent suspended and its stake frozen for good. It leaves the operator a window to act, and a withdrawal queued in that window stays slashable. A withdrawal queued before the slash keeps the claim time it was given, so a cancel can release it inside that window; `cancelSlash`'s NatSpec says to let such a proposal run to execution or dispute rather than cancel it to re-file ([SigvaraStaking.sol:647-663](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L647-L663)).
 - Rejected evidence is remembered per agent (`evidenceRejected`), so the committee cannot file the same package every period. It is a speed bump and not a wall, because the committee chooses the evidence bytes. With the launch figures (21 days of unbonding, a cooldown of one 7-day challenge period) a committee that files again as soon as the cooldown allows freezes a queued withdrawal each time, and only the admin's veto and a committee that does not act alone stop it. That is the trust placed in the committee and not a gap in the contract: a limit on refiling would only limit honest filings, since a hostile committee changes the evidence bytes (ADR 0005, decision 3). A proposal the committee cancelled, one that lapsed, and a dispute that expired unruled are not recorded, since none was ruled against.
 
 **Section sources**
@@ -230,7 +230,7 @@ Behavior:
 
 Settlement vs drop:
 - Uphold triggers `_settleSlash`, which burns 75%, credits 25% to the victim and nothing to the reporter, marks the agent Slashed, and zeroes reputation.
-- Reject triggers `_dropProposal`, which clears the proposal and restores the agent’s status depending on stake level.
+- Reject triggers `_dropProposal`, which clears the proposal and restores the agent’s status depending on stake level. On `main` the stake level is read through the identity registry's `stakeView` (`hasMinimumStake`), as `updateStatus` reads it, and an unset view counts as not bonded. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:700-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L700-L720)).
 
 **Section sources**
 - [SigvaraStaking.sol:565-605](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L565-L605)

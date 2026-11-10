@@ -179,7 +179,7 @@ Key metric families include:
 - Payment chains: scans completed, scans that could not complete, and epochs held back by a scan that was behind, wholly or for some agents ([metrics.js:358-371](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L358-L371)).
 - Checker comparisons: diverged vs agreed.
 - Payer-signed outcome import: imported, refused, stopped early, conflicts.
-- Committee rejection count.
+- `sigvara_oracle_proposals_rejected_total`, which the oracle never increments, so it reads 0. A committee rejection is the `ScoreRejected` event on `SigvaraReputation`.
 - Transaction safety: transactions refused for their fee or never seen mined, epoch-fee charges, and proposals stranded behind a proposer that lost its authority.
 - External inputs: flags, links, jobs, score RPC errors.
 - Requests refused before routing, or ended by an unexpected error.
@@ -196,9 +196,14 @@ DecideAction --> |Finalize| IncFinalizeAttempts["Increment finalizeAttempts"]
 IncFinalizeAttempts --> TryFinalize["Call finalizeScore()"]
 TryFinalize --> FinalizeOK{"Success?"}
 FinalizeOK --> |Yes| IncFinalizeSuccess["Increment finalizeSuccesses"]
-FinalizeOK --> |No| CheckPending["Check still pending"]
+FinalizeOK --> |No| ClassifyFinalize{"Throttled / Fee Cap or Unconfirmed / Stranded / Other"}
+ClassifyFinalize --> |Throttled| IncFinalizeThrottled["Increment finalizeThrottled<br/>(the agent waits for the next epoch)"]
+ClassifyFinalize --> |Fee Cap or Unconfirmed| IncFinalizeRefused["Increment txCapped / txUnconfirmed<br/>(the agent waits for the next epoch)"]
+ClassifyFinalize --> |Stranded| IncStranded["Increment proposalsStranded"]
+ClassifyFinalize --> |Other| CheckPending["Re-read the slot"]
 CheckPending --> |Still pending| IncFinalizeError["Increment finalizeErrors"]
 CheckPending --> |Already finalized| IncFinalizeSuccess
+CheckPending --> |Empty, live score differs, checker only| LogGone["Log it, count neither"]
 DecideAction --> |Propose| IncProposeAttempts["Increment proposeAttempts"]
 IncProposeAttempts --> TryPropose["Call proposeReputation()<br/>(proposeIfEmpty() in checker mode)"]
 TryPropose --> ProposeOK{"Success?"}
@@ -212,8 +217,9 @@ ClassifyFailure --> |Error| IncProposeError["Increment proposeErrors"]
 
 **Diagram sources**
 - [oracle/index.js:828-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L828-L848)
+- [oracle/index.js:1333-1347](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1333-L1347)
 - [oracle/index.js:1591-1638](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1591-L1638)
-- [oracle/index.js:1932-1947](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1932-L1947)
+- [oracle/index.js:1932-1977](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1932-L1977)
 - [oracle/metrics.js:8-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L123)
 - [oracle/metrics.js:164-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L164-L251)
 
@@ -394,7 +400,7 @@ Dashboards should separate protocol health, oracle internals, and economic signa
 #### Economic and Integrity Dashboard
 - Active agents.
 - Skipped unbonded agents.
-- Proposals rejected by committee.
+- Proposals rejected by committee, read from `ScoreRejected` events; `sigvara_oracle_proposals_rejected_total` reads 0.
 - Checker divergences vs agreements.
 - Slash proposal and execution events.
 - Stake withdrawal queue changes.
