@@ -166,6 +166,8 @@ The oracle validates required variables at startup and exits if they are missing
 | `PAYMENT_FEE_UNIT` | Default `100000000` | Base units of volume per point of fee score |
 | `PAYMENT_HALF_LIFE_DAYS` | Default `90` | Decay half-life for payment evidence |
 | `PAYMENT_MAX_PER_PAYER` | Default `4` | Cap on points per payer |
+| `PAYMENT_MAX_EVENTS_PER_AGENT` | Default `25000` | Most payment events stored for one agent. A payment past it is not credited, and the agent is held rather than scored (hold reason `ledger_full`) |
+| `PAYMENT_MAX_EVENTS_TOTAL` | Default `150000` | Most payment events stored across all agents. `/health` reports the ledger as `paymentLedger`, and the epoch logs an error from 80% of it |
 | `PAYMENT_TRUST_WEIGHT` | Default `1` | Counterparty standing weight |
 | `PAYER_OUTCOMES` | Default `off` | Payer-signed outcomes: `off`, `positive` (only "delivered") or `both`. Needs `PAYMENT_VERIFICATION=required`, `EXPECTED_CHAIN_ID` and `REPUTATION_ADDRESS`. Set it the same on every operator |
 | `PAYER_OUTCOMES_PUBLISH` | Default `off` | `on` serves each payer's signed payload in `/evidence` and lists them at `GET /outcomes`. Stays off on mainnet until the retention policy covers copies held by other operators |
