@@ -167,6 +167,8 @@ The oracle validates required variables at startup and exits if they are missing
 | `PAYMENT_HALF_LIFE_DAYS` | Default `90` | Decay half-life for payment evidence |
 | `PAYMENT_MAX_PER_PAYER` | Default `4` | Cap on points per payer |
 | `PAYMENT_MAX_EVENTS_PER_AGENT` | Default `25000` | Most payment events stored for one agent. A payment past it is not credited, and the agent is held rather than scored (hold reason `ledger_full`) |
+| `SCORE_REFRESH_HOURS` | Default `12` | An unchanged score is proposed again only once its last write is this old (0 to 12; 0 proposes every epoch). Set it the same on every operator |
+| `MAX_WRITES_PER_EPOCH` | Default `1000` | Most proposals in one epoch, oldest score first, then agents never scored, then agents with no bond. Agents past it are held (hold reason `write_budget`). `/health` shows both as `writePolicy` |
 | `PAYMENT_MAX_EVENTS_TOTAL` | Default `150000` | Most payment events stored across all agents. `/health` reports the ledger as `paymentLedger`, and the epoch logs an error from 80% of it |
 | `PAYMENT_TRUST_WEIGHT` | Default `1` | Counterparty standing weight |
 | `PAYER_OUTCOMES` | Default `off` | Payer-signed outcomes: `off`, `positive` (only "delivered") or `both`. Needs `PAYMENT_VERIFICATION=required`, `EXPECTED_CHAIN_ID` and `REPUTATION_ADDRESS`. Set it the same on every operator |

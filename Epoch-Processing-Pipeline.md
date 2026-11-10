@@ -137,6 +137,8 @@ The epoch pipeline follows a two-phase design, after a pre-flight check:
   - Fetch registered agents and their info concurrently in chunks.
   - Read pending scores and fee coverage.
   - Run payment scan to backfill historical settlements.
+  - Leave agents below the minimum stake out of the per-epoch reads. One is read again when a stake, withdrawal, slash or status event names it or the minimum changes, and everyone is read after a restart, once a day and after any failed read.
+  - Propose only a score that changed, or one whose last write is `SCORE_REFRESH_HOURS` old, and at most `MAX_WRITES_PER_EPOCH` of them; the checker reads a slot left empty that way as not due.
   - Read refunds for payers' held "not delivered" outcomes, from where the last read stopped, before any evidence is chosen ([index.js:1498-1500](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1498-L1500)). Phase 2 skips an agent whose negative is due but whose read is not finished, proposal and audit alike ([index.js:1682-1699](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1682-L1699)).
 - Phase 2: Sequential writes
   - Guard reads per chunk to validate current status and bonding.

@@ -277,7 +277,7 @@ After the handover the powers divide as follows. The Safe's powers are not delay
 
 | Power | Holder | Delay |
 |---|---|---|
-| UUPS upgrades, grants of `UPGRADER_ROLE`, the slasher role (bond registry), the slashing committee role (staking, reputation) and the staking-core role (identity, reputation), and the calls `setStakeView` (identity), `setOperatorBond` (reputation) and `setSlashBeneficiary` (bond registry) | `UPGRADER_ROLE`, held by the timelock | 48 hours by default |
+| UUPS upgrades, grants of `UPGRADER_ROLE`, the slasher role (bond registry), the slashing committee role (staking, reputation) and the staking-core role (identity, reputation), and the calls `setStakeView` (identity), `setOperatorBond` (reputation), `setRewardPool` and `setOperatorBond` (epoch fees, not deployed) and `setSlashBeneficiary` (bond registry) | `UPGRADER_ROLE`, held by the timelock | 48 hours by default |
 | Grants of `ORACLE_ROLE` and `GUARDIAN_ROLE`, revoking any role except `UPGRADER_ROLE`, parameter changes, `resolveDispute`, `vetoSlash` | `DEFAULT_ADMIN_ROLE`, held by the Safe | None |
 | `pauseInflows` | `GUARDIAN_ROLE`, a separate and lighter key | None, and it ends by itself after 3 days |
 
