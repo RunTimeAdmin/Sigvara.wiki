@@ -347,13 +347,13 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:323-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L794)
 - [SigvaraReputation.sol:375-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L817)
-- [chain.js:863-1029](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L863-L1029)
+- [chain.js:863-1029](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L879-L1045)
 
 **Section sources**
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:323-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L794)
 - [SigvaraReputation.sol:375-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L817)
-- [chain.js:863-1029](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L863-L1029)
+- [chain.js:863-1029](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L879-L1045)
 
 ## Performance Considerations
 Gas optimization tips:
@@ -374,8 +374,8 @@ Caching strategies:
 
 **Section sources**
 - [chain.js:218-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L218-L233)
-- [chain.js:259-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L259-L295)
-- [chain.js:490-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L490-L510)
+- [chain.js:259-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L266-L311)
+- [chain.js:490-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L506-L526)
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
 - [response-cache.js:35-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L99)
 
@@ -459,8 +459,8 @@ Errors to watch:
 - Provider throttling (-32005, 429)
 
 **Section sources**
-- [chain.js:863-970](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L863-L970)
-- [chain.js:334-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L334-L349)
+- [chain.js:863-970](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L879-L986)
+- [chain.js:334-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L350-L365)
 
 ### Slash Lifecycle Problems
 Symptoms:
@@ -473,7 +473,7 @@ Checklist:
 - The admin must resolve disputed slashes; otherwise expireDispute after period.
 - ExecuteSlash requires undisputed window to have elapsed, and the reporter to still hold the committee role (`ReporterNotAuthorized` otherwise).
 - On `main`, a pending slash that nobody executes or cancels can be expired with `expireSlash` once 14 days have passed since its deadline.
-- On Arc testnet, as of 5 November 2026, two keepers execute a slash once its deadline has passed, unless its agent is on `KEEPER_SKIP_AGENTS`, and have not yet had one to execute. They do not execute past the lapse. Read `[keeper] run at block N: ...` in `docker logs sigvara-keeper` ([operations-runbook.md:689-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L689-L698)). `scripts/check-live.mjs services` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose.
+- On Arc testnet, as of 5 November 2026, two keepers execute a slash once its deadline has passed, unless its agent is on `KEEPER_SKIP_AGENTS`, and have not yet had one to execute. They do not execute past the lapse. Read `[keeper] run at block N: ...` in `docker logs sigvara-keeper` ([operations-runbook.md:689-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L696-L705)). `scripts/check-live.mjs services` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose.
 - After execution, identity becomes Slashed and reputation is zeroed.
 
 Errors to watch:
