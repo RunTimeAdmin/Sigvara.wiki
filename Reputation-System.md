@@ -136,7 +136,7 @@ Contract-->>Client : meetsThreshold / getTotalScore
 ```
 
 **Diagram sources**
-- [index.js:427-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L456-L486)
+- [index.js:456-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L456-L486)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [external.js:288-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L288-L303)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
@@ -145,7 +145,7 @@ Contract-->>Client : meetsThreshold / getTotalScore
 
 **Section sources**
 - [architecture.md:44-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L100)
-- [index.js:427-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L456-L486)
+- [index.js:456-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L456-L486)
 
 ## Detailed Component Analysis
 
@@ -185,7 +185,7 @@ Points --> End(["Return feeScore"])
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
 - [payment-backed-attestations.md:150-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L186)
-- [payment-backed-attestations.md:188-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
+- [payment-backed-attestations.md:188-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [payments.js:370-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L370-L389)
 - [payments.js:453-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L453-L481)
@@ -249,7 +249,7 @@ Cap --> TEnd(["Return ageScore"])
 - [payments.js:520-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 #### External Trust
-External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags, only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48)), and counts them only from reviewers that pass [reviewers.js:3-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L54): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. The factor is kept per snapshot, unless the evidence changes ([index.js:604-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L633-L650)), and a reviewer's older reviews stop counting after ten newer ones. Only the thirteen recognised tags are read ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)). CounterAudit publishes under its own `counteraudit` tag and Sigvara's publisher under `sigvara`, so neither is counted. The link to the ERC-8004 identity is made on chain with its `sigvara` metadata key, or with `POST /link` ([reputation-model.md:498-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L498-L515)).
+External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags, only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48)), and counts them only from reviewers that pass [reviewers.js:3-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L54): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. The factor is kept per snapshot, unless the evidence changes ([index.js:633-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L633-L650)), and a reviewer's older reviews stop counting after ten newer ones. Only the thirteen recognised tags are read ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)). CounterAudit publishes under its own `counteraudit` tag and Sigvara's publisher under `sigvara`, so neither is counted. The link to the ERC-8004 identity is made on chain with its `sigvara` metadata key, or with `POST /link` ([reputation-model.md:498-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L498-L515)).
 
 Key behaviors:
 - Ownership verification ties external reputation to the operator.
@@ -394,7 +394,7 @@ MerkleModule --> LeafEncoding : "encodes"
 - [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
 
 **Section sources**
-- [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L226-L296)
+- [payment-backed-attestations.md:226-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L226-L296)
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
 - [merkle.js:178-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L206)
 - [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
@@ -502,13 +502,13 @@ TransferRestart --> Safe
 ```
 
 **Diagram sources**
-- [payment-backed-attestations.md:188-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
+- [payment-backed-attestations.md:188-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 - [reputation-model.md:322-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L381)
 - [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
 
 **Section sources**
-- [payment-backed-attestations.md:188-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
+- [payment-backed-attestations.md:188-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
 - [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
 - [reputation-model.md:322-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L381)
 - [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
@@ -535,7 +535,7 @@ If one payer sends 2,000 USDC alone:
 
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [payment-backed-attestations.md:188-214](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
+- [payment-backed-attestations.md:188-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
 - [payments.js:453-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L453-L481)
 - [payments.js:545-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
 
@@ -671,7 +671,7 @@ Common issues and resolutions:
 
 **Section sources**
 - [payment-backed-attestations.md:133-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L133-L149)
-- [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L226-L296)
+- [payment-backed-attestations.md:226-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L226-L296)
 - [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L240-L303)
 - [challenge.ts:87-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L87-L96)
 

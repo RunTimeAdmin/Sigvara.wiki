@@ -314,7 +314,7 @@ As of 5 November 2026 both are live on Arc testnet, holding 20 USDC each, with a
 - [scripts/check-live.mjs:273-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L273-L287)
 - [scripts/check-live.mjs:328-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L328-L349)
 - [deployments/5042002.json:10-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L10-L31)
-- [docs/operations-runbook.md:636-714](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L643-L721)
+- [docs/operations-runbook.md:643-721](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L643-L721)
 
 ### Settlement Process and Token Distribution
 Settlement details:

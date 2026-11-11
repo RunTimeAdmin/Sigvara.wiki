@@ -69,7 +69,7 @@ Reputation --> OracleBond
 - [SigvaraStaking.sol:31-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
-- [index.js:437-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
+- [index.js:466-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
@@ -80,7 +80,7 @@ Reputation --> OracleBond
 - [SigvaraStaking.sol:31-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L143)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
-- [index.js:437-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
+- [index.js:466-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
@@ -191,10 +191,10 @@ CapCheck --> |No| ReturnReleased["Return Released"]
 ### Self-Payment Detection and Wash Trading Prevention
 Self-payment detection and wash trading prevention rely on:
 - **Payment verification**: Attestations must reference a settled ERC-20 transfer to the agent’s address. The payer is taken from the transfer log, not the submitter.
-- **Self-payment refusal**: Payments from the agent address, or from the operator at the payment's own block on every path, are rejected ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:2286-2296](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2314-L2324)).
+- **Self-payment refusal**: Payments from the agent address, or from the operator at the payment's own block on every path, are rejected ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L388-L398), [index.js:2314-2324](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2314-L2324)).
 - **Diversity caps**: Each counterparty contributes at most `maxPerPayer` points to feeScore and attestations.
 - **Distinct counterparties**: Volume and success ratios are computed per payer and capped, preventing one wallet from simulating many customers. At the default of 4 points per payer, filling the 20-point fee factor takes five payers with no standing of their own, and three if each is fully trusted (a payer's cap rises with its own hard standing, up to double).
-- **Payments before registration**: A payment in a block before the one the agent registered in does not count, so whether it counts cannot depend on who reported it or when an operator scanned its block ([payment-backed-attestations.md:200-203](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L204-L207)).
+- **Payments before registration**: A payment in a block before the one the agent registered in does not count, so whether it counts cannot depend on who reported it or when an operator scanned its block ([payment-backed-attestations.md:204-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L204-L207)).
 - **Real value only**: A zero-value transfer never counts as a payment, because on a standard ERC-20 anyone can emit one naming any sender. Each sender must also meet `PAYMENT_MIN_AMOUNT` on its own, and in required mode the oracle refuses to start with a minimum of 0.
 - **Outcomes are not open**: A settlement hash is public, so a stranger who submits one has not shown that they paid or that they saw the work. Their attestation credits the payment and records no outcome, and only the payer's own signature or a caller holding an oracle token records one, which stops an operator filing "success" against its customers’ payments.
 
@@ -323,7 +323,7 @@ Score manipulation is addressed through:
 - **Committee rejection**: A slashing committee can reject bad proposals during the window.
 - **Proposer check**: On main, finalization is still permissionless but refuses a proposal whose proposer has since been removed, had its signer cleared or lost `ORACLE_ROLE`, so a stolen key’s pending proposals can be ended at once. A successor replaces them.
 - **Evidence roots**: Each finalized score commits to a Merkle root of the underlying payments, enabling third-party verification.
-- **Slash proposals**: Misbehavior triggers slash initiation, dispute, and execution, with proceeds distributed and identity marked Slashed. On main the admin can veto a pending or disputed slash, a slash nobody executes can be lapsed by anyone 14 days after its deadline, and the committee cannot file again against an agent for one challenge period after a proposal against it was dropped. Two slash keepers execute a slash that falls due; as of 5 November 2026 both are live on Arc testnet and have not yet had one to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:700-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L707-L708)).
+- **Slash proposals**: Misbehavior triggers slash initiation, dispute, and execution, with proceeds distributed and identity marked Slashed. On main the admin can veto a pending or disputed slash, a slash nobody executes can be lapsed by anyone 14 days after its deadline, and the committee cannot file again against an agent for one challenge period after a proposal against it was dropped. Two slash keepers execute a slash that falls due; as of 5 November 2026 both are live on Arc testnet and have not yet had one to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:707-708](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L707-L708)).
 
 ```mermaid
 sequenceDiagram
@@ -375,14 +375,14 @@ Propose --> Challenge["challengeWindow"]
 ```
 
 **Diagram sources**
-- [index.js:437-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
+- [index.js:466-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
 
 **Section sources**
-- [index.js:437-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
+- [index.js:466-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
@@ -410,7 +410,7 @@ Adversarial --> Payments
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 - [SigvaraStaking.sol:27-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L27-L29)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [index.js:437-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
+- [index.js:466-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)
@@ -419,7 +419,7 @@ Adversarial --> Payments
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 - [SigvaraStaking.sol:27-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L27-L29)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
-- [index.js:437-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
+- [index.js:466-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L466-L486)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [adversarial.test.js:1-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/adversarial.test.js#L1-L29)

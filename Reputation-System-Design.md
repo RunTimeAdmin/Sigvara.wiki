@@ -149,7 +149,7 @@ Anti-sybil measures:
 
 **Section sources**
 - [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [payment-backed-attestations.md:150-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L217)
+- [payment-backed-attestations.md:150-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L217)
 - [payments.js:274-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L303)
 - [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
 - [payments.js:539-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L539-L549)
@@ -209,7 +209,7 @@ Anti-sybil measures:
 - [payments.js:506-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L506-L532)
 
 #### External Trust (25 points)
-External Trust carries reputation already established under ERC-8004. The oracle reads feedback for an agent linked to an ERC-8004 identity owned by the same operator wallet, only from addresses that paid the agent (at most the 100 most paid, and the newest 10 rows of each), normalizes recognized rating dimensions, counts only reviewers that pass `reviewers.js`, and scales the recency-weighted mean over independent reviewers to 25 points. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [index.js:604-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L633-L650)).
+External Trust carries reputation already established under ERC-8004. The oracle reads feedback for an agent linked to an ERC-8004 identity owned by the same operator wallet, only from addresses that paid the agent (at most the 100 most paid, and the newest 10 rows of each), normalizes recognized rating dimensions, counts only reviewers that pass `reviewers.js`, and scales the recency-weighted mean over independent reviewers to 25 points. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [index.js:633-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L633-L650)).
 
 Mathematical summary:
 - Recognized tags are normalized to 0–1 values.
@@ -219,7 +219,7 @@ Mathematical summary:
 Rationale:
 - External standing counts only feedback from bonded Sigvara agents registered for 30 days that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:155-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L155-L197)).
 - Ownership verification ensures the linked ERC-8004 identity belongs to the operator.
-- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L287-L305)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1418-1429](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1455-L1466)).
+- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L287-L305)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1455-1466](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1455-L1466)).
 
 Evidence sources:
 - ERC-8004 Reputation Registry feedback rows.
@@ -305,7 +305,7 @@ Maturity mechanics:
 Self-payments are refused when the payer equals the agent’s address, or its operator at the payment’s own block. This raises the cost of fake activity from gas-only to deliberate funding of separate wallets.
 
 **Section sources**
-- [payment-backed-attestations.md:188-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L202)
+- [payment-backed-attestations.md:188-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L202)
 - [payments.js:348-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L348-L361)
 
 #### Diversity Caps
@@ -313,7 +313,7 @@ Per-payer caps limit how much any single counterparty can contribute to fee acti
 
 **Section sources**
 - [reputation-model.md:42-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L42-L45)
-- [payment-backed-attestations.md:205-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L209-L217)
+- [payment-backed-attestations.md:209-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L209-L217)
 - [payments.js:80-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L80-L103)
 
 ### Maturity Mechanism and Decay Algorithms
@@ -378,7 +378,7 @@ Leaf encoding:
 - Sorted pairing matches OpenZeppelin’s Merkle proof.
 
 **Section sources**
-- [payment-backed-attestations.md:222-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L226-L296)
+- [payment-backed-attestations.md:226-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L226-L296)
 - [SigvaraReputation.sol:803-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L803-L817)
 
 ### Concrete Score Calculation Examples
@@ -474,7 +474,7 @@ Key dependencies:
 **Section sources**
 - [SigvaraReputation.sol:244-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L244-L261)
 - [external.js:170-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L170-L174)
-- [payment-backed-attestations.md:238-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L242-L260)
+- [payment-backed-attestations.md:242-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L242-L260)
 
 ### Slashing Behavior
 When an agent is slashed:

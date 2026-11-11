@@ -69,7 +69,7 @@ Docker --> Oracle
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [README.md:574-700](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L700)
 - [index.js:1-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L319)
-- [metrics.js:1-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L130)
+- [metrics.js:1-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L130)
 - [Dockerfile:1-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L35)
 
 **Section sources**
@@ -89,8 +89,8 @@ This section maps the key debugging and profiling entry points:
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [E2E.t.sol:13-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L17)
 - [SigvaraStaking.t.sol:30-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L30-L105)
-- [index.js:777-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L806-L877)
-- [metrics.js:8-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L130)
+- [index.js:806-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L806-L877)
+- [metrics.js:8-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L130)
 - [Dockerfile:1-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L35)
 
 ## Architecture Overview
@@ -124,8 +124,8 @@ Metrics-->>Dev : Prometheus text exposition
 **Diagram sources**
 - [README.md:574-700](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L700)
 - [Deploy.s.sol:363-393](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L363-L393)
-- [index.js:777-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L806-L877)
-- [metrics.js:157-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L158-L195)
+- [index.js:806-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L806-L877)
+- [metrics.js:158-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L158-L195)
 
 ## Detailed Component Analysis
 
@@ -196,8 +196,8 @@ Guidance:
 - Tune optimizer runs based on trade-offs between compile time and deployed gas costs.
 
 **Section sources**
-- [index.js:1452-1496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1489-L1533)
-- [index.js:1523-1555](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1560-L1592)
+- [index.js:1489-1533](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1489-L1533)
+- [index.js:1560-1592](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1560-L1592)
 - [foundry.toml:10-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L10-L12)
 
 ### Execution Time Measurement
@@ -214,10 +214,10 @@ Operational tips:
 - Monitor uptime and last successful epoch timestamp to detect stalls.
 
 **Section sources**
-- [index.js:1221-1228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1260-L1267)
-- [index.js:1375-1379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1412-L1416)
-- [metrics.js:144-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L145-L147)
-- [metrics.js:420-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L421-L428)
+- [index.js:1260-1267](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1260-L1267)
+- [index.js:1412-1416](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1412-L1416)
+- [metrics.js:145-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L145-L147)
+- [metrics.js:421-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L421-L428)
 
 ### Memory Usage and Cache Behavior
 The Oracle service tracks evidence response cache statistics:
@@ -235,7 +235,7 @@ Profiling approach:
 - Correlate cache misses with RPC errors and badge request volume.
 
 **Section sources**
-- [metrics.js:429-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L430-L445)
+- [metrics.js:430-445](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L430-L445)
 
 ### Oracle Service Debugging
 The Oracle service is the primary off-chain component to debug:
@@ -251,14 +251,14 @@ Debugging workflow:
 - Validate environment variables and epoch intervals before starting.
 - Inspect epoch logs for skipped triggers, failed scans, and throttled writes.
 - Review divergence records to identify evidence mismatches or arithmetic disagreements.
-- Read `/health`: `commit` says which code is running, `stateSource` says whether the state was recovered from its backup, and `chainId` beside `expectedChainId` says which chain the RPC is on. With a payment chain configured, `paymentChains` says how far each scan has reached and what the last one found, and `paymentChainHold` what held back the last epoch ([index.js:3060-3066](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3102-L3108)).
+- Read `/health`: `commit` says which code is running, `stateSource` says whether the state was recovered from its backup, and `chainId` beside `expectedChainId` says which chain the RPC is on. With a payment chain configured, `paymentChains` says how far each scan has reached and what the last one found, and `paymentChainHold` what held back the last epoch ([index.js:3102-3108](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3102-L3108)).
 - Use metrics to track propose/finalize success rates, payment scan results, and checker agreement/divergence.
 
 **Section sources**
 - [index.js:86-282](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L86-L282)
-- [index.js:777-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L806-L877)
-- [index.js:920-1061](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L949-L1098)
-- [index.js:1732-1896](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1762-L1929)
+- [index.js:806-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L806-L877)
+- [index.js:949-1098](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L949-L1098)
+- [index.js:1762-1929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1762-L1929)
 
 ### Metric Monitoring and Observability
 The metrics module provides Prometheus-style exposition:
@@ -274,9 +274,9 @@ Monitoring strategy:
 - Ensure all metric names are declared to avoid silent zero counters.
 
 **Section sources**
-- [metrics.js:8-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L130)
-- [metrics.js:157-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L158-L195)
-- [metrics.js:429-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L430-L445)
+- [metrics.js:8-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L130)
+- [metrics.js:158-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L158-L195)
+- [metrics.js:430-445](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L430-L445)
 - [metrics.test.js:258-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L258-L301)
 
 ### Practical Examples
@@ -287,8 +287,8 @@ Monitoring strategy:
 - Score computation cost: note payer score caching and concurrency comments describing measured improvements.
 
 **Section sources**
-- [index.js:1452-1496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1489-L1533)
-- [index.js:535-602](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L631)
+- [index.js:1489-1533](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1489-L1533)
+- [index.js:564-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L564-L631)
 - [metrics.js:58-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L58-L66)
 
 #### Optimizing Gas Consumption
@@ -297,8 +297,8 @@ Monitoring strategy:
 - Leverage Foundry optimizer settings for compiled contract efficiency.
 
 **Section sources**
-- [index.js:1523-1555](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1560-L1592)
-- [index.js:1651-1723](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1688-L1753)
+- [index.js:1560-1592](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1560-L1592)
+- [index.js:1688-1753](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1688-L1753)
 - [foundry.toml:10-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L10-L12)
 
 #### Resolving Common Development Issues
@@ -329,13 +329,13 @@ Docker["oracle/Dockerfile"] --> Index
 **Diagram sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [index.js:1-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L48)
-- [metrics.js:1-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L130)
+- [metrics.js:1-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L130)
 - [Dockerfile:1-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L35)
 
 **Section sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [index.js:1-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L48)
-- [metrics.js:1-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L130)
+- [metrics.js:1-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L130)
 - [Dockerfile:1-35](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile#L1-L35)
 
 ## Performance Considerations
@@ -364,9 +364,9 @@ Actionable steps:
 - Ensure all metric names are declared and exported.
 
 **Section sources**
-- [index.js:777-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L806-L877)
-- [index.js:920-1061](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L949-L1098)
-- [index.js:1732-1896](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1762-L1929)
+- [index.js:806-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L806-L877)
+- [index.js:949-1098](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L949-L1098)
+- [index.js:1762-1929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1762-L1929)
 - [metrics.test.js:258-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L258-L301)
 
 ## Conclusion
