@@ -83,7 +83,7 @@ SR --> SI
 - [chain.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L879-L891)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [epoch-policy.js:83-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L83-L111)
-- [reputation.html:142-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L142-L152)
+- [reputation.html:142-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L153-L163)
 - [whitepaper.md:183-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L183-L200)
 - [demo.js:111-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L111-L126)
 - [SigvaraReputation.t.sol:97-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L97-L111)
@@ -119,7 +119,7 @@ Storage pattern:
 - [SigvaraReputation.sol:132-151](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L151)
 - [SigvaraReputation.sol:819-832](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L819-L832)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [reputation.html:142-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L142-L152)
+- [reputation.html:142-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/reputation.html#L153-L163)
 - [whitepaper.md:183-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L183-L200)
 - [demo.js:111-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L111-L126)
 
