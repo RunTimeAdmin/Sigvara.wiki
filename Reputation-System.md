@@ -96,7 +96,7 @@ Sigvara’s reputation is a deterministic 0–100 score composed of six factors:
 | Factor | Max Points | Purpose | Key Inputs | Anti-abuse Controls |
 |---|---:|---|---|---|
 | Fee Activity | 20 | Measures real economic activity settled to the agent | Decayed volume of accepted payments | Decay half-life, per-payer cap, self-payment refusal |
-| Success Rate | 15 | Outcome signed by the payer (positive only for now), or reported by a credentialed service | Age-weighted successful vs total attestations | Pseudo-observations (`+5`) prevent stale perfect ratios; a stranger's attestation records no outcome |
+| Success Rate | 15 | Outcome signed by the payer (on Arc testnet "not delivered" too, counted after a 7-day hold unless refunded, [ADR 0011](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md)), or reported by a credentialed service | Age-weighted successful vs total attestations | Pseudo-observations (`+5`) prevent stale perfect ratios; a stranger's attestation records no outcome |
 | Tenure | 30 | Span of verified paid activity faded by recency | First and last verified payment timestamps | Starts at first activity, not registration; recency fades abandoned history |
 | External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recognized rating tags from ERC-8004 registry, from reviewers that paid the agent and are bonded Sigvara agents | Ownership verification; only recognized tags; reviewer filter and clustering (`reviewers.js`); CounterAudit uses its own tag, so it is not counted |
 | Community Standing | 5 | Deducted for unresolved flags | Flag count | Linear penalty capped at zero |
@@ -192,13 +192,13 @@ Points --> End(["Return feeScore"])
 - [payments.js:545-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
 
 #### Success Rate
-Success rate is derived from outcomes attached to verified payments: signed by the payer itself (positive only for now, on Arc testnet since 31 October 2026), or reported by a credentialed service holding an oracle token. It divides successful weight by total weight plus pseudo-observations to avoid a single lucky job outscoring a long record and to ensure stale records fade. Both numerator and denominator decay together so a ratio alone does not preserve old success forever.
+Success rate is derived from outcomes attached to verified payments: signed by the payer itself (on Arc testnet since 31 October 2026, and "not delivered" too since 11 November, held 7 days unless refunded), or reported by a credentialed service holding an oracle token. It divides successful weight by total weight plus pseudo-observations to avoid a single lucky job outscoring a long record and to ensure stale records fade. Both numerator and denominator decay together so a ratio alone does not preserve old success forever.
 
 Key behaviors:
 - Pseudo-observations stabilize low-volume ratios.
 - Decayed weights pull the score toward zero as evidence ages.
 - Only the payer's own signature or a caller holding an oracle token records an outcome. A stranger's attestation with a verified payment credits the payment as fee volume and tenure and records no outcome, because a settlement hash is public and says nothing about how the work went. Either can add the outcome later, once; a recorded outcome is final, except that the payer's signed outcome can replace a token holder's within 14 days of the payment, when the payer's is the transaction's only paying leg.
-- Without a token, anything other than `success: true` or a payer-signed outcome is refused, so a negative outcome always needs a credential; the operators also refuse a payer's signed "not delivered" for now. Under [ADR 0011](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md), once they take them, each is held for 7 days and counts only if the agent has not refunded the payer in full.
+- Without a token, anything other than `success: true` or a payer-signed outcome is refused, so a negative outcome needs a credential or the payer's own signature. Since 11 November 2026 the testnet operators take a payer's signed "not delivered"; under [ADR 0011](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md) each is held for 7 days and counts only if the agent has not refunded the payer in full.
 
 ```mermaid
 flowchart TD

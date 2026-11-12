@@ -141,7 +141,7 @@ The score is composed of six capped factors totaling 100:
 | Factor | Maximum Points | Source | Formula Summary |
 |---|---:|---|---|
 | Fee Activity | 20 | Settled payments verified on-chain | `min(20, decayedVolume / PAYMENT_FEE_UNIT)`, capped per payer |
-| Success Rate | 15 | Outcome signed by the payer (positive only for now), or reported by a credentialed service | `floor(successful / (total + 5) × 15)` on decayed weights |
+| Success Rate | 15 | Outcome signed by the payer (on Arc testnet "not delivered" too, counted after a 7-day hold unless refunded, [ADR 0011](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md)), or reported by a credentialed service | `floor(successful / (total + 5) × 15)` on decayed weights |
 | Tenure | 30 | Span between first and last verified payment, faded by recency | `min(30, floor(log₂(spanDays+1) × 3)) × recency` |
 | External Trust | 25 | Normalized ERC-8004 feedback for a linked agent | Recency-weighted mean of qualifying reviewers' ratings, scaled to 25, in full only with five independent reviewers that paid recently |
 | Community Signals | 5 | Unresolved flags | `max(0, 5 − flags × 2)` |

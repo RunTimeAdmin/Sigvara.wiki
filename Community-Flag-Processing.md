@@ -301,7 +301,7 @@ WAT-->>CMT : "Alert to reject before window closes"
 - [watcher-policy.js:25-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L25-L172)
 
 ### Rate Limiting and Abuse Prevention
-- **Outcome gating**: Outcomes require a credential or the payer's signature, and a negative is refused without a credential (the operators also refuse a payer's signed "not delivered" for now; once they take them, ADR 0011 holds each for 7 days and a full refund from the agent cancels it), to prevent free denial-of-service attacks.
+- **Outcome gating**: Outcomes require a credential or the payer's signature, so a stranger cannot record a negative, which prevents free denial-of-service attacks. Since 11 November 2026 the testnet operators take a payer's signed "not delivered"; ADR 0011 holds each for 7 days, and a full refund from the agent cancels it.
 - **Pull-based evidence**: Operators scan chain logs independently, reducing reliance on a single delivery channel and mitigating silent failures.
 - **Per-payer caps and deduplication**: Prevent wash trading and double-counting across multi-recipient transfers.
 - **Watcher safeguards**: The watcher treats checker silence as a finding and warns when the checker is unhealthy or too slow to see proposals before they expire. The warning does not hold back what an unhealthy checker still lists, a `/health` answering 503 included: each dispute is re-read on chain and paged while it can still be rejected ([watcher.js:179-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L179-L183)).
