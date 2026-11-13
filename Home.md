@@ -84,7 +84,7 @@ Payments can also settle on a second chain. Base Sepolia has counted on both ope
   computation on separate hardware and a separate RPC provider, but not independent
   corroboration.
 
-The public list of what is open, with dates, is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist. What comes next, and what starts each step, is the [roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md).
+The public list of what is open, with dates, is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist. What comes next, and what starts each step, is the [roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md). What changed lately, and what went wrong, is in [Developer Notes](Developer-Notes).
 
 This is early protocol work with real engineering and a documented testnet lineage, not a
 mainnet product claim. The repository says the same thing in more detail.

@@ -3,6 +3,7 @@
 ### Overview
 - [Getting Started](Getting-Started)
 - [Troubleshooting and FAQ](Troubleshooting-and-FAQ)
+- [Developer Notes](Developer-Notes)
 
 ### [Protocol Architecture](Protocol-Architecture)
 - [Economic Security](Economic-Security)
