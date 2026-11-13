@@ -6,9 +6,9 @@ on-chain identity and a raw feedback ledger. Sigvara adds the two parts it delib
 leaves out: turning that feedback into one normalized score, and putting slashable capital
 behind it.
 
-Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now.
+Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now, how the scores spread across the bands a threshold is set in, and what followed each band.
 
-Last checked against the code on 12 November 2026 (main [`6067edd`](https://github.com/RunTimeAdmin/Sigvara/commit/6067edd)). The SDK pages describe 1.0.0-alpha.19.
+Last checked against the code on 13 November 2026 (main [`609940f`](https://github.com/RunTimeAdmin/Sigvara/commit/609940f)). The SDK pages describe 1.0.0-alpha.20.
 
 ## Start here
 
@@ -18,6 +18,8 @@ Last checked against the code on 12 November 2026 (main [`6067edd`](https://gith
 | Register an agent and get a score | [Getting Started](Getting-Started) |
 | Check an agent from your own code, in one call | [sigvara.xyz/integrate](https://sigvara.xyz/integrate) and [Integration Patterns and Examples](Integration-Patterns-and-Examples) |
 | Gate your own API on a score | [TypeScript SDK](TypeScript-SDK) |
+| Check an agent from Claude Code, Codex, Cursor or another MCP host | [`sigvara-mcp`](MCP-Gated-Tools#the-other-direction-sigvara-mcp), in the official MCP Registry as `io.github.RunTimeAdmin/sigvara` |
+| Integrate, run an operator or test | [sigvara.xyz/get-involved](https://sigvara.xyz/get-involved) |
 | Know how the score is computed | [Reputation System Design](Reputation-System-Design) |
 | Run an operator | [Oracle Production Deployment](Oracle-Production-Deployment) |
 | See why a number came out the way it did | [Scoring Engine](Scoring-Engine) |

@@ -529,7 +529,7 @@ Operational questions:
 - How do I recover from a compromised key?
   - Suspend, rotate key, reinstate after rebonding.
 - Are the testnet services up?
-  - [sigvara.xyz/status](https://sigvara.xyz/status) reads each one from its public endpoint in your browser: the oracle operators and their last epoch, disagreements between them, and how far behind the event index is. The team runs them, so it is their own report of themselves.
+  - [sigvara.xyz/status](https://sigvara.xyz/status) reads each one from its public endpoint in your browser: the oracle operators and their last epoch, disagreements between them, and how far behind the event index is. The team runs them, so it is their own report of themselves. A second card shows how the scores spread and what followed each band.
 - How do I check an agent from my own service or contract?
   - [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call: `isTrusted(agent, minScore, minBond)` on `SigvaraReader`, at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` on Arc testnet. It tells you about an address, not that your caller controls it.
 

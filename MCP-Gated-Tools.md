@@ -409,9 +409,11 @@ The gated tool above refuses work to callers without standing. `sigvara-mcp`, in
 claude mcp add sigvara -- npx -y -p @sigvara/protocol-sdk sigvara-mcp
 ```
 
+In Codex it is `codex mcp add sigvara -- npx -y -p @sigvara/protocol-sdk sigvara-mcp`. From 1.0.0-alpha.20, published on 13 November 2026, it is in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.RunTimeAdmin/sigvara) as `io.github.RunTimeAdmin/sigvara`, so a host that reads the registry finds it by name.
+
 | Tool | What it answers |
 |---|---|
-| `sigvara_check_agent` | Registered, Active and holding the minimum stake now; the agent's and operator's addresses on chain; matured and earned score and when it was proposed; what a slash could take; and anything pending. With `threshold`, the yes or no `SigvaraGate` gives, without the proof. It has no `minBond` argument |
+| `sigvara_check_agent` | Registered, Active and holding the minimum stake now; the agent's and operator's addresses on chain; matured and earned score, the band the matured score is in (from 1.0.0-alpha.20, the bands sigvara.xyz/status counts), and when it was proposed; what a slash could take; and anything pending. With `threshold`, the yes or no `SigvaraGate` gives, without the proof. It has no `minBond` argument |
 | `sigvara_score`, `sigvara_stake`, `sigvara_identity` | The detail behind that check |
 | `sigvara_verify_evidence` | Whether the payments the oracle lists are the ones the finalized root on chain committed to, with up to the last 100 covered payments confirmed by the contract's `verifyEvidence` (the root match covers the rest). From 1.0.0-alpha.17 it reads a payment chain's payment too, and each row names its `chainId`. In that version it could fail on a long payment history, when the public RPC refused its burst of calls. From 1.0.0-alpha.18 it confirms them in one read through Multicall3. Offered only with an evidence source: `SIGVARA_EVIDENCE_URL`, the primary operator by default on Arc testnet |
 | `sigvara_challenge`, `sigvara_verify_proof` | That the agent's key signed a challenge naming you. Offered only with `SIGVARA_AUDIENCE`. Here the checker calls `sigvara_challenge` and sends the challenge on to the agent being checked, the reverse of the example server's tool of the same name |
