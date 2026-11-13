@@ -50,7 +50,7 @@ OracleIndex --> Contract
 ```
 
 **Diagram sources**
-- [reputation-model.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L20)
+- [reputation-model.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L28)
 - [index.js:1-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L161)
 - [payments.js:42-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L42-L104)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
@@ -58,7 +58,7 @@ OracleIndex --> Contract
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 
 **Section sources**
-- [reputation-model.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L20)
+- [reputation-model.md:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L28)
 - [index.js:1-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L161)
 
 ## Core Components
@@ -467,7 +467,7 @@ Below are representative scenarios. These illustrate how the model behaves; they
 This scenario reflects the new-agent ramp-up described in the model documentation.
 
 **Section sources**
-- [reputation-model.md:339-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L339-L367)
+- [reputation-model.md:339-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L347-L375)
 
 #### Scenario B: Established Agent With Diverse Payers
 - Fee Activity: Approaches 20 as decayed volume reaches multiple `PAYMENT_FEE_UNIT` thresholds across distinct payers.
@@ -479,11 +479,11 @@ This scenario reflects the new-agent ramp-up described in the model documentatio
 - Total: Can approach 100 only with sustained, diverse, and externally trusted activity.
 
 **Section sources**
-- [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
-- [reputation-model.md:50-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L91)
-- [reputation-model.md:93-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L93-L141)
-- [reputation-model.md:143-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L202)
-- [reputation-model.md:219-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L219-L277)
+- [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L29-L57)
+- [reputation-model.md:50-91](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L58-L99)
+- [reputation-model.md:93-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L101-L149)
+- [reputation-model.md:143-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L210)
+- [reputation-model.md:219-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L227-L285)
 
 #### Scenario C: Wash-Tried Ring Attempt
 - Diversity caps limit each ring member’s contribution.

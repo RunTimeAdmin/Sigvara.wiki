@@ -25,7 +25,7 @@ Last checked against the code on 12 November 2026 (main [`6067edd`](https://gith
 ## The score, in one table
 
 Six factors, capped at 100. Each is bounded so no single input can carry a score, and the
-practical ceiling today is 70 ([reputation-model.md:264-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L264-L269)). `externalScore` needs an agent linked to an
+practical ceiling today is 70 ([reputation-model.md:264-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L272-L277)). `externalScore` needs an agent linked to an
 ERC-8004 identity whose NFT its operator holds, with feedback from reviewers that count, and no agent has
 that yet. `propagationScore` inherits only counterparties' ERC-8004 standing, so both read zero for now.
 

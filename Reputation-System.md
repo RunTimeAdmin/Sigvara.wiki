@@ -105,7 +105,7 @@ Sigvara’s reputation is a deterministic 0–100 score composed of six factors:
 A newly registered agent starts with no score and cannot be scored until bonded. Only bonded agents are scorable; un-bonded agents remain `PendingBond` and are rejected by proposal logic.
 
 **Section sources**
-- [reputation-model.md:7-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L19)
+- [reputation-model.md:7-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L27)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 
 ## Architecture Overview
@@ -182,7 +182,7 @@ Points --> End(["Return feeScore"])
 - [payments.js:545-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
 
 **Section sources**
-- [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
+- [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L29-L57)
 - [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
 - [payment-backed-attestations.md:150-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L186)
 - [payment-backed-attestations.md:188-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
@@ -215,7 +215,7 @@ Clamp --> R(["Return successScore"])
 - [payment-backed-attestations.md:150-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L175)
 
 **Section sources**
-- [reputation-model.md:50-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L92)
+- [reputation-model.md:50-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L58-L100)
 - [scoring.js:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
 - [payment-backed-attestations.md:150-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L175)
 
@@ -244,12 +244,12 @@ Cap --> TEnd(["Return ageScore"])
 - [payments.js:520-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 **Section sources**
-- [reputation-model.md:93-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L93-L142)
+- [reputation-model.md:93-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L101-L150)
 - [scoring.js:40-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L98)
 - [payments.js:520-532](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L532)
 
 #### External Trust
-External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags, only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48)), and counts them only from reviewers that pass [reviewers.js:3-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L54): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. The factor is kept per snapshot, unless the evidence changes ([index.js:633-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L633-L650)), and a reviewer's older reviews stop counting after ten newer ones. Only the thirteen recognised tags are read ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)). CounterAudit publishes under its own `counteraudit` tag and Sigvara's publisher under `sigvara`, so neither is counted. The link to the ERC-8004 identity is made on chain with its `sigvara` metadata key, or with `POST /link` ([reputation-model.md:498-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L498-L515)).
+External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags, only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48)), and counts them only from reviewers that pass [reviewers.js:3-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L54): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. The factor is kept per snapshot, unless the evidence changes ([index.js:633-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L633-L650)), and a reviewer's older reviews stop counting after ten newer ones. Only the thirteen recognised tags are read ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)). CounterAudit publishes under its own `counteraudit` tag and Sigvara's publisher under `sigvara`, so neither is counted. The link to the ERC-8004 identity is made on chain with its `sigvara` metadata key, or with `POST /link` ([reputation-model.md:498-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L506-L523)).
 
 Key behaviors:
 - Ownership verification ties external reputation to the operator.
@@ -275,7 +275,7 @@ ScaleE --> EEnd(["Return externalScore"])
 - [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L240-L303)
 
 **Section sources**
-- [reputation-model.md:143-203](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L203)
+- [reputation-model.md:143-203](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L211)
 - [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L98)
 - [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L240-L303)
 
@@ -287,7 +287,7 @@ Key behaviors:
 - Floor applied to handle fractional decayed flags.
 
 **Section sources**
-- [reputation-model.md:204-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L204-L217)
+- [reputation-model.md:204-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L212-L225)
 - [scoring.js:100-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L100-L110)
 
 #### Propagation
@@ -311,7 +311,7 @@ CapP --> PEnd(["Return propagationScore"])
 - [payments.js:408-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
 
 **Section sources**
-- [reputation-model.md:219-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L219-L278)
+- [reputation-model.md:219-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L227-L286)
 - [payments.js:408-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
 
 ### Evidence Processing and Normalization
@@ -467,10 +467,10 @@ CapM --> ReturnM["Return released"]
 
 **Diagram sources**
 - [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
-- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
+- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 **Section sources**
-- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
+- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 - [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
 
 ### Anti-Sybil Measures
@@ -503,14 +503,14 @@ TransferRestart --> Safe
 
 **Diagram sources**
 - [payment-backed-attestations.md:188-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
-- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
-- [reputation-model.md:322-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L381)
+- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
+- [reputation-model.md:322-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L330-L389)
 - [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
 
 **Section sources**
 - [payment-backed-attestations.md:188-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
-- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
-- [reputation-model.md:322-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L381)
+- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
+- [reputation-model.md:322-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L330-L389)
 - [payments.js:402-406](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L402-L406)
 
 ### Concrete Examples of Score Computation and Threshold Validation
@@ -534,7 +534,7 @@ If one payer sends 2,000 USDC alone:
 - Total feeScore = 4.
 
 **Section sources**
-- [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L21-L49)
+- [reputation-model.md:21-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L29-L57)
 - [payment-backed-attestations.md:188-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L218)
 - [payments.js:453-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L453-L481)
 - [payments.js:545-549](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L545-L549)
@@ -552,7 +552,7 @@ Computation:
 As evidence ages, both numerator and denominator decay, pulling the score toward zero unless new evidence accumulates.
 
 **Section sources**
-- [reputation-model.md:50-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L92)
+- [reputation-model.md:50-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L58-L100)
 - [scoring.js:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
 
 #### Example 3: Tenure
@@ -571,7 +571,7 @@ If last payment was 365 days ago:
 - Score drops proportionally.
 
 **Section sources**
-- [reputation-model.md:93-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L93-L142)
+- [reputation-model.md:93-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L101-L150)
 - [scoring.js:40-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L98)
 
 #### Example 4: External Trust
@@ -585,7 +585,7 @@ If no recognized tags exist, or no reviewer qualifies, externalScore = 0.
 
 **Section sources**
 - [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L98)
-- [reputation-model.md:143-203](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L143-L203)
+- [reputation-model.md:143-203](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L211)
 
 #### Example 5: Propagation
 Assume:
@@ -603,7 +603,7 @@ If ten counterparties have externalScore = 12.5:
 - propagationScore = 5.
 
 **Section sources**
-- [reputation-model.md:219-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L219-L278)
+- [reputation-model.md:219-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L227-L286)
 - [payments.js:408-430](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L408-L430)
 
 #### Example 6: Threshold Validation
@@ -616,7 +616,7 @@ Consumers should use `getTotalScore` for spendable thresholds, not `getEarnedSco
 `meetsThreshold` compares the spendable score and nothing else. It does not look at the agent's status or bond, so a suspended agent passes it, and at a threshold of 0 so does an address that was never registered. `SigvaraReader.isTrusted(agent, minScore)`, deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, adds the Active-status check and the current minimum stake, and `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond` ([SigvaraReader.sol:77-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L77-L85)).
 
 **Section sources**
-- [reputation-model.md:385-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L385-L413)
+- [reputation-model.md:385-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L393-L421)
 - [SigvaraReputation.sol:834-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L834-L836)
 
 ## Dependency Analysis

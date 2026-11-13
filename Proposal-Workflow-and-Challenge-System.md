@@ -45,7 +45,7 @@ StakeView["Stake View<br/>Minimum stake check"] --> Identity
 **Diagram sources**
 - [SigvaraReputation.sol:15-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)
 - [SigvaraReputation.sol:176-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L176-L200)
-- [reputation-model.md:416-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L416-L433)
+- [reputation-model.md:416-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L441)
 
 **Section sources**
 - [SigvaraReputation.sol:15-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)

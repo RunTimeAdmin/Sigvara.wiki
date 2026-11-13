@@ -48,7 +48,7 @@ The SDK described here is 1.0.0-alpha.19, published to npm on 10 November 2026. 
 
 **Section sources**
 - [ai-frameworks.md:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L21)
-- [ai-frameworks.md:321-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L321-L330)
+- [ai-frameworks.md:321-330](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L325-L334)
 
 ## Project Structure
 At a high level, the repository provides:
@@ -265,9 +265,9 @@ Both take a `SigvaraTrustCheck`, built from `rpcUrl`, `addresses`, `chainId` and
 To stop an agent paying a seller without standing over x402, put the check under its client: `wrapFetchWithPayment(sigvaraX402Fetch(fetch, trust), client)`. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck).
 
 **Section sources**
-- [ai-frameworks.md:278-317](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L278-L317)
+- [ai-frameworks.md:278-317](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L282-L321)
 - [tools.ts:37-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/tools.ts#L37-L82)
-- [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L92-L153)
+- [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
 
 ### AutoGen Integration Pattern
 - Extend the assistant to attach Sigvara identity and audit every reply

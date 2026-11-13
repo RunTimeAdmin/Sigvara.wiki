@@ -363,11 +363,11 @@ Cap --> |No| ReturnReleased["Return Released"]
 
 **Diagram sources**
 - [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
-- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
+- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 **Section sources**
 - [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
-- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
+- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 ### Examples of Queries and Operations
 Examples include:
@@ -480,8 +480,8 @@ Mitigations:
 - The review window is fixed when a score is proposed, so changing `challengeWindow` cannot hurry a pending proposal past the committee or cut the time it has to reject one.
 
 **Section sources**
-- [reputation-model.md:17-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L17-L269)
-- [reputation-model.md:279-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L381)
+- [reputation-model.md:17-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L17-L277)
+- [reputation-model.md:279-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L389)
 - [SigvaraReputation.sol:132-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L170)
 - [SigvaraReputation.sol:433-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L588)
 - [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)

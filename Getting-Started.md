@@ -123,7 +123,7 @@ Any move into `Active` requires the agent to hold `minimumStake`, including the 
 
 **Section sources**
 - [README.md:226-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L226-L251)
-- [reputation-model.md:322-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L322-L381)
+- [reputation-model.md:322-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L330-L389)
 
 ## Architecture Overview
 Sigvara sits above ERC-8004. ERC-8004 owns canonical agent identity and raw feedback; Sigvara computes a normalized score and enforces bonds and slashing.
@@ -475,7 +475,7 @@ Practical implications:
 - Operators should monitor oracle health, payment scanning progress, and divergence endpoints.
 
 **Section sources**
-- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L279-L321)
+- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 - [arc.md:121-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L202)
 
 ## Troubleshooting Guide
@@ -499,7 +499,7 @@ Key diagnostics:
 - Verify live contract addresses in `deployments/5042002.json`.
 
 **Section sources**
-- [README.md:597-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L671)
+- [README.md:597-671](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L673)
 - [arc.md:46-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L46-L108)
 - [arc.md:245-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L245-L280)
 

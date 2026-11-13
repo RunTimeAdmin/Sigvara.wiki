@@ -150,11 +150,11 @@ Note["No cross-chain state mirroring is planned.<br/>No bridge implementation ex
 ```
 
 **Diagram sources**
-- [README.md:784-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L784-L797)
+- [README.md:784-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 
 **Section sources**
-- [README.md:784-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L784-L797)
+- [README.md:784-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
 
 ## Detailed Component Analysis
 
@@ -351,7 +351,7 @@ Operational safeguards:
 **Section sources**
 - [README.md:226-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L226-L251)
 - [README.md:279-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L279-L345)
-- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L701-L727)
+- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
 
 ### Practical Examples: Oracle Nodes Across Networks
 The oracle service is the operational heart of multi-chain deployment. For each network:
@@ -467,11 +467,11 @@ Metrics --> UpgradeMismatch
 
 **Diagram sources**
 - [arc.md:121-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L171)
-- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L701-L727)
+- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
 
 **Section sources**
 - [arc.md:121-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L121-L171)
-- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L701-L727)
+- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
 
 ## Dependency Analysis
 The core dependency relationships relevant to multi-chain deployment are:
@@ -544,7 +544,7 @@ Any future cross-chain bridge must treat identity as chain-bound, reputation as 
 The repository’s [roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md) lists Solana payments as a candidate and no state mirroring. Treat every chain as an isolated trust domain.
 
 **Section sources**
-- [README.md:784-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L784-L797)
+- [README.md:784-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
 
 ### Testnet Deployment Reference
 The Arc testnet runbook provides a concrete example of role assignment, deployment commands, and pre-deployment security considerations.

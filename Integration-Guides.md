@@ -231,14 +231,14 @@ Important note:
 - [ai-frameworks.md:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L1-L21)
 - [ai-frameworks.md:24-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L24-L93)
 - [ai-frameworks.md:97-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L97-L187)
-- [ai-frameworks.md:191-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L329)
+- [ai-frameworks.md:191-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md#L191-L333)
 
 ### Before Paying or Hiring an Agent
 `SigvaraGate` asks a caller to prove who it is. To decide whether to pay or hire an address, what matters is who the money goes to, so `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the same question with no proof, by the same rule. `sigvaraX402Fetch` goes underneath an x402 client, as `wrapFetchWithPayment(sigvaraX402Fetch(fetch, trust), client)`: every `payTo` offered must have standing, or the request rejects with `X402SellerRefused` and the client signs nothing. It checks who is paid, not that work will be delivered, and a seller paid anywhere but the agent's registered address reads as having no standing. A failed read throws, with URLs removed, since it is neither a yes nor a no. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck). [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has a card on it.
 
 **Section sources**
-- [sdk README.md:291-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L291-L360)
-- [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L92-L153)
+- [sdk README.md:291-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
+- [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
 - [x402.ts:106-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L141)
 
 ### MCP Gated Tool Implementation
@@ -303,8 +303,8 @@ Real-time updates:
 - Monitor `/health` and `/metrics` for operational signals. sigvara.xyz/status reads the oracle operators and the event index from their public endpoints in the browser
 
 **Section sources**
-- [sdk README.md:87-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L87-L171)
-- [sdk README.md:264-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L264-L289)
+- [sdk README.md:87-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L87-L175)
+- [sdk README.md:264-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L268-L293)
 - [oracle README.md:433-681](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L433-L681)
 
 ### Enterprise Integration Scenarios
@@ -449,4 +449,4 @@ Sigvara provides a robust foundation for integrating external systems with on-ch
 
 **Section sources**
 - [sdk README.md:87-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L87-L126)
-- [sdk README.md:131-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L131-L171)
+- [sdk README.md:131-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L135-L175)
