@@ -45,8 +45,8 @@ The repository currently documents a live Arc testnet deployment and an explicit
 **Section sources**
 - [README.md:79-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L120)
 - [README.md:177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L177-L177)
-- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
-- [README.md:784-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
+- [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
+- [README.md:786-799](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
 
 ## Project Structure
 At a high level, production concerns are split between:
@@ -123,7 +123,7 @@ Key operational properties:
 - [README.md:226-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L226-L251)
 - [README.md:254-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L254-L275)
 - [README.md:279-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L279-L345)
-- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
+- [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
 - [oracle README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 - [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 
@@ -431,7 +431,7 @@ Disaster recovery:
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle README.md:941-1223](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L941-L1223)
 - [Deploy.s.sol:214-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L214-L232)
-- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
+- [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
 
 ### Operational Runbooks
 Common operational tasks:
@@ -481,11 +481,11 @@ The explorer pages on sigvara.xyz read the contracts' history from an event inde
 
 - It reads finalized blocks less a 20-block margin, in order, and refuses a batch whose node does not have the batch's last block, so the index has no holes. A span the node refuses for its size, or an answer past 8 MiB, is asked for in pieces, and each piece is added as it arrives ([indexer.js:97-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L97-L100), [indexer.js:226-245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L226-L245)). The save writes in pieces too ([indexer.js:119-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L119-L132)).
 - A request never reaches the RPC, and the RPC URL, which carries the provider's key, is never logged or served.
-- One answer holds at most 5,000 logs and 4 MiB of them as JSON, though always one log when one matches. A longer history ends with `next`, and a reader asks again with `after` set to it until `next` is null; only then does `toBlock` say the history is whole ([event-index.js:18-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/event-index.js#L18-L25), [event-index.js:202-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/event-index.js#L202-L233)). The pages follow `next` for up to 20 answers ([explorer.js:33-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L33-L34), [explorer.js:489-506](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L498-L515)). The whole testnet history, about 750 logs and 400 KB on 4 November 2026, fits in one answer ([event-index.md:50](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L50-L50)).
+- One answer holds at most 5,000 logs and 4 MiB of them as JSON, though always one log when one matches. A longer history ends with `next`, and a reader asks again with `after` set to it until `next` is null; only then does `toBlock` say the history is whole ([event-index.js:18-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/event-index.js#L18-L25), [event-index.js:202-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/event-index.js#L202-L233)). The pages follow `next` for up to 20 answers ([explorer.js:33-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L33-L34), [explorer.js:498-515](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L498-L515)). The whole testnet history, about 750 logs and 400 KB on 4 November 2026, fits in one answer ([event-index.md:50](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L50-L50)).
 - Each query's answer is encoded once and kept until the index moves on, at most 64 answers and 32 MiB of them, the oldest dropped first ([indexer.js:320-350](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L320-L350)). Building a new answer is limited to 120 a minute per client, read through `TRUSTED_PROXIES`, and past that the client gets 429 with `Retry-After: 60`. An answer already in the cache does not count ([indexer.js:325-328](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L325-L328), [indexer.js:383-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L383-L384)).
 - It holds at most `INDEX_MAX_LOGS` logs, 100,000 by default, which fits the container's `mem_limit` of 256 MB ([indexer.js:81-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L81-L83), [docker-compose.indexer.vps.yml:55](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L55-L55)). At the limit it stops reading on, keeps answering with what it has, and `/health` answers 503 with `full: true`. To carry on, raise `INDEX_MAX_LOGS` and `mem_limit` together, by about 2 MB per thousand logs, and restart ([indexer.js:211-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L211-L224), [event-index.md:56](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L56-L56)).
 - `docs/event-index.md` lists what else is not bounded, all fine for the testnet history and to be settled before the index serves a much larger one ([event-index.md:54-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L54-L61)).
-- It holds no key that signs. Each log names its transaction, so an added event would not match its transaction, but the pages do not catch a left-out one. An agent's current status, score, stake and evidence roots are still read from the contracts, two or more reads at a time through Multicall3 ([explorer.js:347-350](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L356-L359)).
+- It holds no key that signs. Each log names its transaction, so an added event would not match its transaction, but the pages do not catch a left-out one. An agent's current status, score, stake and evidence roots are still read from the contracts, two or more reads at a time through Multicall3 ([explorer.js:356-359](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L356-L359)).
 - When it does not answer, the pages fall back to the Arc explorer and the newest blocks from the chain, and say so.
 
 It runs on archipelago-standby from `docker-compose.indexer.vps.yml`, pinned to one commit, with the RPC URL as a compose secret. `docs/operations-runbook.md`, section 4, covers checking, redeploying and recovering it, and `scripts/check-live.mjs services` watches its `/health`, how full it is (failing from 80% of `maxLogs`) and its certificate. `/health` reports `toBlock`, `head`, `behind`, `logs`, `maxLogs`, `full`, `lastError` with any URL removed, and `commit` ([indexer.js:285-304](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L285-L304)).
@@ -497,7 +497,7 @@ It runs on archipelago-standby from `docker-compose.indexer.vps.yml`, pinned to 
 - [indexer.js:90-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L90-L96)
 - [indexer.js:163-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L163-L193)
 - [docker-compose.indexer.vps.yml:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L1-L21)
-- [explorer.js:476-531](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L485-L540)
+- [explorer.js:485-540](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L485-L540)
 - [operations-runbook.md:378-425](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L378-L425)
 - [check-live.mjs:200-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L200-L212)
 - [check-live.mjs:237-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L237-L244)
@@ -625,7 +625,7 @@ Sigvara’s production model combines UUPS-upgradeable contracts with a robust O
   - `docs/launch-checklist.md` opens with "Where this stands", the public list of what is open ([launch-checklist.md:5-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#L5-L37)).
 
 **Section sources**
-- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
-- [README.md:784-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
+- [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
+- [README.md:786-799](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L143)

@@ -90,7 +90,7 @@ STK --> REP
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 - [DeployOracleBond.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol)
-- [reputation-model.md:416-476](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
+- [reputation-model.md:424-484](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
 
 ## Core Components
 SigvaraOracleBond implements:
@@ -251,15 +251,15 @@ Finalize --> Mature["Matured score grows toward earned score"]
 ```
 
 **Diagram sources**
-- [reputation-model.md:416-476](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
+- [reputation-model.md:424-484](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
 - [SigvaraReputation.sol:619-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L619-L662)
 - [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
 
 **Section sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
-- [reputation-model.md:416-476](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
+- [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
+- [reputation-model.md:424-484](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
 - [SigvaraReputation.sol:16-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L16-L77)
 - [SigvaraReputation.sol:384-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L513)
 
@@ -339,7 +339,7 @@ Operational guidance emphasizes ordering: raise the bond floor only after ensuri
 Performance evaluation is primarily off-chain. The oracle network computes six-factor scores, proposes them on-chain, and commits evidence roots. Consumers read matured scores via `getTotalScore`. Disagreements between operators are intended to surface during the challenge window, enabling committee intervention.
 
 **Section sources**
-- [reputation-model.md:416-476](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
+- [reputation-model.md:424-484](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
 - [SigvaraReputation.sol:384-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L513)
 - [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
 
@@ -412,7 +412,7 @@ The architecture encourages multiple bonded operators, with one proposer per epo
 
 **Section sources**
 - [tokenomics.md:127-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L127-L130)
-- [reputation-model.md:416-476](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
+- [reputation-model.md:424-484](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
 - [SigvaraReputation.sol:12-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L62)
 
 ### Security Analysis of the Bonding Mechanism
@@ -436,8 +436,8 @@ However, collusion is not fully eliminated. The documentation acknowledges that 
 
 **Section sources**
 - [SigvaraReputation.sol:112-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L112-L130)
-- [reputation-model.md:143-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L285)
-- [reputation-model.md:439-475](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L447-L483)
+- [reputation-model.md:151-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L285)
+- [reputation-model.md:447-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L447-L483)
 
 #### Attack Vectors and Safeguards
 - Fee-on-transfer tokens: `depositBond` reads balance delta instead of trusting the requested amount, preventing over-crediting.

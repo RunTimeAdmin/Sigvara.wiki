@@ -466,7 +466,7 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 - [SigvaraStaking.sol:105-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L105-L120)
 - [SigvaraStaking.sol:490-494](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L490-L494)
 - [SigvaraReputation.sol:41-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L41-L77)
-- [README.md:701-727](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
+- [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
 
 ### Upgrade Procedures and Migration Strategies
 - Use UUPS proxies; proxy addresses are stable while the implementation behind them changes.

@@ -90,8 +90,8 @@ This section summarizes the core components relevant to code quality and contrib
 
 **Section sources**
 - [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
-- [README.md:574-699](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L701)
-- [README.md:731-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L733-L784)
+- [README.md:574-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L701)
+- [README.md:733-784](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L733-L784)
 - [.github/workflows/ci.yml:54-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L54-L128)
 
 ## Architecture Overview
@@ -209,12 +209,12 @@ VitestConfig --> PackageJSON : "tests"
 **Diagram sources**
 - [packages/sdk/tsconfig.json:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/tsconfig.json#L1-L19)
 - [packages/sdk/vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L8)
-- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
 
 **Section sources**
 - [packages/sdk/tsconfig.json:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/tsconfig.json#L1-L19)
 - [packages/sdk/vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L8)
-- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
 
 ### Oracle Service
 Code quality expectations:
@@ -364,7 +364,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 
 **Section sources**
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
-- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
 - [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)
 
 ### Documentation Requirements
@@ -383,7 +383,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 
 **Section sources**
 - [README.md:38-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L38-L76)
-- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
 - [.github/workflows/ci.yml:99-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L99-L128)
 
 ### Security Considerations in Code Reviews

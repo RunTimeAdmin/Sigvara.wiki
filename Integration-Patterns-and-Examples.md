@@ -217,7 +217,7 @@ Implementation notes:
 No code snippets are included here; see the MCP example for a complete flow and the SDK README for API usage.
 
 **Section sources**
-- [packages/sdk/README.md:87-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L87-L269)
+- [packages/sdk/README.md:87-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L87-L269)
 - [examples/mcp-gated-tool/server.mjs:60-105](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L60-L105)
 
 ### Backend Service Implementation (Express.js)
@@ -298,8 +298,8 @@ A gate asks a caller to prove who it is. To decide whether to pay or hire an add
 [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck) has the detail, and [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has a card on it.
 
 **Section sources**
-- [packages/sdk/README.md:291-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
-- [packages/sdk/src/standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
+- [packages/sdk/README.md:295-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
+- [packages/sdk/src/standing.ts:107-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
 - [packages/sdk/src/x402.ts:106-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L141)
 - [packages/sdk/src/tools.ts:37-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/tools.ts#L37-L82)
 

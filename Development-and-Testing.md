@@ -161,9 +161,9 @@ The README enumerates these commands and counts, while package manifests define 
 The Solidity dependencies are fetched into `lib/` before the first build with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin and forge-std each by commit, because `lib/` is gitignored and there are no submodules.
 
 **Section sources**
-- [README.md:597-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L610)
+- [README.md:597-610](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L610)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
 
 ### Unit Tests
 Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Three fork suites are the exception: `test/SlashDrillFork.t.sol` and `test/SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
@@ -173,7 +173,7 @@ Unit tests validate individual contract functions in isolation using Foundry’s
 These tests cover identity operations, reputation proposals, staking flows, and edge cases.
 
 **Section sources**
-- [README.md:609-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L611-L619)
+- [README.md:611-619](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L611-L619)
 
 ### Integration Tests (E2E)
 The E2E suite covers the full agent lifecycle: registration, staking, reputation proposal/finalization, slashing, and zero-reputation enforcement. It deploys mock tokens and proxy implementations, wires roles, and asserts state transitions and distributions.
@@ -273,7 +273,7 @@ Usage:
 - Run SDK tests: `cd packages/sdk && npx vitest run`
 
 **Section sources**
-- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
 - [packages/sdk/vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)
 
 ## Dependency Analysis
@@ -298,13 +298,13 @@ Vitest["Vitest"] --> SDKTests["SDK Tests"]
 - [foundry.toml:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L12)
 - [test/E2E.t.sol:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L1-L11)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
 
 **Section sources**
 - [foundry.toml:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L1-L12)
 - [test/E2E.t.sol:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L1-L11)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
 
 ## Performance Considerations
 - Compiler optimization: Enabled with 200 runs; adjust based on deployment needs.
@@ -345,7 +345,7 @@ Sigvara’s development and testing infrastructure combines robust Foundry confi
 - Slashing fairness: Ensure dispute windows and frozen bonds prevent escape.
 
 **Section sources**
-- [README.md:701-728](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L730)
+- [README.md:703-730](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L730)
 
 ### Audit Preparation Checklist
 - Complete unit, integration, fuzz, and invariant tests.
@@ -355,5 +355,5 @@ Sigvara’s development and testing infrastructure combines robust Foundry confi
 - Document known weaknesses and mitigation strategies.
 
 **Section sources**
-- [README.md:597-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L610)
+- [README.md:597-610](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L610)
 - [test/StakingInvariant.t.sol:271-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L271-L378)

@@ -226,7 +226,7 @@ MemoryNonceStore ..|> NonceStore : "implements"
 - [gate.ts:302-326](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L302-L326)
 - [gate.test.ts:125-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L125-L148)
 - [gate.test.ts:174-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L174-L197)
-- [README.md:214-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L218-L293)
+- [README.md:218-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L218-L293)
 
 ### Refusal Reasons and Their Meaning
 The gate distinguishes six refusal reasons so callers can respond appropriately. `below_bond` appears only when you set `minBond`, and `stale_score` only when you set `maxScoreAgeSeconds`.
@@ -247,7 +247,7 @@ Only `below_threshold` is about reputation. Collapsing all failures into a singl
 - [gate.test.ts:57-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L57-L82)
 
 ### Reputation Thresholds and Maturity
-The gate compares the agent’s matured total score against the configured threshold. It uses the same value the reputation contract uses for threshold checks, avoiding disagreement with on-chain policies built on `meetsThreshold`. The gate also checks the bond held now against the minimum stake in force now, as `SigvaraReader.isTrusted` does, so the two agree for an Active agent whose bond is below the current minimum (alpha.9 checks the stored status and the score only, and admits such an agent). The Reader's `isTrusted(agent, minScore, minBond)` also takes a bond floor the caller chooses, and from 1.0.0-alpha.16 so does the gate. Its `minBond` is in the bond token's base units, as a bigint or a string of digits, and compares the same number. A number is refused when the gate is built, because a floor past what a double can hold would quietly become another floor. A floor under the protocol's minimum still needs the minimum, an amount queued for withdrawal does not count, and the extra read happens only when it is set ([gate.ts:195-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L195-L200), [standing.ts:44-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L59-L71)).
+The gate compares the agent’s matured total score against the configured threshold. It uses the same value the reputation contract uses for threshold checks, avoiding disagreement with on-chain policies built on `meetsThreshold`. The gate also checks the bond held now against the minimum stake in force now, as `SigvaraReader.isTrusted` does, so the two agree for an Active agent whose bond is below the current minimum (alpha.9 checks the stored status and the score only, and admits such an agent). The Reader's `isTrusted(agent, minScore, minBond)` also takes a bond floor the caller chooses, and from 1.0.0-alpha.16 so does the gate. Its `minBond` is in the bond token's base units, as a bigint or a string of digits, and compares the same number. A number is refused when the gate is built, because a floor past what a double can hold would quietly become another floor. A floor under the protocol's minimum still needs the minimum, an amount queued for withdrawal does not count, and the extra read happens only when it is set ([gate.ts:195-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L195-L200), [standing.ts:59-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L59-L71)).
 
 Key points:
 - The gate reads the matured total score, not the raw sum of factors.
@@ -265,14 +265,14 @@ Matured --> ThresholdCheck["Gate compares matured score to threshold"]
 ```
 
 **Diagram sources**
-- [reputation-model.md:279-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L305)
+- [reputation-model.md:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L305)
 - [gate.ts:433-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L433-L443)
 
 **Section sources**
 - [gate.ts:433-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L433-L443)
-- [reputation-model.md:279-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L305)
-- [reputation-model.md:339-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L347-L375)
-- [reputation-model.md:385-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L393-L421)
+- [reputation-model.md:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L305)
+- [reputation-model.md:347-375](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L347-L375)
+- [reputation-model.md:393-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L393-L421)
 
 ### How Old a Score May Be
 `maxScoreAgeSeconds` reads the score's `lastUpdated`, the same field as `SigvaraReader.isTrustedFresh` and `trust().scoreUpdatedAt`. That is when the score now in force was proposed, not when it was finalized ([src/SigvaraReputation.sol:492-495](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L492-L495)). Finalizing stays open to anyone at any time after the window, and when it is called no longer changes the score's age: a score a late finalize makes live can still go live, and it reads as old as it is. A score zeroed by a slash is dated at the slash.
@@ -281,7 +281,7 @@ A proposal goes live when the next one is made, so a healthy agent's score reach
 
 **Section sources**
 - [gate.ts:187-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L187-L194)
-- [README.md:165-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L169-L175)
+- [README.md:169-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L169-L175)
 - [integration.md:103-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L103-L124)
 
 ### The Same Rule Without a Proof
@@ -289,7 +289,7 @@ A gate asks a caller to prove who it is. To decide whether to pay or hire an add
 
 **Section sources**
 - [standing.ts:23-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L23-L42)
-- [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
+- [standing.ts:107-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
 
 ### Practical Examples
 
@@ -306,7 +306,7 @@ For multi-instance deployments, set `instances: 'multiple'` and provide a shared
 **Section sources**
 - [gate.ts:164-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L300)
 - [gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
-- [README.md:214-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L218-L293)
+- [README.md:218-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L218-L293)
 
 #### Integrating With Existing Access Control Systems
 Use the gate as an authorization middleware:
@@ -357,8 +357,8 @@ Use the gate as an authorization middleware:
 - [gate.test.ts:138-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L138-L148)
 - [gate.test.ts:200-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L200-L227)
 - [gate.test.ts:349-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L349-L377)
-- [reputation-model.md:279-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L305)
-- [reputation-model.md:385-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L393-L421)
+- [reputation-model.md:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L305)
+- [reputation-model.md:393-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L393-L421)
 
 ### Integration Patterns for Web Applications
 Recommended pattern:
@@ -435,7 +435,7 @@ Gate --> Config["GateConfig"]
 - [gate.ts:35-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L57)
 - [gate.test.ts:84-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L84-L148)
 - [gate.test.ts:200-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/test/gate.test.ts#L200-L227)
-- [README.md:214-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L218-L293)
+- [README.md:218-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L218-L293)
 
 ## Conclusion
 The Sigvara SDK gate provides a focused, secure, and debuggable authorization layer. It combines challenge-response authentication, nonce-based replay protection, activity checks, and matured reputation threshold enforcement. By returning explicit refusal reasons and separating authentication from authorization, it enables integrators to build robust reputation-based access control for web applications and other systems.

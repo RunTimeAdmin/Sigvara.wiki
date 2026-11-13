@@ -142,7 +142,7 @@ After execution a slash cannot be undone. The admin may publish a finding that i
 - [0010-what-can-be-slashed.md:65-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L65-L77)
 - [0010-what-can-be-slashed.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L79-L88)
 - [0010-what-can-be-slashed.md:96-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L96-L108)
-- [token.md:110-116](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L115-L121)
+- [token.md:115-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L115-L121)
 
 ### initiateSlash
 Purpose:

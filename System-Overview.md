@@ -169,7 +169,7 @@ Live --> End
 **Diagram sources**
 - [SigvaraReputation.sol:31-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L31-L77)
 - [SigvaraReputation.sol:375-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L513)
-- [reputation-model.md:416-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L441)
+- [reputation-model.md:424-441](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L441)
 
 **Section sources**
 - [architecture.md:83-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L83-L100)
@@ -320,11 +320,11 @@ PR["Propagation ≤ 5"] --> SUM
 
 **Diagram sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [reputation-model.md:322-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L330-L375)
+- [reputation-model.md:330-375](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L330-L375)
 
 **Section sources**
 - [reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [reputation-model.md:322-367](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L330-L375)
+- [reputation-model.md:330-375](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L330-L375)
 
 ### Maturity and Spendability
 A score is earned immediately upon finalization but becomes spendable over time. The matured score climbs toward the earned score at a fixed daily rate. Falls are immediate. A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures (the Arc testnet proxy has done this since its upgrade of 4 November 2026). Transfers restart maturity, however mature the score was, to prevent aged identities from becoming liquid commodities. The Arc testnet proxy has done this since 26 October 2026.
@@ -340,11 +340,11 @@ Transfer["Agent Transfer"] --> Reset["Restart Maturity Clock"]
 
 **Diagram sources**
 - [SigvaraReputation.sol:717-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L717-L800)
-- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
+- [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 **Section sources**
 - [SigvaraReputation.sol:717-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L717-L800)
-- [reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
+- [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 ### Slashing and Economic Finality
 Slashing is the mechanism that makes reputation meaningful:
@@ -369,11 +369,11 @@ Slashed --> [*]
 
 **Diagram sources**
 - [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
-- [reputation-model.md:370-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L378-L389)
+- [reputation-model.md:378-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L378-L389)
 
 **Section sources**
 - [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
-- [reputation-model.md:370-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L378-L389)
+- [reputation-model.md:378-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L378-L389)
 
 ## Dependency Analysis
 The system has clear dependency boundaries:

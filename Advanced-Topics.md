@@ -84,7 +84,7 @@ Key responsibilities:
 **Section sources**
 - [SigvaraReputation.sol:15-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
-- [reputation-model.md:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L27)
+- [reputation-model.md:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L27)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 
 ## Architecture Overview
@@ -231,7 +231,7 @@ ORASRC --> SRC
 ORADST --> DST
 ```
 **Section sources**
-- [README.md:784-797](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
+- [README.md:786-799](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 
 ### Governance and Upgrade Mechanisms
@@ -260,7 +260,7 @@ Script-->>Gov : Record live implementation
 - [SigvaraStaking.sol:911-912](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L911-L912)
 
 **Section sources**
-- [README.md:701-728](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L730)
+- [README.md:703-730](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L730)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [Upgrade.s.sol:123-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L143)
@@ -335,7 +335,7 @@ Key mitigations:
 - The strength of the contract tests is measured with the mutation harnesses in `scripts/mutation`.
 
 **Section sources**
-- [README.md:597-699](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L701)
+- [README.md:597-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L701)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 - [SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
 - [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
@@ -404,7 +404,7 @@ Recommendations:
 
 **Section sources**
 - [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
-- [reputation-model.md:416-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L485)
+- [reputation-model.md:424-485](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L485)
 - [scoring.js:116-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L116-L129)
 
 ## Troubleshooting Guide

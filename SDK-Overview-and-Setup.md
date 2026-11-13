@@ -131,8 +131,8 @@ For web applications, you can bundle the SDK with your frontend toolchain. There
 
 **Section sources**
 - [SDK README.md:7-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L7-L11)
-- [package.json:20-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L21-L24)
-- [package.json:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L14)
+- [package.json:21-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L21-L24)
+- [package.json:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L14)
 
 ### Environment Requirements
 - Node.js: 18+
@@ -318,10 +318,10 @@ The gate asks a caller to prove who it is. To decide whether to pay or hire an a
 `sigvaraX402Fetch(fetch, trust)` goes underneath an x402 client, `sigvaraTrustTool` takes LangChain's `tool` from you, and `requireTrustedAgent` wraps a function of yours that you then hand to `tool`, so neither x402 nor LangChain becomes a dependency of the SDK. [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck) has the detail.
 
 **Section sources**
-- [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
+- [standing.ts:107-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
 - [x402.ts:106-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L141)
 - [tools.ts:37-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/tools.ts#L37-L82)
-- [SDK README.md:291-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
+- [SDK README.md:295-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
 
 ### Step-by-Step Setup Instructions
 
@@ -351,7 +351,7 @@ The gate asks a caller to prove who it is. To decide whether to pay or hire an a
 Note: The package metadata does not declare a CDN entry point; treat it as a normal npm module.
 
 **Section sources**
-- [package.json:1-13](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L14)
+- [package.json:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L14)
 - [SDK README.md:60-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L60-L75)
 
 #### React Applications
@@ -364,7 +364,7 @@ Note: The package metadata does not declare a CDN entry point; treat it as a nor
 
 **Section sources**
 - [gate.ts:71-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L71-L88)
-- [SDK README.md:131-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L135-L293)
+- [SDK README.md:135-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L135-L293)
 
 ### Gas Optimization Settings
 The SDK does not expose gas-specific configuration options. Gas behavior is controlled by:
@@ -449,7 +449,7 @@ Gate --> Challenge
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
 **Section sources**
-- [package.json:20-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L21-L24)
+- [package.json:21-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L21-L24)
 - [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L72)
 
 ## Performance Considerations

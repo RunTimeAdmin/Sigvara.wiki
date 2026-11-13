@@ -255,7 +255,7 @@ Formula characteristics:
 
 **Section sources**
 - [scoring.js:21-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L21-L38)
-- [reputation-model.md:50-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L58-L88)
+- [reputation-model.md:58-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L58-L88)
 
 #### Tenure Curve and Recency
 Tenure measures the span between first and last verified payment, not calendar age since registration. It applies a logarithmic curve and multiplies by recency to fade abandoned agents.
@@ -268,7 +268,7 @@ Curve characteristics:
 
 **Section sources**
 - [scoring.js:40-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L40-L98)
-- [reputation-model.md:93-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L101-L150)
+- [reputation-model.md:101-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L101-L150)
 
 #### Weight Distribution Strategy
 Weights are distributed to resist wash trading and Sybil attacks:
@@ -280,7 +280,7 @@ Caps ensure the total does not exceed 100 and each factor is validated on-chain.
 
 **Section sources**
 - [SigvaraReputation.sol:112-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L112-L138)
-- [reputation-model.md:119-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L127-L136)
+- [reputation-model.md:127-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L127-L136)
 
 #### Decay Mechanisms
 Decay is applied uniformly across signals:
@@ -292,7 +292,7 @@ Shared decay functions ensure consistency across components.
 
 **Section sources**
 - [store.js:177-195](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L177-L195)
-- [reputation-model.md:38-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L46-L53)
+- [reputation-model.md:46-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L46-L53)
 
 ### Implementing Custom Scoring Factors
 

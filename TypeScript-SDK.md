@@ -337,11 +337,11 @@ The real LangChain package and x402 clients were run against this release. [AI F
 
 **Section sources**
 - [standing.ts:23-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L23-L42)
-- [standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
+- [standing.ts:107-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
 - [x402.ts:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L3-L21)
 - [x402.ts:106-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L141)
 - [tools.ts:37-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/tools.ts#L37-L82)
-- [README.md:291-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
+- [README.md:295-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
 
 ### Cryptographic Functions and Encoding
 - Base58 encode/decode with strict alphabet validation
@@ -516,4 +516,4 @@ Sigvara’s TypeScript SDK provides a secure, modular toolkit for agent identity
 For step-by-step examples, see the SDK README quick start and gate usage sections.
 
 **Section sources**
-- [README.md:87-265](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L87-L269)
+- [README.md:87-269](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L87-L269)

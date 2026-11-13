@@ -168,13 +168,13 @@ Implementation notes:
 
 **Section sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [docs/reputation-model.md:416-437](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L445)
+- [docs/reputation-model.md:424-445](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L445)
 - [packages/sdk/src/verifier.ts:98-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L98-L145)
 
 ### User Experience Design Patterns
 Displaying reputation:
 - Show a badge or meter reflecting the current total score.
-- For readers who want the detail behind a number, link to the public explorer: sigvara.xyz/agents lists every agent on Arc testnet with its score and stake and rechecks the evidence behind a score in the browser, and sigvara.xyz/epochs shows each proposal for one agent and what became of it. Agents run by Sigvara's testnet simulation are labelled "Simulated" there and counted apart; their activity is not outside demand. If the page cannot read the simulation's list of addresses, for any reason but a 404 (none published), it says so and labels each agent it cannot place "Outside or simulated" rather than "Outside", and the Slashes page warns that the simulation's agents are not marked ([site/assets/explorer.js:213-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L222-L226), [site/assets/agents.js:76-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/agents.js#L72-L74), [site/assets/slashes.js:86](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/slashes.js#L86-L86)). sigvara.xyz/status shows whether the oracle operators and the event index are running, and sigvara.xyz/integrate has the one-call check from a service or a contract, and a card on what to do before you pay or hire an agent.
+- For readers who want the detail behind a number, link to the public explorer: sigvara.xyz/agents lists every agent on Arc testnet with its score and stake and rechecks the evidence behind a score in the browser, and sigvara.xyz/epochs shows each proposal for one agent and what became of it. Agents run by Sigvara's testnet simulation are labelled "Simulated" there and counted apart; their activity is not outside demand. If the page cannot read the simulation's list of addresses, for any reason but a 404 (none published), it says so and labels each agent it cannot place "Outside or simulated" rather than "Outside", and the Slashes page warns that the simulation's agents are not marked ([site/assets/explorer.js:222-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L222-L226), [site/assets/agents.js:72-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/agents.js#L72-L74), [site/assets/slashes.js:86](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/slashes.js#L86-L86)). sigvara.xyz/status shows whether the oracle operators and the event index are running, and sigvara.xyz/integrate has the one-call check from a service or a contract, and a card on what to do before you pay or hire an agent.
 - Indicate maturity: newly bonded agents may have earned points but not yet fully matured. Gate on the spendable score and show the earned score beside it if you want people to see that an agent is rising.
 - Provide context: explain why a feature is gated (e.g., “Requires minimum reputation X”).
 - Show the facts and the date they were read, and avoid wording that claims more than the data does, such as “Trusted by Sigvara”, “Verified safe”, “Audited”, “Insured” or “Guaranteed”. A score is not an audit, insurance or a guarantee.
@@ -241,8 +241,8 @@ Threshold --> |Yes| Allow["Allow Access"]
 A gate asks a caller to prove who it is. When your backend is about to pay or hire an address, what matters is who the money goes to, so `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the same question with no proof, by the same rule, and `sigvaraX402Fetch` puts it under an x402 client. If a seller has no standing, the request rejects with `X402SellerRefused`, and nothing is signed. A failed read throws, since it is neither a yes nor a no, so show it as a retryable error and do not pay. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck).
 
 **Section sources**
-- [packages/sdk/README.md:291-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
-- [packages/sdk/src/standing.ts:92-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
+- [packages/sdk/README.md:295-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
+- [packages/sdk/src/standing.ts:107-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
 - [packages/sdk/src/x402.ts:106-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L141)
 
 ### Mobile Applications and Responsive Design
@@ -279,7 +279,7 @@ A gate asks a caller to prove who it is. When your backend is about to pay or hi
 - Batch UI updates and debounce frequent changes.
 - Use optimistic UI for non-critical paths while waiting for on-chain confirmation.
 - Monitor RPC rate limits and implement retries with jitter.
-- Put many contract reads in one request. The site reads through Multicall3 (`0xcA11bde05977b3631167028862bE2a173976CA11` on Arc), at most 500 reads in a call, and asks each read directly if that call fails or a read in it reverts ([site/assets/explorer.js:286-296](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L295-L305), [site/assets/explorer.js:347-357](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L356-L366)).
+- Put many contract reads in one request. The site reads through Multicall3 (`0xcA11bde05977b3631167028862bE2a173976CA11` on Arc), at most 500 reads in a call, and asks each read directly if that call fails or a read in it reverts ([site/assets/explorer.js:295-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L295-L305), [site/assets/explorer.js:356-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L356-L366)).
 - The verifier and the gate abandon a chain read after 30 seconds by default; `timeoutMs` changes that (alpha.9 waits the five minutes ethers allows).
 
 **Section sources**
@@ -388,5 +388,5 @@ Integrating Sigvara into web applications involves setting up the SDK, initializ
 
 **Section sources**
 - [docs/reputation-model.md:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L7-L17)
-- [docs/reputation-model.md:279-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
-- [docs/reputation-model.md:370-381](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L378-L389)
+- [docs/reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
+- [docs/reputation-model.md:378-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L378-L389)

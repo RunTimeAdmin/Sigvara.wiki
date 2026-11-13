@@ -47,7 +47,7 @@ The repository includes:
 
 **Section sources**
 - [README.md:38-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L38-L76)
-- [README.md:597-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L609)
+- [README.md:597-609](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L609)
 
 ## Project Structure
 The oracle test suite is organized by feature:
@@ -94,7 +94,7 @@ SCAN --> PAYMENTS
 - [payment-scan.test.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L1-L8)
 
 **Section sources**
-- [README.md:597-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L609)
+- [README.md:597-609](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L609)
 
 ## Core Components
 This section maps the core components exercised by the tests and their responsibilities.
@@ -502,6 +502,6 @@ The oracle test suite rigorously validates scoring economics, payment integrity,
 
 **Section sources**
 - [README.md:79-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L119)
-- [README.md:597-607](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L609)
+- [README.md:597-609](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L609)
 - [epoch-policy.test.js:75-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.test.js#L75-L130)
 - [payment-scan.test.js:243-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L243-L286)
