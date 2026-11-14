@@ -137,12 +137,12 @@ The victim's 25% goes to one address. With several payers under A3 it is the lar
 After execution a slash cannot be undone. The admin may publish a finding that it was wrong, and treasury SVR may then return what the slash took to the operator who lost it. That is not owed, is limited to what the treasury holds, and never goes to a team-operated agent or oracle operator. The victim keeps its 25%, and an agent's operator starts a new DID from zero.
 
 **Section sources**
-- [0010-what-can-be-slashed.md:31-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L31-L46)
-- [0010-what-can-be-slashed.md:48-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L48-L63)
-- [0010-what-can-be-slashed.md:65-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L65-L77)
-- [0010-what-can-be-slashed.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L79-L88)
-- [0010-what-can-be-slashed.md:96-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L96-L108)
-- [token.md:115-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L115-L121)
+- [0010-what-can-be-slashed.md:31-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L31-L47)
+- [0010-what-can-be-slashed.md:48-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L49-L64)
+- [0010-what-can-be-slashed.md:65-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L66-L78)
+- [0010-what-can-be-slashed.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L80-L89)
+- [0010-what-can-be-slashed.md:96-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L97-L109)
+- [token.md:115-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L116-L122)
 
 ### initiateSlash
 Purpose:

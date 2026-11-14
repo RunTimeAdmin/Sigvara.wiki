@@ -46,10 +46,10 @@ Scanner --> Evidence
 **Diagram sources**
 - [payments.js:167-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L271)
 - [payment-scan.js:193-262](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L193-L262)
-- [payment-backed-attestations.md:88-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L88-L118)
+- [payment-backed-attestations.md:88-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L91-L121)
 
 **Section sources**
-- [payment-backed-attestations.md:1-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L1-L87)
+- [payment-backed-attestations.md:1-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L1-L90)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [payment-scan.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L1-L40)
 
@@ -69,7 +69,7 @@ Scanner --> Evidence
 - [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [payment-scan.js:193-262](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L193-L262)
-- [payment-backed-attestations.md:150-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L150-L217)
+- [payment-backed-attestations.md:150-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L153-L220)
 
 ## Architecture Overview
 The settlement verification flow proceeds entirely off the oracle’s local opinion and onto the blockchain:
@@ -219,10 +219,10 @@ CompareAgent --> |No| Accept["Allow arm's-length payment"]
 - [payments.js:356-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L356-L361)
 - [payment-scan.js:240-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L240-L244)
 - [payments.test.js:331-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L331-L354)
-- [payment-backed-attestations.md:188-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L217)
+- [payment-backed-attestations.md:188-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L191-L220)
 
 #### Payments Before Registration
-A payment in a block before the one the agent registered in does not count, so whether it counts cannot depend on who reported it or when an operator scanned its block. The registration's own block counts ([payment-backed-attestations.md:204-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L204-L207)).
+A payment in a block before the one the agent registered in does not count, so whether it counts cannot depend on who reported it or when an operator scanned its block. The registration's own block counts ([payment-backed-attestations.md:204-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L207-L210)).
 
 - **On the scan**: It is skipped as `before_registration`. Without that, an operator that scanned the block before the registration would not know the agent and would credit nothing, and one that scanned it after would credit it ([payment-scan.js:245-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L245-L249), [index.js:1028](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1028-L1028)).
 - **On `/attest`**: It answers 402 with `before_registration`. The chain is asked about the agent at the payment's own block, so a report and a scan draw the line in the same place, and a read that fails answers 502 with `rpc_error` ([index.js:2340-2349](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2340-L2349), [index.js:3357-3367](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3357-L3367)).
@@ -251,7 +251,7 @@ ApplyAttestations --> SuccessRatio["diversified success ratio"]
 **Section sources**
 - [payments.js:472-504](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L504)
 - [payments.test.js:356-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L356-L428)
-- [payment-backed-attestations.md:188-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L188-L217)
+- [payment-backed-attestations.md:188-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L191-L220)
 
 ### Valid Attestation Formats and Transaction Hash Validation
 A valid positive attestation includes:
@@ -303,7 +303,7 @@ Payment --> VerifiedPayment : "verified on chain"
 - [payments.js:167-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L173)
 
 **Section sources**
-- [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L86)
+- [payment-backed-attestations.md:24-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L89)
 - [payments.js:167-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L173)
 - [payments.test.js:168-173](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L168-L173)
 
@@ -430,7 +430,7 @@ Scan["payment-scan.planCredits()"] --> VerifyRules["Same anti-fraud rules"]
 **Section sources**
 - [payments.js:274-302](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L302)
 - [payments.js:253-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L253-L260)
-- [payment-backed-attestations.md:182-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L182-L186)
+- [payment-backed-attestations.md:182-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L185-L189)
 - [payment-scan.js:62-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L62-L80)
 
 ## Troubleshooting Guide
@@ -447,7 +447,7 @@ Common verification errors and their meanings:
 | `no_transfer` | No matching ERC-20 transfer to the agent | Wrong token, wrong recipient, wrong agent address, or only zero-value transfers | Confirm `PAYMENT_ASSET`, agent registry address, and token decimals. |
 | `below_minimum` | No sender paid the minimum | Every sender’s payment is under `PAYMENT_MIN_AMOUNT` | Increase the settlement amount. |
 | `self_payment` | Payer was the operator at the payment's block, or is the agent address | Self-dealing attempt | Use a genuine counterparty wallet. |
-| `before_registration` | The payment settled in a block before the one the agent registered in | Paid before the address was an agent | None; it does not count. The registration's own block does ([payment-backed-attestations.md:204-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L204-L207)). |
+| `before_registration` | The payment settled in a block before the one the agent registered in | Paid before the address was an agent | None; it does not count. The registration's own block does ([payment-backed-attestations.md:204-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L207-L210)). |
 | `already_credited` | Same settlement already counted for this agent | Duplicate submission | Do not resubmit the same `txHash` for the same agent. |
 | `replayed` | HTTP 409 from `/attest`: this settlement was already credited for this agent and payer | Duplicate submission | Do not resubmit it. A token holder, or anyone carrying the payer’s signed outcome, can still add an outcome if the first credit carried none. |
 | `outcome_recorded` | HTTP 409 from `/attest`: an outcome is already recorded for this settlement. For a payer-signed outcome the body carries `sameOutcome`, whether the outcome held is the one just sent, and `heldOutcomeHash`, the EIP-712 hash of the one held, when the payer signed that one too; when a token holder’s outcome is held it says only `sameOutcome: false` | A second outcome report | None; a recorded outcome is final, except that the payer’s signed outcome can replace a token holder’s within 14 days of the payment when the payer’s is the transaction’s only paying leg. `sameOutcome: true` means the outcome sent is already held. |
