@@ -8,6 +8,8 @@ An AI-run security review of 13 November found two Low issues. The ledger caps b
 
 The review also noted that main had no CI run, which was by design, but we had merged three pull requests with a failing test job. One cause was a test that, on fast runners, read a stale answer from ethers' 250 ms request cache. A code change now merges only once every check passes ([#302]). Both operators have run the fixes since 14 November.
 
+The same day the second simulation sent its first three "not delivered". Both operators hold them alike, at the same blocks, and they count from 21 November unless the agent refunds first ([#294]). A 24-hour check of Arc mainnet's finality found no block hash that ever changed, though the three endpoints we read are not independent views of the chain.
+
 ## Where things stand, 13 November 2026
 
 - Everything runs on Arc testnet except the SVR token, which launched on Arc mainnet on 9 November. No protocol contract is on mainnet.
@@ -118,3 +120,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#301]: https://github.com/RunTimeAdmin/Sigvara/pull/301
 [#302]: https://github.com/RunTimeAdmin/Sigvara/pull/302
 [#303]: https://github.com/RunTimeAdmin/Sigvara/pull/303
+[#294]: https://github.com/RunTimeAdmin/Sigvara/pull/294
