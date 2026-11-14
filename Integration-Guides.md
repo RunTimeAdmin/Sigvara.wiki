@@ -192,8 +192,8 @@ Security notes:
 
 **Section sources**
 - [counteraudit-integration.md:1-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L1-L48)
-- [counteraudit-integration.md:216-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L218-L276)
-- [counteraudit-integration.md:278-324](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L280-L326)
+- [counteraudit-integration.md:218-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L218-L276)
+- [counteraudit-integration.md:280-326](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L280-L326)
 
 ### AI Framework Integrations
 Patterns across frameworks:
@@ -405,7 +405,7 @@ Operational tips:
 - Use `/divergence` endpoints to identify scoring discrepancies
 
 **Section sources**
-- [counteraudit-integration.md:263-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L265-L276)
+- [counteraudit-integration.md:265-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L265-L276)
 - [mcp-gated-tool README.md:101-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/README.md#L101-L113)
 - [oracle README.md:87-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L160)
 - [oracle README.md:746-789](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L746-L789)
@@ -425,7 +425,7 @@ Sigvara provides a robust foundation for integrating external systems with on-ch
 
 **Section sources**
 - [counteraudit-integration.md:104-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L104-L144)
-- [counteraudit-integration.md:216-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L218-L276)
+- [counteraudit-integration.md:218-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L218-L276)
 
 #### MCP Gated Tool Setup
 1. Install dependencies
