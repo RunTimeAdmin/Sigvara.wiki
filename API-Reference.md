@@ -433,7 +433,7 @@ E --> MR["buildEvidenceBody()"]
   - A payer-signed outcome that is malformed or sent with `success` (`bad_payer_outcome`), a "not delivered" where only "delivered" is taken (`negative_not_accepted`), timing outside its window (`outcome_window`), or a signature that is not the payer's (`bad_signature`).
 
 - `402 Payment Required`:
-  - Invalid payment (`code` is `bad_tx_hash`, `not_found`, `reverted`, `unconfirmed`, `no_transfer` or `below_minimum`), or a settlement older than the oldest payment the oracle still keeps (`settlement_too_old`).
+  - Invalid payment (`code` is `bad_tx_hash`, `not_found`, `reverted`, `unconfirmed`, `no_transfer` or `below_minimum`), or a settlement older than the oldest payment the oracle still keeps, or than it keeps for that agent once the caps have forgotten its oldest dropped payments (`settlement_too_old`).
   - Self-payment detected (`code` is `self_payment`).
   - A payment in a block before the one the agent registered in (`code` is `before_registration`, [index.js:3364-3367](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3364-L3367)).
   - A payer-signed outcome whose signer has no leg of its own in the transaction (`code` is `payer_mismatch`).

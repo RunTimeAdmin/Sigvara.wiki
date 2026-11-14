@@ -2,6 +2,12 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 14 November: a review, a worse bug it missed, and our own CI
+
+An AI-run security review of 13 November found two Low issues. The ledger caps bounded the payments kept but not the record of dropped ones, and the refund reads for "not delivered" could overrun their ten minutes. Both were real. Checking the first, we found a worse one it missed. Past the total cap the ledger dropped the smallest payments across every agent, so about 150 USDC of gas, paid round in circles to an attacker's own agents, could push every smaller payment out of every other agent's record and block their customers' "not delivered". The caps now drop by fair share, from the agents and then the payers holding the most ([#301]), and the refund reads stop on time, most urgent first ([#303]). Registering many agents can still lower everyone's share, since a registration costs only gas.
+
+The review also noted that main had no CI run, which was by design, but we had merged three pull requests with a failing test job. One cause was a test that, on fast runners, read a stale answer from ethers' 250 ms request cache. A code change now merges only once every check passes ([#302]). Both operators have run the fixes since 14 November.
+
 ## Where things stand, 13 November 2026
 
 - Everything runs on Arc testnet except the SVR token, which launched on Arc mainnet on 9 November. No protocol contract is on mainnet.
@@ -109,3 +115,6 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#295]: https://github.com/RunTimeAdmin/Sigvara/pull/295
 [#296]: https://github.com/RunTimeAdmin/Sigvara/pull/296
 [#298]: https://github.com/RunTimeAdmin/Sigvara/pull/298
+[#301]: https://github.com/RunTimeAdmin/Sigvara/pull/301
+[#302]: https://github.com/RunTimeAdmin/Sigvara/pull/302
+[#303]: https://github.com/RunTimeAdmin/Sigvara/pull/303
