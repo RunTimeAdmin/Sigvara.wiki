@@ -123,7 +123,7 @@ Contract-->>Consumers : "getTotalScore / meetsThreshold"
 
 **Diagram sources**
 - [index.js:456-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L456-L486)
-- [index.js:1684-1753](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1684-L1753)
+- [index.js:1684-1753](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1710-L1779)
 - [payments.js:167-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L272)
 - [payments.js:282-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L282-L303)
 - [payments.js:472-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L472-L481)
@@ -287,7 +287,7 @@ Key properties:
 
 - Only active when external RPC, identity, and reputation addresses are configured.
 - Verifies that the ERC-8004 NFT owner matches the Sigvara operator.
-- Reads feedback only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each, and keeps the factor per snapshot unless the evidence changes. A node that cannot answer is thrown rather than read as 0, and the agent is skipped for the epoch ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [external.js:188-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L188-L201), [index.js:633-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L633-L650)).
+- Reads feedback only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each, and keeps the factor per snapshot unless the evidence changes. A node that cannot answer is thrown rather than read as 0, and the agent is skipped for the epoch ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [external.js:188-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L188-L201), [index.js:633-650](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L658-L675)).
 - Normalizes recognized tags into a rating from 0 to 1, counts only reviewers that pass `reviewers.js`, and scales the weighted mean to 25 points, in full only with five independent reviewers.
 - Reads only the thirteen recognised tags ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)); CounterAudit and Sigvara's own publisher post under tags of their own (`counteraudit`, `sigvara`), so neither is counted.
 
@@ -552,9 +552,9 @@ Trade-offs:
 - Float drift tolerance allows minor differences between operators while preserving auditability.
 
 **Section sources**
-- [index.js:1489-1533](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1489-L1533)
-- [index.js:1560-1621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1560-L1621)
-- [index.js:1756-1929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1756-L1929)
+- [index.js:1489-1533](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1515-L1559)
+- [index.js:1560-1621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1586-L1647)
+- [index.js:1756-1929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1782-L1955)
 - [payments.js:274-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L274-L287)
 
 ## Troubleshooting Guide
@@ -577,8 +577,8 @@ Recommended steps:
 
 **Section sources**
 - [index.js:177-282](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L177-L282)
-- [index.js:864-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L864-L877)
-- [index.js:1756-1929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1756-L1929)
+- [index.js:864-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L889-L902)
+- [index.js:1756-1929](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1782-L1955)
 - [SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
 - [SigvaraReputation.sol:572-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L572-L588)
 
