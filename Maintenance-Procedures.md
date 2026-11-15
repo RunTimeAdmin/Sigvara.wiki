@@ -277,7 +277,7 @@ The Oracle persists state to a file path configured by `ORACLE_STATE_PATH`. Oper
   - Ensure `/attest` idempotency and deduplication remain effective after restarts.
   - A state file that exists but cannot be read falls back to the `.bak` and is kept aside as `<state>.corrupt-<time>`; with no usable backup the process stops rather than start empty. Deleting the file is the documented way to rescan, but a rescan rebuilds only what the chain holds, so a token holder's outcomes, flags, links and the record of used settlements are lost with it. Payer-signed outcomes the other operator holds come back through the import at the next epoch, unless their deadline passed more than `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` before it runs. Any `.bak` beside it is moved aside as `<state>.bak.orphaned-<time>`.
   - The oracle holds state in memory and rewrites the file at every save, so edit it only with the oracle stopped. `scripts/backfill-payment-blocks.mjs --write`, which fills in `blockNumber` on payment events that predate the field, notes the file's modification time and size when it reads it, and checks them again before it makes its backup and before it renames its copy over the file. If either changed, it leaves the file as it is, exits 1 and says to stop the oracle and run it again ([backfill-payment-blocks.mjs:99-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/backfill-payment-blocks.mjs#L99-L108), [backfill-payment-blocks.mjs:152-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/backfill-payment-blocks.mjs#L152-L158)).
-  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor. A file holding a payer's "not delivered" is version 3, which a build from before the negative hold refuses, since it would count the negative at once. Once pruning has dropped a payment's replay key the file is version 4, which a build from before the age limit on credits refuses, since it would credit that payment again ([store.js:220-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L220-L259), [operations-runbook.md:638-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L638-L641)).
+  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor. A file holding a payer's "not delivered" is version 3, which a build from before the negative hold refuses, since it would count the negative at once. Once pruning has dropped a payment's replay key the file is version 4, which a build from before the age limit on credits refuses, since it would credit that payment again ([store.js:220-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L220-L259), [operations-runbook.md:638-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L638-L641)).
 - Performance optimization:
   - Tune `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_PACE_MS`, and confirmation depths.
   - Monitor `/metrics` counters for epoch failures, propose attempts, finalize attempts, evidence cache hits/misses.
@@ -292,8 +292,8 @@ Health and monitoring:
 - [oracle README.md:33-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L47)
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle README.md:187-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L227)
-- [oracle README.md:941-1064](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L942-L1065)
-- [oracle README.md:1223-1241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1224-L1242)
+- [oracle README.md:942-1065](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L942-L1065)
+- [oracle README.md:1224-1242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1224-L1242)
 
 ### Security Maintenance
 - Key rotation:
@@ -314,8 +314,8 @@ Operational safeguards:
 **Section sources**
 - [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
-- [oracle README.md:433-519](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L434-L520)
-- [oracle README.md:659-681](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L660-L682)
+- [oracle README.md:434-520](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L434-L520)
+- [oracle README.md:660-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L660-L682)
 
 ### Emergency Maintenance Procedures
 Critical incident response:
@@ -416,9 +416,9 @@ Runbooks:
 - What is open before mainnet (`docs/launch-checklist.md`, "Where this stands").
 
 **Section sources**
-- [oracle README.md:1223-1241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1224-L1242)
-- [oracle README.md:791-876](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L792-L877)
-- [oracle README.md:880-939](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L881-L940)
+- [oracle README.md:1224-1242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1224-L1242)
+- [oracle README.md:792-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L792-L877)
+- [oracle README.md:881-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L881-L940)
 
 ## Dependency Analysis
 Contract dependencies and interactions:
@@ -470,7 +470,7 @@ Common issues and resolutions:
 **Section sources**
 - [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
 - [oracle README.md:187-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L227)
-- [oracle README.md:791-876](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L792-L877)
+- [oracle README.md:792-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L792-L877)
 - [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
 
 ## Conclusion

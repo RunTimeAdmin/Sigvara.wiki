@@ -79,7 +79,7 @@ SR --> SI
 **Diagram sources**
 - [SigvaraReputation.sol:12-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L77)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:2139-2150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
+- [index.js:2242-2253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
 - [chain.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L879-L891)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [epoch-policy.js:83-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L83-L111)
@@ -180,7 +180,7 @@ Contract-->>Consumer : Matured score (climbs toward earned)
 
 **Diagram sources**
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:2139-2150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
+- [index.js:2242-2253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
 - [chain.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L879-L891)
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
 - [SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L513)
@@ -295,7 +295,7 @@ Evidence roots commit to the set of payments used to compute the score:
 Key behaviors:
 - Empty evidence sets produce a zero hash root.
 - Any change in payment fields changes the root.
-- Payments go in one fixed order, so the order an operator credited them in does not change it ([README.md:474-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L475-L478)).
+- Payments go in one fixed order, so the order an operator credited them in does not change it ([README.md:475-478](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L475-L478)).
 - Omission detection is possible because dropping a payment changes the root.
 - Block numbers are intentionally excluded from leaf hashing to maintain reproducibility.
 
@@ -315,14 +315,14 @@ Contract-->>Verifier : True if leaf in committed set
 ```
 
 **Diagram sources**
-- [index.js:2139-2150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
+- [index.js:2242-2253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [merkle.test.js:188-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L188-L270)
 - [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
 - [SigvaraReputation.sol:809-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L809-L817)
 
 **Section sources**
-- [index.js:2139-2150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
+- [index.js:2242-2253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
 - [merkle.test.js:17-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L17-L50)
 - [merkle.test.js:188-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.test.js#L188-L270)
 - [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
@@ -422,14 +422,14 @@ SC --> SR
 - [SigvaraReputation.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L11)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:2139-2150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
+- [index.js:2242-2253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
 - [chain.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L879-L891)
 
 **Section sources**
 - [SigvaraReputation.sol:4-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L4-L11)
 - [SigvaraReputation.sol:12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L12)
 - [scoring.js:136-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L136-L154)
-- [index.js:2139-2150](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
+- [index.js:2242-2253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2242-L2253)
 - [chain.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L879-L891)
 
 ## Performance Considerations

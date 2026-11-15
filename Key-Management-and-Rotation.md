@@ -194,7 +194,7 @@ These functions implement a two-phase operator transfer mechanism:
   - Only the offered recipient can accept.
   - Prevents acceptance if slashed or slash-suspended.
   - Requires minimum stake via stakeView oracle.
-  - Transfers operatorship, updates indexes, records change timestamp and transfer count. The change timestamp restarts the score’s maturity in `SigvaraReputation`, so the new operator re-earns the right to spend it. The oracle judges a payment by the operator at its own block, on every path, so a transfer does not change whether an earlier payment counts: a new operator's earlier payment was a customer's, and a former operator's was its own ([payment-scan.js:388-398](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L389-L399), [index.js:2340-2350](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2443-L2453)).
+  - Transfers operatorship, updates indexes, records change timestamp and transfer count. The change timestamp restarts the score’s maturity in `SigvaraReputation`, so the new operator re-earns the right to spend it. The oracle judges a payment by the operator at its own block, on every path, so a transfer does not change whether an earlier payment counts: a new operator's earlier payment was a customer's, and a former operator's was its own ([payment-scan.js:389-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L389-L399), [index.js:2443-2453](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2443-L2453)).
 
 ```mermaid
 sequenceDiagram
