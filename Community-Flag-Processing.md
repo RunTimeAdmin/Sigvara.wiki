@@ -129,7 +129,7 @@ ST->>REP : "Zero reputation"
 - [architecture.md:44-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L87)
 - [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
-- [watcher.js:139-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L139-L247)
+- [watcher.js:139-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L142-L263)
 
 ## Detailed Component Analysis
 
@@ -138,7 +138,7 @@ ST->>REP : "Zero reputation"
 - **Where flags enter**: The architecture documents that watchdog scanners feed flags into the oracle, which influences the community factor and overall score. A scanner raises one with `POST /flag`, which needs a write credential (scope `flag`); the oracle logs which credential raised it.
 - **How a flag counts**: Each flag is stored with its timestamp and decays on a half-life (`FLAG_HALF_LIFE_DAYS`, 30 by default, 0 turns decay off). The community factor is `max(0, floor(5 - 2 × decayed flags))`. `POST /flag/resolve` clears flags, newest first, and one too old to move the score is pruned each epoch.
 - **When the state file cannot be written**: `POST /flag` and `POST /flag/resolve` answer 202 with `durable: false` instead of 200. The change is held in memory and written by the next save that works, so a restart before then loses it. Resend one only with the `requestId` it was first sent with: without one, a flag sent twice is two flags, and a resolve sent twice clears another one.
-- **Resending safely**: Both routes take an optional `requestId`, 1 to 128 characters (`null` counts as none), and answer 400 to any other value. The oracle keeps the reply to a request that carried one for a day, per credential, route and agent, in memory only, so not across a restart. The same request again is answered with its first reply and `"replayed": true`, and raises or clears nothing ([index.js:3006-3037](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3006-L3037), [index.js:3649-3653](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3649-L3653), [index.js:3691-3695](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3691-L3695)).
+- **Resending safely**: Both routes take an optional `requestId`, 1 to 128 characters (`null` counts as none), and answer 400 to any other value. The oracle keeps the reply to a request that carried one for a day, per credential, route and agent, in memory only, so not across a restart. The same request again is answered with its first reply and `"replayed": true`, and raises or clears nothing ([index.js:3006-3037](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3128-L3159), [index.js:3649-3653](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3776-L3780), [index.js:3691-3695](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3818-L3822)).
 - **What happens next**: The oracle proposes a new score with an evidence root. During the challenge window, the committee can reject the proposal outright.
 
 Rate limiting and abuse prevention:
@@ -297,14 +297,14 @@ WAT-->>CMT : "Alert to reject before window closes"
 
 **Section sources**
 - [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
-- [watcher.js:139-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L139-L247)
+- [watcher.js:139-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L142-L263)
 - [watcher-policy.js:25-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L25-L172)
 
 ### Rate Limiting and Abuse Prevention
 - **Outcome gating**: Outcomes require a credential or the payer's signature, so a stranger cannot record a negative, which prevents free denial-of-service attacks. Since 11 November 2026 the testnet operators take a payer's signed "not delivered"; ADR 0011 holds each for 7 days, and a full refund from the agent cancels it.
 - **Pull-based evidence**: Operators scan chain logs independently, reducing reliance on a single delivery channel and mitigating silent failures.
 - **Per-payer caps and deduplication**: Prevent wash trading and double-counting across multi-recipient transfers.
-- **Watcher safeguards**: The watcher treats checker silence as a finding and warns when the checker is unhealthy or too slow to see proposals before they expire. The warning does not hold back what an unhealthy checker still lists, a `/health` answering 503 included: each dispute is re-read on chain and paged while it can still be rejected ([watcher.js:179-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L179-L183)).
+- **Watcher safeguards**: The watcher treats checker silence as a finding and warns when the checker is unhealthy or too slow to see proposals before they expire. The warning does not hold back what an unhealthy checker still lists, a `/health` answering 503 included: each dispute is re-read on chain and paged while it can still be rejected ([watcher.js:179-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L195-L199)).
 
 **Section sources**
 - [0003-evidence-intake.md:52-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L90)
@@ -346,7 +346,7 @@ Recommendations:
 **Section sources**
 - [0003-evidence-intake.md:80-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L80-L86)
 - [watcher.js:43-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L43-L57)
-- [store.js:1386-1421](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1386-L1421)
+- [store.js:1386-1421](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1431-L1466)
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -367,7 +367,7 @@ Operational checks:
 - [SigvaraReputation.sol:460-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L533)
 - [SigvaraStaking.sol:547-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L622)
 - [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
-- [watcher.js:103-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L103-L132)
+- [watcher.js:103-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L106-L135)
 
 ## Conclusion
 Community flag processing in Sigvara integrates watchdog-scanner inputs, oracle scoring, Merkle-backed evidence, and a robust governance path. Flags influence community standing and can lead to divergence detection, committee review, and, ultimately, slashing when warranted. The design emphasizes verifiability, time-bound windows, and economic accountability: bonds are frozen, stakeholders are rewarded, and misbehaving agents face terminal consequences. Automated monitoring ensures human decision-makers receive timely alerts, while evidence integrity and rate-limiting measures protect the system from abuse.

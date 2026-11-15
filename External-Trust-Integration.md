@@ -48,14 +48,14 @@ EXT --> EID["ERC-8004 Identity Registry"]
 ```
 
 **Diagram sources**
-- [index.js:101-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L101-L161)
+- [index.js:101-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
 - [external.js:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L43)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [chain.js:457-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L457-L466)
 - [SigvaraReputation.sol:132-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L137)
 
 **Section sources**
-- [index.js:101-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L101-L161)
+- [index.js:101-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
 - [architecture.md:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L8)
 
 ## Core Components
@@ -67,13 +67,13 @@ EXT --> EID["ERC-8004 Identity Registry"]
 
 **Section sources**
 - [external.js:1-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L43)
-- [index.js:1710-1779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1710-L1779)
+- [index.js:1710-1779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1813-L1882)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [chain.js:457-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L457-L466)
 - [SigvaraReputation.sol:375-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L454)
 
 ## Architecture Overview
-The external trust path begins with a link between a Sigvara agent and an ERC-8004 identity its operator owns. The agent makes it on chain, with no credential, by setting that identity's `sigvara` metadata key to its didHash ([integration.md:176-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L176-L205)). An oracle operator can also make one with `POST /link`, which needs a write credential (scope `link`) and is refused with 403 when the identity is not owned by the agent’s operator. When both exist, the link made on chain applies ([index.js:773-784](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L773-L784)). During each oracle epoch, the oracle takes the linked agent’s feedback from the ERC-8004 Reputation Registry, read once per snapshot and only from addresses that paid the agent, normalizes recognized rating dimensions, and converts them into a single external factor. That factor contributes up to 25 points toward the 100-point total. The contract stores and serves the score; computation remains off-chain.
+The external trust path begins with a link between a Sigvara agent and an ERC-8004 identity its operator owns. The agent makes it on chain, with no credential, by setting that identity's `sigvara` metadata key to its didHash ([integration.md:176-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L176-L205)). An oracle operator can also make one with `POST /link`, which needs a write credential (scope `link`) and is refused with 403 when the identity is not owned by the agent’s operator. When both exist, the link made on chain applies ([index.js:773-784](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L866-L877)). During each oracle epoch, the oracle takes the linked agent’s feedback from the ERC-8004 Reputation Registry, read once per snapshot and only from addresses that paid the agent, normalizes recognized rating dimensions, and converts them into a single external factor. That factor contributes up to 25 points toward the 100-point total. The contract stores and serves the score; computation remains off-chain.
 
 ```mermaid
 sequenceDiagram
@@ -100,7 +100,7 @@ Store-->>Oracle : pending proposal
 ```
 
 **Diagram sources**
-- [index.js:1710-1779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1710-L1779)
+- [index.js:1710-1779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1813-L1882)
 - [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L240-L303)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:375-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L454)
@@ -147,17 +147,17 @@ ScaleFactor --> End(["Return externalScore"])
 ### Links Made on Chain
 The owner of an ERC-8004 agent links it to a Sigvara agent by calling `setMetadata(agentId, "sigvara", didHash)` on the Identity Registry, with the 32-byte didHash as the value. Only that owner, or an address it approved, can set the key, and every operator reads the same logs, so the primary and the checker find the same links ([link-claims.js:3-16](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-claims.js#L3-L16)).
 
-- **Read only on the oracle's own chain.** An oracle reads these links when `EXTERNAL_LINK_FROM_BLOCK` is set and its ERC-8004 registry is on the chain it scores, as on Arc testnet. Elsewhere `POST /link` is the only way ([index.js:742-759](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L742-L759)).
-- **Made by the agent's operator.** Each epoch scans the registry's `MetadataSet` logs for the key since the last scan, and keeps a claim only if the didHash is a registered Sigvara agent and, as of the log's block, the 8004 agent names it and is owned by that agent's operator, as it was in the block before. The second test stops a contract from minting an 8004 agent, naming someone else's didHash and handing the NFT to that agent's operator in one transaction ([link-scan.js:20-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-scan.js#L20-L50), [index.js:786-798](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L786-L798)).
+- **Read only on the oracle's own chain.** An oracle reads these links when `EXTERNAL_LINK_FROM_BLOCK` is set and its ERC-8004 registry is on the chain it scores, as on Arc testnet. Elsewhere `POST /link` is the only way ([index.js:742-759](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L835-L852)).
+- **Made by the agent's operator.** Each epoch scans the registry's `MetadataSet` logs for the key since the last scan, and keeps a claim only if the didHash is a registered Sigvara agent and, as of the log's block, the 8004 agent names it and is owned by that agent's operator, as it was in the block before. The second test stops a contract from minting an 8004 agent, naming someone else's didHash and handing the NFT to that agent's operator in one transaction ([link-scan.js:20-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-scan.js#L20-L50), [index.js:786-798](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L879-L891)).
 - **Applied from the next snapshot.** The link that applies is the newest claim made at or before the day's snapshot block that still holds there: the key still returns the didHash, and the operator still owns the NFT. So a link made today applies from the next UTC day, and clearing the key or transferring the NFT undoes it from the next snapshot ([link-scan.js:142-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-scan.js#L142-L163), [reputation-model.md:506-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L506-L523)).
-- **A scan that falls behind costs scoring, on purpose.** An epoch whose scan has not reached the snapshot block skips the agents named by the logs it has not checked, because it could be missing a link the other operator holds. One that cannot list those logs, or read the registry's chain, scores nothing and counts as failed ([index.js:1442-1507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1442-L1507), [index.js:1704-1708](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1704-L1708)).
+- **A scan that falls behind costs scoring, on purpose.** An epoch whose scan has not reached the snapshot block skips the agents named by the logs it has not checked, because it could be missing a link the other operator holds. One that cannot list those logs, or read the registry's chain, scores nothing and counts as failed ([index.js:1442-1507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1540-L1605), [index.js:1704-1708](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1807-L1811)).
 
 **Section sources**
 - [link-claims.js:24-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-claims.js#L24-L66)
 - [link-scan.js:20-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-scan.js#L20-L50)
 - [link-scan.js:142-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/link-scan.js#L142-L163)
-- [index.js:742-759](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L742-L759)
-- [index.js:1442-1507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1442-L1507)
+- [index.js:742-759](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L835-L852)
+- [index.js:1442-1507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1540-L1605)
 - [integration.md:176-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L176-L205)
 - [operations-runbook.md:357-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L357-L376)
 
@@ -168,7 +168,7 @@ The owner of an ERC-8004 agent links it to a Sigvara agent by calling `setMetada
 - A reviewer is matched to its Sigvara agent by the address it posts from, so it must post from its Sigvara agent address. One that follows the ERC-8004 guide and posts from its `agentWallet` should make that wallet its Sigvara agent address, or its feedback is not matched to it ([reputation-model.md:532-536](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L532-L536)).
 - One rating per reviewer, the mean of its recognized ratings. Reviewers sharing an operator, or a funder within two hops of them or their operator, are one cluster; a funder is the sender of the first transfer into the wallet that reaches 1 USDC by itself (the largest, where one block holds several), since a smaller one only topped the wallet up. The oracle reads each new reviewer's transfers in from block 0, a few thousand reads spread over epochs and kept in its state file, and until a reviewer has been read that far the agent it reviews is neither proposed nor audited, so two operators never count it differently. The oracle keeps at most 10,000 fully read wallets, never dropping one asked about in the last 7 days, and a dropped wallet reads as not yet read until it is read again ([funder-scan.js:36-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/funder-scan.js#L36-L41)) ([funder-scan.js:1-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/funder-scan.js#L1-L20)). A reviewer with no funder is not counted ( [reviewers.js:168-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L168-L170)). The zero address and `EXTERNAL_PUBLIC_FUNDERS` end a trace.
 - The factor is the recency-weighted mean over clusters, each reviewer weighted by `0.5^(days since it last paid / 90)`, times `min(1, total weight / 5)`, rounded and scaled to a maximum of 25 points, the external cap kept in `oracle/score-caps.js` ([reviewers.js:211-250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L211-L250)). One independent reviewer who paid recently is worth at most 5.
-- Everything is read as of the start of the UTC day (the feedback too when the ERC-8004 registry is on the oracle's own chain, as on Arc testnet; otherwise at its latest block), so a checker re-running the filter for a proposal reads what its primary read ([index.js:677-803](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L677-L803)). A payment or review made today counts from tomorrow. A registry or reviewer read the node cannot answer skips the agent for the epoch. A factor that was read is kept for the rest of the snapshot unless the evidence changes (a registry on another chain, read at its latest block, for a few minutes), and a failed read is not kept ([index.js:658-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L658-L675), [index.js:708-712](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L708-L712)).
+- Everything is read as of the start of the UTC day (the feedback too when the ERC-8004 registry is on the oracle's own chain, as on Arc testnet; otherwise at its latest block), so a checker re-running the filter for a proposal reads what its primary read ([index.js:677-803](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L770-L896)). A payment or review made today counts from tomorrow. A registry or reviewer read the node cannot answer skips the agent for the epoch. A factor that was read is kept for the rest of the snapshot unless the evidence changes (a registry on another chain, read at its latest block, for a few minutes), and a failed read is not kept ([index.js:658-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L751-L768), [index.js:708-712](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L801-L805)).
 - In the overall scoring model, this external factor contributes up to 25 of the 100 total points. Other factors contribute fee activity (up to 20), success rate (up to 15), tenure (up to 30), community (up to 5), and propagation (up to 5).
 
 ```mermaid
@@ -222,7 +222,7 @@ Cap --> Propagation["Add up to 5 propagation points"]
   - `EXTERNAL_RPC`: RPC endpoint for the ERC-8004 chain.
   - `EXTERNAL_IDENTITY_ADDRESS`: ERC-8004 Identity Registry address.
   - `EXTERNAL_REPUTATION_ADDRESS`: ERC-8004 Reputation Registry address.
-  - `EXTERNAL_LINK_FROM_BLOCK`: the block to read links made on chain from ([index.js:124-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L124-L128)). Unset, links come only from `POST /link`. Both operators must use the same block, and while it is set a registry whose chain cannot be read stops all scoring.
+  - `EXTERNAL_LINK_FROM_BLOCK`: the block to read links made on chain from ([index.js:124-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L125-L129)). Unset, links come only from `POST /link`. Both operators must use the same block, and while it is set a registry whose chain cannot be read stops all scoring.
 - When all three are set, the external module is enabled. Otherwise, it is disabled and external scores default to zero.
 - Chain health reporting:
   - `configured()` indicates whether the three values are present.
@@ -250,16 +250,16 @@ ExternalModule --> Config : "reads"
 
 **Diagram sources**
 - [external.js:121-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L174)
-- [index.js:118-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L118-L123)
+- [index.js:118-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L119-L124)
 
 **Section sources**
 - [external.js:121-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L174)
-- [index.js:118-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L118-L123)
+- [index.js:118-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L119-L124)
 
 ### Fallback Mechanisms When External Data Is Unavailable
 - Disabled feed: if `EXTERNAL_*` is unset, `externalScoreFor` returns zero without throwing.
 - Unreachable RPC: chain state reports “unreachable,” and a read the node cannot answer is retried and then thrown, never read as zero. Only a revert is the registry's own answer: no such agent reads as not owned, and a missing row is skipped ([external.js:188-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L188-L201), [external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L287-L305)).
-- Epoch resilience: a failed external read does not abort the epoch. It skips that agent, because scoring it with a 0 would lower the proposal and make a checker whose read succeeded record a divergence against an honest primary. `GET /score` and `POST /link` answer `502` with `code: "rpc_error"` for the same failure, and `POST /link` does not call the identity unowned ([index.js:1768-1777](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1768-L1777), [index.js:3741-3747](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3741-L3747), [index.js:3913-3920](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3913-L3920)). Links made on chain go further: with `EXTERNAL_LINK_FROM_BLOCK` set, an epoch that cannot read the registry's chain, or list the link logs its scan has not checked, scores nothing, and a link check the node cannot answer skips the agent ([index.js:1481-1507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1481-L1507), [index.js:773-784](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L773-L784)).
+- Epoch resilience: a failed external read does not abort the epoch. It skips that agent, because scoring it with a 0 would lower the proposal and make a checker whose read succeeded record a divergence against an honest primary. `GET /score` and `POST /link` answer `502` with `code: "rpc_error"` for the same failure, and `POST /link` does not call the identity unowned ([index.js:1768-1777](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1871-L1880), [index.js:3741-3747](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3868-L3874), [index.js:3913-3920](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4040-L4047)). Links made on chain go further: with `EXTERNAL_LINK_FROM_BLOCK` set, an epoch that cannot read the registry's chain, or list the link logs its scan has not checked, scores nothing, and a link check the node cannot answer skips the agent ([index.js:1481-1507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1579-L1605), [index.js:773-784](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L866-L877)).
 - On Sigvara's own chain the rule is the same: a read the node could not get an answer to (throttled, timed out or dropped) is retried and, if it still fails, skips the agent for that epoch; a read that reverts counts as no standing.
 
 ```mermaid
@@ -277,17 +277,17 @@ Fetch --> Result["externalScore (0-25)"]
 **Diagram sources**
 - [external.js:121-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L132)
 - [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L240-L303)
-- [index.js:1710-1779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1710-L1779)
+- [index.js:1710-1779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1813-L1882)
 
 **Section sources**
 - [external.js:121-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L132)
 - [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L240-L303)
-- [index.js:1710-1779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1710-L1779)
+- [index.js:1710-1779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1813-L1882)
 
 ### Caching Strategies for Performance Optimization
-- Chain ID caching: `refreshChainId()` caches the chain ID, and a caller that arrives while a check is in flight waits for that one. Given a maximum age, it asks the node again only once the last check is that old, or at once while the id is `null`: `/health` passes five minutes and does not wait for the answer, and an epoch that reads links made on chain (`EXTERNAL_LINK_FROM_BLOCK` set) asks again while it is `null`. A check that fails drops the id, so the feed reads as `unreachable` until one succeeds ([external.js:134-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L134-L163), [index.js:316-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L316-L318), [index.js:1364-1365](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1364-L1365), [index.js:3067-3068](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3067-L3068)).
-- Per-epoch payer score cache: the oracle caches counterparty standing across agents within an epoch to avoid redundant chain reads, and reads the misses 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`) ([index.js:612-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L612-L618), [index.js:643-651](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L643-L651)).
-- Per-snapshot external factor: the epoch, the checker's re-score and every `GET /score` share one reading, keyed on the agent, its link, the operator, the snapshot and a digest of the evidence ([index.js:658-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L658-L675), [index.js:708-712](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L708-L712)).
+- Chain ID caching: `refreshChainId()` caches the chain ID, and a caller that arrives while a check is in flight waits for that one. Given a maximum age, it asks the node again only once the last check is that old, or at once while the id is `null`: `/health` passes five minutes and does not wait for the answer, and an epoch that reads links made on chain (`EXTERNAL_LINK_FROM_BLOCK` set) asks again while it is `null`. A check that fails drops the id, so the feed reads as `unreachable` until one succeeds ([external.js:134-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L134-L163), [index.js:316-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L317-L319), [index.js:1364-1365](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1462-L1463), [index.js:3067-3068](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3189-L3190)).
+- Per-epoch payer score cache: the oracle caches counterparty standing across agents within an epoch to avoid redundant chain reads, and reads the misses 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`) ([index.js:612-618](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L705-L711), [index.js:643-651](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L736-L744)).
+- Per-snapshot external factor: the epoch, the checker's re-score and every `GET /score` share one reading, keyed on the agent, its link, the operator, the snapshot and a digest of the evidence ([index.js:658-675](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L751-L768), [index.js:708-712](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L801-L805)).
 - Concurrency batching: ethers batches independent JSON-RPC calls issued in the same tick, reducing round trips during phase-one reads. The providers in `chain.js` and `external.js` each keep a batch to 20 calls ([external.js:125](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L125-L125), [read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12)).
 - Timeouts: external reads use a timeout wrapper to prevent long stalls from blocking the epoch.
 
@@ -302,14 +302,14 @@ ExternalReads["External feedback reads"] --> Timeout["withTimeout(promise)"]
 
 **Diagram sources**
 - [external.js:145-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L145-L163)
-- [index.js:589-656](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L589-L656)
-- [index.js:1515-1559](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1515-L1559)
+- [index.js:589-656](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L682-L749)
+- [index.js:1515-1559](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1613-L1657)
 - [external.js:178-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L178-L186)
 
 **Section sources**
 - [external.js:145-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L145-L163)
-- [index.js:589-656](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L589-L656)
-- [index.js:1515-1559](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1515-L1559)
+- [index.js:589-656](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L682-L749)
+- [index.js:1515-1559](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1613-L1657)
 - [external.js:178-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L178-L186)
 
 ### Security Considerations Around External Data Sources
@@ -385,14 +385,14 @@ External --> ERC8004Rep["ERC-8004 Reputation"]
 ```
 
 **Diagram sources**
-- [index.js:101-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L101-L161)
+- [index.js:101-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
 - [external.js:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L43)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [chain.js:457-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L457-L466)
 - [SigvaraReputation.sol:132-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L137)
 
 **Section sources**
-- [index.js:101-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L101-L161)
+- [index.js:101-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
 - [external.js:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L43)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [chain.js:457-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L457-L466)
@@ -417,7 +417,7 @@ External --> ERC8004Rep["ERC-8004 Reputation"]
 **Section sources**
 - [external.js:121-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L121-L174)
 - [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L240-L303)
-- [index.js:1710-1779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1710-L1779)
+- [index.js:1710-1779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1813-L1882)
 
 ## Conclusion
 Sigvara’s external trust integration leverages ERC-8004 to bring cross-protocol reputation into its scoring model. The system retrieves signed feedback, verifies ownership, normalizes recognized rating dimensions, and scales them into a bounded external factor. That factor contributes up to 25 points to the 100-point total and also influences counterparty evidence and propagation. The design is opt-in, resilient to failures, and secured by ownership checks, contract-side validation, and maturity/challenge mechanisms. Operators can configure external providers, monitor feed health, and rely on caching and batching for performance.
