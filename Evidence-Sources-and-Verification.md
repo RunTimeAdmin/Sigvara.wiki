@@ -341,7 +341,7 @@ REP --> OP["IOperatorSet (optional)"]
 ## Troubleshooting Guide
 Common issues and resolutions:
 - **RPC failures**: Treat as transient errors; do not interpret as rejected attestations.
-- **Unconfirmed transactions**: Require configured confirmation depth before acceptance.
+- **Unconfirmed transactions**: Require configured confirmation depth, and a block at or below the chain's finalized block, before acceptance.
 - **Missing asset configuration**: In required mode, a missing `PAYMENT_ASSET`, or a `PAYMENT_MIN_AMOUNT` of 0, stops startup.
 - **Outcome mismatch**: Ensure settledAt is in seconds and outcome uses the three-state code to avoid root mismatches.
 - **Duplicate settlement**: Deduplication key includes transaction, agent, and sender to handle batch transfers.

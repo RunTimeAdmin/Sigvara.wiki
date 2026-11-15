@@ -162,7 +162,7 @@ The oracle validates required variables at startup and exits if they are missing
 | `PAYMENT_VERIFICATION` | Default `off` | `off` or `required`; mainnet should use `required` |
 | `PAYMENT_ASSET` | Empty when verification off | ERC-20 asset used for verified payments |
 | `PAYMENT_MIN_AMOUNT` | Default `0` | Smallest payment that counts, per sender, in the asset's base units. Must be above `0` when verification is `required`, or the process refuses to start |
-| `PAYMENT_MIN_CONFIRMATIONS` | Default `1` | Confirmations before settlement is accepted |
+| `PAYMENT_MIN_CONFIRMATIONS` | Default `1` | Confirmations before settlement is accepted. The block must also be at or below the chain's finalized block (ADR 0012) |
 | `PAYMENT_FEE_UNIT` | Default `100000000` | Base units of volume per point of fee score |
 | `PAYMENT_HALF_LIFE_DAYS` | Default `90` | Decay half-life for payment evidence |
 | `PAYMENT_MAX_PER_PAYER` | Default `4` | Cap on points per payer |

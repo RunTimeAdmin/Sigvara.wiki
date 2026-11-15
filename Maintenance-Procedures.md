@@ -238,7 +238,7 @@ Forge-->>Dev : Log old/new impl, success/failure
 
 ### Testing Requirements
 - Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (782 as of 9 November 2026, 21 of them invariants; 770 run without a fork URL and 12 skip).
-- Oracle: Node.js test suite (1480 tests).
+- Oracle: Node.js test suite (1498 tests).
 - SDK: Vitest suite (371 tests in 19 files). After `npm run build`, 362 pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
 
 Maintenance gates:

@@ -2,6 +2,12 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 15 November: taking back a credit the chain no longer holds
+
+A credited payment's hash stays used for good, so a transaction a reorganization removed would have kept counting. Nothing had ever removed one, and a 24-hour check found Arc's blocks final, but the launch checklist still needed an answer. The owner chose option C of ADR 0012 ([#305]): a payment counts once its block is final, each credit is read once more after that, and one the chain no longer holds leaves the evidence from when that was found, so no published root changes ([#306]).
+
+We nearly shipped a version that read a missing receipt as a removed transaction. Arc's public endpoints serve no receipt for a transaction about 20 days old, so that version would have removed most of the credits we hold. It now falls back to the block's own list of transactions and its logs, and an answer that could be the node's removes nothing. A read-only run over the checker's 1,882 credits kept every one. Reading the code before the merge also turned up `/attest` answering 402 for a block not final yet, which ends CounterAudit's delivery, so that is a 503 now. Both operators and the watcher have run it since 15 November ([#307]). The primary reads the old credits slowly, because its public endpoint refuses many reads, and we forgot to update the README's oracle test count in the same pull request.
+
 ## 14 November: a review, a worse bug it missed, and our own CI
 
 An AI-run security review of 13 November found two Low issues. The ledger caps bounded the payments kept but not the record of dropped ones, and the refund reads for "not delivered" could overrun their ten minutes. Both were real. Checking the first, we found a worse one it missed. Past the total cap the ledger dropped the smallest payments across every agent, so about 150 USDC of gas, paid round in circles to an attacker's own agents, could push every smaller payment out of every other agent's record and block their customers' "not delivered". The caps now drop by fair share, from the agents and then the payers holding the most ([#301]), and the refund reads stop on time, most urgent first ([#303]). Registering many agents can still lower everyone's share, since a registration costs only gas.
@@ -121,3 +127,6 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#302]: https://github.com/RunTimeAdmin/Sigvara/pull/302
 [#303]: https://github.com/RunTimeAdmin/Sigvara/pull/303
 [#294]: https://github.com/RunTimeAdmin/Sigvara/pull/294
+[#305]: https://github.com/RunTimeAdmin/Sigvara/pull/305
+[#306]: https://github.com/RunTimeAdmin/Sigvara/pull/306
+[#307]: https://github.com/RunTimeAdmin/Sigvara/pull/307
