@@ -130,7 +130,7 @@ The oracle validates required variables at startup and exits if they are missing
 
 | Variable | Required / Default | Purpose |
 |---|---|---|
-| `RPC_URL` | Required | Ethereum JSON-RPC endpoint for the target chain |
+| `RPC_URL` | Required | Ethereum JSON-RPC endpoint for the target chain. A request gives up after 30 seconds, and ethers does not retry it. Reads are retried by `readWithBackoff`, most of them four tries with waits of 0.5, 1 and 2 seconds; a refusal for the node's rate limit gets seven, each wait between half and all of a step that doubles to 8 seconds, about 24 seconds at most |
 | `ORACLE_PRIVATE_KEY` | Required unless `ORACLE_PRIVATE_KEY_FILE` is set | Private key for the oracle wallet |
 | `ORACLE_PRIVATE_KEY_FILE` | Empty | Path to a file holding that key, in place of `ORACLE_PRIVATE_KEY` (setting both stops the process). A file secret keeps the key out of `docker inspect` and the container's environment, and a malformed key is refused with a message that never contains it |
 | `IDENTITY_ADDRESS` | Required | SigvaraIdentity contract address |
@@ -340,6 +340,7 @@ Action --> |Skip| Wait["Wait for next epoch"]
 The example Caddy configuration publishes only the intended public endpoints: `/health`, `/score/*`, `/evidence/*`, `/badge/*`, `/outcomes`, and `POST /attest`. All other paths return 404. Write endpoints such as `/flag`, `/flag/resolve`, `/link`, and `/epoch` remain loopback-only.
 
 Security-relevant proxy behaviors:
+- The example refuses an `/attest` body over 64 KB at Caddy, and the oracle itself takes at most 32 KB there and drops a body still arriving after 10 seconds ([Caddyfile.oracle.example:82-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L82-L87)).
 - `/attest` is published but not opened: positive attestations carrying verified payments need no token, and record no outcome without one; an outcome the payer signed needs no token either; negative attestations require a bearer token.
 - Read endpoints are rate-limited by the oracle using socket address or `X-Forwarded-For`, which it believes only from loopback or from a peer in `TRUSTED_PROXIES`. Behind a proxy in a container, set `TRUSTED_PROXIES` to the proxy network or every visitor shares one bucket.
 - CORS is restricted to the site origin for browser access.
@@ -627,7 +628,7 @@ Metrics --> Package
 ## Performance Considerations
 - The epoch's two read steps, phase one and the guards, are chunked in calls and paced 1.5 seconds apart, to avoid releasing thousands of concurrent RPC calls at once ([epoch-policy.js:366-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L366-L379)).
 - ethers batches nearby calls into fewer JSON-RPC requests, at most 20 calls to a request ([read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12)).
-- Payer score resolution is cached per epoch to reduce repeated chain reads.
+- Payer standings are read at the block of the day's snapshot and kept until the snapshot moves, so each payer is read once a day rather than every epoch.
 - Payment scanning uses backoff and pacing to respect RPC rate limits.
 - Evidence responses are cached to reduce expensive Merkle tree rebuilds.
 - Checker mode recomputation avoids unnecessary writes and focuses on comparison.
@@ -654,7 +655,9 @@ Common statuses:
 - 401: no token, and the attestation is neither a positive one backed by a verified payment nor a payer-signed outcome.
 - 402: payment did not check out, including one made before the agent registered (`before_registration`, [README.md:358](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L358-L358)).
 - 403: the token is restricted to other scopes.
+- 408: the headers took more than 10 seconds, or the whole request more than 15. A body still arriving 10 seconds after the oracle starts to read it is dropped with its connection, unanswered.
 - 409: settlement already credited, or its outcome already recorded. For a payer-signed outcome the body carries `sameOutcome`, and for `outcome_recorded` the held outcome's `heldOutcomeHash` when the payer signed the outcome held.
+- 413: the body is over 32 KB.
 - 429: cooldown active.
 - 502: RPC failure; retry.
 

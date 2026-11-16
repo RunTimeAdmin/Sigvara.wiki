@@ -39,7 +39,7 @@ Sigvara organizes tests by layer and runtime:
 - TypeScript SDK tests under packages/sdk/test/ using Vitest
 - Oracle service tests under oracle/ using Node’s built-in test runner
 
-As of 10 November 2026 the contract suite has 796 tests in 36 files (each of the 22 invariants counts once), the oracle suite 1462 and the SDK suite 377, in 19 files. Without a fork URL, 784 of the contract tests run and 12 skip. After `npm run build`, 362 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
+As of 15 November 2026 the contract suite has 815 tests in 36 files (each of the 22 invariants counts once), the oracle suite 1546 and the SDK suite 392, in 22 files. Without a fork URL, 803 of the contract tests run and 12 skip. After `npm run build`, 383 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
 
 ```mermaid
 graph TB
@@ -137,7 +137,7 @@ Node-->>Node : Validate caps, decay, community impact
 - Fuzz and invariants:
   - A handler contract exposes every externally reachable transition with bounded random inputs.
   - The fuzzer targets the handler and asserts invariants such as custody matching obligations, token conservation, slashed agents fully zeroed, burn address monotonicity, disputed agents staying bonded, and active agents being collateralized. The handler rules on disputes as the admin and also drives `expireSlash`, so the lapse path is reachable.
-  - `OracleBondInvariantTest` is a second campaign over the operator bond registry. Its seven invariants say that signer mappings stay symmetric, a signer is never also an operator, standing comes only through a bonded Active operator, nobody is left signing for nobody, the active count and custody still add up, a named signer is bound to its operator, and a bonded address is bound to itself. Together the staking and operator bond campaigns hold 13 of the 21 invariants; the score store, the fee registry and the identity registry have campaigns of their own.
+  - `OracleBondInvariantTest` is a second campaign over the operator bond registry. Its seven invariants say that signer mappings stay symmetric, a signer is never also an operator, standing comes only through a bonded Active operator, nobody is left signing for nobody, the active count and custody still add up, a named signer is bound to its operator, and a bonded address is bound to itself. Together the staking and operator bond campaigns hold 14 of the 22 invariants; the score store, the fee registry and the identity registry have campaigns of their own.
 
 ```mermaid
 flowchart TD

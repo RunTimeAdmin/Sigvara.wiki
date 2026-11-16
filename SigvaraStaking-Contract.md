@@ -37,7 +37,7 @@ Key goals:
 - Slash proposals suspend the agent immediately, allow a challenge window, then distribute proceeds and mark the agent terminal.
 - Disputes freeze the stake until the admin rules on them; unresolved disputes expire after a bounded period.
 
-This page describes the contract on `main`. The Arc testnet proxy runs `25c2d59`, from its upgrade of 2 November 2026 (implementation `0x347D01d33bc07120c67BCaDB5C32fe0D8AF6C943`), where a slash pays the committee nothing; it took the bound on upholding a dispute at its upgrade of 28 October, and the rest at its upgrade of 26 October. It stays there until the slash drill ends, after 24 November 2026, so as of 5 November 2026 three things on this page are on `main` and not on testnet: the 10 day ceiling on the challenge period (30 days there), the refusal of an admin as a victim (`VictimIsAdmin`) and the refusal of a withdrawal of zero (`ZeroWithdrawal`). Its role administrators and parameters were set by the September initialisation, so the timelocked grant of the committee role described below does not apply there, and the bounds that `initialize` now checks apply only to a fresh deployment. A withdrawal queued before the 26 October upgrade follows the live unbonding period until it is claimed.
+This page describes the contract on `main`. The Arc testnet proxy runs `25c2d59`, from its upgrade of 2 November 2026 (implementation `0x347D01d33bc07120c67BCaDB5C32fe0D8AF6C943`), where a slash pays the committee nothing; it took the bound on upholding a dispute at its upgrade of 28 October, and the rest at its upgrade of 26 October. It stays there until the slash drill ends, after 24 November 2026, so as of 16 November 2026 these things on this page are on `main` and not on testnet: the 10 day ceiling on the challenge period (30 days there), the refusal of an admin as a victim (`VictimIsAdmin`), the refusal of a withdrawal of zero (`ZeroWithdrawal`), the bound on slash evidence (`MAX_EVIDENCE_BYTES`), `slashState`, and reading the agent through identity's `standingOf`. Its role administrators and parameters were set by the September initialisation, so the timelocked grant of the committee role described below does not apply there, and the bounds that `initialize` now checks apply only to a fresh deployment. A withdrawal queued before the 26 October upgrade follows the live unbonding period until it is claimed.
 
 **Section sources**
 - [SigvaraStaking.sol:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L32-L45)
@@ -199,6 +199,7 @@ Lifecycle states:
 Key operations:
 - `initiateSlash`:
   - Requires `SLASHING_COMMITTEE_ROLE`.
+  - Refuses evidence longer than `MAX_EVIDENCE_BYTES` (256 bytes) with `EvidenceTooLong`, before the other checks ([SigvaraStaking.sol:482-487](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L487)).
   - Refuses a victim that is the reporter (`VictimIsReporter`), any other holder of `SLASHING_COMMITTEE_ROLE` (`VictimIsCommittee`), or a holder of `DEFAULT_ADMIN_ROLE`, who rules on the dispute (`VictimIsAdmin`).
   - Checks total slashable balance includes both active stake and queued withdrawal.
   - Refuses while a proposal is `Pending` or `Disputed`, and for one challenge period after the last dropped proposal against the agent (`SlashCooldownActive`).
@@ -472,9 +473,10 @@ class SigvaraStaking {
 +unbondingClaimableAt(didHash)
 +evidenceRejected(didHash, evidenceKey)
 +getSlashProposal(didHash)
++slashState(didHash)
 }
 class SigvaraIdentity {
-+getIdentity(didHash)
++standingOf(didHash)
 +updateStatus(didHash, status)
 +clearSlashSuspension(didHash)
 }
@@ -515,6 +517,7 @@ Common issues and resolutions:
 - **Admin period too short**: `setChallengePeriod` and `setUnbondingPeriod` enforce minimums (`PeriodTooShort`) and ceilings (`PeriodTooLong`); adjust within bounds. On `main` they also keep the unbonding period longer than the challenge period: `setUnbondingPeriod` reverts `PeriodTooShort` for a period at or below `challengePeriod`, and `setChallengePeriod` reverts `PeriodTooLong` for one at or above `unbondingPeriod`. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:857-876](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L857-L876)).
 - **Cannot file a slash again**: `SlashCooldownActive` means a proposal against the agent was dropped less than one challenge period ago; wait until `refileAt`.
 - **Cannot file the same evidence again**: `EvidenceAlreadyRejected` means the admin vetoed or ruled against that evidence for this agent; file new evidence.
+- **Evidence refused as too long**: `EvidenceTooLong` means the evidence is over `MAX_EVIDENCE_BYTES` (256 bytes); file a reference to the published package, in ADR 0010's `sigvara/slash/v1;ground=...;sha256=...` form, not the package itself.
 - **Victim refused**: `VictimIsReporter`, `VictimIsCommittee` or `VictimIsAdmin` means the victim named is the filing member, another holder of `SLASHING_COMMITTEE_ROLE` or a holder of `DEFAULT_ADMIN_ROLE`; name the harmed party, which may not sit on the committee or hold the admin role.
 - **Cannot execute a slash**: `ReporterNotAuthorized` means the member who filed it no longer holds `SLASHING_COMMITTEE_ROLE`; a current member can cancel it, or anyone can lapse it 14 days after its deadline.
 - **Proposal stuck in `Pending`**: once `EXECUTION_PERIOD` has passed since its challenge deadline, anyone can call `expireSlash` (`ExecutionPeriodActive` before then).

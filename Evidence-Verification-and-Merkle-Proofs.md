@@ -80,7 +80,7 @@ Fixture --> Test
 
 Key responsibilities:
 - `merkle.js`: Encodes leaves, builds Merkle trees, generates proofs, and validates them locally.
-- `index.js`: Builds the `/evidence` payload once per agent and payment set, including the root and per-leaf proofs.
+- `index.js`: Builds the `/evidence` payload once per agent and payment set, including the root and per-leaf proofs. It builds 256 payments at a time with other requests answered in between, serves one page with `?offset=&limit=` (at most 1,000 payments), and does not cache an agent with no payments ([index.js:3231-3271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3231-L3271), [index.js:3984-4003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3984-L4003)).
 - `SigvaraReputation.sol`: Stores `evidenceRoots`, proposes/finalizes scores with roots, and verifies individual leaves against those roots.
 - `payment-backed-attestations.md`: Documents the leaf format, verifier workflow, and security properties.
 - `check-evidence-fixture.mjs` and `SigvaraReputation.t.sol`: Cross-validate that the off-chain tree matches on-chain expectations.
@@ -217,7 +217,7 @@ EvidenceBody "1" o-- "*" EvidenceItem
 - [index.js:3151-3271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3151-L3271)
 
 ### On-chain Storage and Verification
-Each finalized score stores its associated Merkle root in `evidenceRoots`. The contract exposes `verifyEvidence(didHash, leaf, proof)` which returns false if no root exists for the agent and otherwise delegates to OpenZeppelin’s `MerkleProof.verify`. The root held is the one from the proposal that was last finalized, so a check applies to the payments as they stood then; a payment credited, given an outcome or pruned afterwards changes what `/evidence` serves, not what was committed.
+Each finalized score stores its associated Merkle root in `evidenceRoots`. The contract exposes `verifyEvidence(didHash, leaf, proof)` which returns false if no root exists for the agent and otherwise delegates to OpenZeppelin’s `MerkleProof.verifyCalldata`, which reads the proof where it lies in calldata and gives the answer `MerkleProof.verify` gave (on the Arc testnet proxy since 16 November 2026). The root held is the one from the proposal that was last finalized, so a check applies to the payments as they stood then; a payment credited, given an outcome or pruned afterwards changes what `/evidence` serves, not what was committed.
 
 ```mermaid
 sequenceDiagram
@@ -271,7 +271,7 @@ E --> F["Include leaf and proof in /evidence"]
 3. Rebuild the leaf using the documented ABI encoding, with `chainId` first when the entry has one ([merkle.js:105-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L105-L109)).
 4. Call `verifyEvidence(didHash, leaf, proof)` on-chain or validate locally.
 
-The site's Agents page (sigvara.xyz/agents) does this for any agent on Arc testnet without a wallet: it rebuilds every leaf and the root from the payments `/evidence` lists, compares the root with the one the contract holds, and asks `verifyEvidence` about each payment the finalized root covers. It can also check each payment against its transaction, except that a payment chain's payment is rebuilt with its chain id and listed as not checked, since it is not on this chain ([explorer.js:620-638](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L620-L638), [agents.js:344-348](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/agents.js#L344-L348)). The SDK rebuilds roots the same way from 1.0.0-alpha.15 (`evidenceLeaf`, `evidenceRoot`, `matchEvidenceRoot`), and `sigvara-mcp`'s `sigvara_verify_evidence` runs the same root check for an agent's MCP host, confirming up to the last 100 covered payments with `verifyEvidence`. Both write the five-word leaf only, so neither can yet rebuild a root that holds a payment chain's payment ([evidence.ts:67-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/evidence.ts#L67-L74), [mcp.ts:30](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L30-L30)).
+The site's Agents page (sigvara.xyz/agents) does this for any agent on Arc testnet without a wallet: it rebuilds every leaf and the root from the payments `/evidence` lists, compares the root with the one the contract holds, and asks `verifyEvidence` about each payment the finalized root covers. It can also check each payment against its transaction, except that a payment chain's payment is rebuilt with its chain id and listed as not checked, since it is not on this chain ([explorer.js:620-638](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L620-L638), [agents.js:344-348](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/agents.js#L344-L348)). The SDK rebuilds roots the same way from 1.0.0-alpha.15 (`evidenceLeaf`, `evidenceRoot`, `matchEvidenceRoot`), and `sigvara-mcp`'s `sigvara_verify_evidence` runs the same root check for an agent's MCP host, confirming up to the last 100 covered payments with `verifyEvidence`. From 1.0.0-alpha.17 both put a payment chain's chain id first, as the six-word leaf, so they rebuild a root that holds one ([evidence.ts:67-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/evidence.ts#L67-L74), [mcp.ts:30](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L30-L30)).
 
 ```mermaid
 flowchart TD
@@ -344,7 +344,7 @@ Test["test/SigvaraReputation.t.sol"] --> Contract
 - Building the tree and generating all proofs is performed once per agent and payment set. The documentation notes this is efficient enough to cache cleanly because it is a pure function of the events.
 - The oracle serves precomputed proofs alongside leaves, reducing client-side computation.
 - Leaves and roots are cached against frozen evidence, so an epoch in which an agent’s payments have not changed reuses its root.
-- On-chain verification uses OpenZeppelin’s `MerkleProof.verify`, which is gas-efficient for typical evidence sizes.
+- On-chain verification uses OpenZeppelin’s `MerkleProof.verifyCalldata`, which reads the proof from calldata without copying it into memory first.
 ## Troubleshooting Guide
 Common issues and resolutions:
 - **Leaf does not verify**: Ensure the leaf was rebuilt using seconds for `settledAt`, not milliseconds. The leaf must match the documented ABI encoding. An entry with a `chainId` has six words, not five.

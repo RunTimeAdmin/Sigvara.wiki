@@ -79,6 +79,7 @@ class SigvaraIdentity {
 +acceptOperatorTransfer(didHash) void
 +computeDidHash(agentAddress) bytes32
 +getIdentity(didHash) AgentIdentity
++standingOf(didHash)
 +isActive(didHash) bool
 }
 SigvaraIdentity --> AgentIdentity : "stores"
@@ -100,7 +101,7 @@ SigvaraIdentity uses OpenZeppelin upgradeable access control:
 - The mainnet target splits the two: an admin Safe holds `DEFAULT_ADMIN_ROLE` and a 48 hour timelock holds `UPGRADER_ROLE`. On main, `initialize` makes `UPGRADER_ROLE` its own role admin and the admin of `STAKING_CORE_ROLE`, so the admin cannot grant either role in the next transaction, and a grant of `STAKING_CORE_ROLE` waits out the timelock’s delay. The admin can still revoke `STAKING_CORE_ROLE` at once (`TimelockedGrants`), but not `UPGRADER_ROLE`.
 - `setStakeView` requires `UPGRADER_ROLE` on main, because the contract it points at decides who counts as bonded. Its NatSpec on main says to resolve every Pending or Disputed slash proposal before repointing it, or before revoking `STAKING_CORE_ROLE` from the staking contract: every drop and every executed slash calls back into this registry with that role and reverts without it, and on main the staking contract reinstates a dropped slash's agent only if this view says it is bonded ([SigvaraIdentity.sol:533-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L533-L537)).
 - `GUARDIAN_ROLE` (from `InflowGuard`) may call `pauseInflows()`, which makes `registerAgent` revert with `InflowsPausedUntil` for three days. A pause ends by itself, the guardian or the admin can lift it early, and the next one cannot start until a day after the last would have ended. Status changes, key rotation and operator transfers are never paused.
-- The Arc testnet proxy has run this implementation since 26 October 2026, but it was initialised by the September code, so its admin still administers every role. One EOA holds both the admin and the upgrade role there, so `setStakeView` is still a single-key call. The guardian role is granted.
+- The Arc testnet proxy has run this implementation since 16 November 2026, when it took `standingOf` (`949cc17`, tag `arc-testnet-2026-11-16`), and the rest of it since 26 October 2026, but it was initialised by the September code, so its admin still administers every role. One EOA holds both the admin and the upgrade role there, so `setStakeView` is still a single-key call. The guardian role is granted.
 
 **Section sources**
 - [SigvaraIdentity.sol:37-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L37-L41)
@@ -403,6 +404,7 @@ SigvaraStaking["SigvaraStaking"] --> Registry
 - Paging helpers exist for large operator lists, but consumers should page carefully because removal order is not stable due to swap-and-pop. `operatorAgentCount` gives the length to page against, and `getOperatorAgentsPaged` works out the remaining length instead of adding `offset` and `limit`, so a limit of the maximum value returns the rest of the list without overflowing.
 - Registration is gas-only and leaves agents in `PendingBond`, avoiding expensive activation logic until collateral is posted.
 - View functions like `computeDidHash` and `isActive` are cheap and suitable for off-chain checks before submitting transactions.
+- `standingOf(didHash)` returns only the operator, the status and `registeredAt`, the three fields reputation and staking act on, and skips the agent address and Ed25519 key that `getIdentity` also copies out of storage. `registeredAt` is zero for a didHash never registered, and its status then reads `Active`, the zero value, so check `registeredAt` first ([SigvaraIdentity.sol:576-592](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L576-L592)).
 ## Troubleshooting Guide
 Common issues and their causes:
 

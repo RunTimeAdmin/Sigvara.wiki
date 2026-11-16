@@ -104,7 +104,7 @@ Identity->>Identity : verifyRegistration()
 Identity->>Identity : computeDidHash()
 Identity-->>Client : didHash (status = PendingBond)
 Client->>Staking : depositStake(didHash, amount)
-Staking->>Identity : getIdentity(didHash)
+Staking->>Identity : standingOf(didHash)
 alt amount >= minimumStake
 Staking->>Identity : updateStatus(didHash, Active)
 Identity->>StakeView : hasMinimumStake(didHash)

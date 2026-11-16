@@ -156,7 +156,7 @@ Commands:
 - Oracle: `cd oracle && node --test`
 - SDK: `cd packages/sdk && npx vitest run`
 
-The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 15 November 2026 the contract suite has 796 tests in 36 files (each of the 22 invariants counts once; unchanged since 10 November), the oracle suite 1498 and the SDK suite 381, in 21 files. Without a fork URL, 784 of the contract tests run and 12 skip. After `npm run build`, 372 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
+The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 15 November 2026 the contract suite has 815 tests in 36 files (each of the 22 invariants counts once), the oracle suite 1546 and the SDK suite 392, in 22 files. Without a fork URL, 803 of the contract tests run and 12 skip. After `npm run build`, 383 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
 
 The Solidity dependencies are fetched into `lib/` before the first build with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin and forge-std each by commit, because `lib/` is gitignored and there are no submodules.
 
@@ -241,7 +241,7 @@ Three more suites cover the score store, the fee registry and the identity regis
 - `EpochFeesInvariantTest` (two invariants): custody equals what is owed, each agent's balance equals its history, an agent is charged at most once per epoch, and every distribution splits by its stage.
 - `IdentityInvariantTest` (three invariants): every identity is what registration and the transitions since left, each operator's list holds exactly the agents that operator holds, a slash is final, nothing returns to PendingBond, and a signature made for another operator, key, chain or registry never registers an agent.
 
-Together the five suites hold 21 invariants. Run them with `forge test --match-contract ReputationInvariantTest`, `EpochFeesInvariantTest` and `IdentityInvariantTest`. `scripts/mutation/mutate-invariants.sh` breaks the three contracts 113 ways and requires an invariant to fail each time, with the unit tests out of the picture. It caught 109. The four it leaves alive change nothing observable: a bond check backs up two of the checks, and removal falls back to a scan when a recorded position in the operator index is stale.
+Together the five suites hold 22 invariants. Run them with `forge test --match-contract ReputationInvariantTest`, `EpochFeesInvariantTest` and `IdentityInvariantTest`. `scripts/mutation/mutate-invariants.sh` breaks the three contracts 113 ways and requires an invariant to fail each time, with the unit tests out of the picture. It caught 109. The four it leaves alive change nothing observable: a bond check backs up two of the checks, and removal falls back to a scan when a recorded position in the operator index is stale.
 
 ```mermaid
 flowchart TD

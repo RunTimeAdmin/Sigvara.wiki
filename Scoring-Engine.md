@@ -541,7 +541,7 @@ The oracle is designed for bounded concurrency and RPC efficiency:
 
 - The epoch's two read steps, phase one and the guards, are chunked in calls and paced 1.5 seconds apart to avoid overwhelming public RPC endpoints.
 - Batched JSON-RPC calls, at most 20 to a batch, reduce round trips.
-- Payer standing is cached per epoch and read 10 at a time, 1.5 seconds apart, and the external factor is kept per snapshot.
+- Payer standing is read at the block of the day's snapshot and kept until the snapshot moves, 10 at a time and 1.5 seconds apart, and the external factor is kept per snapshot too.
 - Decayed arithmetic uses integer scaling to preserve precision.
 - The checker mode recomputes independently and compares without overwriting primary proposals.
 

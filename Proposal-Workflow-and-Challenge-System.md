@@ -91,7 +91,7 @@ participant Committee as "Slashing Committee"
 participant Finalizer as "Anyone"
 participant Identity as "SigvaraIdentity"
 Oracle->>Rep : proposeReputation(didHash, data, evidenceRoot)
-Rep->>Identity : getIdentity(didHash)
+Rep->>Identity : standingOf(didHash)
 Rep->>Rep : validate factors and bond checks
 Rep-->>Oracle : ScoreProposed event
 Note over Rep : Challenge window open
@@ -136,7 +136,7 @@ end
   - Re-checks scorability (agent must still be valid).
   - Ensures a pending proposal exists and `finalizableAt` has passed.
   - Ensures the proposer could still make the proposal: it holds `ORACLE_ROLE` and, with an operator set, is still an active operator in it or the signer of one. Otherwise it reverts with `ProposerNotAuthorized`. A proposal written before the proposer was recorded reads `address(0)` and is treated as live.
-  - Computes anchor from the previously spendable score, writes live reputation and evidence root, clears pending slot, and sets maturity anchors, keeping the time built up toward the next point. The score is dated `proposedAt`, so when finalization is called does not change its age.
+  - Computes anchor from the previously spendable score, writes live reputation and evidence root, ends the pending proposal by clearing its `exists` flag (its other fields stay for the next proposal to overwrite; on the Arc testnet proxy since 15 November 2026), and sets maturity anchors, keeping the time built up toward the next point. The score is dated `proposedAt`, so when finalization is called does not change its age.
   - Emits `ReputationUpdated`, which carries the finalize's time.
 
 ```mermaid
@@ -150,7 +150,7 @@ RejectPath --> Rejected["Delete pending proposal<br/>Emit ScoreRejected"]
 Rejected --> End(["End"])
 FinalizePath --> CheckScorable["Re-check agent scorable"]
 CheckScorable --> CheckProposer{"Proposer still authorized?"}
-CheckProposer --> |Yes| WriteLive["Write live reputation<br/>Clear pending<br/>Set maturity anchors"]
+CheckProposer --> |Yes| WriteLive["Write live reputation<br/>Clear pending.exists<br/>Set maturity anchors"]
 CheckProposer --> |No| Stranded["Revert ProposerNotAuthorized<br/>A new proposal replaces it"]
 WriteLive --> Updated["Emit ReputationUpdated"]
 Updated --> End
@@ -290,7 +290,7 @@ Test references:
 
 #### Finalization After Window Elapses
 - Anyone calls `finalizeReputation` after `finalizableAt`.
-- Expected outcome: pending cleared, live reputation written, maturity anchors set, `ReputationUpdated` emitted.
+- Expected outcome: pending `exists` cleared (the proposal's other fields stay in its slot), live reputation written, maturity anchors set, `ReputationUpdated` emitted.
 
 Test references:
 - [SigvaraReputation.t.sol:318-331](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L318-L331)

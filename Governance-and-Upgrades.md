@@ -31,7 +31,7 @@ This document explains Sigvara’s governance and upgrade model. The system star
 
 The migration is phased and defensive: the deployer never renounces authority until the Safe and timelock are proven to work on-chain. After migration, the deployer cannot upgrade or grant admin roles; only the Safe can propose through the timelock, and anyone can execute after the delay has elapsed.
 
-This page describes the contracts and scripts on `main`. The handover is rehearsed on a fork of the Arc testnet and has not been run on a live deployment. The testnet proxies run this code as of `dcad617`, except staking (identity since 26 October 2026, reputation and the oracle bond since their upgrades of 5 November, and staking at its upgrade of 2 November, where it stays until the slash drill ends, after 24 November 2026), but they were initialised by the September code, so there the admin also grants the slasher, committee and staking-core roles and can grant itself `UPGRADER_ROLE`.
+This page describes the contracts and scripts on `main`. The handover is rehearsed on a fork of the Arc testnet and has not been run on a live deployment. The testnet proxies run this code as of `949cc17`, except staking (identity and reputation since their upgrades of 16 November 2026, the oracle bond since its upgrade of 10 November, and staking at its upgrade of 2 November, where it stays until the slash drill ends, after 24 November 2026), but they were initialised by the September code, so there the admin also grants the slasher, committee and staking-core roles and can grant itself `UPGRADER_ROLE`.
 
 ## Project Structure
 The governance and upgrade logic lives primarily in two Forge scripts and four core contracts:
@@ -221,8 +221,8 @@ Script-->>User : Log old/new implementation
 - [Upgrade.s.sol:211-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L211-L223)
 
 Dependency checks:
-- Reputation depends on Identity having `operatorChangedAt`.
-- Staking depends on Identity having `stakeView`.
+- Reputation depends on Identity having `operatorChangedAt` and `standingOf`.
+- Staking depends on Identity having `stakeView` and `standingOf`.
 - If a registry is not wired yet, checks are skipped.
 
 **Section sources**
@@ -335,8 +335,8 @@ The fork test rehearses the migration against a live-like chain:
 The upgrade process must respect inter-contract dependencies:
 
 - Identity is foundational; it provides DID registration and status.
-- Reputation depends on Identity’s `operatorChangedAt`.
-- Staking depends on Identity’s `stakeView`.
+- Reputation depends on Identity’s `operatorChangedAt` and `standingOf`; `Upgrade.s.sol` refuses a reputation or staking upgrade against an identity without `standingOf`.
+- Staking depends on Identity’s `stakeView` and `standingOf`.
 - Identity's `stakeView` points back at staking, and repointing it is a timelocked call, so replacing the staking contract is a scheduled operation.
 - Oracle Bond and Epoch Fees participate in governance roles but are not central to identity/staking flows.
 

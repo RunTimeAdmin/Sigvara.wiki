@@ -43,7 +43,7 @@ The Merkle proof system touches three main areas:
 graph TB
 A["Oracle process<br/>oracle/index.js"] --> B["Merkle builder<br/>oracle/merkle.js"]
 A --> C["HTTP evidence response<br/>JSON body with root, leaves, proofs"]
-D["On-chain reputation<br/>src/SigvaraReputation.sol"] --> E["OpenZeppelin MerkleProof.verify"]
+D["On-chain reputation<br/>src/SigvaraReputation.sol"] --> E["OpenZeppelin MerkleProof.verifyCalldata"]
 F["Tests and fixtures<br/>test/SigvaraReputation.t.sol"] --> G["Fixture generator<br/>scripts/check-evidence-fixture.mjs"]
 G --> B
 F --> D
@@ -267,7 +267,7 @@ The reputation contract integrates Merkle proofs into the scoring lifecycle.
 6. Slash clears both the score and its evidence root.
 
 #### Verification Interface
-Consumers call `verifyEvidence(didHash, leaf, proof)`. Internally, this reads the stored root and delegates to OpenZeppelin’s `MerkleProof.verify`.
+Consumers call `verifyEvidence(didHash, leaf, proof)`. Internally, this reads the stored root and delegates to OpenZeppelin’s `MerkleProof.verifyCalldata`, which reads the proof from calldata and answers as `MerkleProof.verify` does.
 
 `PendingScore` also records the `proposer` and its `finalizableAt`. The Arc testnet proxy has recorded both since 26 October 2026; a proposal made before then reads zero in both.
 
@@ -356,7 +356,7 @@ FIXTURE["scripts/check-evidence-fixture.mjs"] --> JS
 ### External Dependencies
 - Ethereum `keccak256`
 - ABI encoding for deterministic leaf construction
-- OpenZeppelin’s `MerkleProof.verify`
+- OpenZeppelin’s `MerkleProof.verifyCalldata`
 
 **Section sources**
 - [merkle.js:18](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L18-L18)
@@ -377,7 +377,7 @@ Recommendations:
 The code does not impose a hard-coded maximum batch size. Practical limits come from:
 
 - Oracle CPU and memory usage when building trees.
-- HTTP payload size for evidence responses.
+- HTTP payload size for evidence responses: the whole list is about 32 MB for an agent at the cap of 25,000 payments, and `?offset=&limit=` serves it a page of at most 1,000 payments at a time ([README.md:479-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L479-L483)).
 - On-chain gas cost for verifying longer proofs.
 - Storage and caching overhead in the oracle service.
 
@@ -416,7 +416,7 @@ These are optimization opportunities rather than existing features.
 4. Call `verifyEvidence` with the correct `didHash`, leaf, and proof.
 5. If the result differs, run `scripts/check-evidence-fixture.mjs` to detect drift.
 
-The site's Agents page (sigvara.xyz/agents) runs steps 1 to 4 in the browser for any agent on Arc testnet: it rebuilds each leaf from the fields the primary's `/evidence` lists, rebuilds the root, compares it with the roots on chain (the finalized one, and a pending proposal's if there is one), and calls `verifyEvidence` for every payment the finalized root covers. `oracle/explorer-merkle.test.js` holds the page's rebuild and `oracle/merkle.js` to the same leaves, roots and proofs. The SDK's `evidence.ts` (from 1.0.0-alpha.15) is held to the contract test's fixture, which CI holds to `oracle/merkle.js`, and `sigvara-mcp`'s `sigvara_verify_evidence` runs the same root check, confirming up to the last 100 covered payments with `verifyEvidence`. The page also rebuilds a payment chain's six-word leaf, held to `oracle/merkle.js` by `oracle/payment-chains.test.js` ([explorer.js:620-638](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L620-L638), [payment-chains.test.js:451](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.test.js#L451-L451)), and lists such a payment without checking it against its transaction ([agents.js:344-348](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/agents.js#L344-L348)). `evidence.ts` writes the five-word leaf only, so it cannot yet rebuild a root that holds one ([evidence.ts:67-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/evidence.ts#L67-L74)).
+The site's Agents page (sigvara.xyz/agents) runs steps 1 to 4 in the browser for any agent on Arc testnet: it rebuilds each leaf from the fields the primary's `/evidence` lists, rebuilds the root, compares it with the roots on chain (the finalized one, and a pending proposal's if there is one), and calls `verifyEvidence` for every payment the finalized root covers. `oracle/explorer-merkle.test.js` holds the page's rebuild and `oracle/merkle.js` to the same leaves, roots and proofs. The SDK's `evidence.ts` (from 1.0.0-alpha.15) is held to the contract test's fixture, which CI holds to `oracle/merkle.js`, and `sigvara-mcp`'s `sigvara_verify_evidence` runs the same root check, confirming up to the last 100 covered payments with `verifyEvidence`. The page also rebuilds a payment chain's six-word leaf, held to `oracle/merkle.js` by `oracle/payment-chains.test.js` ([explorer.js:620-638](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L620-L638), [payment-chains.test.js:451](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.test.js#L451-L451)), and lists such a payment without checking it against its transaction ([agents.js:344-348](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/agents.js#L344-L348)). From 1.0.0-alpha.17 `evidence.ts` writes that six-word leaf too, so it rebuilds a root that holds one ([evidence.ts:67-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/evidence.ts#L67-L74)).
 
 **Section sources**
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)

@@ -28,7 +28,7 @@
 ## Introduction
 This document explains the slashing lifecycle and dispute resolution system implemented by the staking contract. It covers how a committee member initiates a slash, how the challenge period protects operators, how an operator disputes and freezes stake, how the admin rules on disputes and can veto a slash, how timeouts and lapses are handled, and how undisputed slashes are executed with token distribution. It also documents the SlashState state machine, security considerations around stake freezing, and complete workflow examples from initiation through execution or cancellation.
 
-This page describes the contract on `main`. The Arc testnet staking proxy runs `25c2d59`, and stays there until the slash drill ends, after 24 November 2026, so as of 5 November 2026 its ceiling on the challenge period is 30 days, not 10, and it does not yet refuse an admin as a victim (`VictimIsAdmin`). It has had the admin ruling on disputes, the veto, the lapse and the re-file cooldown since 26 October 2026, the refusal of an uphold once the dispute can be expired (`DisputeResolutionExpired`, ADR 0005, decision 2) since its upgrade of 28 October, and the split that pays the committee nothing (ADR 0007) since its upgrade of 2 November. `test/SlashDrillFork.t.sol` rehearses the deployed behaviour, that split included.
+This page describes the contract on `main`. The Arc testnet staking proxy runs `25c2d59`, and stays there until the slash drill ends, after 24 November 2026, so as of 16 November 2026 its ceiling on the challenge period is 30 days, not 10, and it does not yet refuse an admin as a victim (`VictimIsAdmin`) or evidence over 256 bytes (`EvidenceTooLong`). It has had the admin ruling on disputes, the veto, the lapse and the re-file cooldown since 26 October 2026, the refusal of an uphold once the dispute can be expired (`DisputeResolutionExpired`, ADR 0005, decision 2) since its upgrade of 28 October, and the split that pays the committee nothing (ADR 0007) since its upgrade of 2 November. `test/SlashDrillFork.t.sol` rehearses the deployed behaviour, that split included.
 
 ## Project Structure
 The slashing logic is centralized in the staking contract and interacts with identity and reputation contracts. Tests and documentation provide end-to-end workflows and regression coverage for dispute-related edge cases.
@@ -115,7 +115,7 @@ Note over S : Anyone may call executeSlash after challenge window closes<br/>whi
 
 ### What Can Be Slashed
 
-The contract takes any `evidenceHash` bytes from the committee and does not say what a slash is for. [ADR 0010](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md) does. It is policy: nothing here is enforced on chain, and the committee and the admin are the check on it.
+The contract takes any `evidenceHash` bytes from the committee, up to 256 bytes (`MAX_EVIDENCE_BYTES`, on `main`), and does not say what a slash is for. [ADR 0010](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md) does. It is policy: nothing here is enforced on chain, and the committee and the admin are the check on it.
 
 An agent slash has one size, so it is only for deliberate wrongdoing that a stranger can check from chain data or signatures:
 
@@ -152,6 +152,7 @@ Purpose:
 
 Key validations and behaviors:
 - Only callable by an account holding `SLASHING_COMMITTEE_ROLE`.
+- On `main`, evidence longer than `MAX_EVIDENCE_BYTES` (256 bytes) is refused with `EvidenceTooLong`, before the other checks. ADR 0010's form, `sigvara/slash/v1;ground=A1;sha256=<hash of the package>`, takes about a hundred ([SigvaraStaking.sol:482-487](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L487), [0010-what-can-be-slashed.md:93-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L93-L96)).
 - Victim cannot be the zero address.
 - Victim cannot be the reporter (`VictimIsReporter`) or any other holder of `SLASHING_COMMITTEE_ROLE` (`VictimIsCommittee`), so no committee member is paid by a slash. An address that has left the committee can be named again. A holder of `DEFAULT_ADMIN_ROLE`, who rules on the dispute, cannot be named either (`VictimIsAdmin`).
 - Slashable balance includes both active stake and queued withdrawal; if total is zero, revert.
@@ -302,7 +303,7 @@ A dispute raises `A slash was disputed and needs a ruling` once, when it is firs
 
 Two run on separate hosts with separate keys, the primary with no grace and the backup with an hour (`KEEPER_GRACE_SECONDS`), so the primary goes first. Neither key holds a role. `scripts/check-live.mjs services` watches the outcome from outside them: it fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose, and when a wallet under `wallets` in `deployments/5042002.json`, each keeper included, is under its floor.
 
-As of 5 November 2026 both are live on Arc testnet, holding 20 USDC each, with alerts on, and have not yet had a slash to execute.
+Both have been live on Arc testnet since 5 November 2026, funded with 20 USDC each, with alerts on, and as of 16 November 2026 neither has executed a slash.
 
 **Section sources**
 - [oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)

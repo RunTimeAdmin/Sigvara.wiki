@@ -39,7 +39,7 @@ The key concepts are:
 - Scoring caps that ensure the total never exceeds 100 points.
 - Maturity mechanics that delay spendable score growth while allowing immediate drops.
 
-This page describes the contract on `main`. The Arc testnet proxy has run it since 5 November 2026, when it was upgraded at block 70916733 to implementation `0x4BBCB51Fa8Edac8ab3d3dc9757614b55cfFBA837`, built from `dcad617` (tag `arc-testnet-2026-11-05`). The September implementation, replaced on 26 October 2026, had no proposer or `finalizableAt` in `PendingScore`, read the live `challengeWindow` at finalization, put no bounds on the window, checked the maturity rate only against zero, and returned a score at or below its anchor whole after an operator handover. A proposal made before that October upgrade reads zero in the two new fields and is judged against the live window.
+This page describes the contract on `main`. The Arc testnet proxy has run it since 16 November 2026, when it was upgraded at block 72491520 to implementation `0x461C8f61670C2c24f01Ab714818FDAdA590A3b57`, built from `949cc17` (tag `arc-testnet-2026-11-16`). The September implementation, replaced on 26 October 2026, had no proposer or `finalizableAt` in `PendingScore`, read the live `challengeWindow` at finalization, put no bounds on the window, checked the maturity rate only against zero, and returned a score at or below its anchor whole after an operator handover. A proposal made before that October upgrade reads zero in the two new fields and is judged against the live window.
 - Gas optimization strategies embedded in the data layout and read/write paths.
 
 ## Project Structure
@@ -127,7 +127,7 @@ Storage pattern:
 `PendingScore` wraps a proposed `ReputationData` with lifecycle metadata:
 - `data`: nested `ReputationData` containing the six factors.
 - `proposedAt`: timestamp when the proposal was created.
-- `exists`: boolean flag indicating whether a proposal slot is occupied.
+- `exists`: whether a proposal is pending. A finalize clears this flag alone and leaves the other fields in the slot for the next proposal to overwrite, so read them only while `exists` is true; a rejection, a discarded stranded proposal and a slash's zeroing delete the whole slot.
 - `evidenceRoot`: Merkle root committing to the set of payments used to compute the score.
 - `proposer`: the address that made the proposal. A proposal that was already pending when the field was added reads `address(0)` and is treated as live.
 - `finalizableAt`: when the proposal can first be finalized and the last moment it can still be rejected, fixed at proposal time as `proposedAt` plus the challenge window in force then. A proposal that was already pending when the field was added reads zero and is judged against the live window.
@@ -172,6 +172,7 @@ Contract->>Contract : Store PendingScore(proposedAt, exists, evidenceRoot, propo
 Note over Contract : Challenge window starts
 Consumer->>Contract : finalizeReputation(didHash) after window
 Contract->>Contract : Write ReputationData (lastUpdated = proposedAt) + evidenceRoot
+Contract->>Contract : Clear PendingScore.exists, leaving its fields to be overwritten
 Contract->>Contract : Set maturedScore anchor + maturedAt
 Contract-->>Consumer : ReputationUpdated event
 Consumer->>Contract : getTotalScore(didHash)

@@ -101,7 +101,7 @@ The core on-chain component is `SigvaraReputation`, an upgradeable contract impl
 - Proposer memory: each pending proposal records who made it, and its review window is fixed when it is proposed (`finalizableAt`).
 - A guardian pause (`InflowGuard`) that closes `proposeReputation` and `proposeIfEmpty`, and nothing else, for three days at a time.
 
-These proposer, window and pause behaviours and the bounds described under Troubleshooting are live on the Arc testnet proxy since 26 October 2026. Role administration by `UPGRADER_ROLE` (it grants `STAKING_CORE_ROLE` and `SLASHING_COMMITTEE_ROLE`, and `setOperatorBond` needs it; `ORACLE_ROLE` stays with the admin) is how a fresh deployment is set up. The testnet proxy was initialised by the September code, so its admin still grants those roles.
+These proposer, window and pause behaviours and the bounds described under Troubleshooting are live on the Arc testnet proxy since 26 October 2026. Since its upgrade to `949cc17` on 16 November 2026 (tag `arc-testnet-2026-11-16`) it reads an agent's registration and status through identity's `standingOf`, and `verifyEvidence` checks a proof from calldata (`MerkleProof.verifyCalldata`), with the same answers. Role administration by `UPGRADER_ROLE` (it grants `STAKING_CORE_ROLE` and `SLASHING_COMMITTEE_ROLE`, and `setOperatorBond` needs it; `ORACLE_ROLE` stays with the admin) is how a fresh deployment is set up. The testnet proxy was initialised by the September code, so its admin still grants those roles.
 
 Key responsibilities:
 - Accept oracle proposals only from authorized callers.
@@ -263,7 +263,7 @@ The workflow proceeds as follows:
 4. A pending proposal is created with the current timestamp, the evidence root, the proposer’s address, and `finalizableAt`: the proposal time plus the challenge window in force at that moment.
 5. During the challenge window, the committee may reject the proposal. A later change to `challengeWindow` does not move the end of a proposal that is already pending.
 6. After `finalizableAt`, anyone can finalize the proposal, as long as its proposer still holds `ORACLE_ROLE` and, when an operator set is configured, is still an active operator in it. Otherwise finalization reverts with `ProposerNotAuthorized`, and a proposal from an authorized proposer replaces the stranded one. On `main` anyone can also discard it with `discardStrandedScore(didHash)`, which deletes the proposal, leaves the finalized score as it is and emits `StrandedScoreDiscarded(didHash, proposer, by)`. Discarding ends it for good; left in its slot, it would finalize if its proposer were authorized again. The call reverts `NoScorePending` when nothing is pending, and `ScoreAlreadyPending` while the proposer is still authorized or for a proposal written before proposers were recorded. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([src/SigvaraReputation.sol:540-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L540-L559)).
-7. Finalization writes the score dated `proposedAt`, clears the pending entry, and sets maturity anchors. When it is called does not change the score's age; `ReputationUpdated` still carries the finalize's time ([SigvaraReputation.sol:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L492-L517)).
+7. Finalization writes the score dated `proposedAt`, ends the pending proposal by clearing its `exists` flag, and sets maturity anchors. When it is called does not change the score's age; `ReputationUpdated` still carries the finalize's time ([SigvaraReputation.sol:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L492-L517)). The proposal's other fields stay in the slot for the next proposal to overwrite, which costs less gas than filling zeroed storage, so `getPendingScore` returns them with `exists` false; rejecting, discarding and a slash's zeroing still delete the slot. The Arc testnet proxy has done this since its upgrade to `a101f07` on 15 November 2026 (tag `arc-testnet-2026-11-15`).
 
 `proposeIfEmpty` is the compare-and-swap for a checking operator. It reverts with `ScoreAlreadyPending` while a proposal from an authorized proposer is pending, and replaces one whose proposer has lost its authority, since that proposal cannot be finalized while its proposer lacks that authority.
 
@@ -276,8 +276,8 @@ participant STV as "StakeView"
 participant CMT as "Committee"
 participant PUB as "Public Caller"
 ORA->>REP : "proposeReputation(didHash, data, evidenceRoot)"
-REP->>ID : "getIdentity(didHash)"
-ID-->>REP : "AgentIdentity"
+REP->>ID : "standingOf(didHash)"
+ID-->>REP : "operator, status, registeredAt"
 REP->>STV : "hasMinimumStake(didHash)"
 STV-->>REP : "bonded"
 REP->>REP : "validate factor caps"
@@ -287,6 +287,7 @@ CMT->>REP : "rejectReputation(didHash)"
 REP->>REP : "delete pendingScores[didHash]"
 PUB->>REP : "finalizeReputation(didHash)"
 REP->>REP : "write reputations[didHash]"
+REP->>REP : "clear pendingScores[didHash].exists"
 REP->>REP : "set maturity anchors"
 ```
 

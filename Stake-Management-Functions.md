@@ -79,8 +79,8 @@ participant Staking as "SigvaraStaking"
 participant Identity as "SigvaraIdentity"
 participant Token as "IERC20 SVR"
 Operator->>Staking : "depositStake(didHash, amount)"
-Staking->>Identity : "getIdentity(didHash)"
-Identity-->>Staking : "AgentIdentity"
+Staking->>Identity : "standingOf(didHash)"
+Identity-->>Staking : "operator, status, registeredAt"
 Staking->>Token : "safeTransferFrom(operator, this, amount)"
 Token-->>Staking : "tokens received"
 Staking->>Staking : "credit stake via balance delta"
@@ -108,6 +108,7 @@ Validation and state handling:
 - Agent must be registered and not Slashed.
 - Caller must match the identity’s operator.
 - Suspended agents may deposit but are not automatically reactivated.
+- On `main` the agent is read with identity's `standingOf`, which returns only its operator, status and `registeredAt`; withdrawals, claims and disputes read it the same way. The Arc testnet staking proxy still calls `getIdentity`, until its upgrade after the slash drill.
 
 Token transfer and fee-on-transfer handling:
 - Uses SafeERC20.safeTransferFrom.
@@ -124,7 +125,7 @@ Edge cases:
 
 ```mermaid
 flowchart TD
-Start(["depositStake Entry"]) --> ReadId["Read AgentIdentity"]
+Start(["depositStake Entry"]) --> ReadId["Read standingOf: operator, status, registeredAt"]
 ReadId --> CheckRegistered{"Registered and not Slashed?"}
 CheckRegistered --> |No| RevertNotActive["Revert AgentNotActive"]
 CheckRegistered --> |Yes| CheckOperator{"Caller is operator?"}
@@ -371,7 +372,7 @@ class SigvaraStaking {
 +claimWithdrawal(didHash)
 }
 class SigvaraIdentity {
-+getIdentity(didHash)
++standingOf(didHash)
 +updateStatus(didHash, status)
 }
 class IERC20 {

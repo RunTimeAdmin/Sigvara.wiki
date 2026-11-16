@@ -30,7 +30,7 @@ This document is a comprehensive reference for Sigvara’s Solidity contracts: t
 
 The system anchors AI agent identities on-chain, enforces slashable bonds, stores computed reputation scores, and optionally gates oracle operators behind a performance bond. All contracts are upgradeable via UUPS proxies and use OpenZeppelin AccessControl roles to separate governance, upgrades, and protocol operations.
 
-This page describes the contracts on `main`, which the Arc testnet proxies run as of `dcad617`, except staking. Since 26 October 2026 the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry, the stored proposer and fixed review window on scores, the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence are live there. The staking proxy took the bound on upholding a dispute on 28 October and the split that pays the committee nothing on 2 November, the oracle bond proxy took the exit time fixed at unbonding on 2 November and the binding of a signer key to the operator that named it on 3 November, and the reputation proxy took the time kept toward the next maturity point on 4 November (`f35cbc6`). On 5 November the reputation proxy took a score's age counted from its proposal, and the oracle bond proxy took `releaseSigner`, so a named signer can step down (`dcad617`, tag `arc-testnet-2026-11-05`). The staking changes in that commit wait for the slash drill to end, after 24 November 2026, so the staking proxy stays on `25c2d59`: its ceiling on the challenge period is still 30 days, and `VictimIsAdmin` and `ZeroWithdrawal` are not there yet. The role administrators were written by the September initialisation, so the timelocked role grants of the shared bases below do not apply to them.
+This page describes the contracts on `main`, which the Arc testnet proxies run as of `949cc17`, except staking. Since 26 October 2026 the guardian pause, the admin ruling and veto on slashes, the lapse of an unexecuted proposal, the re-file cooldown, the period ceilings, the operator signer registry, the stored proposer and fixed review window on scores, the reporter check at slash execution, the fixed claim time for a queued withdrawal and the refusal of rejected evidence are live there. The staking proxy took the bound on upholding a dispute on 28 October and the split that pays the committee nothing on 2 November, the oracle bond proxy took the exit time fixed at unbonding on 2 November and the binding of a signer key to the operator that named it on 3 November, and the reputation proxy took the time kept toward the next maturity point on 4 November (`f35cbc6`). On 5 November the reputation proxy took a score's age counted from its proposal, and the oracle bond proxy took `releaseSigner`, so a named signer can step down (`dcad617`, tag `arc-testnet-2026-11-05`). On 10 November the reputation proxy took `discardStrandedScore` and the oracle bond proxy the refusal of an empty bond deposit (`44ff8e8`). On 15 November the reputation proxy took a finalize that leaves its proposal's fields for the next proposal to overwrite (`a101f07`), and on 16 November identity took `standingOf`, which reputation now reads, with proofs checked from calldata (`949cc17`, tag `arc-testnet-2026-11-16`). The staking changes since `25c2d59` wait for the slash drill to end, after 24 November 2026, so the staking proxy stays on `25c2d59`: its ceiling on the challenge period is still 30 days, and `VictimIsAdmin`, `ZeroWithdrawal`, the bound on slash evidence (`MAX_EVIDENCE_BYTES`), `slashState` and its reads through `standingOf` are not there yet. The role administrators were written by the September initialisation, so the timelocked role grants of the shared bases below do not apply to them.
 
 ## Project Structure
 The core protocol lives under `src/`:
@@ -39,7 +39,7 @@ The core protocol lives under `src/`:
 - `SigvaraReputation.sol` — Oracle-proposed 6-factor score store with challenge windows, maturity, and evidence roots.
 - `SigvaraOracleBond.sol` — Operator admission, partial slashing, and unbonding for the oracle operator set.
 - `TimelockedGrants.sol` and `InflowGuard.sol`: two small abstract bases that the four registries inherit. Neither is deployed on its own.
-- `SigvaraReader.sol`: a stateless, non-upgradeable read helper for contracts that check an agent's standing. It is not a registry, holds nothing, and is not read by the protocol. It is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` (block 70760219, tag `arc-testnet-2026-11-04b`), and `isTrusted` has a three-argument form, `isTrusted(agent, minScore, minBond)`, for a bond floor the caller chooses ([src/SigvaraReader.sol:82-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L82-L85)).
+- `SigvaraReader.sol`: a stateless, non-upgradeable read helper for contracts that check an agent's standing. It is not a registry, holds nothing, and is not read by the protocol. It is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` (block 70760219, tag `arc-testnet-2026-11-04b`) and reads the slash state with `getSlashProposal`. The reader on `main` reads staking's `slashState`, which the testnet staking proxy does not have until its upgrade after the slash drill, so a new reader is deployed then, and the one on testnet keeps working until it is. `isTrusted` has a three-argument form, `isTrusted(agent, minScore, minBond)`, for a bond floor the caller chooses ([src/SigvaraReader.sol:82-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L82-L85)).
 
 ```mermaid
 graph TB
@@ -153,7 +153,7 @@ Base registry for agent identities and operator control.
 - `acceptOperatorTransfer(didHash)`.
 - `setStakeView(stakeView_)`, callable only by `UPGRADER_ROLE` (the timelock), because what it points at decides who counts as bonded. Resolve every Pending or Disputed slash proposal before calling it, or before revoking `STAKING_CORE_ROLE` from staking, since every drop and every executed slash calls back into the registry with that role.
 - `clearSlashSuspension(didHash)`.
-- View functions: `computeDidHash`, `getIdentity`, `isActive`, `getOperatorAgents`, `operatorAgentCount`, `getOperatorAgentsPaged`.
+- View functions: `computeDidHash`, `getIdentity`, `standingOf` (operator, status and `registeredAt` alone, which reputation and staking read), `isActive`, `getOperatorAgents`, `operatorAgentCount`, `getOperatorAgentsPaged`.
 
 #### State machine
 ```mermaid
@@ -210,7 +210,7 @@ Manages agent bonds and slashing.
 - `depositStake(didHash, amount)`. Closed while a guardian pause is running.
 - `initiateWithdrawal(didHash, amount)`. Fixes the claim time when it queues; refuses an amount of zero.
 - `claimWithdrawal(didHash)`. Honours the claim time fixed when the withdrawal was queued.
-- `initiateSlash(didHash, victim, evidenceHash)`. Committee only; refuses a victim that holds the committee role, the filer included, or the admin role; refused for one challenge period after the last dropped proposal against the agent, and refused for evidence the admin already rejected for the agent.
+- `initiateSlash(didHash, victim, evidenceHash)`. Committee only; refuses a victim that holds the committee role, the filer included, or the admin role; refused for one challenge period after the last dropped proposal against the agent, refused for evidence the admin already rejected for the agent, and refused for evidence longer than `MAX_EVIDENCE_BYTES` (256 bytes) with `EvidenceTooLong`.
 - `disputeSlash(didHash)`.
 - `resolveDispute(didHash, uphold)`. Admin only; upholding waits for the challenge deadline and, on `main`, is refused once the dispute can be expired (`DisputeResolutionExpired`).
 - `expireDispute(didHash)`. Permissionless once the dispute resolution period (14 days) has passed.
@@ -220,7 +220,7 @@ Manages agent bonds and slashing.
 - `executeSlash(didHash)`. Permissionless once the challenge deadline has passed, as long as the reporter still holds the committee role. As of 5 November 2026 two keepers make this call on Arc testnet (see [Slash Keeper](Slashing-Lifecycle-and-Dispute-Resolution#slash-keeper)).
 - `claimSlashProceeds()` returns amount.
 - Admin: `setMinimumStake`, `setChallengePeriod`, `setUnbondingPeriod`. On `main` the two period setters keep the unbonding period longer than the challenge period (`PeriodTooShort`, `PeriodTooLong`), in effect on a proxy once it is upgraded to that implementation.
-- Views: `getStake`, `hasMinimumStake`, `getPendingWithdrawal`, `getSlashProposal`, `lastDroppedAt`, `unbondingClaimableAt`, `evidenceRejected`.
+- Views: `getStake`, `hasMinimumStake`, `getPendingWithdrawal`, `getSlashProposal`, `slashState` (the latest proposal's state alone, which the reader on `main` reads), `lastDroppedAt`, `unbondingClaimableAt`, `evidenceRejected`.
 
 #### Slash lifecycle flow
 ```mermaid
@@ -287,12 +287,12 @@ Stores oracle-proposed 6-factor reputation scores and exposes matured spendable 
 #### Public interface summary
 - `proposeReputation(didHash, data, evidenceRoot)`. Closed while a guardian pause is running. The pending score records its proposer and `finalizableAt`, the time it can first be finalized, fixed when it is proposed.
 - `proposeIfEmpty(didHash, data, evidenceRoot)`. Reverts instead of replacing a pending proposal, unless that proposal's proposer is no longer authorized.
-- `finalizeReputation(didHash)`. Permissionless, but refuses a proposal whose proposer no longer holds ORACLE_ROLE or, with an operator registry configured, is no longer an active operator or signer. It dates the score `proposedAt`, so when it is called does not change the score's age.
+- `finalizeReputation(didHash)`. Permissionless, but refuses a proposal whose proposer no longer holds ORACLE_ROLE or, with an operator registry configured, is no longer an active operator or signer. It dates the score `proposedAt`, so when it is called does not change the score's age. It ends the proposal by clearing its `exists` flag and leaves the other fields in the slot for the next proposal to overwrite, which costs less gas than filling zeroed storage; a rejection, a discard and a slash's zeroing still delete the slot.
 - `rejectReputation(didHash)`. Committee only, within the window fixed at proposal time.
 - `discardStrandedScore(didHash)`, on `main`, in effect on a proxy once it is upgraded to that implementation. Permissionless: deletes a pending proposal whose proposer is no longer authorized and emits `StrandedScoreDiscarded`; reverts `ScoreAlreadyPending` while the proposer is still authorized.
 - `zeroReputation(didHash)` (STAKING_CORE_ROLE). Dates the zeroed score at the slash.
 - Admin: `initializeV2`, `initializeV3`, `initializeV4`, `setOperatorBond` (`UPGRADER_ROLE`, the timelock's role), `setMaturityRate` (above 0, at most 100 points a day), `setChallengeWindow` (1 hour to 7 days).
-- Views: `getReputation`, `getPendingScore`, `getTotalScore`, `verifyEvidence`, `getEarnedScore`, `meetsThreshold`.
+- Views: `getReputation`, `getPendingScore` (read `exists` first: a finalized proposal keeps its other fields), `getTotalScore`, `verifyEvidence` (checks the proof from calldata, `MerkleProof.verifyCalldata`), `getEarnedScore`, `meetsThreshold`.
 
 #### Score model
 - Six capped factors summing to 100: fee, success, age, external, community, propagation.

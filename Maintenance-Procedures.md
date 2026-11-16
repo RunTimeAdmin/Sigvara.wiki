@@ -237,9 +237,9 @@ Forge-->>Dev : Log old/new impl, success/failure
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Testing Requirements
-- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (782 as of 9 November 2026, 21 of them invariants; 770 run without a fork URL and 12 skip).
-- Oracle: Node.js test suite (1498 tests).
-- SDK: Vitest suite (371 tests in 19 files). After `npm run build`, 362 pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
+- Contracts: unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant tests (815 as of 15 November 2026, 22 of them invariants; 803 run without a fork URL and 12 skip).
+- Oracle: Node.js test suite (1546 tests).
+- SDK: Vitest suite (392 tests in 22 files). After `npm run build`, 383 pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
 
 Maintenance gates:
 - All suites must pass before any parameter change or upgrade.
@@ -480,7 +480,7 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 ### Deployed Contract Addresses and Implementation Records
 - Proxy addresses are stable; implementations are recorded in the deployment artifact.
 - Use the recording script to synchronize artifact with chain state.
-- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, the oracle bond proxy on 2 and 3 November, the reputation proxy on 4 November, and the reputation and oracle bond proxies on 5 November. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `dcad617` (tag `arc-testnet-2026-11-05`, on the commit that records it), except staking, whose new source waits for the slash drill to end (`arc-testnet-2026-11-04b` builds what it runs). `SigvaraReader` is deployed at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` ([5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L9)).
+- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, the oracle bond proxy on 2 and 3 November, the reputation proxy on 4 November, the reputation and oracle bond proxies on 5 and 10 November, the reputation proxy on 15 November, and the identity and reputation proxies on 16 November 2026. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `949cc17` (tag `arc-testnet-2026-11-16`, on the commit that records it), except staking, whose new source waits for the slash drill to end (`arc-testnet-2026-11-04b` builds what it runs), and the reader, whose new source waits for staking's upgrade (`arc-testnet-2026-11-15` builds it). `SigvaraReader` is deployed at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` ([5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L9)).
 
 **Section sources**
 - [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)

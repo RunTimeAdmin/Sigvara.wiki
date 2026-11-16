@@ -196,7 +196,7 @@ Factor --> Total["Sum with other factors to get total (0-100)"]
 - External trust influences two parts of the score:
   - Direct external factor: normalized ERC-8004 feedback contributes up to 25 points.
   - Propagation factor: counterparties’ external standing raises the value of their evidence and contributes up to 5 points.
-- Counterparty standing is computed as the minimum of the counterparty’s external score and their matured total. This prevents laundering a farmed total into another agent’s trust and ensures only external standing propagates.
+- Counterparty standing is computed as the minimum of the counterparty’s external score and their matured total. This prevents laundering a farmed total into another agent’s trust and ensures only external standing propagates. Each counterparty's standing is read at the block of the scoring day's snapshot (the start of the UTC day of the score's time), as the external factor's reviewers are, and kept for that day ([index.js:701-743](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L701-L743)).
 - An unregistered or slashed counterparty has none. A counterparty the node could not answer for is not read as having none: the read is retried, and if it still fails the agent is skipped for that epoch, because scoring on a missing standing would lower the proposal for the wrong reason.
 
 ```mermaid
@@ -285,8 +285,8 @@ Fetch --> Result["externalScore (0-25)"]
 - [index.js:1934-2003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1934-L2003)
 
 ### Caching Strategies for Performance Optimization
-- Chain ID caching: `refreshChainId()` caches the chain ID, and a caller that arrives while a check is in flight waits for that one. Given a maximum age, it asks the node again only once the last check is that old, or at once while the id is `null`: `/health` passes five minutes and does not wait for the answer, and an epoch that reads links made on chain (`EXTERNAL_LINK_FROM_BLOCK` set) asks again while it is `null`. A check that fails drops the id, so the feed reads as `unreachable` until one succeeds ([external.js:138-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L138-L170), [index.js:317-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L317-L319), [index.js:1583-1584](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1583-L1584), [index.js:3380-3381](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3380-L3381)).
-- Per-epoch payer score cache: the oracle caches counterparty standing across agents within an epoch to avoid redundant chain reads, and reads the misses 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`) ([index.js:773-779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L773-L779), [index.js:805-822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L805-L822)).
+- Chain ID caching: `refreshChainId()` caches the chain ID, and a caller that arrives while a check is in flight waits for that one. Given a maximum age, it asks the node again only once the last check is that old, and, while the id is `null`, once the last check is 30 seconds old if that is sooner: `/health` passes five minutes and does not wait for the answer, and an epoch that reads links made on chain (`EXTERNAL_LINK_FROM_BLOCK` set) asks again while it is `null`. A check that fails drops the id, so the feed reads as `unreachable` until one succeeds ([external.js:138-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L138-L170), [index.js:317-319](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L317-L319), [index.js:1583-1584](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1583-L1584), [index.js:3380-3381](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3380-L3381)).
+- Per-snapshot payer standings: the oracle keeps each counterparty's standing, read at the snapshot's block, until the snapshot moves, shares a read already in flight between the epoch and every `GET /score`, and reads the misses 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`) ([index.js:773-779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L773-L779), [index.js:805-822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L805-L822)).
 - Per-snapshot external factor: the epoch, the checker's re-score and every `GET /score` share one reading, keyed on the agent, its link, the operator, the snapshot and a digest of the evidence ([index.js:861-878](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L861-L878), [index.js:911-915](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L911-L915)).
 - Concurrency batching: ethers batches independent JSON-RPC calls issued in the same tick, reducing round trips during phase-one reads. The providers in `chain.js` and `external.js` each keep a batch to 20 calls ([external.js:128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L128-L128), [read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12)).
 - Timeouts: external reads use a timeout wrapper to prevent long stalls from blocking the epoch.
@@ -294,9 +294,9 @@ Fetch --> Result["externalScore (0-25)"]
 ```mermaid
 flowchart TD
 Init["external.init()"] --> CacheCID["Cache chainId"]
-EpochStart["Epoch start"] --> ClearPayerCache["Clear payerScoreCache"]
+Snapshot["Snapshot block of the score's day"] --> KeepStandings["Standings kept per snapshot block"]
 PayerLookup["Resolve counterparty standings"] --> BatchCalls["Promise.allSettled, 10 at a time, 1.5 s apart"]
-BatchCalls --> StoreCache["Store in payerScoreCache"]
+BatchCalls --> StoreCache["Keep until the snapshot moves"]
 ExternalReads["External feedback reads"] --> Timeout["withTimeout(promise)"]
 ```
 

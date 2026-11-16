@@ -153,7 +153,7 @@ Best practices:
 ### Reverse Proxy Configuration: Caddy
 Public read surface:
 - Only explicitly listed paths are proxied: /health, /score/*, /evidence/*, /badge/*, /outcomes. The oracle answers 404 on /outcomes unless `PAYER_OUTCOMES` and `PAYER_OUTCOMES_PUBLISH` are on.
-- POST /attest is proxied with CORS headers and no-store cache policy.
+- POST /attest is proxied with CORS headers and no-store cache policy, and Caddy refuses a body over 64 KB in that block; the oracle itself takes at most 32 KB on `/attest` and drops a body still arriving after 10 seconds ([Caddyfile.oracle.example:82-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L82-L87)).
 - Read endpoints set short Cache-Control to absorb bursts without serving stale data.
 - X-Forwarded-For is preserved so per-client rate limiting works behind the proxy. The oracle believes the header only from loopback or from a peer listed in `TRUSTED_PROXIES`. Caddy reaches the oracle from a Docker bridge address, so set `TRUSTED_PROXIES` to the proxy network (for example `172.16.0.0/12`); without it every visitor shares one rate-limit bucket.
 - Security headers include HSTS, nosniff, referrer policy, and Server header removal.
@@ -241,7 +241,7 @@ Startup validation:
 ### Health Check and Metrics
 Health endpoint:
 - Returns 200 when the state path is writable, last persistence succeeded, and the last successful epoch is within two epochs’ duration. Before the first success the two epochs are counted from process start, so a primary that has never completed an epoch reports 503 once it has been up that long.
-- Reports uptime, epoch timing, store writability, last persist status, where the state was loaded from (`stateSource`), attest cooldown, current epoch status, commit info, the chain the RPC was last seen on beside the configured one (`chainId`, `expectedChainId`), external feed status and chain id, payment scan status, and jobs feed status. With a payment chain configured it also reports `paymentChains` and `paymentChainHold` ([index.js:3446-3452](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3446-L3452)).
+- Reports uptime, epoch timing, store writability, last persist status, where the state was loaded from (`stateSource`), attest cooldown, current epoch status, commit info, the chain the RPC was last seen on beside the configured one (`chainId`, `expectedChainId`), external feed status and chain id, payment scan status, jobs feed status, and on a checker `watcherSeenMs`, when the divergence watcher last read its `/divergence` (`null` since a restart). With a payment chain configured it also reports `paymentChains` and `paymentChainHold` ([index.js:3446-3452](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3446-L3452)).
 
 Metrics endpoint:
 - Exposes Prometheus-compatible text metrics including request counts, epoch counters, rate-limit hits, refused or unconfirmed transactions, epoch-fee charges, payment chain scans and the epochs they held ([metrics.js:381-394](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L381-L394)), and cache statistics.
@@ -330,7 +330,7 @@ Network considerations:
   - storeWritable=false or statePersisted=false
   - stateSource other than `file` after a restart
   - `sigvara_oracle_payer_outcome_import_refused_total`, `sigvara_oracle_payer_outcome_import_errors_total` or `sigvara_oracle_payer_outcome_conflicts_total` climbing: a peer serving outcomes this oracle refuses, a peer or this node not answering, or the two operators holding different outcomes for one payment
-- From outside, `scripts/check-live.mjs services` fails on a schedule when `/health` does, and also watches overdue slashes and wallet floors ([check-live.mjs:202-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L202-L264)).
+- From outside, `scripts/check-live.mjs services` fails on a schedule when `/health` does, and also watches overdue slashes, wallet floors and the checker's last poll by the divergence watcher, failing once that is 30 minutes old ([check-live.mjs:202-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L202-L264)).
 - Integrate with log aggregation for structured logs from Caddy and the Oracle service.
 
 **Section sources**
