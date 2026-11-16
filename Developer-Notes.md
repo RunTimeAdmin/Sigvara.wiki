@@ -2,6 +2,14 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 16 November: a security review, and evidence that starts at the bond
+
+On 16 November an AI agent reviewed main for security, and we checked each of its three findings against the code. Two needed changes. The one rated Medium: registering an agent costs only gas, yet each epoch the oracle read and scanned for every registered agent, so enough registrations that never bond could stretch an epoch past an hour and leave scores stale. Under [ADR 0013](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0013-evidence-starts-at-the-first-bond.md) an agent's evidence now starts at its first bond: the operators read and scan only agents that have bonded, and a payment made before the bond does not count ([#334], [#335]). Both testnet operators have run it since 19:20 UTC on 16 November. Their first epochs found all 46 agents bonded, and no payment either operator held changed. The other finding was the app page putting a wallet's answer into its log without checking it; the page now refuses anything but a transaction hash ([#333]).
+
+Our first build of the rule would have frozen the oldest agent. It registered on 18 September, before the registry started agents at `PendingBond`, so no log records its bond. Checking the build against testnet's own registrations caught it before the deploy. The same check showed that finding the bonds of agents already known by reading ten million blocks of logs, through nodes that refuse more than 10,000 blocks a call, would take about a thousand calls, so the catch-up reads only around each registration still without a bond.
+
+The checker's skipped agents from the note below are fixed. An agent whose reads the node refused through every retry is now read once more after 10 seconds, before anything is written for it ([#332]), and the first epochs on it skipped none.
+
 ## 15 and 16 November: a performance review, and a fix that broke the checker
 
 On 15 November AI agents reviewed the oracle, contracts, SDK and site for performance and security, and we checked each finding against the code and the live primary. Of 25 findings, 22 are fixed and live on testnet. Two were skipped, because the fix would make the two operators trim their records at different moments or needs a redesign, and one was measured and left. The four critical ones were ways to make the oracle do unbounded work: a flood of tiny payments on a payment chain, `/score` asking for payer standings without limit, `/attest` bodies sent slowly, and a state file too large to load in the container's memory ([#311]). Payer standings are now read once a day at a snapshot block, which changes scores: a standing is the one at that day's snapshot.
@@ -13,7 +21,7 @@ One fix broke the checker. To stop a throttling node holding `/score` for minute
 ## Where things stand, 16 November 2026
 
 - Everything runs on Arc testnet except the SVR token, which launched on Arc mainnet on 9 November. No protocol contract is on mainnet.
-- 46 agents are registered and 43 are active. One comes from outside the team. The rest are ours, most of them simulated and labelled as such.
+- 46 agents are registered, all of them bonded, and 43 are active. One comes from outside the team. The rest are ours, most of them simulated and labelled as such.
 - Nobody outside the team checks scores in production yet. CounterAudit, the MCP example and `sigvara-mcp` are all ours.
 - We run both oracle operators. On testnet one person holds the admin key and the slashing committee key.
 - Every slash so far was staged by us. There has been no external audit.
@@ -155,3 +163,7 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#328]: https://github.com/RunTimeAdmin/Sigvara/pull/328
 [#329]: https://github.com/RunTimeAdmin/Sigvara/pull/329
 [#330]: https://github.com/RunTimeAdmin/Sigvara/pull/330
+[#332]: https://github.com/RunTimeAdmin/Sigvara/pull/332
+[#333]: https://github.com/RunTimeAdmin/Sigvara/pull/333
+[#334]: https://github.com/RunTimeAdmin/Sigvara/pull/334
+[#335]: https://github.com/RunTimeAdmin/Sigvara/pull/335

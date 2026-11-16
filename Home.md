@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now, how the scores spread across the bands a threshold is set in, and what followed each band.
 
-Last checked against the code on 16 November 2026 (main [`16465fa`](https://github.com/RunTimeAdmin/Sigvara/commit/16465fa)). The SDK pages describe 1.0.0-alpha.21.
+Last checked against the code on 16 November 2026 (main [`62f1247`](https://github.com/RunTimeAdmin/Sigvara/commit/62f1247)). The SDK pages describe 1.0.0-alpha.21.
 
 ## Start here
 
@@ -59,7 +59,7 @@ itself, so a payment counts because it happened rather than because somebody pos
 one operator's HTTP endpoint. That closed a 29-point divergence between two honest operators
 where nobody had misbehaved and the evidence simply never arrived. Outcomes can travel the
 same way now: since 31 October 2026 a payer can sign one over its payment, which needs no
-token, and each operator imports the signed outcomes the other took.
+token, and each operator imports the signed outcomes the other took. Since 16 November 2026 an agent's evidence starts at its first bond: the operators read and scan only agents that have bonded, and a payment made before the bond does not count ([ADR 0013](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0013-evidence-starts-at-the-first-bond.md)).
 
 Sigvara also publishes to ERC-8004. It is ERC-8004 agent 897764 on Arc testnet ([agent-registration.json:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/.well-known/agent-registration.json#L1-L24)), and a
 publisher posts the spendable score of each agent linked on chain to the ERC-8004 Reputation
