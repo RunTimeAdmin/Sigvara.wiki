@@ -82,7 +82,7 @@ ORB_PROXY --> ORB_IMPL
 **Section sources**
 - [SplitAuthority.s.sol:8-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L142)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
-- [5042002.json:1-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L162)
+- [5042002.json:1-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L180)
 
 ## Core Components
 - **SplitAuthority**: A five-phase Forge script that moves `DEFAULT_ADMIN_ROLE` to a Safe and `UPGRADER_ROLE` to a TimelockController across all target contracts (identity, reputation, staking and oracleBond, which are required, and epochFees, which is optional and skipped when it is absent from the artifact). It reads deployment artifacts, validates Safe configuration, generates Safe calldata, and performs irreversible renunciation only when checks pass.
@@ -216,9 +216,9 @@ Script-->>User : Log old/new implementation
 
 **Diagram sources**
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
-- [Upgrade.s.sol:178-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L178-L186)
-- [Upgrade.s.sol:197-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L197-L209)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
+- [Upgrade.s.sol:178-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L192-L200)
+- [Upgrade.s.sol:197-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L211-L223)
 
 Dependency checks:
 - Reputation depends on Identity having `operatorChangedAt`.
@@ -228,8 +228,8 @@ Dependency checks:
 **Section sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
-- [Upgrade.s.sol:178-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L178-L209)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
+- [Upgrade.s.sol:178-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L192-L223)
 
 ### Contract-Level Upgrade Authorization
 Each registry implements UUPS upgrade authorization gated by `UPGRADER_ROLE`:
@@ -264,12 +264,12 @@ SigvaraStaking --|> UUPSUpgradeable
 
 **Diagram sources**
 - [SigvaraIdentity.sol:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L42)
-- [SigvaraIdentity.sol:654-655](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L654-L655)
+- [SigvaraIdentity.sol:654-655](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L672-L673)
 - [SigvaraStaking.sol:46-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
 
 **Section sources**
 - [SigvaraIdentity.sol:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L42)
-- [SigvaraIdentity.sol:654-655](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L654-L655)
+- [SigvaraIdentity.sol:654-655](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L672-L673)
 - [SigvaraStaking.sol:46-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
 
 ### Role Administration and Emergency Powers
@@ -282,7 +282,7 @@ After the handover the powers divide as follows. The Safe's powers are not delay
 | `pauseInflows` | `GUARDIAN_ROLE`, a separate and lighter key | None, and it ends by itself after 3 days |
 
 - `TimelockedGrants` is the other direction. A role's admin would normally be the only party able to revoke it, so a compromised slasher would have to be removed through the same 48 hours it needs to do its damage. The base contract lets `DEFAULT_ADMIN_ROLE` revoke at once any role that `UPGRADER_ROLE` administers, except `UPGRADER_ROLE` itself.
-- The parameters the admin sets have floors and ceilings in the contracts, so a typo or a compromised key cannot move one outside them: the slash challenge period (3 to 10 days, so a dispute filed on a slash's first day can still be upheld; 30 days on the Arc testnet staking proxy, as of 5 November 2026), the unbonding periods (1 to 90 days), the reputation challenge window (1 hour to 7 days) and the maturity rate (above 0, at most 100 points a day). The minimum stake and the bond amount only have to be above zero. On `main` staking's two setters also keep its unbonding period longer than its challenge period (`PeriodTooShort`, `PeriodTooLong`), which takes effect on the staking proxy when it is upgraded to that implementation ([SigvaraStaking.sol:845-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L845-L864)).
+- The parameters the admin sets have floors and ceilings in the contracts, so a typo or a compromised key cannot move one outside them: the slash challenge period (3 to 10 days, so a dispute filed on a slash's first day can still be upheld; 30 days on the Arc testnet staking proxy, as of 5 November 2026), the unbonding periods (1 to 90 days), the reputation challenge window (1 hour to 7 days) and the maturity rate (above 0, at most 100 points a day). The minimum stake and the bond amount only have to be above zero. On `main` staking's two setters also keep its unbonding period longer than its challenge period (`PeriodTooShort`, `PeriodTooLong`), which takes effect on the staking proxy when it is upgraded to that implementation ([SigvaraStaking.sol:845-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L857-L876)).
 - `InflowGuard` lets the guardian close only the ways something new enters: `registerAgent`, `depositStake`, `proposeReputation` and `proposeIfEmpty`, and `depositBond`. It never covers withdrawals and claims, unbonding, disputes, rulings, slash execution, finalizing or rejecting a score already proposed, operator transfers, or any admin call. A pause lasts 3 days, longer than the 48 hour upgrade delay, so it can bridge an emergency upgrade. The next one cannot begin until a day after the last would have ended, counted from its start even if it was lifted early. The guardian or the admin lifts a pause early, and the admin revokes a guardian at once.
 - A change of stake view, reputation's operator registry or slash beneficiary therefore takes 48 hours of notice, so a redeployed staking contract is a scheduled operation. Resolve every Pending or Disputed slash proposal before repointing the stake view or revoking `STAKING_CORE_ROLE` from staking: every drop and every executed slash calls back into the identity registry with that role and reverts without it, and on `main` a drop reinstates its agent only if the stake view says it is bonded ([SigvaraIdentity.sol:533-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L533-L537)). (`SigvaraEpochFees`, which is not deployed, lets the admin set its own operator registry at once.) Taking a role away is immediate.
 - The treasury, where slashed bonds go, is a second timelock of the same kind: the Safe proposes and cancels, anyone executes, it administers itself, and its delay is 48 hours ([0005-governance-and-emergency-powers.md:191-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L191-L205)). `PHASE=deploy-treasury` builds it ([SplitAuthority.s.sol:90-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L90-L94)), and on mainnet `script/DeployOracleBond.s.sol` refuses a slash beneficiary that is a plain account, does not answer as a timelock, waits under 48 hours, or that the deployer can propose to or administer ([DeployOracleBond.s.sol:158-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L158-L182)). `check_treasury` and `check_treasury_queue` read it after the deploy ([check-mainnet.sh:230-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-mainnet.sh#L230-L247), [check-mainnet.sh:327-334](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-mainnet.sh#L327-L334)). A payment from it is scheduled by the Safe and executes two days later at the earliest, and the funds sit in the timelock, so the Safe's owners cannot move them directly. It was rehearsed on Arc testnet from 8 November 2026 ([treasury-rehearsal.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/treasury-rehearsal.md)). On Arc mainnet the treasury is [`0xBc6acE041434368dBD20a092425F6008bCFe50d4`](https://explorer.arc.io/address/0xBc6acE041434368dBD20a092425F6008bCFe50d4), driven by the 2-of-3 admin Safe [`0x6ba985D721925357DBf0Fa1E45037CFC3C245983`](https://explorer.arc.io/address/0x6ba985D721925357DBf0Fa1E45037CFC3C245983), since 9 November 2026.
@@ -350,12 +350,12 @@ EF["SigvaraEpochFees"] -.-> GOV
 ```
 
 **Diagram sources**
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 - [SigvaraStaking.sol:15-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L15-L29)
 
 **Section sources**
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
 - [SigvaraIdentity.sol:18-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L18-L20)
 - [SigvaraStaking.sol:15-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L15-L29)
 
@@ -425,8 +425,8 @@ Actions:
 - Verify the target contracts expose required functions before broadcasting.
 
 **Section sources**
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
-- [Upgrade.t.sol:441-476](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L441-L476)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
+- [Upgrade.t.sol:441-476](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L449-L514)
 
 ### Upgrade Does Not Change Implementation
 Symptoms:
@@ -440,7 +440,7 @@ Actions:
 
 **Section sources**
 - [Upgrade.s.sol:91-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L91-L108)
-- [Upgrade.s.sol:207-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L207-L209)
+- [Upgrade.s.sol:207-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L221-L223)
 
 ### Emergency Scenarios
 - If the Safe is misconfigured, do not renounce. Keep the deployer roles and fix the Safe.
@@ -469,8 +469,8 @@ Sigvara’s governance model separates administration from code changes. The Saf
 **Section sources**
 - [Upgrade.s.sol:23-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L23-L59)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
-- [Upgrade.s.sol:178-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L178-L209)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
+- [Upgrade.s.sol:178-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L192-L223)
 
 ### Best Practices for Governance Participation
 - Treat timelock proposals as public commitments; review them before execution.
@@ -482,4 +482,4 @@ Sigvara’s governance model separates administration from code changes. The Saf
 **Section sources**
 - [SplitAuthority.s.sol:384-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L384-L427)
 - [SplitAuthorityFork.t.sol:252-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L252-L284)
-- [5042002.json:32-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L32-L160)
+- [5042002.json:32-160](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L32-L178)

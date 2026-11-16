@@ -76,11 +76,11 @@ OracleBondTest --> OracleBond
 **Section sources**
 - [SigvaraStaking.sol:76-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L76-L85)
 - [SigvaraStaking.sol:124-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L124-L135)
-- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L426)
-- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L465)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
-- [SigvaraStaking.sol:820-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L820-L864)
-- [SigvaraStaking.sol:282-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L282-L305)
+- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L430)
+- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L439-L469)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
+- [SigvaraStaking.sol:820-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L826-L876)
+- [SigvaraStaking.sol:282-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L284-L307)
 
 ## Architecture Overview
 The unbonding model ties these time windows together:
@@ -120,10 +120,10 @@ Staking-->>Committee : "Event : SlashExecuted"
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L426)
-- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L563)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L430)
+- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
+- [SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L569)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 ## Detailed Component Analysis
 
@@ -171,9 +171,9 @@ SigvaraStaking --> SlashProposal : "stores per didHash"
 **Diagram sources**
 - [SigvaraStaking.sol:76-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L76-L99)
 - [SigvaraStaking.sol:124-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L124-L135)
-- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
-- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L465)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
+- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 **Section sources**
 - [SigvaraStaking.sol:76-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L76-L99)
@@ -211,10 +211,10 @@ EmitEvent --> EndExit
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L426)
+- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L430)
 
 **Section sources**
-- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L426)
+- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L430)
 
 ### Withdrawal Claim and Slash Interaction
 A queued withdrawal becomes claimable only after:
@@ -242,10 +242,10 @@ Transfer --> EmitClaim["Emit WithdrawalClaimed"]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L465)
+- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L439-L469)
 
 **Section sources**
-- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L465)
+- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L439-L469)
 
 ### Slash Execution and Sweep Behavior
 Slash execution:
@@ -273,10 +273,10 @@ MarkSlashed --> EmitSlash["Emit SlashExecuted"]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 **Section sources**
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 ### Minimum Unbonding Period Constraints
 The staking contract defines a minimum unbonding period constant. Admin setters enforce this lower bound, preventing administrators from making queued withdrawals instantly claimable while a slash is being prepared. It also defines a maximum (90 days), so one huge value cannot lock every withdrawal queued while it stands. The period is read when a withdrawal is queued and the claim time is fixed then, so changing the setting never moves a withdrawal that is already waiting: an administrator can neither release it early nor hold it back. `initialize`, `setUnbondingPeriod` and `initializeV2` all hold both bounds.
@@ -291,7 +291,7 @@ The challenge period also has an upper bound of 10 days, so a slash cannot be pu
 
 **Section sources**
 - [Deploy.s.sol:71-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L71-L73)
-- [SigvaraStaking.sol:820-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L820-L864)
+- [SigvaraStaking.sol:820-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L826-L876)
 
 ### Relationship Between Unbonding Period and Challenge Period
 The code explicitly documents that withdrawal security should not rely solely on `unbondingPeriod` being longer than `challengePeriod`, because both are admin-tunable. Instead, the contract hardens the flow by:
@@ -299,14 +299,14 @@ The code explicitly documents that withdrawal security should not rely solely on
 - Rejecting withdrawal claim when a slash is pending or disputed.
 - Sweeping queued unbonding stake during slash execution.
 
-This means even if `unbondingPeriod` were accidentally set shorter than `challengePeriod`, an operator could not escape accountability for the queued portion. And because each withdrawal's claim time is fixed when it is queued, the setting cannot be lowered to release one that is already waiting. On `main` the setters also keep the two in order: `setUnbondingPeriod` reverts `PeriodTooShort` for a period at or below `challengePeriod`, and `setChallengePeriod` reverts `PeriodTooLong` for one at or above `unbondingPeriod`. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:845-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L845-L864)).
+This means even if `unbondingPeriod` were accidentally set shorter than `challengePeriod`, an operator could not escape accountability for the queued portion. And because each withdrawal's claim time is fixed when it is queued, the setting cannot be lowered to release one that is already waiting. On `main` the setters also keep the two in order: `setUnbondingPeriod` reverts `PeriodTooShort` for a period at or below `challengePeriod`, and `setChallengePeriod` reverts `PeriodTooLong` for one at or above `unbondingPeriod`. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:845-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L857-L876)).
 
-The re-file cooldown (one challenge period after a dropped proposal) relies on the same property. A withdrawal queued after a drop stays slashable until it is claimed, and with the default periods (7 days against 21) the committee can file again before it can be claimed, so a cancelled slash is not a way to exit first. A withdrawal queued before the slash keeps the claim time it was given, so the cancel, which lifts the freeze, releases it if that time falls before the committee may file again. `cancelSlash`'s NatSpec says to keep such a withdrawal in reach by letting the proposal run to execution or dispute rather than cancelling it to re-file ([SigvaraStaking.sol:647-663](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L647-L663)). The same figures cut the other way: a committee that files again as soon as the cooldown allows freezes a queued withdrawal each time, and only the admin's veto and a committee that does not act alone stop it. That is the trust placed in the committee, not a gap in the contract (ADR 0005, decision 3).
+The re-file cooldown (one challenge period after a dropped proposal) relies on the same property. A withdrawal queued after a drop stays slashable until it is claimed, and with the default periods (7 days against 21) the committee can file again before it can be claimed, so a cancelled slash is not a way to exit first. A withdrawal queued before the slash keeps the claim time it was given, so the cancel, which lifts the freeze, releases it if that time falls before the committee may file again. `cancelSlash`'s NatSpec says to keep such a withdrawal in reach by letting the proposal run to execution or dispute rather than cancelling it to re-file ([SigvaraStaking.sol:647-663](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L653-L669)). The same figures cut the other way: a committee that files again as soon as the cooldown allows freezes a queued withdrawal each time, and only the admin's veto and a committee that does not act alone stop it. That is the trust placed in the committee, not a gap in the contract (ADR 0005, decision 3).
 
 **Section sources**
-- [SigvaraStaking.sol:442-452](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L442-L452)
-- [SigvaraStaking.sol:490-494](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L490-L494)
-- [SigvaraStaking.sol:765-772](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L765-L772)
+- [SigvaraStaking.sol:442-452](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L446-L456)
+- [SigvaraStaking.sol:490-494](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L496-L500)
+- [SigvaraStaking.sol:765-772](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L771-L778)
 
 ### Examples of Withdrawal Timing Scenarios
 
@@ -343,9 +343,9 @@ Expected outcome:
 - The operator must later reactivate through the identity registry if they want to return to Active.
 
 **Section sources**
-- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L426)
-- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L465)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L430)
+- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L439-L469)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 ### Invariant Testing Approach
 The invariant test suite fuzzes realistic sequences of actions across multiple operators and agents. It asserts properties that must hold regardless of the order of operations:
@@ -391,11 +391,11 @@ Fuzz --> AssertCollateralized["Assert activeAgentsAreCollateralised"]
 - **Slash proceeds pull model**: Proceeds are credited rather than pushed, avoiding permanent freezes caused by recipient reverts.
 
 **Section sources**
-- [SigvaraStaking.sol:389-395](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L389-L395)
-- [SigvaraStaking.sol:442-452](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L442-L452)
-- [SigvaraStaking.sol:490-494](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L490-L494)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
-- [SigvaraStaking.sol:820-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L820-L864)
+- [SigvaraStaking.sol:389-395](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L393-L399)
+- [SigvaraStaking.sol:442-452](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L446-L456)
+- [SigvaraStaking.sol:490-494](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L496-L500)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
+- [SigvaraStaking.sol:820-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L826-L876)
 
 ### Upgrade Path for Adding Unbonding Functionality
 For proxies deployed before unbonding support:
@@ -419,10 +419,10 @@ Impl-->>Admin : "Emit UnbondingPeriodUpdated"
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:282-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L282-L305)
+- [SigvaraStaking.sol:282-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L284-L307)
 
 **Section sources**
-- [SigvaraStaking.sol:282-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L282-L305)
+- [SigvaraStaking.sol:282-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L284-L307)
 
 ### Parallel Unbonding Model in Oracle Bonds
 The oracle bond contract implements a similar cooldown pattern:
@@ -482,10 +482,10 @@ Common issues and their likely causes:
 | Active agent cannot withdraw to zero | Remaining active stake would fall below `minimumStake` | Suspend the agent first, then withdraw fully |
 
 **Section sources**
-- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L426)
-- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L465)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
-- [SigvaraStaking.sol:799-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L799-L805)
+- [SigvaraStaking.sol:380-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L430)
+- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L439-L469)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
+- [SigvaraStaking.sol:799-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L805-L811)
 
 ## Conclusion
 The unbonding period in Sigvara is a core security mechanism that prevents instant withdrawals and preserves accountability during slash discovery. By queuing withdrawals, keeping them slashable, blocking slash-related state changes, sweeping both active and unbonding stake on slash execution, and enforcing minimum unbonding constraints, the system ensures operators cannot escape responsibility for misbehavior discovered before their funds clear. Invariant testing further validates that custody, conservation, collateralization, and terminal slash states hold across arbitrary operation sequences.

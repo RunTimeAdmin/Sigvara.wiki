@@ -148,7 +148,7 @@ Next --> End(["Exit"])
 - [SigvaraIdentity.t.sol:145-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L145-L466)
 - [SigvaraIdentity.t.sol:499-645](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L499-L645)
 - [SigvaraIdentity.t.sol:655-850](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L850)
-- [SigvaraIdentity.t.sol:896-918](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L896-L918)
+- [SigvaraIdentity.t.sol:896-918](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L945-L967)
 
 ### Oracle Adversarial Testing
 - Purpose: Validate scoring resilience against wash rings, sybil payers, time decay, and flagging.

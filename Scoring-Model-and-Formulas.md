@@ -120,11 +120,11 @@ Contract-->>Client : getTotalScore() returns matured value
 
 **Diagram sources**
 - [payments.js:167-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L286)
-- [external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L287-L305)
+- [external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L294-L312)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
-- [SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L513)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
+- [SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L518)
+- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 
 ## Detailed Component Analysis
 
@@ -264,8 +264,8 @@ External Trust carries reputation already held under ERC-8004. The oracle reads 
 Key behavior:
 - Ownership of the ERC-8004 identity NFT is verified against the Sigvara operator.
 - Unrecognized tags are excluded rather than guessed.
-- Only addresses that paid the agent are read, at most the 100 most paid and the newest 10 rows of each, so a reviewer's older reviews stop counting after ten newer ones. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [index.js:751-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L751-L768)).
-- The module is opt-in: without configuration, externalScore is zero. A node that cannot answer is not read as zero: the agent is skipped for the epoch ([external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L287-L305)).
+- Only addresses that paid the agent are read, at most the 100 most paid and the newest 10 rows of each, so a reviewer's older reviews stop counting after ten newer ones. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L45-L49), [index.js:751-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L861-L878)).
+- The module is opt-in: without configuration, externalScore is zero. A node that cannot answer is not read as zero: the agent is skipped for the epoch ([external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L294-L312)).
 - CounterAudit publishes its feedback under its own `counteraudit` tag, which is not a recognised tag, so it is not counted here as well as in the success factor.
 
 Normalization examples:
@@ -295,8 +295,8 @@ Round --> End(["Return externalScore"])
 ```
 
 **Diagram sources**
-- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L98)
-- [external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L287-L305)
+- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L99)
+- [external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L294-L312)
 
 **Section sources**
 - [reputation-model.md:151-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L210)
@@ -386,7 +386,7 @@ Scale --> End(["Factor Scores"])
 - [payments.js:296-317](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L296-L317)
 - [payments.js:345-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L345-L360)
 - [payments.js:534-546](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L534-L546)
-- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L98)
+- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L99)
 
 **Section sources**
 - [reputation-model.md:29-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L29-L57)
@@ -395,7 +395,7 @@ Scale --> End(["Factor Scores"])
 - [payments.js:296-317](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L296-L317)
 - [payments.js:345-360](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L345-L360)
 - [payments.js:534-546](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L534-L546)
-- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L98)
+- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L99)
 
 ### Rationale Behind Weight Assignments
 Weights balance cheap-to-manufacture signals against hard-to-fake signals:
@@ -505,13 +505,13 @@ Slashed --> [*]
 
 **Diagram sources**
 - [reputation-model.md:330-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L330-L345)
-- [SigvaraReputation.sol:572-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L572-L588)
+- [SigvaraReputation.sol:572-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L577-L593)
 
 **Section sources**
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 - [reputation-model.md:347-374](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L347-L374)
-- [SigvaraReputation.sol:591-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L591-L608)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
+- [SigvaraReputation.sol:591-608](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L596-L613)
+- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 
 ## Dependency Analysis
 The scoring system has clear layering:
@@ -583,8 +583,8 @@ Common issues and diagnostics:
 **Section sources**
 - [reputation-model.md:347-374](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L347-L374)
 - [payments.js:46-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L104)
-- [external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L287-L305)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
+- [external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L294-L312)
+- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 
 ## Conclusion
 Sigvara’s six-factor model balances measurable economic activity, outcome quality, sustained operation, external reputation, community signals, and trusted counterparties. Decay and half-life keep scores current; per-payer caps and external-standing-only propagation resist Sybil and wash-trading attacks; maturity prevents farm-and-cash-out exploitation; and the bond requirement makes reputation accountable. The result is a score that favors agents with real, ongoing, slashable work from diverse counterparties and established external trust.

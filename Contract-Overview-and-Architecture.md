@@ -267,9 +267,9 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
+- [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L800)
 - [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
-- [SigvaraReputation.sol:572-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L572-L588)
+- [SigvaraReputation.sol:572-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L577-L593)
 
 **Section sources**
 - [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
@@ -309,7 +309,7 @@ UpdateReputation --> Maturity["Set anchor and maturedAt"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:384-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L513)
+- [SigvaraReputation.sol:384-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L518)
 
 **Section sources**
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
@@ -396,7 +396,7 @@ Operational steps:
 - Run slot-pinning and upgrade tests (`test/Upgrade.t.sol`) before broadcasting.
 
 **Section sources**
-- [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L143)
+- [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L157)
 - [Deploy.s.sol:214-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L214-L232)
 - [Upgrade.t.sol:100-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L100-L202)
 
@@ -434,7 +434,7 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 **Section sources**
 - [SigvaraIdentity.sol:179-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L179-L218)
 - [SigvaraReputation.sol:285-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L285-L369)
-- [SigvaraStaking.sol:240-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L240-L305)
+- [SigvaraStaking.sol:240-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L242-L307)
 - [SigvaraOracleBond.sol:185-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L185-L229)
 
 ### Migration Considerations for Upgrades
@@ -446,5 +446,5 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 
 **Section sources**
 - [Upgrade.s.sol:1-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L1-L70)
-- [Upgrade.s.sol:123-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L143)
+- [Upgrade.s.sol:123-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L157)
 - [Upgrade.t.sol:100-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L100-L202)

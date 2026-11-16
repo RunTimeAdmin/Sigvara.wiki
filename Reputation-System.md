@@ -136,16 +136,16 @@ Contract-->>Client : meetsThreshold / getTotalScore
 ```
 
 **Diagram sources**
-- [index.js:464-494](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L464-L494)
+- [index.js:464-494](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L477-L507)
 - [payments.js:167-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L286)
-- [external.js:288-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L288-L303)
+- [external.js:288-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L295-L310)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
+- [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L209-L228)
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
 
 **Section sources**
 - [architecture.md:44-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L100)
-- [index.js:464-494](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L464-L494)
+- [index.js:464-494](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L477-L507)
 
 ## Detailed Component Analysis
 
@@ -249,7 +249,7 @@ Cap --> TEnd(["Return ageScore"])
 - [payments.js:534-546](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L534-L546)
 
 #### External Trust
-External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags, only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48)), and counts them only from reviewers that pass [reviewers.js:3-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L54): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. The factor is kept per snapshot, unless the evidence changes ([index.js:751-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L751-L768)), and a reviewer's older reviews stop counting after ten newer ones. Only the thirteen recognised tags are read ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L76)). CounterAudit publishes under its own `counteraudit` tag and Sigvara's publisher under `sigvara`, so neither is counted. The link to the ERC-8004 identity is made on chain with its `sigvara` metadata key, or with `POST /link` ([reputation-model.md:506-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L506-L523)).
+External trust carries ERC-8004 cross-protocol feedback normalized into a 0–25 score. The oracle verifies that the ERC-8004 identity NFT is owned by the same wallet as the Sigvara operator, then reads recognized rating tags, only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L45-L49)), and counts them only from reviewers that pass [reviewers.js:3-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/reviewers.js#L3-L54): one rating per reviewer, one vote per cluster of reviewers sharing an operator or a funder, weighted by how recently each paid, and scaled to 25 points only with five independent reviewers. The factor is kept per snapshot, unless the evidence changes ([index.js:751-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L861-L878)), and a reviewer's older reviews stop counting after ten newer ones. Only the thirteen recognised tags are read ([external.js:50-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L77)). CounterAudit publishes under its own `counteraudit` tag and Sigvara's publisher under `sigvara`, so neither is counted. The link to the ERC-8004 identity is made on chain with its `sigvara` metadata key, or with `POST /link` ([reputation-model.md:506-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L506-L523)).
 
 Key behaviors:
 - Ownership verification ties external reputation to the operator.
@@ -271,13 +271,13 @@ ScaleE --> EEnd(["Return externalScore"])
 ```
 
 **Diagram sources**
-- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L98)
-- [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L240-L303)
+- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L99)
+- [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L247-L310)
 
 **Section sources**
 - [reputation-model.md:151-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L211)
-- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L98)
-- [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L240-L303)
+- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L99)
+- [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L247-L310)
 
 #### Community Standing
 Community standing starts at the maximum and deducts points for unresolved flags. Flags are reputational, distinct from slashing. The formula floors the resulting score, which rounds the penalty up, so fractional flag weights do not prematurely forgive bad behavior.
@@ -347,13 +347,13 @@ Merkle --> Commit["Commit root on-chain"]
 - [payment-backed-attestations.md:24-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L90)
 - [payment-backed-attestations.md:165-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L165-L201)
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
-- [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
+- [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L209-L228)
 
 **Section sources**
 - [payment-backed-attestations.md:24-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L24-L90)
 - [payment-backed-attestations.md:165-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L165-L201)
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
-- [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L192-L206)
+- [merkle.js:192-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L209-L228)
 
 ### Merkle Tree Proof System
 Each proposal commits a Merkle root over the evidence set. Leaves encode:
@@ -390,14 +390,14 @@ MerkleModule --> LeafEncoding : "encodes"
 
 **Diagram sources**
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
-- [merkle.js:178-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L206)
-- [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
+- [merkle.js:178-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L228)
+- [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L282-L300)
 
 **Section sources**
 - [payment-backed-attestations.md:241-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L241-L311)
 - [merkle.js:78-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L111)
-- [merkle.js:178-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L206)
-- [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L220-L238)
+- [merkle.js:178-206](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L178-L228)
+- [merkle.js:220-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L282-L300)
 
 ### Challenge-Response Mechanism for Score Disputes
 The challenge mechanism has two layers:
@@ -432,18 +432,18 @@ Contract-->>Consumer : boolean
 
 **Diagram sources**
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
-- [SigvaraReputation.sol:460-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L533)
+- [SigvaraReputation.sol:460-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L538)
 - [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
 - [challenge.ts:49-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
 
 **Section sources**
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
-- [SigvaraReputation.sol:460-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L533)
+- [SigvaraReputation.sol:460-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L538)
 - [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
 - [challenge.ts:49-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L96)
 
 ### Maturity Calculations and Decay
-Maturity prevents farm-and-cash-out by releasing earned scores gradually. The contract stores an anchor matured score and a timestamp; reads extrapolate growth at a configurable rate per day. A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures ([SigvaraReputation.sol:732-739](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L739)). Falls apply immediately; rises are bounded. Operator transfers restart maturity to prevent buying aged identities. On main the handover is checked before the earned score is compared with the anchor, so a score that had fully matured, one just finalized again and one that had fallen below its anchor all restart the buyer at zero, and a transfer accepted in the same second as a finalize counts as after it.
+Maturity prevents farm-and-cash-out by releasing earned scores gradually. The contract stores an anchor matured score and a timestamp; reads extrapolate growth at a configurable rate per day. A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures ([SigvaraReputation.sol:732-739](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L737-L744)). Falls apply immediately; rises are bounded. Operator transfers restart maturity to prevent buying aged identities. On main the handover is checked before the earned score is compared with the anchor, so a score that had fully matured, one just finalized again and one that had fallen below its anchor all restart the buyer at zero, and a transfer accepted in the same second as a finalize counts as after it.
 
 Decay applies to:
 - Payment volume for fee activity.
@@ -466,12 +466,12 @@ CapM --> ReturnM["Return released"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
+- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 **Section sources**
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L727-L800)
+- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 
 ### Anti-Sybil Measures
 Anti-sybil controls target farm-and-cash-out and wash-trading:
@@ -584,7 +584,7 @@ Assume:
 If no recognized tags exist, or no reviewer qualifies, externalScore = 0.
 
 **Section sources**
-- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L50-L98)
+- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L99)
 - [reputation-model.md:151-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L211)
 
 #### Example 5: Propagation
@@ -617,7 +617,7 @@ Consumers should use `getTotalScore` for spendable thresholds, not `getEarnedSco
 
 **Section sources**
 - [reputation-model.md:393-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L393-L421)
-- [SigvaraReputation.sol:834-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L834-L836)
+- [SigvaraReputation.sol:834-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L841-L843)
 
 ## Dependency Analysis
 The reputation system depends on several modules and contracts:
@@ -656,7 +656,7 @@ CHALLENGE --> REP
 - **Decay arithmetic**: Uses scaled integers to preserve precision for 18-decimal tokens.
 - **Grouping by payer**: Reduces repeated traversal of payment events across factors.
 - **Merkle tree construction**: O(E log E); cached per evidence set. Each leaf is built directly and cached against its frozen event, and each root against its frozen event array, so an epoch in which an agent's evidence has not changed reuses its root.
-- **External feedback reads**: Per-client iteration with timeouts, over at most the 100 most paid clients and the newest 10 rows of each, kept per snapshot. A node that cannot answer is retried and then thrown, and the agent is skipped for the epoch rather than read as zero ([external.js:188-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L188-L238)).
+- **External feedback reads**: Per-client iteration with timeouts, over at most the 100 most paid clients and the newest 10 rows of each, kept per snapshot. A node that cannot answer is retried and then thrown, and the agent is skipped for the epoch rather than read as zero ([external.js:188-238](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L195-L245)).
 - **Maturity reads**: Extrapolated on read to allow accrual even if oracle stops proposing.
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -672,7 +672,7 @@ Common issues and resolutions:
 **Section sources**
 - [payment-backed-attestations.md:148-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L148-L164)
 - [payment-backed-attestations.md:241-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L241-L311)
-- [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L240-L303)
+- [external.js:240-303](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L247-L310)
 - [challenge.ts:87-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L87-L96)
 
 ## Conclusion

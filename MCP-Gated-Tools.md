@@ -145,8 +145,8 @@ Server-->>Client : "tool result or refusal"
 **Diagram sources**
 - [server.mjs:118-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L118-L185)
 - [gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
-- [verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L273-L353)
-- [verifier.ts:93-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L93-L127)
+- [verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [verifier.ts:93-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L158-L192)
 
 ## Detailed Component Analysis
 
@@ -284,7 +284,7 @@ Fail --> Exit
 ```
 
 **Diagram sources**
-- [verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L273-L353)
+- [verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
 - [challenge.ts:98-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L98-L168)
 
 **Section sources**
@@ -362,14 +362,14 @@ Client["agent.ts"] --> Challenge
 **Diagram sources**
 - [server.mjs:26-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L26-L58)
 - [gate.ts:2-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L2-L216)
-- [verifier.ts:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L67)
+- [verifier.ts:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L132)
 - [challenge.ts:1-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L1-L77)
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 
 **Section sources**
 - [server.mjs:26-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L26-L58)
 - [gate.ts:2-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L2-L216)
-- [verifier.ts:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L67)
+- [verifier.ts:1-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L132)
 
 ## Performance Considerations
 - Prefer minimal chain reads: use `getTotalScore` instead of full reputation breakdown when only thresholding.
@@ -418,15 +418,15 @@ In Codex it is `codex mcp add sigvara -- npx -y -p @sigvara/protocol-sdk sigvara
 | `sigvara_verify_evidence` | Whether the payments the oracle lists are the ones the finalized root on chain committed to, with up to the last 100 covered payments confirmed by the contract's `verifyEvidence` (the root match covers the rest). From 1.0.0-alpha.17 it reads a payment chain's payment too, and each row names its `chainId`. In that version it could fail on a long payment history, when the public RPC refused its burst of calls. From 1.0.0-alpha.18 it confirms them in one read through Multicall3. Offered only with an evidence source: `SIGVARA_EVIDENCE_URL`, the primary operator by default on Arc testnet |
 | `sigvara_challenge`, `sigvara_verify_proof` | That the agent's key signed a challenge naming you. Offered only with `SIGVARA_AUDIENCE`. Here the checker calls `sigvara_challenge` and sends the challenge on to the agent being checked, the reverse of the example server's tool of the same name |
 
-The yes or no applies the gate's rule, `standingDecision`: Active with the minimum stake now, then a score proposed recently enough if `maxScoreAgeSeconds` is set, then the matured score against the threshold ([mcp.ts:593-599](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L593-L599)). With no `minBond` argument, `sigvara_check_agent` never answers `below_bond`. A test runs both over 96 chain states. The proof tools need an audience the checked agent can verify about you, such as your own DID or origin, because a proof resists relay only when the agent checks the audience before it signs, which `SigvaraAgent.signChallengeFor` does. Use an audience no `SigvaraGate` of yours also uses: a gate without `challengeSecret` admits any fresh challenge signed for its audience, so a proof given to `sigvara-mcp` would pass that gate within its lifetime. A check names the on-chain `agentAddress` and `operator`, the addresses to pay, never one the counterparty supplies. The server reads Arc testnet unless `SIGVARA_RPC_URL`, `SIGVARA_CHAIN_ID` and the registry addresses say otherwise (off Arc testnet, `sigvara_verify_evidence` also needs `SIGVARA_EVIDENCE_URL`), and refuses to read if the RPC serves another chain.
+The yes or no applies the gate's rule, `standingDecision`: Active with the minimum stake now, then a score proposed recently enough if `maxScoreAgeSeconds` is set, then the matured score against the threshold ([mcp.ts:593-599](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L583-L589)). With no `minBond` argument, `sigvara_check_agent` never answers `below_bond`. A test runs both over 96 chain states. The proof tools need an audience the checked agent can verify about you, such as your own DID or origin, because a proof resists relay only when the agent checks the audience before it signs, which `SigvaraAgent.signChallengeFor` does. Use an audience no `SigvaraGate` of yours also uses: a gate without `challengeSecret` admits any fresh challenge signed for its audience, so a proof given to `sigvara-mcp` would pass that gate within its lifetime. A check names the on-chain `agentAddress` and `operator`, the addresses to pay, never one the counterparty supplies. The server reads Arc testnet unless `SIGVARA_RPC_URL`, `SIGVARA_CHAIN_ID` and the registry addresses say otherwise (off Arc testnet, `sigvara_verify_evidence` also needs `SIGVARA_EVIDENCE_URL`), and refuses to read if the RPC serves another chain.
 
 To ask the same question from your own code rather than over MCP, `SigvaraTrustCheck` in the SDK (from 1.0.0-alpha.16) applies the same rule to a bare address, and does take `minBond`. `sigvaraX402Fetch` puts it under an x402 client, and `sigvaraTrustTool` and `requireTrustedAgent` put it in an agent framework's tools. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck).
 
 **Section sources**
-- [README.md:415-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L415-L517)
-- [mcp.ts:206-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L206-L289)
+- [README.md:415-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L415-L518)
+- [mcp.ts:206-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L196-L279)
 - [standing.ts:27-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L27-L42)
-- [mcp.ts:681-803](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L681-L803)
+- [mcp.ts:681-803](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L671-L796)
 
 ## Conclusion
 The MCP gated tool pattern combines strong authentication with economic accountability. By requiring agents to prove control of an on-chain identity and meet a maturity-aware reputation threshold, servers can refuse low-standing callers without maintaining allowlists. The SDK provides robust primitives for challenge-response, nonce management, and on-chain verification. Production deployments should harden replay protection with distributed nonces, enforce audience binding, validate all inputs, and monitor usage patterns to detect anomalies and maintain service quality.
@@ -469,7 +469,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 
 **Section sources**
 - [gate.ts:17-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L17-L58)
-- [verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L273-L353)
+- [verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
 - [challenge.ts:27-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L27-L47)
 
 ### Reputation Threshold Guidance

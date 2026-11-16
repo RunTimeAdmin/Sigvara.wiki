@@ -66,7 +66,7 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 **Diagram sources**
 - [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L76)
 - [epoch-policy.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L1-L21)
-- [chain.js:1-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1-L194)
+- [chain.js:1-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1-L195)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [payments.js:1-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L1-L27)
 - [payment-scan.js:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L1-L40)
@@ -107,9 +107,9 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 - Evidence commitment (`merkle.js`)
   - Builds Merkle trees over payment events and generates proofs for auditors.
 - External feedback (`external.js`)
-  - Reads ERC-8004 feedback (as of the start of the UTC day when the registry is on the oracle's own chain, as on Arc testnet) from the addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each, normalizes recognized tags, counts only reviewers that pass `reviewers.js`, and caps the external score at 25. The factor is kept per snapshot unless the evidence changes, and a node failure is thrown, which skips the agent, rather than read as 0 ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L44-L48), [external.js:188-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L188-L201), [index.js:751-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L751-L768)). A counterparty's standing, as the web of trust reads it, is further limited by its matured total.
+  - Reads ERC-8004 feedback (as of the start of the UTC day when the registry is on the oracle's own chain, as on Arc testnet) from the addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each, normalizes recognized tags, counts only reviewers that pass `reviewers.js`, and caps the external score at 25. The factor is kept per snapshot unless the evidence changes, and a node failure is thrown, which skips the agent, rather than read as 0 ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L45-L49), [external.js:188-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L195-L208), [index.js:751-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L861-L878)). A counterparty's standing, as the web of trust reads it, is further limited by its matured total.
 - ERC-8004 links (`link-scan.js`, `link-claims.js`)
-  - With `EXTERNAL_LINK_FROM_BLOCK` set and the registry on the oracle's own chain, each epoch reads the registry's `sigvara` `MetadataSet` logs since the last scan and keeps the claims made by the agent's operator ([index.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L879-L891)). An epoch whose scan has not reached the day's snapshot block skips the agents its unchecked logs name; one that cannot list those logs, or read the registry's chain, scores nothing ([index.js:1540-1605](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1540-L1605)).
+  - With `EXTERNAL_LINK_FROM_BLOCK` set and the registry on the oracle's own chain, each epoch reads the registry's `sigvara` `MetadataSet` logs since the last scan and keeps the claims made by the agent's operator ([index.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L989-L1001)). An epoch whose scan has not reached the day's snapshot block skips the agents its unchecked logs name; one that cannot list those logs, or read the registry's chain, scores nothing ([index.js:1540-1605](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1661-L1726)).
 - Job registry (`jobs.js`)
   - Observes ERC-8183 escrow lifecycle events and converts them to evidence-compatible records without feeding scores directly.
 - Response cache (`response-cache.js`)
@@ -118,13 +118,13 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 **Section sources**
 - [index.js:87-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L87-L311)
 - [epoch-policy.js:16-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L69)
-- [chain.js:173-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L173-L194)
+- [chain.js:173-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L174-L195)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 - [payments.js:46-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L46-L104)
 - [payment-scan.js:84-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L84-L118)
 - [store.js:22-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L22-L127)
 - [merkle.js:18-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L18-L50)
-- [external.js:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L43)
+- [external.js:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L44)
 - [jobs.js:53-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L53-L76)
 - [response-cache.js:35-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L43)
 
@@ -132,14 +132,14 @@ Index --> Cache["response-cache.js<br/>LRU evidence cache"]
 The epoch pipeline follows a two-phase design, after a pre-flight check:
 - Pre-flight
   - Confirm the RPC serves the chain named by `EXPECTED_CHAIN_ID` (when set) and the chain the state file was saved on, warn about transactions from this wallet still pending from an earlier epoch, and compare the chain's latest block time with the host clock.
-  - A gap past `MAX_CLOCK_SKEW_SECONDS` (600 by default) means one of the two clocks is wrong, because every payment is dated and every score aged by the block time the RPC reports. No epoch runs until they agree. A failed pre-flight aborts the epoch, which is logged and counted, and the next tick tries again. The latest block is read with the same backoff as the other chain reads, up to four tries on a throttle, timeout or dropped connection, so one throttled answer does not abort the epoch ([chain.js:1055-1060](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1055-L1060), [read-retry.js:42-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L42-L63)).
+  - A gap past `MAX_CLOCK_SKEW_SECONDS` (600 by default) means one of the two clocks is wrong, because every payment is dated and every score aged by the block time the RPC reports. No epoch runs until they agree. A failed pre-flight aborts the epoch, which is logged and counted, and the next tick tries again. The latest block is read with the same backoff as the other chain reads, up to four tries on a throttle, timeout or dropped connection, so one throttled answer does not abort the epoch ([chain.js:1055-1060](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1035-L1046), [read-retry.js:42-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L42-L109)).
 - Phase 1: Stateless reads
   - Fetch registered agents and their info concurrently in chunks.
   - Read pending scores and fee coverage.
   - Run payment scan to backfill historical settlements.
   - Leave agents below the minimum stake out of the per-epoch reads. One is read again when a stake, withdrawal, slash or status event names it or the minimum changes, and everyone is read after a restart, once a day and after any failed read.
   - Propose only a score that changed, or one whose last write is `SCORE_REFRESH_HOURS` old, and at most `MAX_WRITES_PER_EPOCH` of them; the checker reads a slot left empty that way as not due.
-  - Read refunds for payers' held "not delivered" outcomes, from where the last read stopped, before any evidence is chosen ([index.js:1659-1666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1659-L1666)). Phase 2 skips an agent whose negative is due but whose read is not finished, proposal and audit alike, and only for a negative in the agent's evidence, so one on a payment chain this operator has not switched `on` holds nothing. A primary also skips an agent whose negative starts to count after the agent's evidence cut-off and before a proposal could land ([index.js:1841-1858](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1841-L1858)). Each negative's read stops once past the hold's end, is given enough reads to reach it by the time the negative counts, and keeps its progress when it fails; all of them share 10 minutes an epoch ([index.js:496-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L496-L595)). With what is left of those 10 minutes, each scored-chain credit not read again yet whose block is final is read once more, the oldest first, and one the chain no longer holds leaves the evidence from then on ([index.js:610-680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L610-L680), [ADR 0012](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0012-a-credit-a-reorganization-removed.md)). These agents count in `sigvara_oracle_agents_held_by_payer_negative_total` and as `payer_negative` in `paymentChainHold.reasons`, not as scans behind, and an epoch that held every agent it would have scored, for a scan behind, a payer's negative or a full ledger, counts as failed ([index.js:2333-2374](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2333-L2374)).
+  - Read refunds for payers' held "not delivered" outcomes, from where the last read stopped, before any evidence is chosen ([index.js:1659-1666](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1780-L1787)). Phase 2 skips an agent whose negative is due but whose read is not finished, proposal and audit alike, and only for a negative in the agent's evidence, so one on a payment chain this operator has not switched `on` holds nothing. A primary also skips an agent whose negative starts to count after the agent's evidence cut-off and before a proposal could land ([index.js:1841-1858](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1962-L1979)). Each negative's read stops once past the hold's end, is given enough reads to reach it by the time the negative counts, and keeps its progress when it fails; all of them share 10 minutes an epoch ([index.js:496-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L509-L608)). With what is left of those 10 minutes, each scored-chain credit not read again yet whose block is final is read once more, the oldest first, and one the chain no longer holds leaves the evidence from then on ([index.js:610-680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L629-L699), [ADR 0012](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0012-a-credit-a-reorganization-removed.md)). These agents count in `sigvara_oracle_agents_held_by_payer_negative_total` and as `payer_negative` in `paymentChainHold.reasons`, not as scans behind, and an epoch that held every agent it would have scored, for a scan behind, a payer's negative or a full ledger, counts as failed ([index.js:2333-2374](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2454-L2495)).
 - Phase 2: Sequential writes
   - Guard reads per chunk to validate current status and bonding.
   - Decide action based on challenge window and mode (primary vs checker).
@@ -171,31 +171,31 @@ end
 ```
 
 **Diagram sources**
-- [index.js:975-995](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L975-L995)
-- [index.js:1384-1611](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1384-L1611)
-- [index.js:1631-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1631-L1657)
-- [index.js:1705-1805](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1705-L1805)
-- [index.js:2196-2257](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2196-L2257)
+- [index.js:975-995](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1085-L1105)
+- [index.js:1384-1611](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1506-L1732)
+- [index.js:1631-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1752-L1778)
+- [index.js:1705-1805](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1826-L1926)
+- [index.js:2196-2257](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2317-L2378)
 - [payment-scan.js:433-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L433-L457)
-- [store.js:753-1052](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L753-L1052)
+- [store.js:753-1052](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L755-L1054)
 - [epoch-policy.js:16-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L21)
-- [chain.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L879-L891)
+- [chain.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L885-L897)
 
 **Section sources**
-- [index.js:975-995](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L975-L995)
-- [index.js:1384-1611](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1384-L1611)
-- [index.js:1631-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1631-L1657)
-- [index.js:1705-1805](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1705-L1805)
-- [index.js:2196-2257](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2196-L2257)
+- [index.js:975-995](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1085-L1105)
+- [index.js:1384-1611](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1506-L1732)
+- [index.js:1631-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1752-L1778)
+- [index.js:1705-1805](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1826-L1926)
+- [index.js:2196-2257](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2317-L2378)
 
 ## Detailed Component Analysis
 
 ### Two-Phase Epoch Processing and Nonce Management
 - Concurrency control
-  - Phase 1 uses chunked concurrency to avoid RPC bursts while preserving input order. A chunk is sized in calls to fit one JSON-RPC batch of at most 20 (`chunkForReads`), which is 10 agents at two reads each or 6 at three with fee gating active, and the epoch waits `READ_PACE_MS`, 1.5 seconds, between chunks ([epoch-policy.js:366-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L366-L379), [index.js:1631-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1631-L1657)).
+  - Phase 1 uses chunked concurrency to avoid RPC bursts while preserving input order. A chunk is sized in calls to fit one JSON-RPC batch of at most 20 (`chunkForReads`), which is 10 agents at two reads each or 6 at three with fee gating active, and the epoch waits `READ_PACE_MS`, 1.5 seconds, between chunks ([epoch-policy.js:366-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L366-L379), [index.js:1631-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1752-L1778)).
   - Phase 2 enforces sequential writes because all proposals share the oracle wallet nonce; concurrent submissions would collide.
 - Guard reads
-  - Before each write, fresh agent info and bonding status are batched per chunk to minimize stale-state risk. This step waits `READ_PACE_MS` before every chunk, since its first follows phase 1 ([index.js:1699-1707](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1699-L1707)).
+  - Before each write, fresh agent info and bonding status are batched per chunk to minimize stale-state risk. This step waits `READ_PACE_MS` before every chunk, since its first follows phase 1 ([index.js:1699-1707](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1820-L1828)).
 - Fee gating
   - Optional per-epoch fee charging occurs before proposing; checker mode never charges to avoid double-debiting, and startup refuses `ORACLE_MODE=checker` together with a fee registry.
   - A dry run of the proposal comes first, so an agent the contract would refuse is not charged, and one whose dry run cannot be made is skipped uncharged for the epoch. An agent already charged this epoch is not charged again.
@@ -230,34 +230,34 @@ Skip --> End
 ```
 
 **Diagram sources**
-- [index.js:1613-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1613-L1657)
-- [index.js:1689-1805](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1689-L1805)
-- [index.js:2162-2257](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2162-L2257)
+- [index.js:1613-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1734-L1778)
+- [index.js:1689-1805](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1810-L1926)
+- [index.js:2162-2257](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2283-L2378)
 - [epoch-policy.js:16-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L21)
-- [chain.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L879-L891)
+- [chain.js:879-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L885-L897)
 
 **Section sources**
-- [index.js:1613-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1613-L1657)
-- [index.js:1689-1805](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1689-L1805)
-- [index.js:2162-2257](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2162-L2257)
+- [index.js:1613-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1734-L1778)
+- [index.js:1689-1805](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1810-L1926)
+- [index.js:2162-2257](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2283-L2378)
 
 ### Payment Scanning and Chain Synchronization
 - Backfilling
   - Scans ERC-20 Transfer logs for agent addresses in configurable chunks and recipient batches (50 recipients to a call), with `PAYMENT_SCAN_PACE_MS` (500 ms by default) between calls so a long catch-up finishes instead of looping on refusals. A span the node refuses for its size is asked for in halves, at the same pace ([payment-scan.js:448-451](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L448-L451), [log-spans.js:59-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L59-L77)).
   - Plans credits using pure logic, then persists via store with deduplication keyed by transaction, recipient, and payer.
-  - Skips a payment from the agent's address, or from its operator at the payment's own block, as `self_payment`. The registry scan reads `OperatorTransferred` in one filter with `AgentRegistered` to know who that was ([chain.js:248-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L248-L280), [payment-scan.js:389-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L389-L399)).
+  - Skips a payment from the agent's address, or from its operator at the payment's own block, as `self_payment`. The registry scan reads `OperatorTransferred` in one filter with `AgentRegistered` to know who that was ([chain.js:248-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L249-L281), [payment-scan.js:389-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L389-L399)).
   - Skips a payment in a block before the one the agent registered in as `before_registration`; the registration's own block counts ([payment-scan.js:245-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L245-L249)).
   - Off by default (`PAYMENT_SCAN_ENABLED=1`), and it must be on for every operator or for none.
 - Safety and canary
-  - Stays behind chain head by minimum confirmations (at least 6) to avoid reorg issues, never reads past the chain's finalized block, and reads no further than the last block the registry scan has read. A payment chain's scan stops before the first block dated at or after that block. Both ask for transfers only to the agents the registry scan has found ([index.js:1076-1084](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1076-L1084), [payment-chains.js:537-554](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L537-L554)).
+  - Stays behind chain head by minimum confirmations (at least 6) to avoid reorg issues, never reads past the chain's finalized block, and reads no further than the last block the registry scan has read. A payment chain's scan stops before the first block dated at or after that block. Both ask for transfers only to the agents the registry scan has found ([index.js:1076-1084](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1189-L1197), [payment-chains.js:537-554](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L544-L561)).
   - Runs a canary check when no payments are credited to verify the filter shape still finds the newest settlement the operator holds, of any agent. A canary that cannot find it (`failed`) holds the checkpoint, so the whole range is scanned again at the next epoch; one that cannot run (`unavailable`) does not.
 - Checkpointing
   - Advances only up to the earliest unresolved block timestamp to avoid losing future credits.
 - Payment chains ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md))
   - Off by default: with `PAYMENT_CHAIN_IDS` unset none of this runs ([payment-chains.js:41-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L41-L43)).
-  - A chain that is `on` is scanned before the scored chain's scan, in steps of at most `MAX_BLOCKS` blocks and `MAX_READS` reads, saved as each completes, until it reaches `finalized` or has spent 10 minutes ([payment-chains.js:472-492](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L472-L492), [index.js:232-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L232-L234), [index.js:1238-1240](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1238-L1240), [index.js:1445-1448](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1445-L1448)).
-  - A chain in `shadow`, the default mode, is scanned beside the epoch, one run at a time, and credits nothing, so the epoch does not wait for it ([index.js:1306-1317](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1306-L1317), [index.js:1459](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1459-L1459)). On 4 November 2026 Elysium testnet ran this way on the checker only ([0009-payments-on-base.md:253-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L253-L254)).
-  - An operator whose scan of an `on` chain has not passed that chain's delay, or whose scored-chain scan is too far behind for a proposal to land in time, scores nothing that epoch and counts it failed. Scans that fall too far behind while the epoch runs leave the remaining agents unscored, and `/health` shows either as `paymentChainHold` ([index.js:1542-1577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1542-L1577), [index.js:2333-2361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2333-L2361)).
+  - A chain that is `on` is scanned before the scored chain's scan, in steps of at most `MAX_BLOCKS` blocks and `MAX_READS` reads, saved as each completes, until it reaches `finalized` or has spent 10 minutes ([payment-chains.js:472-492](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L479-L499), [index.js:232-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L232-L234), [index.js:1238-1240](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1360-L1362), [index.js:1445-1448](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1566-L1569)).
+  - A chain in `shadow`, the default mode, is scanned beside the epoch, one run at a time, and credits nothing, so the epoch does not wait for it ([index.js:1306-1317](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1428-L1439), [index.js:1459](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1580-L1580)). On 4 November 2026 Elysium testnet ran this way on the checker only ([0009-payments-on-base.md:253-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L253-L254)).
+  - An operator whose scan of an `on` chain has not passed that chain's delay, or whose scored-chain scan is too far behind for a proposal to land in time, scores nothing that epoch and counts it failed. Scans that fall too far behind while the epoch runs leave the remaining agents unscored, and `/health` shows either as `paymentChainHold` ([index.js:1542-1577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1663-L1698), [index.js:2333-2361](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2454-L2482)).
 
 ```mermaid
 flowchart TD
@@ -281,14 +281,14 @@ L --> M["Report metrics and summary"]
 - [payment-scan.js:193-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L193-L263)
 - [payment-scan.js:355-387](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L355-L387)
 - [payment-scan.js:433-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L433-L457)
-- [store.js:720-1052](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L720-L1052)
+- [store.js:720-1052](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L722-L1054)
 
 **Section sources**
 - [payment-scan.js:123-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L123-L137)
 - [payment-scan.js:193-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L193-L263)
 - [payment-scan.js:355-387](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L355-L387)
 - [payment-scan.js:433-457](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L433-L457)
-- [store.js:720-1052](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L720-L1052)
+- [store.js:720-1052](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L722-L1054)
 
 ### Challenge Window Coordination Between Primary and Checker
 - Primary behavior
@@ -297,9 +297,9 @@ L --> M["Report metrics and summary"]
   - Otherwise, it skips until the window closes.
 - Checker behavior
   - Re-reads the pending slot immediately before writing to avoid races.
-  - Recomputes the expected score at the proposal’s `proposedAt` time, over the evidence as it stood then, to compare apples-to-apples. A payment that settled after the proposal is one its proposer could not have had, so it is left out, and an outcome a payer signed later reads as unreported when that makes the root match the one the proposal committed to. It reads only the fixed order, which every proposal commits to ([evidence-as-of.js:42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L42-L42), [index.js:429-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L429-L443)). With a payment chain `on`, it also tries each whole-minute cut-off in the half hour before the proposal, and waits until its own scans have passed the proposal's time ([evidence-as-of.js:32-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L40), [index.js:1953-1960](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1953-L1960)).
-  - Finalizes an agreed score, or proposes into an empty slot, only once the primary is `CHECKER_GRACE_MINUTES` late: the window past by that long, or the slot empty that long. The first epoch that found the slot empty and due is held in memory only: a restart forgets it, as does an epoch that did not judge the agent or found nothing due on its slot, and the grace then counts afresh ([index.js:687-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L687-L703), [index.js:2001-2015](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2001-L2015), [index.js:2312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2312-L2312)). On main, a proposal whose proposer has lost its authority counts as an empty slot and is covered at once.
-  - When its finalize fails and a re-read finds the slot empty, it reads the live score with `getReputation`. A live score dated the proposal's `proposedAt` and holding the same factors means another party finalized it, which counts as a finalize success. Anything else is logged as `the pending proposal is gone, and the live score is not the one it proposed` and counted as neither a finalize nor a rejection. It is never taken for a committee rejection: the checker finalizes only once `finalizableAt` is a grace past, and `rejectReputation` reverts from `finalizableAt` on ([index.js:2117-2139](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2117-L2139)).
+  - Recomputes the expected score at the proposal’s `proposedAt` time, over the evidence as it stood then, to compare apples-to-apples. A payment that settled after the proposal is one its proposer could not have had, so it is left out, and an outcome a payer signed later reads as unreported when that makes the root match the one the proposal committed to. It reads only the fixed order, which every proposal commits to ([evidence-as-of.js:42](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L42-L42), [index.js:429-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L442-L456)). With a payment chain `on`, it also tries each whole-minute cut-off in the half hour before the proposal, and waits until its own scans have passed the proposal's time ([evidence-as-of.js:32-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/evidence-as-of.js#L32-L40), [index.js:1953-1960](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2074-L2081)).
+  - Finalizes an agreed score, or proposes into an empty slot, only once the primary is `CHECKER_GRACE_MINUTES` late: the window past by that long, or the slot empty that long. The first epoch that found the slot empty and due is held in memory only: a restart forgets it, as does an epoch that did not judge the agent or found nothing due on its slot, and the grace then counts afresh ([index.js:687-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L755-L771), [index.js:2001-2015](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2122-L2136), [index.js:2312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2433-L2433)). On main, a proposal whose proposer has lost its authority counts as an empty slot and is covered at once.
+  - When its finalize fails and a re-read finds the slot empty, it reads the live score with `getReputation`. A live score dated the proposal's `proposedAt` and holding the same factors means another party finalized it, which counts as a finalize success. Anything else is logged as `the pending proposal is gone, and the live score is not the one it proposed` and counted as neither a finalize nor a rejection. It is never taken for a committee rejection: the checker finalizes only once `finalizableAt` is a grace past, and `rejectReputation` reverts from `finalizableAt` on ([index.js:2117-2139](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2238-L2260)).
   - Records divergence details including factor deltas and evidence roots for auditability, and whether its evidence as of the proposal matched the proposal's root (`evidenceMatchesProposal`).
 
 ```mermaid
@@ -326,14 +326,14 @@ end
 ```
 
 **Diagram sources**
-- [index.js:1891-2058](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1891-L2058)
+- [index.js:1891-2058](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2012-L2179)
 - [epoch-policy.js:160-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L160-L228)
-- [chain.js:998-1038](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L998-L1038)
+- [chain.js:998-1038](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L977-L1018)
 
 **Section sources**
-- [index.js:1891-2058](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1891-L2058)
+- [index.js:1891-2058](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2012-L2179)
 - [epoch-policy.js:160-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L160-L228)
-- [chain.js:998-1038](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L998-L1038)
+- [chain.js:998-1038](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L977-L1018)
 
 ### Divergence Detection Mechanism
 - Factor-level comparison
@@ -343,7 +343,7 @@ end
   - Stores each side’s Merkle evidence root and event counts, under `evidence` (`ownEvidenceRoot`, `proposedEvidenceRoot`, `ownPaymentEvents`, `ownDistinctPayers` and `compareWith`), so auditors can diff evidence sets.
   - Provides a named endpoint for fetching the other side’s evidence.
 - Persistence and pruning
-  - Divergences are persisted per agent with bounded history and age-based pruning. There is one record per disputed proposal, matched by its `proposedAt`: each checker epoch that still disagrees replaces it, so `at` is the newest sighting and `firstAt` the first, and pruning by age counts from `at` ([store.js:1398-1429](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1398-L1429), [store.js:1440-1449](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1440-L1449)). An agent found slashed, at the batch read or at the guard read before its write, loses its records ([index.js:1675-1680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1675-L1680), [index.js:1733-1738](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1733-L1738)).
+  - Divergences are persisted per agent with bounded history and age-based pruning. There is one record per disputed proposal, matched by its `proposedAt`: each checker epoch that still disagrees replaces it, so `at` is the newest sighting and `firstAt` the first, and pruning by age counts from `at` ([store.js:1398-1429](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1429-L1460), [store.js:1440-1449](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1471-L1480)). An agent found slashed, at the batch read or at the guard read before its write, loses its records ([index.js:1675-1680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1796-L1801), [index.js:1733-1738](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1854-L1859)).
 
 ```mermaid
 classDiagram
@@ -364,14 +364,14 @@ Store --> DivergenceRecord : "persists"
 ```
 
 **Diagram sources**
-- [index.js:2026-2058](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2026-L2058)
+- [index.js:2026-2058](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2147-L2179)
 - [epoch-policy.js:92-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L92-L111)
-- [store.js:1413-1449](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1413-L1449)
+- [store.js:1413-1449](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1444-L1480)
 
 **Section sources**
-- [index.js:2026-2058](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2026-L2058)
+- [index.js:2026-2058](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2147-L2179)
 - [epoch-policy.js:92-111](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L92-L111)
-- [store.js:1413-1449](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1413-L1449)
+- [store.js:1413-1449](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1444-L1480)
 
 ### ERC-8183 Job Registry Integration
 - Read-only observation
@@ -380,7 +380,7 @@ Store --> DivergenceRecord : "persists"
 - Safety and rejection rules
   - Refuses self-paid and self-evaluated jobs; expired/refunded jobs produce no evidence.
 - Configuration and visibility
-  - Disabled unless a registry address is provided; health endpoint reports feed status and chain id. The chain id is asked of the registry's node when a `/jobs/<address>` request is served, and asked again on each one while it is unknown, so `jobsChainId` on `/health` is `null` until a `/jobs` request has had an answer from that node ([index.js:2398-2411](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2398-L2411), [index.js:3260-3262](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3260-L3262)).
+  - Disabled unless a registry address is provided; health endpoint reports feed status and chain id. The chain id is asked of the registry's node when a `/jobs/<address>` request is served, and asked again on each one while it is unknown, so `jobsChainId` on `/health` is `null` until a `/jobs` request has had an answer from that node ([index.js:2398-2411](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2547-L2560), [index.js:3260-3262](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3453-L3455)).
   - Exposes `/jobs/<address>` for diagnostic queries with bounded scan windows.
 
 ```mermaid
@@ -399,7 +399,7 @@ F --> G["Return counts, dropped reasons, evidence"]
 - [jobs.js:182-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L182-L253)
 - [jobs.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L288-L316)
 - [jobs.js:328-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L328-L343)
-- [index.js:3892-3944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3892-L3944)
+- [index.js:3892-3944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4141-L4193)
 
 **Section sources**
 - [jobs.js:121-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L121-L137)
@@ -407,7 +407,7 @@ F --> G["Return counts, dropped reasons, evidence"]
 - [jobs.js:182-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L182-L253)
 - [jobs.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L288-L316)
 - [jobs.js:328-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L328-L343)
-- [index.js:3892-3944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3892-L3944)
+- [index.js:3892-3944](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4141-L4193)
 
 ### Scoring Model and Normalized Reputation Scores
 - Factors
@@ -482,21 +482,21 @@ Index --> Score["scoring.js"]
 
 **Diagram sources**
 - [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L76)
-- [chain.js:1-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1-L194)
+- [chain.js:1-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1-L195)
 - [payment-scan.js:42-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L42-L47)
 - [store.js:19-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L19-L21)
 - [merkle.js:18-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L18-L19)
-- [external.js:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L43)
+- [external.js:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L44)
 - [jobs.js:53-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L53-L76)
 - [response-cache.js:35-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L43)
 
 **Section sources**
 - [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L76)
-- [chain.js:1-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1-L194)
+- [chain.js:1-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1-L195)
 - [payment-scan.js:42-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L42-L47)
 - [store.js:19-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L19-L21)
 - [merkle.js:18-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L18-L19)
-- [external.js:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L43)
+- [external.js:26-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L44)
 - [jobs.js:53-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L53-L76)
 - [response-cache.js:35-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L43)
 
@@ -509,7 +509,7 @@ Index --> Score["scoring.js"]
   - Payer standing lookups are grouped and fetched concurrently, 10 at a time and 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`).
 - Caching strategies
   - In-memory payer score cache cleared per epoch.
-  - External factor kept per snapshot, so the epoch, the checker's re-score and every `GET /score` share one reading, unless the evidence changes ([index.js:751-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L751-L768)).
+  - External factor kept per snapshot, so the epoch, the checker's re-score and every `GET /score` share one reading, unless the evidence changes ([index.js:751-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L861-L878)).
   - Byte-bounded LRU response cache for evidence payloads keyed by revision token.
   - Merkle leaves cached against each frozen payment event and roots against each frozen event array, so an agent whose evidence has not changed reuses its root; leaves are also built by hand instead of through the ABI coder (5,000 events took 1,450 ms before and 480 ms after).
   - Badge cache with TTL and short TTL for unavailable states.
@@ -519,12 +519,12 @@ Index --> Score["scoring.js"]
   - A sent transaction is waited for `TX_WAIT_SECONDS` (60 by default), replaced once at twice the fee with the same nonce, and then given up on (counted as `txUnconfirmed`). The oracle will not sign a fee above `MAX_FEE_GWEI` or a worst-case cost above `MAX_TX_COST`.
 
 **Section sources**
-- [index.js:682-749](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L682-L749)
-- [index.js:1613-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1613-L1657)
-- [index.js:2382-2389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2382-L2389)
-- [index.js:3946-3983](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3946-L3983)
-- [chain.js:218-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L218-L232)
-- [read-retry.js:50-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L50-L63)
+- [index.js:682-749](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L701-L824)
+- [index.js:1613-1657](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1734-L1778)
+- [index.js:2382-2389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2531-L2538)
+- [index.js:3946-3983](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4195-L4232)
+- [chain.js:218-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L219-L233)
+- [read-retry.js:50-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L93-L109)
 - [response-cache.js:35-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L43)
 
 ## Troubleshooting Guide
@@ -546,12 +546,12 @@ Index --> Score["scoring.js"]
   - When no payments are credited, the canary verifies the filter shape; “failed” indicates a broken query, not quietness, and the checkpoint stays where it was so the range is scanned again next epoch.
 
 **Section sources**
-- [index.js:975-995](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L975-L995)
-- [index.js:1453-1458](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1453-L1458)
-- [index.js:2263-2297](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2263-L2297)
-- [index.js:3186-3267](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3186-L3267)
-- [store.js:628-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L628-L672)
-- [index.js:3644-3697](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3644-L3697)
+- [index.js:975-995](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1085-L1105)
+- [index.js:1453-1458](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1574-L1579)
+- [index.js:2263-2297](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2384-L2418)
+- [index.js:3186-3267](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3377-L3460)
+- [store.js:628-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L630-L674)
+- [index.js:3644-3697](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3871-L3926)
 - [payment-scan.js:269-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L269-L345)
 
 ## Conclusion

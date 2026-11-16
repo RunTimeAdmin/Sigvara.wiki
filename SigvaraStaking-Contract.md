@@ -85,7 +85,7 @@ Important constants and parameters:
 - `challengePeriod`: time before anyone can execute an undisputed slash. It also sets the re-file cooldown after a dropped proposal.
 - `unbondingPeriod`: delay a withdrawal queued from now must wait. Each withdrawal keeps the period in force when it was queued.
 - `MIN_CHALLENGE_PERIOD` (3 days), `MIN_UNBONDING_PERIOD` (1 day): lower bounds protecting against admin abuse.
-- `MAX_CHALLENGE_PERIOD` (10 days), `MAX_UNBONDING_PERIOD` (90 days): ceilings, so a typo or a compromised key cannot lock every withdrawal queued while a bad value stands or put a slash out of reach. The challenge period also has to end well before a dispute filed on its first day expires, because an uphold opens at the first and closes at the second, and 10 days leaves the admin at least four days to rule ([SigvaraStaking.sol:824-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L824-L830)). `initialize` and the setters hold both bounds, and `initializeV2` holds them for the unbonding period.
+- `MAX_CHALLENGE_PERIOD` (10 days), `MAX_UNBONDING_PERIOD` (90 days): ceilings, so a typo or a compromised key cannot lock every withdrawal queued while a bad value stands or put a slash out of reach. The challenge period also has to end well before a dispute filed on its first day expires, because an uphold opens at the first and closes at the second, and 10 days leaves the admin at least four days to rule ([SigvaraStaking.sol:824-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L830-L836)). `initialize` and the setters hold both bounds, and `initializeV2` holds them for the unbonding period.
 - `DISPUTE_RESOLUTION_PERIOD` (14 days): how long the admin has to rule on a dispute before anyone may expire it. On `main` an uphold is refused once that period has passed.
 - `EXECUTION_PERIOD` (14 days): how long after its challenge deadline a `Pending` proposal can still be executed before anyone may expire it.
 
@@ -93,7 +93,7 @@ Important constants and parameters:
 - [SigvaraStaking.sol:76-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L76-L99)
 - [SigvaraStaking.sol:124-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L124-L135)
 - [SigvaraStaking.sol:171-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L171-L183)
-- [SigvaraStaking.sol:820-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L820-L836)
+- [SigvaraStaking.sol:820-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L826-L842)
 - [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
 - [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
 - [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
@@ -122,7 +122,7 @@ Staking-->>Operator : StakeDeposited event
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
+- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
 - [SigvaraStaking.sol:171](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L171)
 
 ## Detailed Component Analysis
@@ -174,14 +174,14 @@ Transfer --> EmitClaim["Emit WithdrawalClaimed"]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
-- [SigvaraStaking.sol:380-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L427)
-- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L435-L465)
+- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
+- [SigvaraStaking.sol:380-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L431)
+- [SigvaraStaking.sol:435-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L439-L469)
 - [stake.ts:16-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L16-L40)
 
 **Section sources**
-- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
-- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L465)
+- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
+- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
 - [stake.ts:16-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L16-L40)
 - [SigvaraStaking.t.sol:123-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L123-L225)
 - [SigvaraStaking.t.sol:236-347](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L236-L347)
@@ -253,13 +253,13 @@ Cancelled --> [*]
 
 **Diagram sources**
 - [SigvaraStaking.sol:74](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L74)
-- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraStaking.sol:547-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L622)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
+- [SigvaraStaking.sol:547-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L628)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 **Section sources**
-- [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
-- [SigvaraStaking.t.sol:453-661](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L453-L661)
+- [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L800)
+- [SigvaraStaking.t.sol:453-661](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L453-L724)
 - [0005-governance-and-emergency-powers.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md)
 
 ### Unbonding Period Mechanics and Withdrawal Restrictions
@@ -274,8 +274,8 @@ These rules ensure that:
 - Admins cannot set unrealistically short periods that undermine security, nor periods above the ceilings (a huge unbonding period would lock every queued withdrawal).
 
 **Section sources**
-- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L465)
-- [SigvaraStaking.sol:820-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L820-L864)
+- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
+- [SigvaraStaking.sol:820-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L826-L876)
 - [SigvaraStaking.t.sol:236-347](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L236-L347)
 - [SigvaraStaking.t.sol:349-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L349-L447)
 
@@ -285,7 +285,7 @@ These rules ensure that:
 - Disputes do not cancel the proposal; they freeze the stake and require an admin ruling.
 - If the admin never rules, anyone (the operator included) can expire the dispute after the fixed period, but this does not reinstate the agent automatically if collateral is insufficient.
 - The admin can also drop a `Pending` or `Disputed` proposal at any point with `vetoSlash`, and a `Pending` proposal that nobody executes can be lapsed by anyone 14 days after its deadline.
-- Dropping or expiring a proposal clears the slash suspension; if the agent still meets `minimumStake`, it is reinstated to `Active`; otherwise it remains `Suspended` until the operator tops up. On `main` the drop asks the identity registry's `stakeView` (`hasMinimumStake`), the check `updateStatus` makes before it lets an agent back to `Active`, and an unset view counts as not bonded; under the default wiring the view is this contract, so the answer is the same. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:700-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L700-L720)). After any drop the committee must wait one challenge period before filing against the same agent again.
+- Dropping or expiring a proposal clears the slash suspension; if the agent still meets `minimumStake`, it is reinstated to `Active`; otherwise it remains `Suspended` until the operator tops up. On `main` the drop asks the identity registry's `stakeView` (`hasMinimumStake`), the check `updateStatus` makes before it lets an agent back to `Active`, and an unset view counts as not bonded; under the default wiring the view is this contract, so the answer is the same. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:700-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L706-L726)). After any drop the committee must wait one challenge period before filing against the same agent again.
 
 ```mermaid
 sequenceDiagram
@@ -310,14 +310,14 @@ end
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [SigvaraStaking.sol:547-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L622)
-- [SigvaraStaking.sol:700-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L700-L720)
-- [SigvaraStaking.sol:764-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L764-L794)
+- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
+- [SigvaraStaking.sol:547-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L628)
+- [SigvaraStaking.sol:700-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L706-L726)
+- [SigvaraStaking.sol:764-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L770-L800)
 
 **Section sources**
-- [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
-- [SigvaraStaking.t.sol:503-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L503-L557)
+- [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L800)
+- [SigvaraStaking.t.sol:503-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L566-L620)
 
 ### Examples of Stake Operations and Scenarios
 
@@ -333,7 +333,7 @@ Validation examples:
 - Deposits accumulate across multiple calls.
 
 **Section sources**
-- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
+- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
 - [SigvaraStaking.t.sol:123-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L123-L225)
 
 #### Example: Withdrawal During Different Agent States
@@ -342,7 +342,7 @@ Validation examples:
 - Slash `Pending` or `Disputed`: withdrawal initiation and claim both revert.
 
 **Section sources**
-- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L465)
+- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
 - [SigvaraStaking.t.sol:236-347](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L236-L347)
 - [SigvaraStaking.t.sol:409-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L409-L447)
 
@@ -354,8 +354,8 @@ Validation examples:
 - The victim pulls its proceeds via `claimSlashProceeds`.
 
 **Section sources**
-- [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
-- [SigvaraStaking.t.sol:572-640](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L572-L640)
+- [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L800)
+- [SigvaraStaking.t.sol:572-640](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L635-L703)
 
 ### Economic Incentives and Penalties
 - **Honest behavior incentive**: Active agents must maintain at least `minimumStake`; misbehavior risks losing stake.
@@ -366,7 +366,7 @@ Validation examples:
 - **Terminal penalty**: Slashed agents become terminal and lose reputation, preventing reuse of compromised identities.
 
 **Section sources**
-- [SigvaraStaking.sol:764-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L764-L794)
+- [SigvaraStaking.sol:764-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L770-L800)
 - [whitepaper.md:108-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L108-L121)
 
 ### Event Emissions
@@ -384,17 +384,17 @@ Validation examples:
 
 **Section sources**
 - [SigvaraStaking.sol:171-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L171-L183)
-- [SigvaraStaking.sol:365](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L365)
-- [SigvaraStaking.sol:418-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L418-L426)
-- [SigvaraStaking.sol:464](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L464)
-- [SigvaraStaking.sol:534](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L534)
-- [SigvaraStaking.sol:562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L562)
-- [SigvaraStaking.sol:793](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L793)
-- [SigvaraStaking.sol:719](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L719)
-- [SigvaraStaking.sol:804](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L804)
-- [SigvaraStaking.sol:814](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L814)
-- [SigvaraStaking.sol:855](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L855)
-- [SigvaraStaking.sol:863](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L863)
+- [SigvaraStaking.sol:365](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L368)
+- [SigvaraStaking.sol:418-426](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L422-L430)
+- [SigvaraStaking.sol:464](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L468)
+- [SigvaraStaking.sol:534](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L540)
+- [SigvaraStaking.sol:562](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L568)
+- [SigvaraStaking.sol:793](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L799)
+- [SigvaraStaking.sol:719](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L725)
+- [SigvaraStaking.sol:804](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L810)
+- [SigvaraStaking.sol:814](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L820)
+- [SigvaraStaking.sol:855](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L867)
+- [SigvaraStaking.sol:863](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L875)
 
 ### Gas Optimization and Storage Efficiency Patterns
 - **Fee-on-transfer safety**: Deposits measure actual balance delta rather than trusting `amount`, avoiding silent over-crediting.
@@ -409,8 +409,8 @@ Validation examples:
 - [SigvaraStaking.sol:105-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L105-L119)
 - [SigvaraStaking.sol:137-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L137-L142)
 - [SigvaraStaking.sol:130-135](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L130-L135)
-- [SigvaraStaking.sol:517-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L517-L535)
-- [SigvaraStaking.t.sol:689-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L689-L763)
+- [SigvaraStaking.sol:517-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L523-L541)
+- [SigvaraStaking.t.sol:689-763](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L752-L826)
 
 ### Invariant Testing Results and Security Guarantees
 The invariant test suite asserts properties across randomized action sequences:
@@ -487,10 +487,10 @@ SigvaraStaking --> IReputationZero : "zeros reputation"
 
 **Diagram sources**
 - [SigvaraStaking.sol:27-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L27-L29)
-- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
-- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L380-L465)
-- [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L794)
-- [SigvaraStaking.sol:870-893](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L870-L893)
+- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
+- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
+- [SigvaraStaking.sol:477-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L800)
+- [SigvaraStaking.sol:870-893](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L882-L905)
 
 **Section sources**
 - [SigvaraStaking.sol:4-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L4-L12)
@@ -512,7 +512,7 @@ Common issues and resolutions:
 - **Withdrawal of zero refused**: `ZeroWithdrawal` means the amount was zero; name an amount above zero.
 - **Unbonding not elapsed**: Wait until `claimableAt`; check `getPendingWithdrawal`.
 - **Cannot claim slash proceeds**: Call `claimSlashProceeds` as the victim; a slash credits nobody else, and proceeds are pull-based.
-- **Admin period too short**: `setChallengePeriod` and `setUnbondingPeriod` enforce minimums (`PeriodTooShort`) and ceilings (`PeriodTooLong`); adjust within bounds. On `main` they also keep the unbonding period longer than the challenge period: `setUnbondingPeriod` reverts `PeriodTooShort` for a period at or below `challengePeriod`, and `setChallengePeriod` reverts `PeriodTooLong` for one at or above `unbondingPeriod`. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:845-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L845-L864)).
+- **Admin period too short**: `setChallengePeriod` and `setUnbondingPeriod` enforce minimums (`PeriodTooShort`) and ceilings (`PeriodTooLong`); adjust within bounds. On `main` they also keep the unbonding period longer than the challenge period: `setUnbondingPeriod` reverts `PeriodTooShort` for a period at or below `challengePeriod`, and `setChallengePeriod` reverts `PeriodTooLong` for one at or above `unbondingPeriod`. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:845-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L857-L876)).
 - **Cannot file a slash again**: `SlashCooldownActive` means a proposal against the agent was dropped less than one challenge period ago; wait until `refileAt`.
 - **Cannot file the same evidence again**: `EvidenceAlreadyRejected` means the admin vetoed or ruled against that evidence for this agent; file new evidence.
 - **Victim refused**: `VictimIsReporter`, `VictimIsCommittee` or `VictimIsAdmin` means the victim named is the filing member, another holder of `SLASHING_COMMITTEE_ROLE` or a holder of `DEFAULT_ADMIN_ROLE`; name the harmed party, which may not sit on the committee or hold the admin role.
@@ -521,8 +521,8 @@ Common issues and resolutions:
 - **Deposit reverts with `InflowsPausedUntil`**: the guardian has paused new deposits; the pause ends by itself after three days. Withdrawals and claims are unaffected.
 
 **Section sources**
-- [SigvaraStaking.sol:189-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L189-L220)
-- [SigvaraStaking.sol:811-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L811-L864)
+- [SigvaraStaking.sol:189-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L189-L222)
+- [SigvaraStaking.sol:811-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L817-L876)
 - [SigvaraStaking.t.sol:140-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L140-L155)
 - [SigvaraStaking.t.sol:276-313](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L276-L313)
 - [SigvaraStaking.t.sol:409-447](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L409-L447)

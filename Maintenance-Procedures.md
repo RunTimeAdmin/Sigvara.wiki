@@ -143,13 +143,13 @@ Record --> End(["Complete"])
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:684-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L684-L703)
-- [SigvaraStaking.sol:811-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L811-L864)
+- [SigvaraReputation.sol:684-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L689-L708)
+- [SigvaraStaking.sol:811-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L817-L876)
 - [SigvaraEpochFees.sol:347-365](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L347-L365)
 
 **Section sources**
-- [SigvaraReputation.sol:684-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L684-L703)
-- [SigvaraStaking.sol:811-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L811-L864)
+- [SigvaraReputation.sol:684-703](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L689-L708)
+- [SigvaraStaking.sol:811-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L817-L876)
 - [SigvaraEpochFees.sol:347-365](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L347-L365)
 
 ### Fee Adjustments and Configuration Changes
@@ -226,14 +226,14 @@ Forge-->>Dev : Log old/new impl, success/failure
 
 **Diagram sources**
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
-- [Upgrade.s.sol:196-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L196-L209)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
+- [Upgrade.s.sol:196-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L210-L223)
 
 **Section sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
-- [Upgrade.s.sol:196-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L196-L209)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
+- [Upgrade.s.sol:196-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L210-L223)
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Testing Requirements
@@ -265,7 +265,7 @@ Operational guidance:
 - [README.md:703-730](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L730)
 - [SigvaraIdentity.sol:179-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L179-L197)
 - [SigvaraReputation.sol:285-320](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L285-L320)
-- [SigvaraStaking.sol:240-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L240-L280)
+- [SigvaraStaking.sol:240-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L242-L282)
 
 ### Database Maintenance for Oracle Service
 The Oracle persists state to a file path configured by `ORACLE_STATE_PATH`. Operational maintenance includes:
@@ -277,7 +277,7 @@ The Oracle persists state to a file path configured by `ORACLE_STATE_PATH`. Oper
   - Ensure `/attest` idempotency and deduplication remain effective after restarts.
   - A state file that exists but cannot be read falls back to the `.bak` and is kept aside as `<state>.corrupt-<time>`; with no usable backup the process stops rather than start empty. Deleting the file is the documented way to rescan, but a rescan rebuilds only what the chain holds, so a token holder's outcomes, flags, links and the record of used settlements are lost with it. Payer-signed outcomes the other operator holds come back through the import at the next epoch, unless their deadline passed more than `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` before it runs. Any `.bak` beside it is moved aside as `<state>.bak.orphaned-<time>`.
   - The oracle holds state in memory and rewrites the file at every save, so edit it only with the oracle stopped. `scripts/backfill-payment-blocks.mjs --write`, which fills in `blockNumber` on payment events that predate the field, notes the file's modification time and size when it reads it, and checks them again before it makes its backup and before it renames its copy over the file. If either changed, it leaves the file as it is, exits 1 and says to stop the oracle and run it again ([backfill-payment-blocks.mjs:99-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/backfill-payment-blocks.mjs#L99-L108), [backfill-payment-blocks.mjs:152-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/backfill-payment-blocks.mjs#L152-L158)).
-  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor. A file holding a payer's "not delivered" is version 3, which a build from before the negative hold refuses, since it would count the negative at once. Once pruning has dropped a payment's replay key the file is version 4, which a build from before the age limit on credits refuses, since it would credit that payment again ([store.js:220-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L220-L259), [operations-runbook.md:638-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L638-L641)).
+  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor. A file holding a payer's "not delivered" is version 3, which a build from before the negative hold refuses, since it would count the negative at once. Once pruning has dropped a payment's replay key the file is version 4, which a build from before the age limit on credits refuses, since it would credit that payment again ([store.js:220-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L220-L259), [operations-runbook.md:638-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L642-L645)).
 - Performance optimization:
   - Tune `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_PACE_MS`, and confirmation depths.
   - Monitor `/metrics` counters for epoch failures, propose attempts, finalize attempts, evidence cache hits/misses.
@@ -290,10 +290,10 @@ Health and monitoring:
 
 **Section sources**
 - [oracle README.md:33-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L47)
-- [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
-- [oracle README.md:187-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L227)
-- [oracle README.md:942-1065](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L942-L1065)
-- [oracle README.md:1224-1242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1224-L1242)
+- [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
+- [oracle README.md:187-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L191-L231)
+- [oracle README.md:942-1065](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1075)
+- [oracle README.md:1224-1242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1234-L1252)
 
 ### Security Maintenance
 - Key rotation:
@@ -314,14 +314,14 @@ Operational safeguards:
 **Section sources**
 - [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
-- [oracle README.md:434-520](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L434-L520)
-- [oracle README.md:660-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L660-L682)
+- [oracle README.md:434-520](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L438-L530)
+- [oracle README.md:660-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L670-L692)
 
 ### Emergency Maintenance Procedures
 Critical incident response:
 - Suspend misbehaving agents via staking core role to halt activity.
 - Reject bad reputation proposals during the challenge window.
-- Execute slash if undisputed after challenge period. On `main` a slash nobody executes can be lapsed by anyone 14 days after its deadline, so execute a legitimate one as soon as its window closes. On Arc testnet, as of 5 November 2026, two keepers (`oracle/keeper.js`) execute any slash past its deadline that is not on their skip list. They stop at the lapse and never call `expireSlash` or `expireDispute`, so a lapsed slash stays a person's decision ([operations-runbook.md:660-668](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L660-L668)).
+- Execute slash if undisputed after challenge period. On `main` a slash nobody executes can be lapsed by anyone 14 days after its deadline, so execute a legitimate one as soon as its window closes. On Arc testnet, as of 5 November 2026, two keepers (`oracle/keeper.js`) execute any slash past its deadline that is not on their skip list. They stop at the lapse and never call `expireSlash` or `expireDispute`, so a lapsed slash stays a person's decision ([operations-runbook.md:660-668](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L664-L672)).
 - On `main`, the admin Safe can veto a pending or disputed slash, and the guardian key can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time. A pause never covers withdrawals, rulings, slash execution or finalization.
 - For Oracle outages:
   - Checker mode can propose when primary is silent.
@@ -358,14 +358,14 @@ Rollback --> |No| Monitor["Monitor stability"]
 
 **Diagram sources**
 - [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
-- [SigvaraReputation.sol:523-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L523-L533)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraReputation.sol:523-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L528-L538)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 
 **Section sources**
 - [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
-- [SigvaraReputation.sol:523-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L523-L533)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [SigvaraReputation.sol:523-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L528-L538)
+- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 
 ### Compliance Maintenance, Audit Trail Preservation, Regulatory Reporting
@@ -402,7 +402,7 @@ Operational practices:
 Automation:
 - Cron jobs for health checks, metric scraping, and backups.
 - CI pipelines for tests and linting.
-- `scripts/check-live.mjs` from GitHub Actions on a schedule: the deployed site, the services, overdue slashes and wallet floors ([check-live.mjs:5-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L5-L8), [live-checks.yml:18-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/live-checks.yml#L18-L19)).
+- `scripts/check-live.mjs` from GitHub Actions on a schedule: the deployed site, the services, overdue slashes and wallet floors ([check-live.mjs:5-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L5-L8), [live-checks.yml:18-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/live-checks.yml#L19-L20)).
 - Two slash keepers, which execute a slash once its deadline has passed ([keeper.js:6-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L6-L14)).
 - Monitoring dashboards for epoch failures, propose/attempt ratios, and divergence counts.
 
@@ -416,9 +416,9 @@ Runbooks:
 - What is open before mainnet (`docs/launch-checklist.md`, "Where this stands").
 
 **Section sources**
-- [oracle README.md:1224-1242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1224-L1242)
-- [oracle README.md:792-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L792-L877)
-- [oracle README.md:881-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L881-L940)
+- [oracle README.md:1224-1242](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1234-L1252)
+- [oracle README.md:792-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L887)
+- [oracle README.md:881-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
 
 ## Dependency Analysis
 Contract dependencies and interactions:
@@ -436,15 +436,15 @@ FEES["SigvaraEpochFees"] --> ID
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
-- [SigvaraStaking.sol:274-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L274-L280)
+- [SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L656-L667)
+- [SigvaraStaking.sol:274-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L276-L282)
 - [SigvaraEpochFees.sol:219-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L219-L237)
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
 
 **Section sources**
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
-- [SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
-- [SigvaraStaking.sol:274-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L274-L280)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
+- [SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L656-L667)
+- [SigvaraStaking.sol:274-280](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L276-L282)
 - [SigvaraEpochFees.sol:219-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraEpochFees.sol#L219-L237)
 
 ## Performance Considerations
@@ -468,10 +468,10 @@ Common issues and resolutions:
   - Validate storage layout and run slot-pinning tests.
 
 **Section sources**
-- [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L186)
-- [oracle README.md:187-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L187-L227)
-- [oracle README.md:792-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L792-L877)
-- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L123-L148)
+- [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
+- [oracle README.md:187-227](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L191-L231)
+- [oracle README.md:792-877](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L887)
+- [Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
 
 ## Conclusion
 Maintaining Sigvara requires disciplined governance, robust testing, careful Oracle operations, and clear emergency procedures. UUPS upgrades must be simulated, approved, and recorded. Parameter changes and fee adjustments should follow documented workflows. Oracle state must be backed up and monitored. Security hygiene includes key rotation, certificate renewal, and vulnerability patching. Compliance demands evidence preservation and audit trails. With these procedures, operators can keep the protocol secure, performant, and accountable.
@@ -484,4 +484,4 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 
 **Section sources**
 - [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)
-- [5042002.json:1-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L162)
+- [5042002.json:1-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L180)

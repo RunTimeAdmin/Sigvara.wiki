@@ -131,7 +131,7 @@ BE-->>FE : Allow or deny with reason
 
 **Diagram sources**
 - [packages/sdk/src/gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
-- [packages/sdk/src/verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L273-L353)
+- [packages/sdk/src/verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
 
 ## Detailed Component Analysis
 
@@ -149,7 +149,7 @@ Recommended steps:
 **Section sources**
 - [packages/sdk/README.md:7-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L7-L11)
 - [docs/quickstart.md:11-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L11-L32)
-- [packages/sdk/src/verifier.ts:43-55](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L43-L55)
+- [packages/sdk/src/verifier.ts:43-55](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L100-L112)
 - [packages/sdk/src/agent.ts:15-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L15-L25)
 
 ### Real-Time Reputation Updates
@@ -169,12 +169,12 @@ Implementation notes:
 **Section sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
 - [docs/reputation-model.md:424-445](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L445)
-- [packages/sdk/src/verifier.ts:98-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L98-L145)
+- [packages/sdk/src/verifier.ts:98-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L163-L210)
 
 ### User Experience Design Patterns
 Displaying reputation:
 - Show a badge or meter reflecting the current total score.
-- For readers who want the detail behind a number, link to the public explorer: sigvara.xyz/agents lists every agent on Arc testnet with its score and stake and rechecks the evidence behind a score in the browser, and sigvara.xyz/epochs shows each proposal for one agent and what became of it. Agents run by Sigvara's testnet simulation are labelled "Simulated" there and counted apart; their activity is not outside demand. If the page cannot read the simulation's list of addresses, for any reason but a 404 (none published), it says so and labels each agent it cannot place "Outside or simulated" rather than "Outside", and the Slashes page warns that the simulation's agents are not marked ([site/assets/explorer.js:222-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L222-L226), [site/assets/agents.js:72-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/agents.js#L72-L74), [site/assets/slashes.js:86](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/slashes.js#L86-L86)). sigvara.xyz/status shows whether the oracle operators and the event index are running, and sigvara.xyz/integrate has the one-call check from a service or a contract, and a card on what to do before you pay or hire an agent.
+- For readers who want the detail behind a number, link to the public explorer: sigvara.xyz/agents lists every agent on Arc testnet with its score and stake and rechecks the evidence behind a score in the browser, and sigvara.xyz/epochs shows each proposal for one agent and what became of it. Agents run by Sigvara's testnet simulation are labelled "Simulated" there and counted apart; their activity is not outside demand. If the page cannot read the simulation's list of addresses, for any reason but a 404 (none published), it says so and labels each agent it cannot place "Outside or simulated" rather than "Outside", and the Slashes page warns that the simulation's agents are not marked ([site/assets/explorer.js:222-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L222-L226), [site/assets/agents.js:72-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/agents.js#L90-L92), [site/assets/slashes.js:86](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/slashes.js#L86-L86)). sigvara.xyz/status shows whether the oracle operators and the event index are running, and sigvara.xyz/integrate has the one-call check from a service or a contract, and a card on what to do before you pay or hire an agent.
 - Indicate maturity: newly bonded agents may have earned points but not yet fully matured. Gate on the spendable score and show the earned score beside it if you want people to see that an agent is rising.
 - Provide context: explain why a feature is gated (e.g., “Requires minimum reputation X”).
 - Show the facts and the date they were read, and avoid wording that claims more than the data does, such as “Trusted by Sigvara”, “Verified safe”, “Audited”, “Insured” or “Guaranteed”. A score is not an audit, insurance or a guarantee.
@@ -243,7 +243,7 @@ A gate asks a caller to prove who it is. When your backend is about to pay or hi
 **Section sources**
 - [packages/sdk/README.md:295-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
 - [packages/sdk/src/standing.ts:107-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
-- [packages/sdk/src/x402.ts:106-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L141)
+- [packages/sdk/src/x402.ts:106-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L148)
 
 ### Mobile Applications and Responsive Design
 - Use responsive layouts to adapt badges and meters across screen sizes.
@@ -264,14 +264,14 @@ A gate asks a caller to prove who it is. When your backend is about to pay or hi
 - Sanitize inputs and validate signature lengths before decoding to avoid DoS.
 - Rate-limit the endpoint that calls `gate.admit`: anyone who can form a well-sized signature for a registered agent makes the gate read that agent's key from chain.
 - Limit exposure of contract addresses and RPC endpoints to necessary scopes.
-- Check the wallet's chain and account before every send, not only at connect. The site's testnet app (sigvara.xyz/app) reads `eth_chainId` and `eth_accounts` before each transaction and signature, and sends nothing when the wallet is off Arc testnet or on another account. On `chainChanged` or `accountsChanged` it shows where the wallet is now and looks the agent up again. At connect it asks the wallet to add Arc testnet only when the switch fails as an unknown chain (4902), not after a refusal, and then reads the chain again ([site/assets/app.js:183-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L183-L198), [site/assets/app.js:241-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L241-L321)).
-- Act only on the agent on screen. On that page only the newest lookup paints the card, and the agent the buttons send for changes with the card, so a slower, older answer is dropped. Each write button is disabled while its flow runs, so a second click does not start a second approve and deposit ([site/assets/app.js:330-337](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L330-L337), [site/assets/app.js:388-394](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L388-L394), [site/assets/app.js:802-820](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L802-L820)).
-- Say what a status lets the bond holder do. On that page a Suspended agent with no slash lock reads as suspended by its operator or left suspended after a slash proposal was dropped, which the chain does not tell apart, and below the minimum stake it says to bond back to the minimum and then reactivate ([site/assets/app.js:537-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L537-L548), [site/assets/app.js:565-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L565-L566)).
+- Check the wallet's chain and account before every send, not only at connect. The site's testnet app (sigvara.xyz/app) reads `eth_chainId` and `eth_accounts` before each transaction and signature, and sends nothing when the wallet is off Arc testnet or on another account. On `chainChanged` or `accountsChanged` it shows where the wallet is now and looks the agent up again. At connect it asks the wallet to add Arc testnet only when the switch fails as an unknown chain (4902), not after a refusal, and then reads the chain again ([site/assets/app.js:183-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L199-L214), [site/assets/app.js:241-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L257-L337)).
+- Act only on the agent on screen. On that page only the newest lookup paints the card, and the agent the buttons send for changes with the card, so a slower, older answer is dropped. Each write button is disabled while its flow runs, so a second click does not start a second approve and deposit ([site/assets/app.js:330-337](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L346-L353), [site/assets/app.js:388-394](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L404-L410), [site/assets/app.js:802-820](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L818-L836)).
+- Say what a status lets the bond holder do. On that page a Suspended agent with no slash lock reads as suspended by its operator or left suspended after a slash proposal was dropped, which the chain does not tell apart, and below the minimum stake it says to bond back to the minimum and then reactivate ([site/assets/app.js:537-548](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L553-L564), [site/assets/app.js:565-566](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/app.js#L581-L582)).
 
 **Section sources**
 - [packages/sdk/README.md:42-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L42-L59)
 - [packages/sdk/src/gate.ts:16-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L16-L58)
-- [packages/sdk/src/verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L273-L353)
+- [packages/sdk/src/verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
 
 ### Performance Optimization and Caching
 - Cache reputation data per DID with short TTLs; invalidate on events or periodic refresh.
@@ -283,7 +283,7 @@ A gate asks a caller to prove who it is. When your backend is about to pay or hi
 - The verifier and the gate abandon a chain read after 30 seconds by default; `timeoutMs` changes that (alpha.9 waits the five minutes ethers allows).
 
 **Section sources**
-- [packages/sdk/src/verifier.ts:116-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L116-L145)
+- [packages/sdk/src/verifier.ts:116-145](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L181-L210)
 - [packages/sdk/src/gate.ts:90-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L90-L125)
 
 ## Dependency Analysis
@@ -366,7 +366,7 @@ Operational tips:
 **Section sources**
 - [packages/sdk/src/gate.ts:35-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L58)
 - [packages/sdk/src/gate.ts:310-326](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L310-L326)
-- [packages/sdk/src/verifier.ts:326-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L326-L353)
+- [packages/sdk/src/verifier.ts:326-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L391-L418)
 
 ## Conclusion
 Integrating Sigvara into web applications involves setting up the SDK, initializing verifier and agent instances, issuing and verifying challenges, and gating UI elements based on matured reputation scores. By following the recommended UX patterns, security practices, and performance optimizations, you can build robust, reputation-aware interfaces that scale across devices and browsers while maintaining strong security guarantees.

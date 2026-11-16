@@ -157,12 +157,12 @@ Staking->>Reputation : zeroReputation(didHash)
 
 **Diagram sources**
 - [src/SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
-- [src/SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L513)
-- [src/SigvaraReputation.sol:523-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L523-L533)
-- [src/SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [src/SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L563)
-- [src/SigvaraStaking.sol:587-605](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L587-L605)
-- [src/SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [src/SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L518)
+- [src/SigvaraReputation.sol:523-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L528-L538)
+- [src/SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
+- [src/SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L569)
+- [src/SigvaraStaking.sol:587-605](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L593-L611)
+- [src/SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:118-147](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L118-L147)
@@ -204,14 +204,14 @@ end
 
 **Diagram sources**
 - [src/SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
-- [src/SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L513)
-- [src/SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
+- [src/SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L518)
+- [src/SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L656-L667)
 
 **Section sources**
 - [src/SigvaraReputation.sol:14-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L78)
 - [src/SigvaraReputation.sol:132-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L137)
 - [src/SigvaraReputation.sol:433-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L454)
-- [src/SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
+- [src/SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L656-L667)
 
 ### Staking and Slashing Mechanics
 The staking contract manages stake bonds, unbonding queues, slashing initiation, dispute resolution, and proceeds distribution. It enforces minimum stake floors, refuses the reporter, any other committee member or the admin as the victim, pays the committee nothing from a slash, and ensures slashed agents remain terminal.
@@ -224,7 +224,7 @@ Critical security properties:
 - Burn address accumulation invariant ensures slashed value cannot be recovered.
 - The committee files and the admin rules, so no single key is accuser, judge and payee. An upheld ruling waits for the challenge deadline, so a dispute never brings a slash forward, and is refused once the dispute can be expired. The admin can also veto a pending or disputed proposal.
 - A proposal nobody executes can be lapsed by anyone 14 days after its deadline (`expireSlash`), and after any dropped proposal the committee waits one challenge period before filing against the same agent again.
-- Two slash keepers execute a slash that falls due. Each key holds no role and only a little gas, so a stolen one can do only what anyone can. They stop at the lapse and never call `expireSlash` or `expireDispute`. As of 5 November 2026 both are live on Arc testnet and have not yet had a slash to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:707-708](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L707-L708)).
+- Two slash keepers execute a slash that falls due. Each key holds no role and only a little gas, so a stolen one can do only what anyone can. They stop at the lapse and never call `expireSlash` or `expireDispute`. As of 5 November 2026 both are live on Arc testnet and have not yet had a slash to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:707-708](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L711-L712)).
 - The challenge period (3 to 10 days, so a dispute filed on a slash's first day can still be upheld) and the unbonding period (1 to 90 days) have floors and ceilings, in the initializer as well as the setters, and the minimum stake cannot be zero.
 - A guardian pause closes new stake deposits and nothing else: withdrawals, claims, disputes, rulings and slash execution are never covered.
 
@@ -245,15 +245,15 @@ Suspended --> Active : "operator self-resume"
 ```
 
 **Diagram sources**
-- [src/SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [src/SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L547-L563)
-- [src/SigvaraStaking.sol:587-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L587-L622)
-- [src/SigvaraStaking.sol:700-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L700-L720)
+- [src/SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
+- [src/SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L569)
+- [src/SigvaraStaking.sol:587-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L593-L628)
+- [src/SigvaraStaking.sol:700-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L706-L726)
 
 **Section sources**
 - [src/SigvaraStaking.sol:31-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L52)
-- [src/SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L477-L535)
-- [src/SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L731-L794)
+- [src/SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
+- [src/SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 ### Identity and Operator Transfer Security
 The identity contract anchors agent identities, manages operator control, and enforces collateral checks during status transitions. It also supports secure operator transfers with handover tracking to restart score maturity.
@@ -301,8 +301,8 @@ SigvaraReputation --> SigvaraIdentity : "scorable checks"
 - [src/SigvaraIdentity.sol:330-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
 - [src/SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
 - [src/SigvaraIdentity.sol:412-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
-- [src/SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L323-L366)
-- [src/SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L651-L662)
+- [src/SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
+- [src/SigvaraReputation.sol:651-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L656-L667)
 
 **Section sources**
 - [src/SigvaraIdentity.sol:22-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L64)
@@ -445,7 +445,7 @@ Based on the security review, the following items must be addressed before mainn
 | Operations | Oracle monitoring/alerting | ⚠️ Partial |
 | Operations | Incident response plan | ❌ Not documented |
 
-The table follows the 17 September review. Since then ADR 0005 has recorded the split of upgrade and admin authority, the guardian pause and the launch floors and ceilings, ADR 0004 has recorded the operator signer registry, and a public challenge watcher has run since 20 September, which makes monitoring partial: the watcher alerts when the checker disagrees with the primary, while the primary's own epoch failures show on `/health` and `/metrics`, and `scripts/check-live.mjs services`, run on a schedule from outside, reads `/health`. As of 5 November 2026 that check also fails when the event index is 80% full, when a Pending slash is more than six hours past its deadline unless it is held on purpose, and when a wallet under `wallets` in `deployments/5042002.json` is below its floor ([check-live.mjs:187-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L187-L211), [check-live.mjs:263-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L263-L267), [check-live.mjs:293-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L293-L297)). Incident response is documented for the operators: a stolen operator key in `docs/incident-operator-key.md` (24 October 2026), and keeping and restoring state and two operators disagreeing in `docs/operations-runbook.md` (1 November 2026). The governance timelock and the committee multisig are still not deployed on a live network (the handover is rehearsed on a fork of the testnet), and no external audit has been completed.
+The table follows the 17 September review. Since then ADR 0005 has recorded the split of upgrade and admin authority, the guardian pause and the launch floors and ceilings, ADR 0004 has recorded the operator signer registry, and a public challenge watcher has run since 20 September, which makes monitoring partial: the watcher alerts when the checker disagrees with the primary, while the primary's own epoch failures show on `/health` and `/metrics`, and `scripts/check-live.mjs services`, run on a schedule from outside, reads `/health`. As of 5 November 2026 that check also fails when the event index is 80% full, when a Pending slash is more than six hours past its deadline unless it is held on purpose, and when a wallet under `wallets` in `deployments/5042002.json` is below its floor ([check-live.mjs:187-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L202-L228), [check-live.mjs:263-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L280-L284), [check-live.mjs:293-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L310-L314)). Incident response is documented for the operators: a stolen operator key in `docs/incident-operator-key.md` (24 October 2026), and keeping and restoring state and two operators disagreeing in `docs/operations-runbook.md` (1 November 2026). The governance timelock and the committee multisig are still not deployed on a live network (the handover is rehearsed on a fork of the testnet), and no external audit has been completed.
 
 **Section sources**
 - [docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md:621-674](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/SECURITY_AND_MAINNET_READINESS_REVIEW.md#L621-L674)
@@ -453,7 +453,7 @@ The table follows the 17 September review. Since then ADR 0005 has recorded the 
 ### Cryptographic and Key Management Best Practices
 - Use HSM-backed key management for oracle private keys.
 - Keep the bond off the signing key: have the operator name the key on the host as its signer (`setSigner`), so a stolen server key can speak but cannot start an unbond or withdraw the bond.
-- Keep the ERC-8004 publisher's key off the publisher's host. It signs through a policy signer on another host that signs only Sigvara's own feedback calls and its `agentWallet` message, at the publisher's next nonce, under gas, fee and hourly caps, with every request HMAC-signed, so a compromised publisher host can post wrong scores at the capped rate and nothing else ([signer.js:62-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L62-L129), [signer.js:170-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L170-L172), [signer-auth.js:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer-auth.js#L1-L46)). On testnet the key is an encrypted software keystore; mainnet needs a KMS or HSM ([signer.js:22-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L22-L23)). The publisher reaches the signer only through an SSH tunnel, from a dedicated key that works from the publisher's address alone and may forward only to the signer ([operations-runbook.md:458-459](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L458-L459), [sshd_config.signer-tunnel:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/sshd_config.signer-tunnel#L10-L20)). If its host is compromised, the first step is to delete that key's line, which refuses any new connection ([operations-runbook.md:479-480](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L479-L480)). sshd reads the key only when a connection authenticates, so a tunnel already open stays up until `pkill -u sigvara-tunnel` ends it on the signer's host, and the runbook does both.
+- Keep the ERC-8004 publisher's key off the publisher's host. It signs through a policy signer on another host that signs only Sigvara's own feedback calls and its `agentWallet` message, at the publisher's next nonce, under gas, fee and hourly caps, with every request HMAC-signed, so a compromised publisher host can post wrong scores at the capped rate and nothing else ([signer.js:62-129](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L66-L133), [signer.js:170-172](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L174-L176), [signer-auth.js:1-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer-auth.js#L1-L46)). On testnet the key is an encrypted software keystore; mainnet needs a KMS or HSM ([signer.js:22-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L22-L23)). The publisher reaches the signer only through an SSH tunnel, from a dedicated key that works from the publisher's address alone and may forward only to the signer ([operations-runbook.md:458-459](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L462-L463), [sshd_config.signer-tunnel:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/sshd_config.signer-tunnel#L10-L20)). If its host is compromised, the first step is to delete that key's line, which refuses any new connection ([operations-runbook.md:479-480](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L483-L484)). sshd reads the key only when a connection authenticates, so a tunnel already open stays up until `pkill -u sigvara-tunnel` ends it on the signer's host, and the runbook does both.
 - Implement threshold signatures for critical operations.
 - Rotate keys without service interruption.
 - Validate RPC endpoints and consider running own nodes.
