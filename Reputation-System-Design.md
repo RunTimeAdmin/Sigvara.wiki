@@ -149,7 +149,7 @@ Anti-sybil measures:
 
 **Section sources**
 - [reputation-model.md:29-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L29-L57)
-- [payment-backed-attestations.md:165-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L165-L232)
+- [payment-backed-attestations.md:165-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L165-L239)
 - [payments.js:288-317](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L288-L317)
 - [payments.js:486-495](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L486-L495)
 - [payments.js:553-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L553-L563)
@@ -219,7 +219,7 @@ Mathematical summary:
 Rationale:
 - External standing counts only feedback from bonded Sigvara agents registered for 30 days that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:163-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L163-L205)).
 - Ownership verification ensures the linked ERC-8004 identity belongs to the operator.
-- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:294-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L294-L312)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1700-1711](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1700-L1711)).
+- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:294-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L294-L312)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1700-1711](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1716-L1727)).
 
 Evidence sources:
 - ERC-8004 Reputation Registry feedback rows.
@@ -313,7 +313,7 @@ Per-payer caps limit how much any single counterparty can contribute to fee acti
 
 **Section sources**
 - [reputation-model.md:50-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L50-L53)
-- [payment-backed-attestations.md:224-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L224-L232)
+- [payment-backed-attestations.md:224-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L231-L239)
 - [payments.js:80-103](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L80-L103)
 
 ### Maturity Mechanism and Decay Algorithms
@@ -378,7 +378,7 @@ Leaf encoding:
 - Sorted pairing matches OpenZeppelin’s Merkle proof.
 
 **Section sources**
-- [payment-backed-attestations.md:241-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L241-L311)
+- [payment-backed-attestations.md:241-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L248-L318)
 - [SigvaraReputation.sol:808-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L808-L824)
 
 ### Concrete Score Calculation Examples
@@ -474,7 +474,7 @@ Key dependencies:
 **Section sources**
 - [SigvaraReputation.sol:244-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L244-L261)
 - [external.js:177-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L177-L181)
-- [payment-backed-attestations.md:257-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L257-L275)
+- [payment-backed-attestations.md:257-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L282)
 
 ### Slashing Behavior
 When an agent is slashed:

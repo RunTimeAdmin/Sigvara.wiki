@@ -64,7 +64,7 @@ IN --> REP
 - [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [index.js:1946-2003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1946-L2003)
+- [index.js:1946-2003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1988-L2045)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
@@ -118,7 +118,7 @@ Contract-->>Oracle : ReputationUpdated(totalScore)
 ```
 
 **Diagram sources**
-- [index.js:1946-2003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1946-L2003)
+- [index.js:1946-2003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1988-L2045)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [SigvaraReputation.sol:375-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L518)
@@ -432,7 +432,7 @@ Index --> Contract["SigvaraReputation.sol"]
 ```
 
 **Diagram sources**
-- [index.js:1946-2003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1946-L2003)
+- [index.js:1946-2003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1988-L2045)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
