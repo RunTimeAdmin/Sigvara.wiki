@@ -101,7 +101,7 @@ The oracle runs an HTTP server that exposes endpoints for attestation, evidence,
 3. Loading of persistent state for attestations, flags, links, payment events, divergences, and scan checkpoints.
 4. Scheduled epoch execution that:
    - Scans verified payments across a block range.
-   - Reads registered agents and their on-chain status concurrently in chunks.
+   - Reads the registered agents that have bonded (ADR 0013) and their on-chain status concurrently in chunks.
    - Applies bond and slash filters.
    - Computes deterministic scores using chain time.
    - Proposes or finalizes according to policy.
@@ -217,7 +217,7 @@ Batching avoids both RPC bursts and sequential round trips:
 
 - `mapChunked` limits concurrent mapper calls while preserving input order, and its `paceMs` argument is a wait between chunks only.
 - Phase one reads agent info, pending score, and coverage in parallel per chunk. `chunkForReads` sizes a chunk in calls so it fits one JSON-RPC batch of at most 20, the limit the providers in `chain.js` and `external.js` keep to (`MAX_BATCH_CALLS`, `batchMaxCount`): 10 agents at two reads each, or 6 at three with fee gating active. The epoch waits `READ_PACE_MS`, 1.5 seconds, between chunks ([epoch-policy.js:366-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L366-L379), [read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12)).
-- Phase two batches guard reads per chunk, waiting `READ_PACE_MS` before every chunk since its first follows phase one, but processes writes sequentially due to nonce sharing.
+- Phase two batches guard reads per chunk, waiting `READ_PACE_MS` before every chunk since its first follows phase one, but processes writes sequentially due to nonce sharing. An agent whose first reads or guard reads the node refused through every retry is read once more, at least `REREAD_PAUSE_MS` (10 seconds) later, before anything is written for it; refused again, it waits for the next epoch ([index.js:1796-1804](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1796-L1804), [index.js:1851-1862](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1851-L1862)).
 - Payer score lookups are deduplicated and read 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`), each group awaited together to exploit ethers batching ([index.js:773-779](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L773-L779), [index.js:805-822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L805-L822)).
 
 ```mermaid

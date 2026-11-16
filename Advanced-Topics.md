@@ -154,7 +154,7 @@ Review --> |Yes| Deploy["Deploy oracle update + contract cap change"]
 ### Creating Custom Evidence Sources
 Evidence intake has evolved from push-only attestations to pull-based payment scanning, improving convergence between operators.
 
-- Pull path: Each operator independently indexes Transfer logs to registered agent addresses; `/attest` becomes a hint and outcome carrier.
+- Pull path: Each operator independently indexes Transfer logs to the addresses of agents that have bonded (ADR 0013, since 16 November 2026); `/attest` becomes a hint and outcome carrier.
 - Push path: Outcomes arrive by push because success/failure is not on-chain. One the payer signed verifies on its own, so operators then pull those from each other at `GET /outcomes` (ADR 0006); a token holder's outcome stays with the operator it was posted to.
 - Deduplication and payer identity must be consistent across paths to avoid divergence.
 
@@ -349,6 +349,7 @@ Design rationale and trade-offs are captured in ADRs:
 - ADR 0007 pays the slashing committee nothing from a slash: 75% is burned and 25% credited to the victim, and no committee member can be named as the victim.
 - ADR 0002 records the static-analysis findings that were reviewed and accepted.
 - ADR 0010 lists what can be slashed and what cannot, who receives the victim's share, and what follows a wrongful slash.
+- ADR 0013 starts an agent's evidence at its first bond: the oracle reads and scans for only the agents that have bonded, and a payment made before the bond does not count.
 
 ```mermaid
 graph LR

@@ -169,7 +169,7 @@ Decision --> |No| Finalize
 - [0003-evidence-intake.md:52-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L52-L90)
 
 ### Evidence Validation Requirements
-- **Payment evidence**: Each operator scans ERC-20 `Transfer` logs to registered agent addresses and credits what it finds. Attestation endpoints act as hints and success indicators.
+- **Payment evidence**: Each operator scans ERC-20 `Transfer` logs to the addresses of agents that have bonded and credits what it finds (ADR 0013, since 16 November 2026). Attestation endpoints act as hints and success indicators.
 - **Outcome validation**: Outcomes arrive by push, through `/attest`, and need a credential or the payer's signature; payer-signed outcomes then pass between operators through `GET /outcomes`.
 - **Merkle evidence roots**: The oracle commits a Merkle root over the evidence set at proposal time. Consumers can verify individual leaves against the chain and compare with the stored root.
 

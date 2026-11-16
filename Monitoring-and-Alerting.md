@@ -238,7 +238,7 @@ Important signals:
 - `lastSuccessfulEpochTimestampSeconds`: time since the last successful epoch.
 - `proposalsRejected`: declared but not incremented by the oracle, so it reads 0. A committee rejection is the `ScoreRejected` event on chain.
 - `checkerDivergences`: independent recomputation disagreement.
-- `skippedUnbonded`: agents below minimum stake.
+- `skippedUnbonded`: agents below minimum stake. Only agents that have bonded are read (ADR 0013), so a registration that never bonded is not counted.
 - `proposalsStranded`: pending proposals whose proposer lost its authority (the contract will not finalize them); the primary replaces one with a fresh proposal and a checker takes over from it.
 
 Operational guidance:

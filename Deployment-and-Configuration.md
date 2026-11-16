@@ -130,7 +130,7 @@ The oracle validates required variables at startup and exits if they are missing
 
 | Variable | Required / Default | Purpose |
 |---|---|---|
-| `RPC_URL` | Required | Ethereum JSON-RPC endpoint for the target chain. A request gives up after 30 seconds, and ethers does not retry it. Reads are retried by `readWithBackoff`, most of them four tries with waits of 0.5, 1 and 2 seconds; a refusal for the node's rate limit gets seven, each wait between half and all of a step that doubles to 8 seconds, about 24 seconds at most |
+| `RPC_URL` | Required | Ethereum JSON-RPC endpoint for the target chain. A request gives up after 30 seconds, and ethers does not retry it. Reads are retried by `readWithBackoff`, most of them four tries with waits of 0.5, 1 and 2 seconds; a refusal for the node's rate limit gets seven, each wait between half and all of a step that doubles to 8 seconds, about 24 seconds at most. An agent whose first read or guard read is still refused is read once more, 10 seconds later, before anything is written for it, and only then left for the next epoch |
 | `ORACLE_PRIVATE_KEY` | Required unless `ORACLE_PRIVATE_KEY_FILE` is set | Private key for the oracle wallet |
 | `ORACLE_PRIVATE_KEY_FILE` | Empty | Path to a file holding that key, in place of `ORACLE_PRIVATE_KEY` (setting both stops the process). A file secret keeps the key out of `docker inspect` and the container's environment, and a malformed key is refused with a message that never contains it |
 | `IDENTITY_ADDRESS` | Required | SigvaraIdentity contract address |
@@ -385,6 +385,7 @@ Important fields:
 - `commit`: reported git revision of the cloned or built code, or `null` when the deployment does not report one. It catches a box that missed a deploy; it is not a trust anchor.
 - `externalFeed`: status of ERC-8004 external feed.
 - `paymentScan` and `paymentScanBlock`: status of pull-based payment scanning, and how far it has got.
+- `agents`: `{ registered, bonded }`, the registrations the registry scan holds and how many have bonded, the only ones read and scanned for (ADR 0013). Two operators that have read the same blocks report the same; on 16 November 2026 both Arc testnet operators reported 46 and 46 ([index.js:3486-3488](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3486-L3488)).
 - `paymentChains` and `paymentChainHold`: only with a payment chain configured. Each chain's mode, asset, `fromBlock`, fee unit, minimum, delay, cursor and last scan, so two operators can compare what they must share, and what held back the last epoch, or `null`. A hold lists the `chains` when a scan behind held the whole epoch, or counts the `agents` left unscored while it ran, and `reasons` says why: `scan_behind`, `payer_negative` or `write_budget` ([index.js:1705-1709](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1705-L1709), [index.js:2514-2524](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2514-L2524), [index.js:3522-3528](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3522-L3528), [payment-chains.js:461-479](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L461-L479)).
 - `jobsFeed`: status of ERC-8183 job feed.
 
@@ -653,13 +654,14 @@ Common statuses:
 - 202: accepted, but the oracle could not write its state file (`durable: false`). Do not resend; `/health` is 503 until a save works.
 - 400: malformed body, unknown agent, or a `success` that is not a boolean.
 - 401: no token, and the attestation is neither a positive one backed by a verified payment nor a payer-signed outcome.
-- 402: payment did not check out, including one made before the agent registered (`before_registration`, [README.md:358](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L358-L358)).
+- 402: payment did not check out, including one made before the agent registered (`before_registration`) or before its first bond (`before_bond`, [README.md:358](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L358-L358)).
 - 403: the token is restricted to other scopes.
 - 408: the headers took more than 10 seconds, or the whole request more than 15. A body still arriving 10 seconds after the oracle starts to read it is dropped with its connection, unanswered.
 - 409: settlement already credited, or its outcome already recorded. For a payer-signed outcome the body carries `sameOutcome`, and for `outcome_recorded` the held outcome's `heldOutcomeHash` when the payer signed the outcome held.
 - 413: the body is over 32 KB.
 - 429: cooldown active.
 - 502: RPC failure; retry.
+- 503: not a verdict: the payment's block is not final yet (`unconfirmed`), or this operator has not yet read whether the agent had bonded by the payment (`bond_not_seen`). Send it again ([README.md:363](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L363-L363)).
 
 Verify:
 - `PAYMENT_VERIFICATION` setting.

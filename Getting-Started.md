@@ -246,7 +246,7 @@ Registration alone leaves the agent in `PendingBond`. It is not active and not s
 
 The registration requires a signature from the agent address itself. This proves control of the agent address and prevents someone from registering an address they do not own and choosing the Ed25519 key verifiers will check.
 
-After registration, deposit the minimum stake using the staking contract.
+After registration, deposit the minimum stake using the staking contract. Do it right away: the oracle starts tracking an agent when it reads the bond, and a payment made before the bond does not count ([ADR 0013](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0013-evidence-starts-at-the-first-bond.md)).
 
 #### Step 6: Verify Registration
 Use the SDK verifier to read the agent’s identity status and reputation. Initially, the total reputation may read zero because:

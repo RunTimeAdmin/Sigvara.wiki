@@ -34,7 +34,7 @@ This document describes Sigvara’s off-chain oracle service that computes norma
 
 The oracle is designed so that anyone can audit its outputs: it publishes Merkle roots over the evidence used to compute each score, and serves the underlying events with proofs.
 
-This page describes the oracle as it is on `main`. The testnet oracles each run one pinned commit (`SIGVARA_COMMIT` in the environment file) and report it in `/health`. Both ran `2ed3453` as of 16 November 2026 ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L24-L25)), and `/health` reports the commit each one runs. The other services run other commits, which the runbook's table lists ([operations-runbook.md:19-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L19-L30)). A change merged to main reaches them only when someone changes the pin and recreates the container.
+This page describes the oracle as it is on `main`. The testnet oracles each run one pinned commit (`SIGVARA_COMMIT` in the environment file) and report it in `/health`. Both have run `31ad9bc` since 16 November 2026, 19:20 UTC ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L24-L25)), and `/health` reports the commit each one runs. The other services run other commits, which the runbook's table lists ([operations-runbook.md:19-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L19-L30)). A change merged to main reaches them only when someone changes the pin and recreates the container.
 
 **Section sources**
 - [README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
@@ -112,7 +112,7 @@ Sigvara sits on top of ERC-8004 identity and feedback. The oracle consumes multi
 
 - Payment-backed attestations: Success or failure tied to an on-chain settlement, reported by a token holder.
 - Payer-signed outcomes: The payer's own EIP-712 signature that the work was delivered, which needs no token and which each operator imports from the others (ADR 0006).
-- On-chain payment scanning: Optional pull-based discovery of transfers to registered agents.
+- On-chain payment scanning: Optional pull-based discovery of transfers to registered agents that have bonded (ADR 0013).
 - Flags: Community watchdog penalties.
 - ERC-8004 feedback: Cross-protocol trust signal for linked identities.
 - Counterparty standing: Payer reputation influences propagation.
@@ -166,7 +166,7 @@ API --> Metrics
 ### REST API Endpoints
 
 #### Health and Diagnostics
-- `GET /health`: Operational status including epoch timing, uptime, store writability, persistence result, where the state was loaded from (`stateSource`: `file`, `fresh` or `backup`), the chain the RPC was last seen on beside the one configured (`chainId`, `expectedChainId`), the commit the deployment reports, external feed reachability, payment scan progress, job registry status, on a checker `watcherSeenMs` (when the divergence watcher last read its `/divergence`, `null` since a restart), and, with a payment chain configured, `paymentChains` and `paymentChainHold` ([index.js:3522-3528](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3522-L3528)). Where the state file is, and what went wrong writing it, are in the log and not in this answer. Returns 503 when the state path is not writable, state persistence is failing, or scoring is stale: no successful epoch for two epoch intervals, counted from process start until the first success.
+- `GET /health`: Operational status including epoch timing, uptime, store writability, persistence result, where the state was loaded from (`stateSource`: `file`, `fresh` or `backup`), the chain the RPC was last seen on beside the one configured (`chainId`, `expectedChainId`), the commit the deployment reports, external feed reachability, payment scan progress, job registry status, the registrations the registry scan holds and how many have bonded (`agents`, [index.js:3486-3488](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3486-L3488)), on a checker `watcherSeenMs` (when the divergence watcher last read its `/divergence`, `null` since a restart), and, with a payment chain configured, `paymentChains` and `paymentChainHold` ([index.js:3522-3528](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3522-L3528)). Where the state file is, and what went wrong writing it, are in the log and not in this answer. Returns 503 when the state path is not writable, state persistence is failing, or scoring is stale: no successful epoch for two epoch intervals, counted from process start until the first success.
 - `GET /metrics`: Prometheus exposition for monitoring and alerting.
 
 **Section sources**
@@ -273,7 +273,7 @@ All require bearer tokens unless explicitly exempted. A credential restricted wi
 - HTTP helpers enforce maximum body size and return structured errors for invalid JSON.
 - Attestation endpoint distinguishes RPC failures from business rejections (cooldown, self-payment, already credited).
 - A request target that is not a canonical path is refused with `400 bad request target` before routing, and a handler that throws costs one request (`500 internal error`), not the process.
-- Epoch execution wraps chain reads and writes in guards; transient RPC failures increment metrics and skip rather than crash the process.
+- Epoch execution wraps chain reads and writes in guards; transient RPC failures increment metrics and skip rather than crash the process. An agent whose reads the node still refuses after every retry is read once more, at least 10 seconds later, before it waits for the next epoch.
 - A transaction whose fee would exceed `MAX_FEE_GWEI`, or whose worst-case cost would exceed `MAX_TX_COST`, is refused before it is signed. One not mined within `TX_WAIT_SECONDS` is replaced once, at the same nonce and twice the fee, and is counted as unconfirmed if that does not land either.
 - Health endpoint returns 503 when the state path is not writable, state persistence fails, or epochs are stale.
 - Metrics track propose/finalize attempts, successes, errors, throttling, and slot-taken outcomes separately.
@@ -287,7 +287,7 @@ All require bearer tokens unless explicitly exempted. A credential restricted wi
 ### Epoch Processing Pipeline
 The epoch pipeline transforms raw attestations and chain observations into normalized reputation scores:
 
-1. Check that the RPC is on the expected chain and that the chain's clock is within `MAX_CLOCK_SKEW_SECONDS` of the host's (an epoch that fails either check does not run), import payer-signed outcomes from the operators in `PAYER_OUTCOMES_PEERS` if set, then acquire registered agents and scan recent payments if enabled.
+1. Check that the RPC is on the expected chain and that the chain's clock is within `MAX_CLOCK_SKEW_SECONDS` of the host's (an epoch that fails either check does not run), import payer-signed outcomes from the operators in `PAYER_OUTCOMES_PEERS` if set, then acquire registered agents, keep those that have bonded (ADR 0013), and scan recent payments to them if enabled.
 2. Read agent info, pending score, and fee coverage concurrently in chunks.
 3. Filter slashed and uncovered agents; prepare candidates.
 4. For each candidate, perform guard reads (bonded status, fresh status) and decide whether to finalize, propose, or skip based on challenge window.
