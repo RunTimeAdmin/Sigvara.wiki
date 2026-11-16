@@ -82,9 +82,9 @@ These components together prevent sybil-style free entry, make dishonest reporti
 **Section sources**
 - [SigvaraIdentity.sol:47-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L56)
 - [SigvaraIdentity.sol:297-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
-- [SigvaraStaking.sol:311-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L313-L369)
-- [SigvaraStaking.sol:368-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L371-L469)
-- [SigvaraStaking.sol:471-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L475-L800)
+- [SigvaraStaking.sol:313-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L313-L369)
+- [SigvaraStaking.sol:371-469](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L371-L469)
+- [SigvaraStaking.sol:475-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L475-L800)
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 
 ## Architecture Overview
@@ -122,12 +122,12 @@ Staking->>Staking : "burn 75% slash proceeds"
 **Diagram sources**
 - [SigvaraIdentity.sol:297-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
 - [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
-- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
-- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
-- [SigvaraStaking.sol:547-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L628)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
+- [SigvaraStaking.sol:325-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
+- [SigvaraStaking.sol:482-541](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
+- [SigvaraStaking.sol:553-628](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L628)
+- [SigvaraStaking.sol:737-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
-- [SigvaraReputation.sol:523-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L528-L593)
+- [SigvaraReputation.sol:528-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L528-L593)
 
 ## Detailed Component Analysis
 
@@ -163,14 +163,14 @@ MarkTerminal --> End(["Slash Complete"])
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
-- [SigvaraStaking.sol:547-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L628)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
+- [SigvaraStaking.sol:482-541](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
+- [SigvaraStaking.sol:553-628](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L628)
+- [SigvaraStaking.sol:737-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 **Section sources**
-- [SigvaraStaking.sol:311-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L313-L369)
-- [SigvaraStaking.sol:368-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L371-L469)
-- [SigvaraStaking.sol:471-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L475-L800)
+- [SigvaraStaking.sol:313-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L313-L369)
+- [SigvaraStaking.sol:371-469](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L371-L469)
+- [SigvaraStaking.sol:475-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L475-L800)
 
 ### Minimum Stake Requirements and Sybil Resistance
 Minimum stake prevents cheap identity creation from being economically equivalent to operating a trusted agent:
@@ -200,14 +200,14 @@ Slashable --> |No| Claim["Claim after unbondingPeriod"]
 
 **Diagram sources**
 - [SigvaraIdentity.sol:297-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
-- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
-- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
+- [SigvaraStaking.sol:325-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
+- [SigvaraStaking.sol:383-469](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
 
 **Section sources**
 - [SigvaraIdentity.sol:47-56](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L47-L56)
 - [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
-- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
-- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
+- [SigvaraStaking.sol:325-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
+- [SigvaraStaking.sol:383-469](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
 
 ### Victim Compensation and the Burn
 When a slash executes, the contract distributes the total slashed amount as follows:
@@ -228,12 +228,12 @@ VictimShare --> ClaimVictim["Victim claims proceeds"]
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
-- [SigvaraStaking.sol:799-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L805-L811)
+- [SigvaraStaking.sol:737-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
+- [SigvaraStaking.sol:805-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L805-L811)
 
 **Section sources**
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
-- [SigvaraStaking.sol:799-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L805-L811)
+- [SigvaraStaking.sol:737-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
+- [SigvaraStaking.sol:805-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L805-L811)
 
 ### Operator Bonds and Oracle Accountability
 `SigvaraOracleBond` manages a separate bond for oracle operators who propose reputation scores. Its lifecycle is:
@@ -316,16 +316,16 @@ Slash["Agent slashed"] --> ZeroRep["Reputation zeroed"]
 
 **Diagram sources**
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
-- [SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L518)
-- [SigvaraReputation.sol:572-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L577-L593)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraReputation.sol:460-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L518)
+- [SigvaraReputation.sol:577-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L577-L593)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 
 **Section sources**
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 - [SigvaraReputation.sol:384-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L454)
-- [SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L518)
-- [SigvaraReputation.sol:572-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L577-L593)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraReputation.sol:460-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L518)
+- [SigvaraReputation.sol:577-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L577-L593)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 
 ### Economic Trade-offs: Stake Size, Slashing Severity, Participation
 The model exposes several trade-offs:
@@ -344,9 +344,9 @@ The code explicitly documents these tensions. For example, the slash distributio
 The admin tunes these values within fixed bounds: the slash challenge period between 3 and 10 days, the unbonding period between 1 and 90 days (for both stake and operator bonds), the reputation challenge window between 1 hour and 7 days, and the maturity rate at most 100 points a day. The minimum stake and the bond amount only have to be above zero.
 
 **Section sources**
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
-- [SigvaraStaking.sol:820-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L826-L876)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraStaking.sol:737-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
+- [SigvaraStaking.sol:826-876](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L826-L876)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 - [whitepaper.md:123-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L123-L141)
 
 ### Attack Vectors and Built-in Countermeasures
@@ -369,11 +369,11 @@ The admin tunes these values within fixed bounds: the slash challenge period bet
 
 **Section sources**
 - [SigvaraIdentity.sol:297-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
-- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
-- [SigvaraStaking.sol:477-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L628)
-- [SigvaraStaking.sol:731-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L811)
-- [SigvaraReputation.sol:619-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraStaking.sol:383-469](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
+- [SigvaraStaking.sol:482-628](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L628)
+- [SigvaraStaking.sol:737-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L811)
+- [SigvaraReputation.sol:624-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 - [SigvaraOracleBond.sol:408-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L408-L442)
 
 ## Dependency Analysis
@@ -424,12 +424,12 @@ Common economic-security issues and their likely causes:
 | Oracle cannot propose reputation | Caller is not an admitted bonded operator (or the signer of one), or an inflow pause is running | Deposit bond and get admitted through `SigvaraOracleBond.admit`, or wait for the pause to end. |
 
 **Section sources**
-- [SigvaraStaking.sol:323-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
-- [SigvaraStaking.sol:380-465](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
-- [SigvaraStaking.sol:477-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L628)
-- [SigvaraStaking.sol:799-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L805-L811)
-- [SigvaraReputation.sol:460-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L518)
-- [SigvaraReputation.sol:619-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
+- [SigvaraStaking.sol:325-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
+- [SigvaraStaking.sol:383-469](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
+- [SigvaraStaking.sol:482-628](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L628)
+- [SigvaraStaking.sol:805-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L805-L811)
+- [SigvaraReputation.sol:460-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L518)
+- [SigvaraReputation.sol:624-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
 - [SigvaraOracleBond.sol:383-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L383-L442)
 
 ## Conclusion

@@ -68,8 +68,8 @@ Token["SVR Token (ERC20)"] <--> Staking
 **Section sources**
 - [SigvaraStaking.sol:74-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L74-L99)
 - [SigvaraStaking.sol:124-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L124-L142)
-- [SigvaraStaking.sol:817-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L823-L842)
-- [SigvaraStaking.sol:760-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L800)
+- [SigvaraStaking.sol:823-842](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L823-L842)
+- [SigvaraStaking.sol:766-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L800)
 
 ## Architecture Overview
 The slashing flow is permissioned at initiation but designed to avoid liveness dependence on the committee after filing.
@@ -106,10 +106,10 @@ Note over S : Anyone may call executeSlash after challenge window closes<br/>whi
 ```
 
 **Diagram sources**
-- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
-- [SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L569)
-- [SigvaraStaking.sol:587-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L593-L628)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
+- [SigvaraStaking.sol:482-541](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
+- [SigvaraStaking.sol:553-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L569)
+- [SigvaraStaking.sol:593-628](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L593-L628)
+- [SigvaraStaking.sol:737-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 ## Detailed Component Analysis
 
@@ -141,7 +141,7 @@ After execution a slash cannot be undone. The admin may publish a finding that i
 - [0010-what-can-be-slashed.md:49-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L49-L64)
 - [0010-what-can-be-slashed.md:66-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L66-L78)
 - [0010-what-can-be-slashed.md:80-89](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L80-L89)
-- [0010-what-can-be-slashed.md:97-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L98-L110)
+- [0010-what-can-be-slashed.md:98-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L98-L110)
 - [token.md:116-122](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L116-L122)
 
 ### initiateSlash
@@ -169,11 +169,11 @@ Events:
 Security notes:
 - The committee takes no share of a slash and no member can be named as the victim, so the member who files is never paid by it (ADR 0007). A victim from outside the committee named in bad faith is what the operator's dispute and the admin's ruling are for.
 - Checking total slashable stake blocks escape attempts using queued withdrawals.
-- The re-file cooldown stops a file, cancel and file-again loop that would keep the agent suspended and its stake frozen for good. It leaves the operator a window to act, and a withdrawal queued in that window stays slashable. A withdrawal queued before the slash keeps the claim time it was given, so a cancel can release it inside that window; `cancelSlash`'s NatSpec says to let such a proposal run to execution or dispute rather than cancel it to re-file ([SigvaraStaking.sol:647-663](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L653-L669)).
+- The re-file cooldown stops a file, cancel and file-again loop that would keep the agent suspended and its stake frozen for good. It leaves the operator a window to act, and a withdrawal queued in that window stays slashable. A withdrawal queued before the slash keeps the claim time it was given, so a cancel can release it inside that window; `cancelSlash`'s NatSpec says to let such a proposal run to execution or dispute rather than cancel it to re-file ([SigvaraStaking.sol:653-669](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L653-L669)).
 - Rejected evidence is remembered per agent (`evidenceRejected`), so the committee cannot file the same package every period. It is a speed bump and not a wall, because the committee chooses the evidence bytes. With the launch figures (21 days of unbonding, a cooldown of one 7-day challenge period) a committee that files again as soon as the cooldown allows freezes a queued withdrawal each time, and only the admin's veto and a committee that does not act alone stop it. That is the trust placed in the committee and not a gap in the contract: a limit on refiling would only limit honest filings, since a hostile committee changes the evidence bytes (ADR 0005, decision 3). A proposal the committee cancelled, one that lapsed, and a dispute that expired unruled are not recorded, since none was ruled against.
 
 **Section sources**
-- [SigvaraStaking.sol:471-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L475-L541)
+- [SigvaraStaking.sol:475-541](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L475-L541)
 - [slash-drill.md:115-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L115-L117)
 
 ### Challenge Period Mechanism
@@ -193,7 +193,7 @@ Constraints:
 - A value outside the range is refused in the setter and in `initialize`.
 
 **Section sources**
-- [SigvaraStaking.sol:817-856](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L823-L868)
+- [SigvaraStaking.sol:823-868](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L823-L868)
 - [Deploy.s.sol:71-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L71-L73)
 - [slash-drill.md:15-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L15-L18)
 
@@ -213,7 +213,7 @@ Security rationale:
 - Previously, disputing released the bond, enabling an operator to queue the entire stake, cancel every proposal, and withdraw after unbonding. The current design prevents that exploit.
 
 **Section sources**
-- [SigvaraStaking.sol:537-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L543-L569)
+- [SigvaraStaking.sol:543-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L543-L569)
 - [DisputeFreeze.t.sol:30-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L30-L42)
 - [DisputeFreeze.t.sol:97-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L97-L118)
 
@@ -230,12 +230,12 @@ Behavior:
 
 Settlement vs drop:
 - Uphold triggers `_settleSlash`, which burns 75%, credits 25% to the victim and nothing to the reporter, marks the agent Slashed, and zeroes reputation.
-- Reject triggers `_dropProposal`, which clears the proposal and restores the agent’s status depending on stake level. On `main` the stake level is read through the identity registry's `stakeView` (`hasMinimumStake`), as `updateStatus` reads it, and an unset view counts as not bonded. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:700-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L706-L726)).
+- Reject triggers `_dropProposal`, which clears the proposal and restores the agent’s status depending on stake level. On `main` the stake level is read through the identity registry's `stakeView` (`hasMinimumStake`), as `updateStatus` reads it, and an unset view counts as not bonded. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraStaking.sol:706-726](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L706-L726)).
 
 **Section sources**
-- [SigvaraStaking.sol:565-605](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L571-L611)
-- [SigvaraStaking.sol:696-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L702-L726)
-- [SigvaraStaking.sol:760-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L800)
+- [SigvaraStaking.sol:571-611](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L571-L611)
+- [SigvaraStaking.sol:702-726](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L702-L726)
+- [SigvaraStaking.sol:766-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L800)
 
 ### expireDispute
 Purpose:
@@ -248,11 +248,11 @@ Behavior:
 
 Constraints:
 - Dispute resolution period is 14 days.
-- On `main` a ruling to uphold is refused from that moment, so before day 14 only the admin can end a dispute in the committee's favour and after it only the expiry remains. An uphold opens at the challenge deadline and closes when the dispute can be expired, so `MAX_CHALLENGE_PERIOD` is 10 days, which leaves at least four days to rule on a dispute filed on the first day ([SigvaraStaking.sol:824-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L830-L836)). The launch period is 7 days.
+- On `main` a ruling to uphold is refused from that moment, so before day 14 only the admin can end a dispute in the committee's favour and after it only the expiry remains. An uphold opens at the challenge deadline and closes when the dispute can be expired, so `MAX_CHALLENGE_PERIOD` is 10 days, which leaves at least four days to rule on a dispute filed on the first day ([SigvaraStaking.sol:830-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L830-L836)). The launch period is 7 days.
 
 **Section sources**
-- [SigvaraStaking.sol:607-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L613-L628)
-- [SigvaraStaking.sol:824-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L830-L842)
+- [SigvaraStaking.sol:613-628](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L613-L628)
+- [SigvaraStaking.sol:830-842](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L830-L842)
 - [slash-drill.md:244-257](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L244-L257)
 
 ### vetoSlash and expireSlash
@@ -285,8 +285,8 @@ Distribution:
 - Agent marked Slashed; reputation zeroed.
 
 **Section sources**
-- [SigvaraStaking.sol:722-758](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L728-L764)
-- [SigvaraStaking.sol:760-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L800)
+- [SigvaraStaking.sol:728-764](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L728-L764)
+- [SigvaraStaking.sol:766-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L800)
 - [slash-drill.md:279-307](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L279-L307)
 
 ### Slash Keeper
@@ -298,7 +298,7 @@ What it leaves alone, on purpose:
 - Live mode will not start without `KEEPER_SKIP_AGENTS`, even if it only says `none`, and a listed agent is not executed.
 - A proposal that fails the simulation sends nothing. One whose reporter has left the committee (`ReporterNotAuthorized`), or any other refusal, raises an alert. One someone has just settled or dropped (`NoActivePendingSlash`) does not, and the next run forgets it.
 
-A dispute raises `A slash was disputed and needs a ruling` once, when it is first seen. Every alert about an agent's slash ends with that slash: once it is settled or dropped the keeper forgets them, so a slash filed against the same agent later raises its own alerts, a second dispute included. An execution is saved to the state file as soon as it confirms, so a run that fails after it does not later report that slash as executed by someone else ([keeper.js:67-71](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L68-L72), [keeper.js:126-131](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L127-L132), [keeper.js:157-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L158-L182), [keeper.js:255-263](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L256-L264)).
+A dispute raises `A slash was disputed and needs a ruling` once, when it is first seen. Every alert about an agent's slash ends with that slash: once it is settled or dropped the keeper forgets them, so a slash filed against the same agent later raises its own alerts, a second dispute included. An execution is saved to the state file as soon as it confirms, so a run that fails after it does not later report that slash as executed by someone else ([keeper.js:68-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L68-L72), [keeper.js:127-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L127-L132), [keeper.js:158-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L158-L182), [keeper.js:256-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L256-L264)).
 
 Two run on separate hosts with separate keys, the primary with no grace and the backup with an hour (`KEEPER_GRACE_SECONDS`), so the primary goes first. Neither key holds a role. `scripts/check-live.mjs services` watches the outcome from outside them: it fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose, and when a wallet under `wallets` in `deployments/5042002.json`, each keeper included, is under its floor.
 
@@ -306,15 +306,15 @@ As of 5 November 2026 both are live on Arc testnet, holding 20 USDC each, with a
 
 **Section sources**
 - [oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)
-- [oracle/keeper.js:64-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L65-L67)
-- [oracle/keeper.js:84-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L85-L100)
-- [oracle/keeper.js:226-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L227-L271)
-- [oracle/keeper.js:339-340](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L340-L341)
+- [oracle/keeper.js:65-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L65-L67)
+- [oracle/keeper.js:85-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L85-L100)
+- [oracle/keeper.js:227-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L227-L271)
+- [oracle/keeper.js:340-341](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L340-L341)
 - [scripts/check-live.mjs:47-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L47-L52)
-- [scripts/check-live.mjs:273-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L290-L304)
-- [scripts/check-live.mjs:328-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L345-L366)
+- [scripts/check-live.mjs:290-304](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L290-L304)
+- [scripts/check-live.mjs:345-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L345-L366)
 - [deployments/5042002.json:10-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L10-L31)
-- [docs/operations-runbook.md:643-721](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L725)
+- [docs/operations-runbook.md:647-725](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L725)
 
 ### Settlement Process and Token Distribution
 Settlement details:
@@ -329,7 +329,7 @@ Claiming proceeds:
 - Victims call `claimSlashProceeds` to receive their credited amounts. A reporter's credit left from the earlier split stays claimable the same way.
 
 **Section sources**
-- [SigvaraStaking.sol:760-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L811)
+- [SigvaraStaking.sol:766-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L811)
 - [DisputeFreeze.t.sol:205-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L205-L249)
 
 ### SlashState Enum Transitions and State Machine Logic
@@ -367,11 +367,11 @@ Cancelled --> [*]
 
 **Diagram sources**
 - [SigvaraStaking.sol:74-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L74-L99)
-- [SigvaraStaking.sol:477-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
-- [SigvaraStaking.sol:547-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L569)
-- [SigvaraStaking.sol:587-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L593-L628)
-- [SigvaraStaking.sol:659-720](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L665-L726)
-- [SigvaraStaking.sol:731-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
+- [SigvaraStaking.sol:482-541](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L541)
+- [SigvaraStaking.sol:553-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L553-L569)
+- [SigvaraStaking.sol:593-628](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L593-L628)
+- [SigvaraStaking.sol:665-726](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L665-L726)
+- [SigvaraStaking.sol:737-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
 
 ### Complete Slash Workflow Examples
 
@@ -507,7 +507,7 @@ Operational checks:
 - On Arc testnet, `scripts/slash-drill-adversarial.sh` runs the adversarial drill, one subcommand per signer. A guard (a call that must revert) prints the error the contract gave, or `GUARD DID NOT FIRE`, or `GUARD INCONCLUSIVE` with the RPC's error when the call failed without reverting, which says nothing about the guard. A state read that fails prints `READ_FAILED`, never a state, and a step that would send a transaction stops on it. `operator-setup` and `admin-day0` skip what is already on chain, so a run that stopped part way can be run again ([slash-drill-adversarial.sh:18-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/slash-drill-adversarial.sh#L18-L21), [slash-drill-adversarial.sh:58-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/slash-drill-adversarial.sh#L58-L66), [slash-drill-adversarial.sh:84-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/slash-drill-adversarial.sh#L84-L110), [slash-drill-adversarial.sh:122-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/slash-drill-adversarial.sh#L122-L152), [slash-drill-adversarial.sh:191-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/slash-drill-adversarial.sh#L191-L205)).
 
 **Section sources**
-- [SigvaraStaking.sol:189-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L189-L222)
+- [SigvaraStaking.sol:189-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L189-L222)
 - [slash-drill.md:272-307](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L272-L307)
 - [DisputeFreeze.t.sol:205-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L205-L249)
 
@@ -527,10 +527,10 @@ The slashing lifecycle enforces accountability through a structured process: com
 - Settlement credits proceeds to avoid permanent freezes caused by unreceivable recipients.
 
 **Section sources**
-- [SigvaraStaking.sol:482-494](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L488-L500)
-- [SigvaraStaking.sol:517-535](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L523-L541)
-- [SigvaraStaking.sol:607-622](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L613-L628)
-- [SigvaraStaking.sol:760-794](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L800)
+- [SigvaraStaking.sol:488-500](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L488-L500)
+- [SigvaraStaking.sol:523-541](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L523-L541)
+- [SigvaraStaking.sol:613-628](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L613-L628)
+- [SigvaraStaking.sol:766-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L766-L800)
 - [DisputeFreeze.t.sol:97-118](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L97-L118)
 - [DisputeFreeze.t.sol:251-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L251-L274)
 

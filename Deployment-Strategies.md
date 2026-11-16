@@ -83,7 +83,7 @@ DT --> D
 - [script/SplitAuthority.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol)
 - [src/SigvaraIdentity.sol:1-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L1-L213)
 - [src/SigvaraReputation.sol:1-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L224)
-- [src/SigvaraStaking.sol:1-237](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L1-L239)
+- [src/SigvaraStaking.sol:1-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L1-L239)
 - [docs/deploy-testnet.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 
 **Section sources**
@@ -228,8 +228,8 @@ end
 
 **Diagram sources**
 - [script/Upgrade.s.sol:71-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L71-L108)
-- [script/Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
-- [script/Upgrade.s.sol:176-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L190-L223)
+- [script/Upgrade.s.sol:127-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
+- [script/Upgrade.s.sol:190-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L190-L223)
 
 ```mermaid
 stateDiagram-v2
@@ -251,7 +251,7 @@ Renounce --> [*]
 **Section sources**
 - [script/Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [script/Upgrade.s.sol:71-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L71-L108)
-- [script/Upgrade.s.sol:123-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L223)
+- [script/Upgrade.s.sol:127-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L223)
 - [script/SplitAuthority.s.sol:7-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L7-L142)
 - [script/SplitAuthority.s.sol:271-282](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L271-L282)
 - [script/SplitAuthority.s.sol:401-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L401-L427)
@@ -466,7 +466,7 @@ Common issues and resolutions:
 - [script/Deploy.s.sol:214-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L214-L232)
 - [foundry.toml:29-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L29-L33)
 - [script/Deploy.s.sol:363-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L363-L392)
-- [script/Upgrade.s.sol:123-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
+- [script/Upgrade.s.sol:127-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L162)
 - [script/SplitAuthority.s.sol:686-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L686-L752)
 - [docs/deploy-testnet.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 

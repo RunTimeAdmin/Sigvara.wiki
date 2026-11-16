@@ -64,7 +64,7 @@ IN --> REP
 - [jobs.js:1-388](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L1-L389)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [epoch-policy.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js)
-- [index.js:1825-1882](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1946-L2003)
+- [index.js:1946-2003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1946-L2003)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 
 **Section sources**
@@ -118,10 +118,10 @@ Contract-->>Oracle : ReputationUpdated(totalScore)
 ```
 
 **Diagram sources**
-- [index.js:1825-1882](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1946-L2003)
+- [index.js:1946-2003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1946-L2003)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [SigvaraReputation.sol:375-513](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L518)
+- [SigvaraReputation.sol:375-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L518)
 
 ## Detailed Component Analysis
 
@@ -184,7 +184,7 @@ Mean --> Result["externalScoreFor returns score"]
 ```
 
 **Diagram sources**
-- [external.js:122-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L125-L312)
+- [external.js:125-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L125-L312)
 
 **Section sources**
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
@@ -238,7 +238,7 @@ Decay --> ScoreInput["Provide decayed inputs to scoring"]
 
 **Diagram sources**
 - [store.js:154-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L154-L218)
-- [store.js:753-1052](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L755-L1054)
+- [store.js:755-1054](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L755-L1054)
 
 **Section sources**
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
@@ -332,7 +332,7 @@ ScoringModule --> CustomFactor : "calls"
 
 **Diagram sources**
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [external.js:78-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L79-L99)
+- [external.js:79-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L79-L99)
 
 **Section sources**
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
@@ -367,7 +367,7 @@ Implementation notes:
 - Clamp scores to avoid dominating other factors.
 
 **Section sources**
-- [external.js:50-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L99)
+- [external.js:51-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L99)
 - [jobs.js:276-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L276-L316)
 
 ### Testing Strategies
@@ -389,14 +389,14 @@ Existing tests demonstrate these patterns for fee, success, age, community, and 
 Test external feedback normalization, ownership verification, and error handling. Test job decoding, assembly, filtering, and conversion to evidence.
 
 **Section sources**
-- [external.js:122-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L125-L312)
+- [external.js:125-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L125-L312)
 - [jobs.js:155-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L155-L316)
 
 #### On-Chain Validation Tests
 Verify that proposals with out-of-range factors revert, challenge windows work, finalization updates matured scores, and slashing zeroes everything.
 
 **Section sources**
-- [SigvaraReputation.sol:375-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
+- [SigvaraReputation.sol:375-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
 
 ### Performance Considerations
 
@@ -432,7 +432,7 @@ Index --> Contract["SigvaraReputation.sol"]
 ```
 
 **Diagram sources**
-- [index.js:1825-1882](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1946-L2003)
+- [index.js:1946-2003](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1946-L2003)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [store.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js)
 - [external.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js)
@@ -460,9 +460,9 @@ Common issues and resolutions:
 - State persistence failures: monitor health endpoint and file system permissions.
 
 **Section sources**
-- [external.js:145-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L151-L181)
-- [store.js:530-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L532-L674)
-- [store.js:1391-1449](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1422-L1480)
+- [external.js:151-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L151-L181)
+- [store.js:532-674](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L532-L674)
+- [store.js:1422-1480](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1422-L1480)
 
 ## Conclusion
 Extending Sigvara’s reputation scoring system requires careful integration of evidence sources, pure factor functions, and robust testing. The current architecture supports adding custom factors while maintaining determinism, decay, and on-chain validation. By following the extension patterns and considering performance and security implications, you can implement domain-specific trust signals, social graph analysis, or transaction pattern recognition without compromising the integrity of the scoring pipeline.

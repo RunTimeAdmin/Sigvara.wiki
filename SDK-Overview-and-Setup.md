@@ -88,7 +88,7 @@ Key responsibilities:
 
 **Section sources**
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
-- [verifier.ts:32-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L444)
+- [verifier.ts:89-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L444)
 - [gate.ts:218-445](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L218-L445)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
@@ -112,7 +112,7 @@ SDK --> Staking
 ```
 
 **Diagram sources**
-- [verifier.ts:32-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L139)
+- [verifier.ts:89-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L139)
 - [README.md:123-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L176)
 
 ## Detailed Component Analysis
@@ -156,7 +156,7 @@ These values are passed into `SigvaraVerifier` and `SigvaraGate` configuration o
 
 **Section sources**
 - [quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
-- [verifier.ts:43-55](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L100-L112)
+- [verifier.ts:100-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L100-L112)
 - [gate.ts:164-216](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L164-L216)
 
 ### Module Import Patterns
@@ -197,12 +197,12 @@ Stake --> Active["Agent becomes Active"]
 
 **Diagram sources**
 - [agent.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L68)
-- [verifier.ts:394-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
+- [verifier.ts:459-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
 - [README.md:349-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L349-L369)
 
 **Section sources**
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
-- [verifier.ts:394-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
+- [verifier.ts:459-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
 
 ### Cryptographic Operations
 The SDK handles:
@@ -235,12 +235,12 @@ R-->>V : Boolean
 
 **Diagram sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
-- [verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
 - [README.md:378-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L378-L401)
 
 **Section sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
-- [verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
 
 ### Reputation System Interaction
 The SDK reads:
@@ -256,7 +256,7 @@ Important distinction:
 Use `getTotalScore` when you only need the number compared against a threshold. Use `getReputation` when you need factor breakdowns.
 
 **Section sources**
-- [verifier.ts:98-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L163-L220)
+- [verifier.ts:163-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L163-L220)
 - [SDK README.md:83-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L83-L85)
 
 ### Gate: Admission Decision
@@ -319,7 +319,7 @@ The gate asks a caller to prove who it is. To decide whether to pay or hire an a
 
 **Section sources**
 - [standing.ts:107-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
-- [x402.ts:106-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L148)
+- [x402.ts:106-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L148)
 - [tools.ts:37-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/tools.ts#L37-L82)
 - [SDK README.md:295-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
 
@@ -378,7 +378,7 @@ Optimization tips:
 - Avoid unnecessary reads by using `getTotalScore` instead of full reputation tuples when only the threshold matters
 
 **Section sources**
-- [verifier.ts:116-127](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L181-L192)
+- [verifier.ts:181-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L181-L192)
 
 ### Common Setup Issues and Environment Requirements
 
@@ -403,7 +403,7 @@ Optimization tips:
 - [SDK README.md:11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L11)
 - [quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
 - [gate.ts:230-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L230-L300)
-- [verifier.ts:326-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L391-L418)
+- [verifier.ts:391-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L391-L418)
 
 ## Dependency Analysis
 The SDK depends on:
@@ -444,7 +444,7 @@ Gate --> Challenge
 **Diagram sources**
 - [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L72)
 - [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L5)
-- [verifier.ts:1-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L24)
+- [verifier.ts:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L24)
 - [gate.ts:2-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L2-L6)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
@@ -482,7 +482,7 @@ Gate --> Challenge
   - Increase verified activity and reputation over time; the matured score climbs toward the earned score.
 
 **Section sources**
-- [verifier.ts:394-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
+- [verifier.ts:459-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
 - [gate.ts:35-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L58)
 - [gate.ts:362-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
 

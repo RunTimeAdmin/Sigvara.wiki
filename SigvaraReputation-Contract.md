@@ -81,9 +81,9 @@ TST --> REP
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 - [payment-backed-attestations.md:257-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L257-L274)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [merkle.js:78-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
-- [index.js:3000-3019](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3151-L3163)
-- [SigvaraReputation.t.sol:1-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1-L104)
+- [merkle.js:78-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
+- [index.js:3151-3163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3151-L3163)
+- [SigvaraReputation.t.sol:1-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1-L104)
 
 **Section sources**
 - [SigvaraReputation.sol:1-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L78)
@@ -114,9 +114,9 @@ Key responsibilities:
 **Section sources**
 - [SigvaraReputation.sol:78-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L78-L200)
 - [SigvaraReputation.sol:285-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L285-L369)
-- [SigvaraReputation.sol:375-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
-- [SigvaraReputation.sol:619-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
-- [SigvaraReputation.sol:727-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L843)
+- [SigvaraReputation.sol:375-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
+- [SigvaraReputation.sol:624-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
+- [SigvaraReputation.sol:732-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L843)
 
 ## Architecture Overview
 The reputation system separates computation and storage:
@@ -149,8 +149,8 @@ CONS->>REP : "verifyEvidence(didHash, leaf, proof)"
 
 **Diagram sources**
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
-- [SigvaraReputation.sol:375-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
-- [SigvaraReputation.sol:727-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L843)
+- [SigvaraReputation.sol:375-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
+- [SigvaraReputation.sol:732-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L843)
 
 ## Detailed Component Analysis
 
@@ -206,8 +206,8 @@ SigvaraReputation --> PendingScore : "manages"
 
 **Diagram sources**
 - [SigvaraReputation.sol:132-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L170)
-- [SigvaraReputation.sol:375-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
-- [SigvaraReputation.sol:820-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L827-L843)
+- [SigvaraReputation.sol:375-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
+- [SigvaraReputation.sol:827-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L827-L843)
 
 **Section sources**
 - [SigvaraReputation.sol:132-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L170)
@@ -262,8 +262,8 @@ The workflow proceeds as follows:
 3. Each factor is checked against its maximum cap.
 4. A pending proposal is created with the current timestamp, the evidence root, the proposer’s address, and `finalizableAt`: the proposal time plus the challenge window in force at that moment.
 5. During the challenge window, the committee may reject the proposal. A later change to `challengeWindow` does not move the end of a proposal that is already pending.
-6. After `finalizableAt`, anyone can finalize the proposal, as long as its proposer still holds `ORACLE_ROLE` and, when an operator set is configured, is still an active operator in it. Otherwise finalization reverts with `ProposerNotAuthorized`, and a proposal from an authorized proposer replaces the stranded one. On `main` anyone can also discard it with `discardStrandedScore(didHash)`, which deletes the proposal, leaves the finalized score as it is and emits `StrandedScoreDiscarded(didHash, proposer, by)`. Discarding ends it for good; left in its slot, it would finalize if its proposer were authorized again. The call reverts `NoScorePending` when nothing is pending, and `ScoreAlreadyPending` while the proposer is still authorized or for a proposal written before proposers were recorded. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([src/SigvaraReputation.sol:535-554](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L540-L559)).
-7. Finalization writes the score dated `proposedAt`, clears the pending entry, and sets maturity anchors. When it is called does not change the score's age; `ReputationUpdated` still carries the finalize's time ([SigvaraReputation.sol:492-512](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L492-L517)).
+6. After `finalizableAt`, anyone can finalize the proposal, as long as its proposer still holds `ORACLE_ROLE` and, when an operator set is configured, is still an active operator in it. Otherwise finalization reverts with `ProposerNotAuthorized`, and a proposal from an authorized proposer replaces the stranded one. On `main` anyone can also discard it with `discardStrandedScore(didHash)`, which deletes the proposal, leaves the finalized score as it is and emits `StrandedScoreDiscarded(didHash, proposer, by)`. Discarding ends it for good; left in its slot, it would finalize if its proposer were authorized again. The call reverts `NoScorePending` when nothing is pending, and `ScoreAlreadyPending` while the proposer is still authorized or for a proposal written before proposers were recorded. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([src/SigvaraReputation.sol:540-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L540-L559)).
+7. Finalization writes the score dated `proposedAt`, clears the pending entry, and sets maturity anchors. When it is called does not change the score's age; `ReputationUpdated` still carries the finalize's time ([SigvaraReputation.sol:492-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L492-L517)).
 
 `proposeIfEmpty` is the compare-and-swap for a checking operator. It reverts with `ScoreAlreadyPending` while a proposal from an authorized proposer is pending, and replaces one whose proposer has lost its authority, since that proposal cannot be finalized while its proposer lacks that authority.
 
@@ -291,12 +291,12 @@ REP->>REP : "set maturity anchors"
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:375-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
-- [SigvaraReputation.sol:619-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
+- [SigvaraReputation.sol:375-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
+- [SigvaraReputation.sol:624-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
 
 **Section sources**
-- [SigvaraReputation.sol:375-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
-- [SigvaraReputation.t.sol:114-121](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L106-L113)
+- [SigvaraReputation.sol:375-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
+- [SigvaraReputation.t.sol:106-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L106-L113)
 
 ### Evidence Verification System
 The oracle commits a Merkle root over evidence leaves to the contract. Each leaf represents a payment event encoded deterministically. Verifiers can rebuild leaves from chain data and verify membership using the stored root.
@@ -323,21 +323,21 @@ Proof --> Verify["Verify Proof Against Root"]
 
 **Diagram sources**
 - [payment-backed-attestations.md:257-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L257-L274)
-- [merkle.js:78-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
-- [index.js:3000-3019](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3151-L3163)
-- [SigvaraReputation.sol:809-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L824)
+- [merkle.js:78-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
+- [index.js:3151-3163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3151-L3163)
+- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L824)
 
 **Section sources**
 - [payment-backed-attestations.md:257-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L257-L274)
-- [merkle.js:78-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
-- [index.js:3000-3019](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3151-L3163)
-- [SigvaraReputation.sol:809-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L824)
+- [merkle.js:78-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
+- [index.js:3151-3163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3151-L3163)
+- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L824)
 
 ### Maturity Mechanism
 Maturity controls how quickly earned reputation becomes spendable:
 - Earned score is available immediately upon finalization.
 - Spendable score climbs toward earned score at a configured rate per day.
-- A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures. The Arc testnet proxy has done this since its upgrade to `f35cbc6` on 4 November 2026, at block 70741942 (tag `arc-testnet-2026-11-04`) ([src/SigvaraReputation.sol:731-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L736-L805)).
+- A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures. The Arc testnet proxy has done this since its upgrade to `f35cbc6` on 4 November 2026, at block 70741942 (tag `arc-testnet-2026-11-04`) ([src/SigvaraReputation.sol:736-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L736-L805)).
 - Falls apply immediately to protect consumers.
 - Operator transfers restart maturity for the new operator, however mature the score was. A transfer accepted in the same second as a finalize counts too. The Arc testnet proxy has done both since 26 October 2026.
 - Slash events reset both score and maturity anchor.
@@ -362,11 +362,11 @@ Cap --> |No| ReturnReleased["Return Released"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 **Section sources**
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 ### Examples of Queries and Operations
@@ -382,10 +382,10 @@ Examples include:
 These operations are exercised in tests and documented in the model and architecture files.
 
 **Section sources**
-- [SigvaraReputation.sol:709-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L714-L843)
-- [SigvaraReputation.t.sol:127-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L119-L130)
-- [SigvaraReputation.t.sol:449-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L534-L571)
-- [SigvaraReputation.t.sol:1370-1393](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1455-L1478)
+- [SigvaraReputation.sol:714-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L714-L843)
+- [SigvaraReputation.t.sol:119-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L119-L130)
+- [SigvaraReputation.t.sol:534-571](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L534-L571)
+- [SigvaraReputation.t.sol:1455-1478](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1455-L1478)
 - [SigvaraReader.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)
 
 ## Dependency Analysis
@@ -448,8 +448,8 @@ Common issues and resolutions:
 
 **Section sources**
 - [SigvaraReputation.sol:433-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L454)
-- [SigvaraReputation.sol:619-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraReputation.sol:624-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 - [payment-backed-attestations.md:257-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L257-L274)
 
 ## Security Analysis
@@ -483,8 +483,8 @@ Mitigations:
 - [reputation-model.md:17-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L17-L277)
 - [reputation-model.md:287-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L389)
 - [SigvaraReputation.sol:132-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L170)
-- [SigvaraReputation.sol:433-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L593)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraReputation.sol:433-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L593)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 
 ## Conclusion
 The `SigvaraReputation` contract provides a robust, verifiable reputation layer that combines multiple signals into a capped, additive score. It enforces governance, slashing, and anti-sybil protections while exposing evidence for third-party verification. Maturity ensures trust cannot be instantly spent, reducing farm-and-cash-out risks. The separation of computation and storage allows flexible evolution of scoring logic without costly migrations. Consumers should rely on matured scores and threshold checks when integrating with the system.

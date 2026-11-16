@@ -131,7 +131,7 @@ end
 - [counteraudit.html:160-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L160-L185)
 - [ecosystem.md:155-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ecosystem.md#L155-L183)
 - [SigvaraIdentity.sol:568-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L568-L574)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 
 ## Detailed Component Analysis
 
@@ -164,7 +164,7 @@ Seal --> Return(["Return packet_id, entry_hash, created_at"])
 - [counteraudit-integration.md:40-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L40-L48)
 - [counteraudit-integration.md:251-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L251-L276)
 - [SigvaraIdentity.sol:568-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L568-L574)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 
 **Section sources**
 - [counteraudit-integration.md:40-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L40-L48)
@@ -302,7 +302,7 @@ After ingestion, call the verify endpoint with the returned `packet_id`. The dec
 **Section sources**
 - [counteraudit-integration.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L68-L83)
 - [counteraudit-integration.md:305-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L305-L327)
-- [SigvaraIdentity.sol:582-623](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L600-L641)
+- [SigvaraIdentity.sol:600-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L600-L641)
 
 ## Dependency Analysis
 The integration depends on both off-chain services and on-chain contracts:
@@ -329,7 +329,7 @@ Key dependencies:
 **Section sources**
 - [ecosystem.md:155-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ecosystem.md#L155-L183)
 - [SigvaraReputation.sol:11-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L11-L12)
-- [SigvaraReputation.sol:614-662](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L619-L667)
+- [SigvaraReputation.sol:619-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L619-L667)
 
 ## Performance Considerations
 - Enrichment adds RPC calls but remains non-blocking; failures degrade gracefully.
@@ -422,5 +422,5 @@ CounterAudit’s integration with Sigvara turns ordinary audit trails into crypt
 
 **Section sources**
 - [SigvaraIdentity.sol:568-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L568-L574)
-- [SigvaraReputation.sol:727-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
-- [SigvaraReputation.sol:834-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L841-L843)
+- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
+- [SigvaraReputation.sol:841-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L841-L843)

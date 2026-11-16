@@ -166,8 +166,8 @@ end
 
 **Diagram sources**
 - [packages/sdk/src/gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
-- [packages/sdk/src/verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
-- [packages/sdk/src/verifier.ts:81-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L146-L220)
+- [packages/sdk/src/verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [packages/sdk/src/verifier.ts:146-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L146-L220)
 - [examples/mcp-gated-tool/server.mjs:135-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L135-L179)
 
 ## Detailed Component Analysis
@@ -195,12 +195,12 @@ Active --> End
 
 **Diagram sources**
 - [docs/quickstart.md:56-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L56-L113)
-- [packages/sdk/src/verifier.ts:381-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L446-L507)
+- [packages/sdk/src/verifier.ts:446-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L446-L507)
 - [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L40)
 
 **Section sources**
 - [docs/quickstart.md:56-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L56-L113)
-- [packages/sdk/src/verifier.ts:381-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L446-L507)
+- [packages/sdk/src/verifier.ts:446-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L446-L507)
 - [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L40)
 
 ### Web Application Integration (React / Next.js)
@@ -244,7 +244,7 @@ Security considerations:
 
 On-chain consumers: a contract that must decide whether to deal with an agent can call [`SigvaraReader`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol), a stateless, non-upgradeable contract that reads the three registries through the interfaces in [`src/interfaces/ISigvara.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/interfaces/ISigvara.sol).
 - `isTrusted(agent, minScore)` is true when the agent is Active, the bond it holds now meets the staking contract's current minimum, and its spendable score is at least `minScore`. It takes the agent's address, so there is no didHash to derive.
-- `isTrusted(agent, minScore, minBond)` also requires a bond held now of at least `minBond`, in the bond token's units, for a consumer with more at stake than the minimum covers. It can only ask for more: a `minBond` under the current minimum still needs the minimum, and an amount queued for withdrawal does not count ([src/SigvaraReader.sol:82-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L82-L85), [src/interfaces/ISigvara.sol:180-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/interfaces/ISigvara.sol#L184-L188)). `SigvaraGate` takes the same floor as `minBond`, from 1.0.0-alpha.16. A score below roughly 60 says little on its own, so read [whitepaper.md:468-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L468-L473) before choosing a number.
+- `isTrusted(agent, minScore, minBond)` also requires a bond held now of at least `minBond`, in the bond token's units, for a consumer with more at stake than the minimum covers. It can only ask for more: a `minBond` under the current minimum still needs the minimum, and an amount queued for withdrawal does not count ([src/SigvaraReader.sol:82-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L82-L85), [src/interfaces/ISigvara.sol:184-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/interfaces/ISigvara.sol#L184-L188)). `SigvaraGate` takes the same floor as `minBond`, from 1.0.0-alpha.16. A score below roughly 60 says little on its own, so read [whitepaper.md:468-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L468-L473) before choosing a number.
 - `isTrustedFresh(agent, minScore, maxAgeSeconds)` is `isTrusted` plus a limit on how long ago the score was proposed, because nothing on chain ages a score. It counts from the proposal and not the finalize, so finalizing a score late does not make it read as new. Choose a limit above two of your oracle's proposals apart: a score reaches about 15 hours old on Arc testnet, where a day is a sensible limit, and about two days on mainnet's daily epoch, where three days tolerates one late epoch ([docs/integration.md:103-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L103-L124)). A `maxAgeSeconds` of 0 can never be met by a finalized score, because a window lies between a proposal and its finalize. `trust(agent)` returns the whole standing as one struct, and its `scoreUpdatedAt` is when the score now in force was proposed.
 - `SigvaraGate` checks Active status, the bond held now against the current minimum, and the spendable score, as `isTrusted` does, and has an optional limit on the score's age, `maxScoreAgeSeconds`, as `isTrustedFresh` does, and an optional bond floor, `minBond`, as `isTrusted(agent, minScore, minBond)` does (alpha.9 checks the stored status and the score only).
 - The Reader is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` ([deployments/5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L9)), block 70760219, tag `arc-testnet-2026-11-04b`. [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call from a service and from a contract. To point at other registries, a consumer deploys its own with `script/DeployReader.s.sol`. The worked example is [`examples/gated-marketplace/GatedMarketplace.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/gated-marketplace/GatedMarketplace.sol), and the guide is [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md).
@@ -281,11 +281,11 @@ SigvaraAgent --> SigvaraVerifier : "peer verification"
 
 **Diagram sources**
 - [packages/sdk/src/agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
-- [packages/sdk/src/verifier.ts:32-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L444)
+- [packages/sdk/src/verifier.ts:89-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L444)
 - [packages/sdk/src/gate.ts:218-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L218-L444)
 
 **Section sources**
-- [packages/sdk/src/verifier.ts:381-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L446-L507)
+- [packages/sdk/src/verifier.ts:446-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L446-L507)
 - [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L40)
 - [packages/sdk/src/abis.ts:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L43)
 
@@ -300,7 +300,7 @@ A gate asks a caller to prove who it is. To decide whether to pay or hire an add
 **Section sources**
 - [packages/sdk/README.md:295-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L295-L364)
 - [packages/sdk/src/standing.ts:107-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L107-L168)
-- [packages/sdk/src/x402.ts:106-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L148)
+- [packages/sdk/src/x402.ts:106-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/x402.ts#L106-L148)
 - [packages/sdk/src/tools.ts:37-82](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/tools.ts#L37-L82)
 
 ### Real-Time Reputation Updates and Event Handling
@@ -386,7 +386,7 @@ STK --> ABI
 - Batching operations:
   - Combine related reads (e.g., getReputation and getTotalScore) where possible.
   - In verifier.getReputation, both tuple and total are fetched concurrently to minimize latency.
-  - SigvaraVerifier keeps to 20 calls in a JSON-RPC batch, because Arc's public RPC answers 20 and refuses the rest with a rate limit ([packages/sdk/src/verifier.ts:50-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L107-L109)).
+  - SigvaraVerifier keeps to 20 calls in a JSON-RPC batch, because Arc's public RPC answers 20 and refuses the rest with a rate limit ([packages/sdk/src/verifier.ts:107-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L107-L109)).
 - Caching strategies:
   - Cache identity and reputation per DID for the duration of a session or short TTL window.
   - Use response caching at the oracle layer to reduce repeated heavy computations.
@@ -404,7 +404,7 @@ Practical references:
 - Response cache with byte budget and LRU eviction.
 
 **Section sources**
-- [packages/sdk/src/verifier.ts:98-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L163-L179)
+- [packages/sdk/src/verifier.ts:163-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L163-L179)
 - [packages/sdk/src/gate.ts:90-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L90-L125)
 - [oracle/response-cache.js:24-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L24-L38)
 
@@ -436,7 +436,7 @@ Common issues and resolutions:
   - Actions: inform users that reputation builds over time; do not treat zero score as permanent failure immediately after bonding.
 
 **Section sources**
-- [packages/sdk/src/verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [packages/sdk/src/verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
 - [packages/sdk/src/challenge.ts:49-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L77)
 - [packages/sdk/src/gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 - [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L40)
@@ -467,8 +467,8 @@ Sigvara integrates identity, reputation, and accountability into modern applicat
 
 **Section sources**
 - [packages/sdk/src/agent.ts:43-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L125)
-- [packages/sdk/src/verifier.ts:81-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L146-L220)
-- [packages/sdk/src/verifier.ts:273-353](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [packages/sdk/src/verifier.ts:146-220](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L146-L220)
+- [packages/sdk/src/verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
 - [packages/sdk/src/gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
-- [packages/sdk/src/verifier.ts:381-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L446-L507)
+- [packages/sdk/src/verifier.ts:446-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L446-L507)
 - [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L40)

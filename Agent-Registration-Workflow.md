@@ -54,7 +54,7 @@ verifier --> identity
 **Diagram sources**
 - [did.ts:14-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L14-L28)
 - [agent.ts:7-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L68)
-- [verifier.ts:394-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
+- [verifier.ts:459-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
 - [SigvaraIdentity.sol:242-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 
 **Section sources**
@@ -80,7 +80,7 @@ verifier --> identity
 **Section sources**
 - [did.ts:14-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/did.ts#L14-L28)
 - [agent.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L68)
-- [verifier.ts:394-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
+- [verifier.ts:459-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
 - [SigvaraIdentity.sol:242-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 - [SigvaraIdentity.sol:568-570](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L568-L570)
 
@@ -112,7 +112,7 @@ Verifier-->>Client : { didHash, txHash }
 
 **Diagram sources**
 - [agent.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L68)
-- [verifier.ts:394-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
+- [verifier.ts:459-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L507)
 - [SigvaraIdentity.sol:242-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 
 ## Detailed Component Analysis
@@ -199,11 +199,11 @@ Verifier->>Contract : registerAgent(agentAddress, ed25519PubKey, signature)
 
 **Diagram sources**
 - [SigvaraIdentity.sol:242-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
-- [verifier.ts:394-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L481)
+- [verifier.ts:459-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L481)
 
 **Section sources**
 - [SigvaraIdentity.sol:242-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
-- [verifier.ts:394-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L481)
+- [verifier.ts:459-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L481)
 
 ### On-chain Registration: registerAgent()
 - Reverts with `InflowsPausedUntil` while a guardian pause is running.
@@ -263,14 +263,14 @@ Below are step-by-step flows without embedding code content. Use the referenced 
 
    References:
    - [SigvaraIdentity.sol:242-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
-   - [verifier.ts:394-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L481)
+   - [verifier.ts:459-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L459-L481)
 
 4. Transaction Submission
    - Call `registerAgent(agentAddress, ed25519PubKey, signature)` from the operator wallet.
    - Wait for the transaction receipt and parse the `AgentRegistered` event to obtain `didHash`. When no such event decodes, the SDK's `registerAgent` computes `didHash` from the agent address and the chain id it reads from the signer's provider, and throws if the signer has none; the registration has gone through either way.
 
    References:
-   - [verifier.ts:418-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L483-L507)
+   - [verifier.ts:483-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L483-L507)
    - [SigvaraIdentity.sol:297-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L323)
 
 ### Relationship Between Agent Addresses, DIDs, and On-chain Identity Records
@@ -353,7 +353,7 @@ Common registration failures and resolutions:
   - Resolution: Ensure the digest is retrieved from the contract and signed with the agent’s Ethereum private key. Do not pass hex strings to `signMessage`; use raw bytes.
   - References:
     - [SigvaraIdentity.sol:242-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L255)
-    - [verifier.ts:411-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L476-L481)
+    - [verifier.ts:476-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L476-L481)
 - Duplicate registration:
   - Cause: Attempting to register an existing `didHash`.
   - Resolution: Check `getIdentity(didHash)` before registering; reuse existing DID if present.
@@ -373,11 +373,11 @@ Common registration failures and resolutions:
   - References:
     - [SigvaraIdentity.sol:316](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L316)
     - [SigvaraIdentity.sol:384-387](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L384-L387)
-    - [SigvaraStaking.sol:355-361](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L358-L364)
+    - [SigvaraStaking.sol:358-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L358-L364)
 
 **Section sources**
 - [SigvaraIdentity.sol:302-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L302-L323)
-- [verifier.ts:411-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L476-L481)
+- [verifier.ts:476-481](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L476-L481)
 
 ## Conclusion
 The Sigvara agent registration workflow ensures trustless, deterministic identity anchoring by binding an Ethereum address, an Ed25519 public key, and a controlled operator. Clients generate a DID and its hash, sign a contract-defined registration digest with the agent’s Ethereum key, and submit a transaction that stores the identity as `PendingBond`. Subsequent staking transitions the agent to `Active`. Proper signature handling, input validation, and stake management are essential for successful registration and long-term operation.

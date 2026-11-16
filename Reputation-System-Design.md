@@ -209,7 +209,7 @@ Anti-sybil measures:
 - [payments.js:520-546](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L520-L546)
 
 #### External Trust (25 points)
-External Trust carries reputation already established under ERC-8004. The oracle reads feedback for an agent linked to an ERC-8004 identity owned by the same operator wallet, only from addresses that paid the agent (at most the 100 most paid, and the newest 10 rows of each), normalizes recognized rating dimensions, counts only reviewers that pass `reviewers.js`, and scales the recency-weighted mean over independent reviewers to 25 points. The factor is kept per snapshot, unless the evidence changes ([external.js:44-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L45-L49), [index.js:751-768](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L861-L878)).
+External Trust carries reputation already established under ERC-8004. The oracle reads feedback for an agent linked to an ERC-8004 identity owned by the same operator wallet, only from addresses that paid the agent (at most the 100 most paid, and the newest 10 rows of each), normalizes recognized rating dimensions, counts only reviewers that pass `reviewers.js`, and scales the recency-weighted mean over independent reviewers to 25 points. The factor is kept per snapshot, unless the evidence changes ([external.js:45-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L45-L49), [index.js:861-878](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L861-L878)).
 
 Mathematical summary:
 - Recognized tags are normalized to 0–1 values.
@@ -219,7 +219,7 @@ Mathematical summary:
 Rationale:
 - External standing counts only feedback from bonded Sigvara agents registered for 30 days that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:163-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L163-L205)).
 - Ownership verification ensures the linked ERC-8004 identity belongs to the operator.
-- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:287-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L294-L312)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1579-1590](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1700-L1711)).
+- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:294-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L294-L312)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1700-1711](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1700-L1711)).
 
 Evidence sources:
 - ERC-8004 Reputation Registry feedback rows.
@@ -232,8 +232,8 @@ Anti-sybil measures:
 
 **Section sources**
 - [reputation-model.md:151-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L151-L211)
-- [external.js:1-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L99)
-- [external.js:240-305](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L247-L312)
+- [external.js:1-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L99)
+- [external.js:247-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L247-L312)
 
 #### Community (5 points)
 Community score starts at the full 5 points and is reduced by unresolved flags. Flags are raised by credentialed services through `POST /flag`, separate from slashing.
@@ -299,7 +299,7 @@ Maturity mechanics:
 
 **Section sources**
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
-- [SigvaraReputation.sol:717-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L805)
+- [SigvaraReputation.sol:722-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L805)
 
 #### Self-Payment Detection
 Self-payments are refused when the payer equals the agent’s address, or its operator at the payment’s own block. This raises the cost of fake activity from gas-only to deliberate funding of separate wallets.
@@ -342,7 +342,7 @@ Maturity controls spendability:
 
 **Section sources**
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
-- [SigvaraReputation.sol:717-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L805)
+- [SigvaraReputation.sol:722-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L805)
 
 ### Oracle Role, Challenge Windows, and Finalization
 
@@ -367,7 +367,7 @@ Finalization:
 - Sets maturity anchor from matured score before update, and keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures.
 
 **Section sources**
-- [SigvaraReputation.sol:375-533](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L538)
+- [SigvaraReputation.sol:375-538](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L538)
 
 #### Evidence Verification
 Each proposal includes a Merkle root over evidence leaves. Verifiers can rebuild leaves from the on-chain transaction plus the outcome the oracle reports, and verify them against the stored root without trusting the oracle’s state file.
@@ -379,7 +379,7 @@ Leaf encoding:
 
 **Section sources**
 - [payment-backed-attestations.md:241-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L241-L311)
-- [SigvaraReputation.sol:803-817](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L808-L824)
+- [SigvaraReputation.sol:808-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L808-L824)
 
 ### Concrete Score Calculation Examples
 
@@ -421,7 +421,7 @@ This ensures thresholds reflect spendable reputation, not instantly claimable pe
 
 **Section sources**
 - [reputation-model.md:393-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L393-L421)
-- [SigvaraReputation.sol:834-836](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L841-L843)
+- [SigvaraReputation.sol:841-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L841-L843)
 
 ## Dependency Analysis
 The reputation system depends on several components working together:
@@ -473,7 +473,7 @@ Key dependencies:
 
 **Section sources**
 - [SigvaraReputation.sol:244-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L244-L261)
-- [external.js:170-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L177-L181)
+- [external.js:177-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L177-L181)
 - [payment-backed-attestations.md:257-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L257-L275)
 
 ### Slashing Behavior
@@ -485,7 +485,7 @@ When an agent is slashed:
 
 **Section sources**
 - [reputation-model.md:378-390](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L378-L390)
-- [SigvaraReputation.sol:567-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L572-L593)
+- [SigvaraReputation.sol:572-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L572-L593)
 
 ## Conclusion
 Sigvara’s reputation system combines six complementary factors to produce a robust, decay-aware, and maturity-gated score. Fee Activity and Success Rate measure economic signals with anti-sybil caps; Tenure rewards sustained verified activity; External Trust imports independent standing; Community penalizes unresolved flags; and Propagation spreads trust only through credible counterparties. The oracle proposes scores with verifiable evidence, challenge windows allow oversight, and the contract enforces bond requirements, slashing resets, and maturity curves. Consumers should rely on matured scores and thresholds to gate trust safely.

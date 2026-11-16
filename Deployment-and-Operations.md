@@ -125,7 +125,7 @@ Key operational properties:
 - [README.md:279-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L279-L345)
 - [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
 - [oracle README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
-- [oracle README.md:942-1224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
+- [oracle README.md:952-1234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
 
 ## Architecture Overview
 The production system consists of on-chain registries and an off-chain Oracle that proposes scores backed by verifiable evidence. A second operator can run in checker mode, and a watcher alerts the slashing committee while proposals remain actionable.
@@ -161,10 +161,10 @@ end
 
 **Diagram sources**
 - [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
-- [oracle README.md:228-365](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
-- [oracle README.md:743-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L753-L800)
-- [oracle README.md:792-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L890)
-- [oracle README.md:881-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
+- [oracle README.md:232-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
+- [oracle README.md:753-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L753-L800)
+- [oracle README.md:802-890](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L890)
+- [oracle README.md:891-950](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
 
 ## Detailed Component Analysis
 
@@ -243,14 +243,14 @@ Dev->>Dev : Run record-implementations.mjs --check
 **Diagram sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L157)
-- [Upgrade.s.sol:196-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L210-L223)
+- [Upgrade.s.sol:110-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L157)
+- [Upgrade.s.sol:210-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L210-L223)
 
 **Section sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L157)
-- [Upgrade.s.sol:176-209](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L190-L223)
+- [Upgrade.s.sol:110-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L157)
+- [Upgrade.s.sol:190-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L190-L223)
 
 ### Oracle Service Production Deployment
 The Oracle service computes and proposes reputation scores, verifies payment-backed attestations, and exposes public read endpoints plus token-gated write endpoints.
@@ -282,14 +282,14 @@ Epoch --> Propose["proposeReputation on chain"]
 
 **Diagram sources**
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
-- [oracle README.md:942-1224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
+- [oracle README.md:952-1234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 
 **Section sources**
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
-- [oracle README.md:85-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L85-L190)
-- [oracle README.md:228-365](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
-- [oracle README.md:942-1224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
+- [oracle README.md:85-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L85-L190)
+- [oracle README.md:232-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
+- [oracle README.md:952-1234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
 
 ### Environment Configuration and Scaling Considerations
@@ -320,22 +320,22 @@ Watcher --> Checker
 **Diagram sources**
 - [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
 - [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
-- [oracle README.md:792-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L890)
-- [oracle README.md:881-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
-- [oracle README.md:1034-1102](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1044-L1112)
+- [oracle README.md:802-890](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L890)
+- [oracle README.md:891-950](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
+- [oracle README.md:1044-1112](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1044-L1112)
 
 **Section sources**
-- [oracle README.md:942-1224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
+- [oracle README.md:952-1234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
 - [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
 - [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
 
 ### Monitoring and Alerting Setup
 Monitoring relies on:
-- `/health`: Operational signals including epoch freshness (a primary that has never completed an epoch reports 503 once it has been up two epoch intervals), store writability, persistence status, where the state was loaded from (`stateSource`), the chain the RPC is on, external feed reachability, payment scan progress, and, with a payment chain configured, each chain's mode, cursor and last scan ([index.js:3253-3259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3446-L3452)).
-- `/metrics`: Prometheus-format counters for epochs, proposals, attestations, flags, links, evidence cache hits, checker comparisons, and payment chain scans and the epochs they held ([metrics.js:365-378](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L381-L394)).
+- `/health`: Operational signals including epoch freshness (a primary that has never completed an epoch reports 503 once it has been up two epoch intervals), store writability, persistence status, where the state was loaded from (`stateSource`), the chain the RPC is on, external feed reachability, payment scan progress, and, with a payment chain configured, each chain's mode, cursor and last scan ([index.js:3446-3452](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3446-L3452)).
+- `/metrics`: Prometheus-format counters for epochs, proposals, attestations, flags, links, evidence cache hits, checker comparisons, and payment chain scans and the epochs they held ([metrics.js:381-394](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L381-L394)).
 - Divergence endpoint: Exposes disagreements for checker-mode operators.
-- Watcher: Polls checker divergence, re-verifies against chain, and alerts while proposals remain actionable. It also alerts when the checker is unreachable, unreadable, not a checker, or has not completed an epoch within `MAX_SILENCE_MINUTES`, and when its own polls fail three times in a row, which includes a poll that could not read a disputed agent's proposal. A checker that reports itself not ok, its `/health` answering 503 included, still has the disputes it lists relayed, each re-read on chain first ([watcher.js:146-161](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L159-L174), [watcher.js:195-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L208-L212)).
-- Live checks: `scripts/check-live.mjs services` runs from GitHub Actions on a schedule, from a place that shares no account, host or credential with what it watches. It fails when `/health` fails on an operator or the event index, when the index is 80% full or more, when a Pending slash is more than six hours past its deadline unless it is held on purpose, and when one of the wallets in `deployments/5042002.json` is below its floor ([live-checks.yml:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/live-checks.yml#L3-L6), [check-live.mjs:187-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L202-L264), [check-live.mjs:273-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L290-L304), [check-live.mjs:331-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L348-L366)). It also fails when either operator has completed no epoch for three hours, which includes one that has completed none since it started (`timeSinceLastEpochMs: null` on `/health`) and has been up longer than that. The slash check reads every page of the event index's `SlashInitiated` logs, following `next` for up to 20 pages, and fails with `slashes: could not read them` past that or when a page repeats ([check-live.mjs:173-198](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L173-L215), [check-live.mjs:307-348](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L324-L365)).
+- Watcher: Polls checker divergence, re-verifies against chain, and alerts while proposals remain actionable. It also alerts when the checker is unreachable, unreadable, not a checker, or has not completed an epoch within `MAX_SILENCE_MINUTES`, and when its own polls fail three times in a row, which includes a poll that could not read a disputed agent's proposal. A checker that reports itself not ok, its `/health` answering 503 included, still has the disputes it lists relayed, each re-read on chain first ([watcher.js:159-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L159-L174), [watcher.js:208-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L208-L212)).
+- Live checks: `scripts/check-live.mjs services` runs from GitHub Actions on a schedule, from a place that shares no account, host or credential with what it watches. It fails when `/health` fails on an operator or the event index, when the index is 80% full or more, when a Pending slash is more than six hours past its deadline unless it is held on purpose, and when one of the wallets in `deployments/5042002.json` is below its floor ([live-checks.yml:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/live-checks.yml#L3-L6), [check-live.mjs:202-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L202-L264), [check-live.mjs:290-304](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L290-L304), [check-live.mjs:348-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L348-L366)). It also fails when either operator has completed no epoch for three hours, which includes one that has completed none since it started (`timeSinceLastEpochMs: null` on `/health`) and has been up longer than that. The slash check reads every page of the event index's `SlashInitiated` logs, following `next` for up to 20 pages, and fails with `slashes: could not read them` past that or when a page repeats ([check-live.mjs:173-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L173-L215), [check-live.mjs:324-365](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L324-L365)).
 - Status page: [sigvara.xyz/status](https://sigvara.xyz/status) reads each service from its public endpoint in the visitor's browser, and holds the operators, the disagreements and the index's `/health` to the same limits. Since 13 November 2026 a second card shows the scores as a whole: how the matured scores of the Active agents spread across six bands, with the spread in bits, how many agents moved band each day, and how often each band was followed within 30 days by an executed slash or a payer's "not delivered" ([score-report.js:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/score-report.js#L1-L14)). It reads slash events only for that table, checks no wallet or certificate, and does not warn before the index is full ([status.html:51-53](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/status.html#L51-L53), [status.js:2-4](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/status.js#L2-L4)).
 
 Alerting recommendations:
@@ -361,16 +361,16 @@ Classify --> Alert["Send webhook/alert"]
 ```
 
 **Diagram sources**
-- [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
-- [oracle README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L191-L230)
-- [oracle README.md:747-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L757-L800)
-- [oracle README.md:881-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
+- [oracle README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
+- [oracle README.md:191-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L191-L230)
+- [oracle README.md:757-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L757-L800)
+- [oracle README.md:891-950](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
 
 **Section sources**
-- [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
-- [oracle README.md:187-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L191-L230)
-- [oracle README.md:747-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L757-L800)
-- [oracle README.md:881-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
+- [oracle README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
+- [oracle README.md:191-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L191-L230)
+- [oracle README.md:757-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L757-L800)
+- [oracle README.md:891-950](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
 
 ### Maintenance Tasks: Contract Upgrades, Parameter Tuning, Emergency Procedures
 - Contract upgrades: Use `script/Upgrade.s.sol` with `TARGET` and optional `INIT_CALLDATA`; verify dependency ordering and implementation slot change; commit live implementations afterward. After the handover the upgrade goes through the timelock instead (see above).
@@ -398,13 +398,13 @@ Recover --> HealthCheck["Validate /health and /metrics"]
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
-- [oracle README.md:942-1224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
+- [oracle README.md:952-1234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
 
 **Section sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
-- [oracle README.md:942-1224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
+- [oracle README.md:952-1234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
 
 ### Security Hardening, Backup Strategy, Disaster Recovery
 Security hardening:
@@ -428,8 +428,8 @@ Disaster recovery:
 **Section sources**
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
-- [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
-- [oracle README.md:942-1224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
+- [oracle README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
+- [oracle README.md:952-1234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
 - [Deploy.s.sol:214-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L214-L232)
 - [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
 
@@ -446,8 +446,8 @@ Common operational tasks:
 - [deploy-testnet.md:49-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L49-L159)
 - [oracle README.md:16-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L16-L31)
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
-- [oracle README.md:792-880](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L890)
-- [oracle README.md:881-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
+- [oracle README.md:802-890](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L890)
+- [oracle README.md:891-950](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
 
 ### Troubleshooting Guide for Production Issues
 - `/health` returns 503:
@@ -469,11 +469,11 @@ Common operational tasks:
   - Use `verifyEvidence` to validate individual leaves.
 
 **Section sources**
-- [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
-- [oracle README.md:228-365](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
-- [oracle README.md:434-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L438-L569)
-- [oracle README.md:747-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L757-L800)
-- [oracle README.md:881-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
+- [oracle README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
+- [oracle README.md:232-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
+- [oracle README.md:438-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L438-L569)
+- [oracle README.md:757-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L757-L800)
+- [oracle README.md:891-950](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
 
 ### Event index
 
@@ -498,58 +498,58 @@ It runs on archipelago-standby from `docker-compose.indexer.vps.yml`, pinned to 
 - [indexer.js:163-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L163-L193)
 - [docker-compose.indexer.vps.yml:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L1-L21)
 - [explorer.js:485-540](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L485-L540)
-- [operations-runbook.md:378-425](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L382-L429)
-- [check-live.mjs:200-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L217-L229)
-- [check-live.mjs:237-244](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L254-L261)
+- [operations-runbook.md:382-429](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L382-L429)
+- [check-live.mjs:217-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L217-L229)
+- [check-live.mjs:254-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L254-L261)
 
 ### Payment chains
 
-A payment chain is a chain the oracle only reads payments from ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), [operations-runbook.md:582](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L586-L586)). Payment chains are off by default: with `PAYMENT_CHAIN_IDS` unset no chain is read ([payment-chains.js:41-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L41-L43)). Since 7 November 2026 both operators read Base Sepolia (84532) `on`, so its payments count an hour after they settle, and the checker also reads Elysium testnet (chain 99801) in `shadow`, which scans beside the epoch, reports what it would credit and credits nothing. A chain in shadow changes no score, proposal or evidence root ([0009-payments-on-base.md:253-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L253-L254), [operations-runbook.md:583-585](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L587-L589)).
+A payment chain is a chain the oracle only reads payments from ([ADR 0009](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md), [operations-runbook.md:586](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L586-L586)). Payment chains are off by default: with `PAYMENT_CHAIN_IDS` unset no chain is read ([payment-chains.js:41-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L41-L43)). Since 7 November 2026 both operators read Base Sepolia (84532) `on`, so its payments count an hour after they settle, and the checker also reads Elysium testnet (chain 99801) in `shadow`, which scans beside the epoch, reports what it would credit and credits nothing. A chain in shadow changes no score, proposal or evidence root ([0009-payments-on-base.md:253-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L253-L254), [operations-runbook.md:587-589](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L587-L589)).
 
-- **Adding one in shadow.** One operator is enough, and the checker is the one to use: nothing needs the two to agree while a chain counts for nothing, and a bad endpoint then reaches only one of them. Set the chain's lines in the `.env` and run `docker compose up -d`, since a plain restart does not read `.env` again. It also needs `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` and `EXPECTED_CHAIN_ID`, or the process refuses to start ([operations-runbook.md:599-617](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L603-L621)).
-- **Checking it.** `curl -s https://checker.sigvara.xyz/health | jq .paymentChains` reports `mode`, `lastBlock`, `lastBlockTs` and `lastScan`. `canary: "unavailable"` is what a shadow scan with nothing to credit reports. `/health` moves only as each step of at most `MAX_BLOCKS` blocks and `MAX_READS` reads completes, so also check that `lastBlockTs` moves between epochs ([operations-runbook.md:619-624](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L623-L628), [index.js:1268-1283](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1390-L1405)).
-- **When a scan fails.** The log says `payment chain 99801 scan failed`, and `sigvara_oracle_payment_chain_scan_errors_total` counts it. In shadow, scoring carries on, and the next epoch resumes from the last block saved. A range the node refuses for its size is halved, so a dense range alone should not stop a scan ([operations-runbook.md:626-633](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L630-L637)).
-- **Removing one.** Delete its lines from the `.env` and run `docker compose up -d`. Its cursor stays in the state file under `99801/shadow`, where only a later scan of that chain reads it ([operations-runbook.md:635-636](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L639-L640)).
-- **Rolling back the code.** A shadow cursor leaves the state file at format 1, so a build from before payment chains still loads it and drops the cursor. A chain that has been `on` writes format 2, which such a build refuses. A file holding a payer's "not delivered" is format 3, which a build from before the negative hold refuses rather than count the negative at once, and once pruning has dropped a payment's replay key the file is format 4, which a build from before the age limit on credits refuses rather than credit that payment again ([operations-runbook.md:638-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L642-L645), [store.js:220-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L220-L259)).
-- **Going `on`.** Both operators need the same values first, and switching on or back has an order ([operations-runbook.md:600-601](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L604-L605), [README.md:1165-1174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1175-L1184)). A chain that is `on` is scanned inside the epoch and holds it while its scan is behind ([index.js:1445-1448](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1566-L1569), [index.js:1542-1577](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1663-L1698)). Still open before Elysium could go `on`: a bound on a flood of payments, which Base Sepolia needs too, whether bridged USDC counts, a provider for each operator, and an endless answer from a hostile endpoint, which might exhaust an operator's memory and has not been tested ([0009-payments-on-base.md:275-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L275-L287)).
+- **Adding one in shadow.** One operator is enough, and the checker is the one to use: nothing needs the two to agree while a chain counts for nothing, and a bad endpoint then reaches only one of them. Set the chain's lines in the `.env` and run `docker compose up -d`, since a plain restart does not read `.env` again. It also needs `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` and `EXPECTED_CHAIN_ID`, or the process refuses to start ([operations-runbook.md:603-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L603-L621)).
+- **Checking it.** `curl -s https://checker.sigvara.xyz/health | jq .paymentChains` reports `mode`, `lastBlock`, `lastBlockTs` and `lastScan`. `canary: "unavailable"` is what a shadow scan with nothing to credit reports. `/health` moves only as each step of at most `MAX_BLOCKS` blocks and `MAX_READS` reads completes, so also check that `lastBlockTs` moves between epochs ([operations-runbook.md:623-628](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L623-L628), [index.js:1390-1405](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1390-L1405)).
+- **When a scan fails.** The log says `payment chain 99801 scan failed`, and `sigvara_oracle_payment_chain_scan_errors_total` counts it. In shadow, scoring carries on, and the next epoch resumes from the last block saved. A range the node refuses for its size is halved, so a dense range alone should not stop a scan ([operations-runbook.md:630-637](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L630-L637)).
+- **Removing one.** Delete its lines from the `.env` and run `docker compose up -d`. Its cursor stays in the state file under `99801/shadow`, where only a later scan of that chain reads it ([operations-runbook.md:639-640](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L639-L640)).
+- **Rolling back the code.** A shadow cursor leaves the state file at format 1, so a build from before payment chains still loads it and drops the cursor. A chain that has been `on` writes format 2, which such a build refuses. A file holding a payer's "not delivered" is format 3, which a build from before the negative hold refuses rather than count the negative at once, and once pruning has dropped a payment's replay key the file is format 4, which a build from before the age limit on credits refuses rather than credit that payment again ([operations-runbook.md:642-645](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L642-L645), [store.js:220-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L220-L259)).
+- **Going `on`.** Both operators need the same values first, and switching on or back has an order ([operations-runbook.md:604-605](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L604-L605), [README.md:1175-1184](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1175-L1184)). A chain that is `on` is scanned inside the epoch and holds it while its scan is behind ([index.js:1566-1569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1566-L1569), [index.js:1663-1698](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1663-L1698)). Still open before Elysium could go `on`: a bound on a flood of payments, which Base Sepolia needs too, whether bridged USDC counts, a provider for each operator, and an endless answer from a hostile endpoint, which might exhaust an operator's memory and has not been tested ([0009-payments-on-base.md:275-287](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L275-L287)).
 
 **Section sources**
-- [operations-runbook.md:580-641](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L584-L645)
-- [README.md:1108-1187](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1118-L1197)
+- [operations-runbook.md:584-645](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L584-L645)
+- [README.md:1118-1197](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1118-L1197)
 - [0009-payments-on-base.md:251-292](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L251-L292)
 
 ### ERC-8004 publisher and signer
 
-The publisher (`oracle/publisher.js`) posts the spendable score of each agent linked on chain to the ERC-8004 Reputation Registry as Sigvara's own feedback ([External Trust Integration](External-Trust-Integration)). It runs on the primary's host only, never on the checker, from `docker-compose.publisher.vps.yml`, pinned to one commit like the watcher ([docker-compose.publisher.vps.yml:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L1-L12)). It holds no key: in live mode it signs through the policy signer (`oracle/signer.js`) on `packrai-vps`, run from `docker-compose.signer.vps.yml` ([docker-compose.signer.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L1-L8)). The signer listens on its own host's `127.0.0.1:28600`, so it opens no port ([docker-compose.signer.vps.yml:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L16-L18)). The publisher reaches it through a `signer-tunnel` container, an SSH local forward with its own key and a pinned host key, so requests and the signed transactions they return are encrypted on the way ([docker-compose.publisher.vps.yml:74-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L74-L92)). That key works only from the publisher's host, and the account it logs in to may open that one forward and nothing else ([operations-runbook.md:458-459](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L462-L463), [sshd_config.signer-tunnel:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/sshd_config.signer-tunnel#L10-L20)). The signer also checks an HMAC on every request ([signer.js:161-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L165-L270)). It signs a post only when `feedbackHash` is the keccak256 of the file in the URI ([signer.js:89-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L93-L96)), and `SIGNER_HOST` defaults to `127.0.0.1` ([signer.js:281](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L296-L296)). For 120 seconds after it starts, twice `MAX_SKEW_SECONDS`, it signs nothing: its record of requests already used does not survive a restart, and a request's time may be up to 60 seconds either side of its clock. A publisher send in that time fails with `starting; signing from 120 s after start`, and the agent stays pending for the next run ([signer.js:153-171](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L157-L175), [signer-auth.js:11](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer-auth.js#L11-L11)).
+The publisher (`oracle/publisher.js`) posts the spendable score of each agent linked on chain to the ERC-8004 Reputation Registry as Sigvara's own feedback ([External Trust Integration](External-Trust-Integration)). It runs on the primary's host only, never on the checker, from `docker-compose.publisher.vps.yml`, pinned to one commit like the watcher ([docker-compose.publisher.vps.yml:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L1-L12)). It holds no key: in live mode it signs through the policy signer (`oracle/signer.js`) on `packrai-vps`, run from `docker-compose.signer.vps.yml` ([docker-compose.signer.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L1-L8)). The signer listens on its own host's `127.0.0.1:28600`, so it opens no port ([docker-compose.signer.vps.yml:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L16-L18)). The publisher reaches it through a `signer-tunnel` container, an SSH local forward with its own key and a pinned host key, so requests and the signed transactions they return are encrypted on the way ([docker-compose.publisher.vps.yml:74-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L74-L92)). That key works only from the publisher's host, and the account it logs in to may open that one forward and nothing else ([operations-runbook.md:462-463](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L462-L463), [sshd_config.signer-tunnel:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/sshd_config.signer-tunnel#L10-L20)). The signer also checks an HMAC on every request ([signer.js:165-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L165-L270)). It signs a post only when `feedbackHash` is the keccak256 of the file in the URI ([signer.js:93-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L93-L96)), and `SIGNER_HOST` defaults to `127.0.0.1` ([signer.js:296](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L296-L296)). For 120 seconds after it starts, twice `MAX_SKEW_SECONDS`, it signs nothing: its record of requests already used does not survive a restart, and a request's time may be up to 60 seconds either side of its clock. A publisher send in that time fails with `starting; signing from 120 s after start`, and the agent stays pending for the next run ([signer.js:157-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L157-L175), [signer-auth.js:11](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer-auth.js#L11-L11)).
 
-- Shadow mode, the default, reads and logs everything and sends nothing. Each run logs `[publisher] run: N planned, M sent, K skipped`, and a failed live gate logs `posting blocked: ...`. A live run with a gate failing records nothing and logs each send it would make as `would send (blocked)`, so every pending update waits for a run that can send, an unlinked agent's revoke and a slashed agent's 0 included ([publisher.js:142-154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L143-L155), [publisher.js:176-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L177-L186), [publisher.js:212-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L213-L218)). A send is confirmed by polling for its receipt every 2 seconds, for up to 120. A revert says `reverted` and names the transaction, and no receipt by then says `was sent, with no receipt after 120 seconds`, since it may still land. Either way the run stops there and the agent stays pending for the next one ([publisher.js:272-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L273-L278), [publisher.js:353-364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L354-L365)).
-- Its state volume holds the record of which 8004 agent each score went to. That record cannot be rebuilt from the chain, and without it a score left on an agent that is no longer linked is not revoked, so the runbook has the primary's nightly backup copy the volume with the oracle state. The publisher claims its record before a post and when it finds a score already live, so a post that lands late is still cleaned up on unlink ([publisher.js:163-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L164-L170), [publisher.js:196-199](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L197-L200), [publisher.js:257-260](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L258-L261)).
-- Going live is a sequence of steps, each needing a go-ahead: the signer and its keystore, the `agentWallet` ceremony, then one end-to-end cycle with `PUBLISH_ALLOW_AGENT_IDS` set to one agent, before the allow list is emptied. On testnet the allow list was emptied on 4 November 2026, a few hours before that cycle's revoke, which ran later that day and read back as expected ([operations-runbook.md:546-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L550-L582)). `docs/operations-runbook.md`, section 5, covers each step, key rotation and what to do if the publisher's host is compromised.
+- Shadow mode, the default, reads and logs everything and sends nothing. Each run logs `[publisher] run: N planned, M sent, K skipped`, and a failed live gate logs `posting blocked: ...`. A live run with a gate failing records nothing and logs each send it would make as `would send (blocked)`, so every pending update waits for a run that can send, an unlinked agent's revoke and a slashed agent's 0 included ([publisher.js:143-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L143-L155), [publisher.js:177-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L177-L186), [publisher.js:213-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L213-L218)). A send is confirmed by polling for its receipt every 2 seconds, for up to 120. A revert says `reverted` and names the transaction, and no receipt by then says `was sent, with no receipt after 120 seconds`, since it may still land. Either way the run stops there and the agent stays pending for the next one ([publisher.js:273-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L273-L278), [publisher.js:354-365](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L354-L365)).
+- Its state volume holds the record of which 8004 agent each score went to. That record cannot be rebuilt from the chain, and without it a score left on an agent that is no longer linked is not revoked, so the runbook has the primary's nightly backup copy the volume with the oracle state. The publisher claims its record before a post and when it finds a score already live, so a post that lands late is still cleaned up on unlink ([publisher.js:164-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L164-L170), [publisher.js:197-200](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L197-L200), [publisher.js:258-261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L258-L261)).
+- Going live is a sequence of steps, each needing a go-ahead: the signer and its keystore, the `agentWallet` ceremony, then one end-to-end cycle with `PUBLISH_ALLOW_AGENT_IDS` set to one agent, before the allow list is emptied. On testnet the allow list was emptied on 4 November 2026, a few hours before that cycle's revoke, which ran later that day and read back as expected ([operations-runbook.md:550-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L550-L582)). `docs/operations-runbook.md`, section 5, covers each step, key rotation and what to do if the publisher's host is compromised.
 
 **Section sources**
 - [publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)
 - [docker-compose.publisher.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L1-L8)
 - [docker-compose.signer.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L1-L8)
-- [signer.js:161-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L165-L270)
+- [signer.js:165-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L165-L270)
 - [sshd_config.signer-tunnel:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/sshd_config.signer-tunnel#L10-L20)
-- [operations-runbook.md:427-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L431-L582)
+- [operations-runbook.md:431-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L431-L582)
 
 ### Slash keeper
 
-An undisputed slash settles only when someone calls `executeSlash`, and from 14 days after its deadline anyone can drop it with `expireSlash`. `oracle/keeper.js` makes that call. It runs from `docker-compose.keeper.vps.yml`, pinned to one commit, with its settings from `oracle/.env.keeper.example`. Its key holds no role and only a little gas, since `executeSlash` is open to anyone ([keeper.js:6-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L6-L14), [operations-runbook.md:645-654](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L649-L658)).
+An undisputed slash settles only when someone calls `executeSlash`, and from 14 days after its deadline anyone can drop it with `expireSlash`. `oracle/keeper.js` makes that call. It runs from `docker-compose.keeper.vps.yml`, pinned to one commit, with its settings from `oracle/.env.keeper.example`. Its key holds no role and only a little gas, since `executeSlash` is open to anyone ([keeper.js:6-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L6-L14), [operations-runbook.md:649-658](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L649-L658)).
 
-- Each run reads `SlashInitiated` to learn who to watch, then each proposal, at chain time. For a Pending proposal past its deadline it simulates `executeSlash`, so the contract's own rules decide, then sends. It waits 500 ms between log reads and retries a throttled read ([keeper.js:64-66](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L65-L67), [keeper.js:84-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L85-L100), [keeper.js:412-414](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L413-L415)).
-- It stops at the lapse though the contract does not: 14 days past a slash's deadline it raises an alert and leaves the decision to a person. It never calls `expireSlash` or `expireDispute`, since each reinstates an agent, and live mode will not start without `KEEPER_SKIP_AGENTS`, even if only set to `none` ([keeper.js:16-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L16-L23), [keeper.js:337-342](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L338-L343)). As of 5 November 2026 that list on Arc testnet names agent C of the slash drill, which the drill leaves to lapse on purpose on 24 November ([operations-runbook.md:670-674](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L674-L678)).
-- Two run on separate hosts, each with its own key: the primary on `archipelago-standby` with no grace, and the backup on `packrai-vps` with an hour (`KEEPER_GRACE_SECONDS`). If both act, the second simulates, finds nothing Pending and sends nothing ([operations-runbook.md:676-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L680-L682)).
-- `scripts/check-live.mjs services` watches the outcome from outside: it fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose, and when a keeper's wallet in `deployments/5042002.json` is below its floor. Each keeper also alerts by webhook ([check-live.mjs:328-349](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L345-L366), [operations-runbook.md:680-694](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L684-L698)).
-- `docker ps` shows a keeper unhealthy when no run has finished for an hour. The healthcheck reads `lastRunWallMs` from the state file, the host's clock when the last run finished (`lastRunAt` is chain time), and falls back to the file's age only for a file written before that field existed, since each run's scan rewrites the file before the run has finished ([docker-compose.keeper.vps.yml:42-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.keeper.vps.yml#L42-L51), [keeper.js:214-217](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L215-L218)).
-- As of 5 November 2026 both are live on Arc testnet, holding 20 USDC each, with alerts on, and have not yet had a slash to execute ([operations-runbook.md:707-721](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L711-L725)). Mainnet needs its own pair, funded with their own keys ([launch-checklist.md:69-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#L65-L72)).
+- Each run reads `SlashInitiated` to learn who to watch, then each proposal, at chain time. For a Pending proposal past its deadline it simulates `executeSlash`, so the contract's own rules decide, then sends. It waits 500 ms between log reads and retries a throttled read ([keeper.js:65-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L65-L67), [keeper.js:85-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L85-L100), [keeper.js:413-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L413-L415)).
+- It stops at the lapse though the contract does not: 14 days past a slash's deadline it raises an alert and leaves the decision to a person. It never calls `expireSlash` or `expireDispute`, since each reinstates an agent, and live mode will not start without `KEEPER_SKIP_AGENTS`, even if only set to `none` ([keeper.js:16-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L16-L23), [keeper.js:338-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L338-L343)). As of 5 November 2026 that list on Arc testnet names agent C of the slash drill, which the drill leaves to lapse on purpose on 24 November ([operations-runbook.md:674-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L674-L678)).
+- Two run on separate hosts, each with its own key: the primary on `archipelago-standby` with no grace, and the backup on `packrai-vps` with an hour (`KEEPER_GRACE_SECONDS`). If both act, the second simulates, finds nothing Pending and sends nothing ([operations-runbook.md:680-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L680-L682)).
+- `scripts/check-live.mjs services` watches the outcome from outside: it fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose, and when a keeper's wallet in `deployments/5042002.json` is below its floor. Each keeper also alerts by webhook ([check-live.mjs:345-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L345-L366), [operations-runbook.md:684-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L684-L698)).
+- `docker ps` shows a keeper unhealthy when no run has finished for an hour. The healthcheck reads `lastRunWallMs` from the state file, the host's clock when the last run finished (`lastRunAt` is chain time), and falls back to the file's age only for a file written before that field existed, since each run's scan rewrites the file before the run has finished ([docker-compose.keeper.vps.yml:42-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.keeper.vps.yml#L42-L51), [keeper.js:215-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L215-L218)).
+- As of 5 November 2026 both are live on Arc testnet, holding 20 USDC each, with alerts on, and have not yet had a slash to execute ([operations-runbook.md:711-725](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L711-L725)). Mainnet needs its own pair, funded with their own keys ([launch-checklist.md:65-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#L65-L72)).
 
 **Section sources**
 - [keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)
 - [docker-compose.keeper.vps.yml:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.keeper.vps.yml#L1-L18)
 - [.env.keeper.example:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.keeper.example#L1-L47)
-- [operations-runbook.md:643-737](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L741)
+- [operations-runbook.md:647-741](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L741)
 
 ## Dependency Analysis
 The deployment and upgrade scripts depend on OpenZeppelin proxies and the protocol contracts. The Oracle service depends on chain RPCs, contract addresses, and optionally external feeds. The checker and watcher depend on independent RPC providers and separate state.
@@ -577,14 +577,14 @@ Watcher["Watcher"] --> RPC
 - [Deploy.s.sol:111-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L111-L212)
 - [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [oracle README.md:942-1224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
+- [oracle README.md:952-1234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
 
 **Section sources**
 - [Deploy.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L4-L10)
 - [Deploy.s.sol:111-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L111-L212)
 - [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [oracle README.md:942-1224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
+- [oracle README.md:952-1234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1234)
 
 ## Performance Considerations
 - Oracle epoch cadence should be shorter than half the reputation challenge window so the checker can observe proposals before they expire.
@@ -596,11 +596,11 @@ Watcher["Watcher"] --> RPC
 See the detailed troubleshooting section above for common error codes, divergence classification, and evidence auditing steps.
 
 **Section sources**
-- [oracle README.md:87-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
-- [oracle README.md:228-365](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
-- [oracle README.md:434-559](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L438-L569)
-- [oracle README.md:747-790](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L757-L800)
-- [oracle README.md:881-940](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
+- [oracle README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
+- [oracle README.md:232-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
+- [oracle README.md:438-569](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L438-L569)
+- [oracle README.md:757-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L757-L800)
+- [oracle README.md:891-950](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
 
 ## Conclusion
 Sigvara’s production model combines UUPS-upgradeable contracts with a robust Oracle service, checker-mode redundancy, and divergence alerting. Testnet deployment is straightforward, while mainnet requires strict role separation, governance controls, and payment-verified attestations. Operators should treat upgrades as high-risk operations, back up Oracle state, monitor health and metrics closely, and maintain independent RPC providers across primary, checker, and watcher components. Governance and upgrade safety are central: only authorized roles can upgrade, and the slashing committee retains the ability to reject bad proposals within the challenge window.
@@ -622,10 +622,10 @@ Sigvara’s production model combines UUPS-upgradeable contracts with a robust O
   - Move admin rights to a Safe and upgrade rights to a timelock with `script/SplitAuthority.s.sol` (rehearsed on a fork of the testnet, not yet run on a live deployment). Its renounce step refuses to run without a fresh passing report from `scripts/check-before-renounce.mjs`.
   - The documented end-to-end testnet slash is done (executed 3 October 2026). The external audit is not.
   - `docs/roadmap.md` is the one list of what comes next and what starts each step ([roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md)).
-  - `docs/launch-checklist.md` opens with "Where this stands", the public list of what is open ([launch-checklist.md:5-38](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#L5-L34)).
+  - `docs/launch-checklist.md` opens with "Where this stands", the public list of what is open ([launch-checklist.md:5-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#L5-L34)).
 
 **Section sources**
 - [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
 - [README.md:786-799](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
-- [Upgrade.s.sol:110-143](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L157)
+- [Upgrade.s.sol:110-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L157)
