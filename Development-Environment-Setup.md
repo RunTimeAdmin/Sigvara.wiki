@@ -114,7 +114,7 @@ Its `package.json` declares Node.js 18 or newer, `dotenv`, and `ethers`. The Ora
 **Section sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [oracle/README.md:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L31)
-- [oracle/README.md:952-1075](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1085)
+- [oracle/README.md:952-1085](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1085)
 
 ### TypeScript SDK (`packages/sdk/`)
 The SDK provides:
@@ -240,12 +240,12 @@ TestVars --> RunSdkTests["Run SDK integration tests"]
 ```
 
 **Diagram sources**
-- [oracle/README.md:952-1075](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1085)
+- [oracle/README.md:952-1085](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1085)
 - [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
 - [docs/arc.md:245-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L245-L277)
 
 **Section sources**
-- [oracle/README.md:952-1075](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1085)
+- [oracle/README.md:952-1085](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1085)
 - [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
 - [docs/arc.md:245-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L245-L277)
 

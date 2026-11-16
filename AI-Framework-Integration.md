@@ -97,7 +97,7 @@ AF --> VER
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [server.mjs:1-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L205)
-- [index.js:1-2230](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L2272)
+- [index.js:1-2272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L2272)
 - [ai-frameworks.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md)
 - [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
 
@@ -455,7 +455,7 @@ Oracle-side optimizations include:
 - [verifier.ts:94-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L94-L139)
 - [verifier.ts:163-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L163-L192)
 - [gate.ts:90-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L90-L125)
-- [index.js:1734-1778](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1750-L1804)
+- [index.js:1750-1804](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1750-L1804)
 - [index.js:701-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L701-L824)
 
 ## Troubleshooting Guide
@@ -486,7 +486,7 @@ Environment and configuration checks:
 - [gate.ts:362-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
 - [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
 - [index.js:178-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L178-L283)
-- [index.js:1506-1579](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1518-L1595)
+- [index.js:1518-1595](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1518-L1595)
 
 ## Conclusion
 Sigvara enables reputation-aware AI agents through a consistent SDK pattern:

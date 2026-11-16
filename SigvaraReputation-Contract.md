@@ -79,10 +79,10 @@ TST --> REP
 - [SigvaraReputation.sol:1-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L1-L78)
 - [reputation-model.md:1-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L1-L17)
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
-- [payment-backed-attestations.md:257-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
+- [payment-backed-attestations.md:264-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [merkle.js:78-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
-- [index.js:3151-3163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3224-L3236)
+- [index.js:3224-3236](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3224-L3236)
 - [SigvaraReputation.t.sol:1-104](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1-L104)
 
 **Section sources**
@@ -323,15 +323,15 @@ Proof --> Verify["Verify Proof Against Root"]
 ```
 
 **Diagram sources**
-- [payment-backed-attestations.md:257-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
+- [payment-backed-attestations.md:264-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
 - [merkle.js:78-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
-- [index.js:3151-3163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3224-L3236)
+- [index.js:3224-3236](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3224-L3236)
 - [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L824)
 
 **Section sources**
-- [payment-backed-attestations.md:257-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
+- [payment-backed-attestations.md:264-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
 - [merkle.js:78-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
-- [index.js:3151-3163](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3224-L3236)
+- [index.js:3224-3236](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3224-L3236)
 - [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L824)
 
 ### Maturity Mechanism
@@ -451,7 +451,7 @@ Common issues and resolutions:
 - [SigvaraReputation.sol:433-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L454)
 - [SigvaraReputation.sol:624-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
 - [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
-- [payment-backed-attestations.md:257-274](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
+- [payment-backed-attestations.md:264-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
 
 ## Security Analysis
 Anti-sybil measures:
