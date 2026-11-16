@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now, how the scores spread across the bands a threshold is set in, and what followed each band.
 
-Last checked against the code on 15 November 2026 (main [`f7f4e99`](https://github.com/RunTimeAdmin/Sigvara/commit/f7f4e99)). The SDK pages describe 1.0.0-alpha.20.
+Last checked against the code on 16 November 2026 (main [`16465fa`](https://github.com/RunTimeAdmin/Sigvara/commit/16465fa)). The SDK pages describe 1.0.0-alpha.21.
 
 ## Start here
 
@@ -52,7 +52,7 @@ calendar tenure and an unflagged baseline, neither of which costs an attacker an
 
 Since 3 November 2026 an adversarial drill has been taking three more agents through the other ways a slash can end: a disputed slash the admin drops, a veto, a withdrawal, and a proposal left to lapse and expire, with the re-file cooldown and every guard checked along the way. Its predictions were written before it ran, every day-0 prediction held, and it ends on 24 November. It does not show that the admin rules well or that the committee files in good faith: one person holds both keys on testnet ([slash-drill.md:335-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L335-L428), [slash-drill-log.md:188-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md#L188-L267)).
 
-Nothing settles an undisputed slash unless someone calls `executeSlash`, so two keepers on separate hosts now call it once a window closes. They stop at the lapse and expire nothing, and as of 5 November 2026 they have not yet had a slash to execute ([oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30), [docs/operations-runbook.md:647-725](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L725)).
+Nothing settles an undisputed slash unless someone calls `executeSlash`, so two keepers on separate hosts now call it once a window closes. They stop at the lapse and expire nothing, and as of 16 November 2026 neither has executed one ([oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30), [docs/operations-runbook.md:647-725](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L725)).
 
 Payment evidence arrives by **pull** as well as push: each operator indexes `Transfer` logs
 itself, so a payment counts because it happened rather than because somebody posted it to
@@ -67,7 +67,7 @@ Registry, tagged `sigvara`/`score`, from the address that registration names as 
 ([publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)). A catalog that trusts that address can show the score without reading Sigvara's contracts.
 Sigvara's own scoring ignores the `sigvara` tag, so its posts never count toward a score ([0008-sigvara-as-erc8004-signal-provider.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L68-L83)).
 On 3 November 2026 it posted for the first time, for one allow-listed simulation agent, the first
-half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Since 4 November it posts for every agent linked on chain, and on 4 November that agent was still the only one. The check finished that day: when the agent's score changed, the publisher revoked its first feedback ([0xea811f75...](https://explorer.testnet.arc.io/tx/0xea811f75fca7f6be85beb8ce4fbb6d21494a5d37927ca19a62fbe9e36a5f5a1e)) and posted the new score ([0x7039099e...](https://explorer.testnet.arc.io/tx/0x7039099ea6952df5aeab9feac4383dd134e0e8e3316ae36a16cdefe1cee5268d)), and `getSummary` read back one live feedback ([operations-runbook.md:578-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L578-L582)).
+half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Since 4 November it posts for every agent linked on chain. On 4 November that agent was still the only one; on 16 November there were four. The check finished that day: when the agent's score changed, the publisher revoked its first feedback ([0xea811f75...](https://explorer.testnet.arc.io/tx/0xea811f75fca7f6be85beb8ce4fbb6d21494a5d37927ca19a62fbe9e36a5f5a1e)) and posted the new score ([0x7039099e...](https://explorer.testnet.arc.io/tx/0x7039099ea6952df5aeab9feac4383dd134e0e8e3316ae36a16cdefe1cee5268d)), and `getSummary` read back one live feedback ([operations-runbook.md:578-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L578-L582)).
 
 Payments can also settle on a second chain. Base Sepolia has counted on both operators since 7 November 2026 ([0009-payments-on-base.md:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L3-L6)). Two test payments, one from a plain key and one from a smart wallet, are held alike by both with their signed outcomes, and both are in finalized roots the reputation contract confirms ([simulation.md:82-150](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#L82-L150)). Both are Sigvara paying itself in free test USDC, so they test the mechanism and say nothing about demand. Since 11 November a second simulation batch pays its Base agents a few hundred times over four weeks, each payment settled through x402's public testnet facilitator, and sends some of its outcomes through CounterAudit ([simulation.md, Batch 2](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#batch-2)). That too is simulated, not demand. Since 11 November 2026 both operators also take a payer's signed "not delivered", rollout step 3 of [ADR 0011](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md) ([0011-who-rules-negative-outcomes.md:108-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md#L108-L114)). The batch sent its first three on 14 November, and both operators hold them alike. Each counts only if the agent has not refunded the payment in full within 7 days, so none can count before 21 November ([simulation.md, Payer-reported negatives](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#payer-reported-negatives-from-day-3)).
 
@@ -96,21 +96,30 @@ links were repointed at the repository so you can check any claim against the co
 from, and generator placeholders were removed. Generated at commit
 [`f852051`](https://github.com/RunTimeAdmin/Sigvara/commit/f852051).
 
-The pages describe the code on main, and the Arc testnet proxies run it, as of `dcad617`, except staking. All four were upgraded
+The pages describe the code on main. On Arc testnet every proxy runs it except staking, and
+[arc.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#implementation-history) lists every implementation. All four were upgraded
 in place to the contracts on main on 26 October 2026 (`fdce1a7`), so the guardian pause,
-admin-ruled disputes and the rest are live there, and identity still runs that code.
+admin-ruled disputes and the rest are live there.
 The staking proxy moved to `f89b3b9` on 28 October, which added the bound on upholding a dispute,
 and to `25c2d59` on 2 November, where a slash pays the committee nothing. The oracle bond proxy
 moved to `76bbc97` on 2 November, where an operator's exit time is fixed when it starts to leave,
-and to `0483a3c` on 3 November, where a signer key stays bound to the operator that named it. The reputation proxy
-moved to `f35cbc6` on 4 November, where a finalize keeps the time built up toward the next maturity point (tag `arc-testnet-2026-11-04`).
-`SigvaraReader` was deployed the same day at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` from `7e461f4`.
-On 5 November the reputation proxy moved to `dcad617` (implementation `0x4BBCB51Fa8Edac8ab3d3dc9757614b55cfFBA837`), where a score's age runs from its proposal,
-and so did the oracle bond proxy (implementation `0x875e285Ab8c75be29739a25d25d8EAbFDa41F335`), where a named signer can step down.
-The staking changes in that commit wait for the slash drill to end, after 24 November 2026, so the staking proxy stays on `25c2d59` (implementation `0x347D01d33bc07120c67BCaDB5C32fe0D8AF6C943`):
-its ceiling on the challenge period is still 30 days, where main has 10, and it does not yet refuse the admin as a slash's victim or a withdrawal of zero.
-Every testnet contract is source-verified on the Arc explorer and matches a build of `dcad617`
-(tag `arc-testnet-2026-11-05`, on the commit that records the upgrades), except staking: `arc-testnet-2026-11-04b` builds what it runs. An upgrade does not rewrite role administrators, so the testnet
+to `0483a3c` on 3 November, where a signer key stays bound to the operator that named it, to `dcad617` on 5 November,
+where a named signer can step down, and to `44ff8e8` on 10 November, where an empty bond deposit is refused.
+The reputation proxy moved to `f35cbc6` on 4 November, where a finalize keeps the time built up toward the next maturity point,
+to `dcad617` on 5 November, where a score's age runs from its proposal, to `44ff8e8` on 10 November, where a stranded score
+can be discarded, and to `a101f07` on 15 November, where a finalize leaves the proposal for the next one to overwrite.
+On 16 November the identity proxy moved to `949cc17` (implementation `0x6c7Aa1a546AcF2F495586DCEBB7472416C7F8387`),
+where `standingOf` returns the three fields the registries use, and the reputation proxy followed it
+(implementation `0x461C8f61670C2c24f01Ab714818FDAdA590A3b57`), reading the standing alone and checking a proof from calldata.
+`SigvaraReader` was deployed on 4 November at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` from `7e461f4`.
+The staking changes on main wait for the slash drill to end, after 24 November 2026, so the staking proxy stays on `25c2d59`
+(implementation `0x347D01d33bc07120c67BCaDB5C32fe0D8AF6C943`; on 10 November a `44ff8e8` build ran on it by mistake for
+about 400 blocks and was rolled back): its ceiling on the challenge period is still 30 days, where main has 10, it does not
+yet refuse the admin as a slash's victim or a withdrawal of zero, and it takes slash evidence of any length, where main
+stops at 256 bytes. A new Reader follows that upgrade, since the Reader on main reads staking's new `slashState`.
+Every testnet contract is source-verified on the Arc explorer and matches a build of `949cc17`
+(tag `arc-testnet-2026-11-16`), except staking, which `arc-testnet-2026-11-04b` builds, and the Reader, which
+`arc-testnet-2026-11-15` builds. An upgrade does not rewrite role administrators, so the testnet
 keeps the older arrangement: its admin still grants the slasher, committee and staking-core roles,
 and the timelocked grants apply to a fresh deployment only.
 

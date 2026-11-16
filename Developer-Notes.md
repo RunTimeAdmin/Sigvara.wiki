@@ -2,6 +2,24 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 15 and 16 November: a performance review, and a fix that broke the checker
+
+On 15 November AI agents reviewed the oracle, contracts, SDK and site for performance and security, and we checked each finding against the code and the live primary. Of 25 findings, 22 are fixed and live on testnet. Two were skipped, because the fix would make the two operators trim their records at different moments or needs a redesign, and one was measured and left. The four critical ones were ways to make the oracle do unbounded work: a flood of tiny payments on a payment chain, `/score` asking for payer standings without limit, `/attest` bodies sent slowly, and a state file too large to load in the container's memory ([#311]). Payer standings are now read once a day at a snapshot block, which changes scores: a standing is the one at that day's snapshot.
+
+On the contracts, a finalized proposal now leaves its slots for the next one to overwrite, about a quarter less gas a cycle ([#316]), and the registries read an agent's standing alone ([#326]). Identity and reputation were upgraded on testnet on 15 and 16 November ([#322], [#328]); staking's part waits for the slash drill to end on 24 November. SDK 1.0.0-alpha.21 finds a finalized root a few payments behind a long list again, and asks the RPC its chain once ([#317]). The checker now reports when the watcher last polled it, and our live check fails after 30 minutes without a poll ([#309]). The Agents table lists agents in the order they registered, 50 at a time, instead of by score ([#319]), and six explorer pages gained 3D views of their data ([#310], [#312], [#314], [#315], [#320], [#321]).
+
+One fix broke the checker. To stop a throttling node holding `/score` for minutes, ethers no longer retries a refused read inside each call ([#318]). Our own retry then gave up after four tries over 3.5 seconds, and the checker's node answers a burst with HTTP 429, so from that deploy the checker left 2 to 4 agents unread each hour, and 34 at one restart. Its epochs still reported 0 diverged; we saw the skipped agents in its log at the next deploy. The first fix gave a rate limit seven tries over up to 24 seconds ([#329]), but its tests built the error by hand and missed how ethers reports a 429 once its own attempts run out, so two agents were still skipped. The second fix reads that ([#330]), and the checker's first epoch on it read every agent. Along the way, five contract tests that bounded gas passed on our machines and failed in CI, so they now check which calls are made instead.
+
+## Where things stand, 16 November 2026
+
+- Everything runs on Arc testnet except the SVR token, which launched on Arc mainnet on 9 November. No protocol contract is on mainnet.
+- 46 agents are registered and 43 are active. One comes from outside the team. The rest are ours, most of them simulated and labelled as such.
+- Nobody outside the team checks scores in production yet. CounterAudit, the MCP example and `sigvara-mcp` are all ours.
+- We run both oracle operators. On testnet one person holds the admin key and the slashing committee key.
+- Every slash so far was staged by us. There has been no external audit.
+- The best score an agent can reach today is 70. Two of the six factors depend on ERC-8004 feedback that no agent has yet, so they read zero.
+- Most of the code and docs are written with AI coding agents, as the commit trailers show, and one maintainer decides what merges.
+
 ## 15 November: taking back a credit the chain no longer holds
 
 A credited payment's hash stays used for good, so a transaction a reorganization removed would have kept counting. Nothing had ever removed one, and a 24-hour check found Arc's blocks final, but the launch checklist still needed an answer. The owner chose option C of ADR 0012 ([#305]): a payment counts once its block is final, each credit is read once more after that, and one the chain no longer holds leaves the evidence from when that was found, so no published root changes ([#306]).
@@ -15,16 +33,6 @@ An AI-run security review of 13 November found two Low issues. The ledger caps b
 The review also noted that main had no CI run, which was by design, but we had merged three pull requests with a failing test job. One cause was a test that, on fast runners, read a stale answer from ethers' 250 ms request cache. A code change now merges only once every check passes ([#302]). Both operators have run the fixes since 14 November.
 
 The same day the second simulation sent its first three "not delivered". Both operators hold them alike, at the same blocks, and they count from 21 November unless the agent refunds first ([#294]). A 24-hour check of Arc mainnet's finality found no block hash that ever changed, though the three endpoints we read are not independent views of the chain.
-
-## Where things stand, 13 November 2026
-
-- Everything runs on Arc testnet except the SVR token, which launched on Arc mainnet on 9 November. No protocol contract is on mainnet.
-- 43 agents are registered and 40 are active. One comes from outside the team, with a score of 5. The rest are ours, most of them simulated and labelled as such.
-- Nobody outside the team checks scores in production yet. CounterAudit, the MCP example and `sigvara-mcp` are all ours.
-- We run both oracle operators. On testnet one person holds the admin key and the slashing committee key.
-- Every slash so far was staged by us. There has been no external audit.
-- The best score an agent can reach today is 70. Two of the six factors depend on ERC-8004 feedback that no agent has yet, so they read zero.
-- Most of the code and docs are written with AI coding agents, as the commit trailers show, and one maintainer decides what merges.
 
 ## 13 November: measuring the score itself
 
@@ -130,3 +138,20 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#305]: https://github.com/RunTimeAdmin/Sigvara/pull/305
 [#306]: https://github.com/RunTimeAdmin/Sigvara/pull/306
 [#307]: https://github.com/RunTimeAdmin/Sigvara/pull/307
+[#309]: https://github.com/RunTimeAdmin/Sigvara/pull/309
+[#310]: https://github.com/RunTimeAdmin/Sigvara/pull/310
+[#311]: https://github.com/RunTimeAdmin/Sigvara/pull/311
+[#312]: https://github.com/RunTimeAdmin/Sigvara/pull/312
+[#314]: https://github.com/RunTimeAdmin/Sigvara/pull/314
+[#315]: https://github.com/RunTimeAdmin/Sigvara/pull/315
+[#316]: https://github.com/RunTimeAdmin/Sigvara/pull/316
+[#317]: https://github.com/RunTimeAdmin/Sigvara/pull/317
+[#318]: https://github.com/RunTimeAdmin/Sigvara/pull/318
+[#319]: https://github.com/RunTimeAdmin/Sigvara/pull/319
+[#320]: https://github.com/RunTimeAdmin/Sigvara/pull/320
+[#321]: https://github.com/RunTimeAdmin/Sigvara/pull/321
+[#322]: https://github.com/RunTimeAdmin/Sigvara/pull/322
+[#326]: https://github.com/RunTimeAdmin/Sigvara/pull/326
+[#328]: https://github.com/RunTimeAdmin/Sigvara/pull/328
+[#329]: https://github.com/RunTimeAdmin/Sigvara/pull/329
+[#330]: https://github.com/RunTimeAdmin/Sigvara/pull/330
