@@ -2,6 +2,10 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 17 November: ready for the keepers' first slash, and the explorer back
+
+On 17 November the slash keepers, the publisher, the watcher and the signer moved to the retry and deadline code the oracles took on 15 and 16 November ([#337]). That was two days before a keeper may execute its first slash on the live chain: the simulation's day-10 ring slash, whose challenge period ends on 19 November. The Arc explorer's index, which stopped on 2 November, had caught up. We checked it against our own event index, every log of the four contracts since the stall, before the pages relied on it again ([#338]).
+
 ## 16 November: a security review, and evidence that starts at the bond
 
 On 16 November an AI agent reviewed main for security, and we checked each of its three findings against the code. Two needed changes. The one rated Medium: registering an agent costs only gas, yet each epoch the oracle read and scanned for every registered agent, so enough registrations that never bond could stretch an epoch past an hour and leave scores stale. Under [ADR 0013](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0013-evidence-starts-at-the-first-bond.md) an agent's evidence now starts at its first bond: the operators read and scan only agents that have bonded, and a payment made before the bond does not count ([#334], [#335]). Both testnet operators have run it since 19:20 UTC on 16 November. Their first epochs found all 46 agents bonded, and no payment either operator held changed. The other finding was the app page putting a wallet's answer into its log without checking it; the page now refuses anything but a transaction hash ([#333]).
@@ -167,3 +171,5 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#333]: https://github.com/RunTimeAdmin/Sigvara/pull/333
 [#334]: https://github.com/RunTimeAdmin/Sigvara/pull/334
 [#335]: https://github.com/RunTimeAdmin/Sigvara/pull/335
+[#337]: https://github.com/RunTimeAdmin/Sigvara/pull/337
+[#338]: https://github.com/RunTimeAdmin/Sigvara/pull/338
