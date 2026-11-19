@@ -341,9 +341,10 @@ The example Caddy configuration publishes only the intended public endpoints: `/
 
 Security-relevant proxy behaviors:
 - The example refuses an `/attest` body over 64 KB at Caddy, and the oracle itself takes at most 32 KB there and drops a body still arriving after 10 seconds ([Caddyfile.oracle.example:87-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L87-L92)).
+- The example refuses any target with `//` in it, with a 400, before any other block. Caddy merges doubled slashes when it matches a path but forwards the target as sent, so `//evidence/metrics` would pass the `/evidence/*` matcher; the oracle refuses such a target itself too ([Caddyfile.oracle.example:38-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L38-L50)).
 - `/attest` is published but not opened: positive attestations carrying verified payments need no token, and record no outcome without one; an outcome the payer signed needs no token either; negative attestations require a bearer token.
 - Read endpoints are rate-limited by the oracle using socket address or `X-Forwarded-For`, which it believes only from loopback or from a peer in `TRUSTED_PROXIES`. Behind a proxy in a container, set `TRUSTED_PROXIES` to the proxy network or every visitor shares one bucket.
-- CORS is restricted to the site origin for browser access.
+- CORS is restricted to the site origin for browser access, except on the badge. Its block has no header lines, so the oracle's own `Access-Control-Allow-Origin: *`, Cache-Control and Cross-Origin-Resource-Policy reach the browser once each; a Caddy `header` line adds to what the oracle sends rather than replacing it ([Caddyfile.oracle.example:147-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L147-L159)).
 - Cache headers protect freshness without caching writes.
 - Security headers include HSTS, content-type sniffing prevention, and referrer policy.
 

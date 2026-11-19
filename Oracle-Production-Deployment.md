@@ -153,8 +153,9 @@ Best practices:
 ### Reverse Proxy Configuration: Caddy
 Public read surface:
 - Only explicitly listed paths are proxied: /health, /score/*, /evidence/*, /badge/*, /outcomes. The oracle answers 404 on /outcomes unless `PAYER_OUTCOMES` and `PAYER_OUTCOMES_PUBLISH` are on.
+- A target with `//` in it gets a 400 before any other block. Caddy merges doubled slashes when it matches a path but forwards the target as sent, so `//evidence/metrics` would pass the `/evidence/*` matcher; the oracle refuses such a target itself too ([Caddyfile.oracle.example:38-50](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L38-L50)).
 - POST /attest is proxied with CORS headers and no-store cache policy, and Caddy refuses a body over 64 KB in that block; the oracle itself takes at most 32 KB on `/attest` and drops a body still arriving after 10 seconds ([Caddyfile.oracle.example:87-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L87-L92)).
-- Read endpoints set short Cache-Control to absorb bursts without serving stale data.
+- Read endpoints set short Cache-Control to absorb bursts without serving stale data. The badge is the exception: its block has no header lines, because the oracle sets the badge's CORS, cache and Cross-Origin-Resource-Policy headers itself and a Caddy `header` line would add a second copy of each ([Caddyfile.oracle.example:147-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L147-L159)).
 - X-Forwarded-For is preserved so per-client rate limiting works behind the proxy. The oracle believes the header only from loopback or from a peer listed in `TRUSTED_PROXIES`. Caddy reaches the oracle from a Docker bridge address, so set `TRUSTED_PROXIES` to the proxy network (for example `172.16.0.0/12`); without it every visitor shares one rate-limit bucket.
 - Security headers include HSTS, nosniff, referrer policy, and Server header removal.
 

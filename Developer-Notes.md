@@ -2,6 +2,12 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 18 and 19 November: SDK 1.0.0-alpha.22, and an example that had drifted
+
+SDK 1.0.0-alpha.22 is on npm and in the MCP Registry. It carries one change: when `sigvaraX402Fetch` refuses a 402, it now cancels the response body, so a seller that keeps sending cannot hold the connection open ([#339]). That fix sat on main for four days after alpha.21 because nobody cut a release. On 18 November we rehearsed next week's staking upgrade on a local fork of Arc testnet, and every check passed.
+
+The example Caddyfile in the repo had drifted from the one running in front of `oracle.sigvara.xyz`. It lacked the guard that refuses a target with `//` in it, and it served the badge from a block whose headers Caddy adds to the oracle's own, so a badge served that way carried two `Access-Control-Allow-Origin` headers. The oracle's README already warned against exactly that. Nothing live was exposed: the running proxy had both fixes, and the oracle refuses `//` targets itself. The example now matches ([#340]).
+
 ## 17 November: ready for the keepers' first slash, and the explorer back
 
 On 17 November the slash keepers, the publisher, the watcher and the signer moved to the retry and deadline code the oracles took on 15 and 16 November ([#337]). That was two days before a keeper may execute its first slash on the live chain: the simulation's day-10 ring slash, whose challenge period ends on 19 November. The Arc explorer's index, which stopped on 2 November, had caught up. We checked it against our own event index, every log of the four contracts since the stall, before the pages relied on it again ([#338]).
@@ -173,3 +179,5 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#335]: https://github.com/RunTimeAdmin/Sigvara/pull/335
 [#337]: https://github.com/RunTimeAdmin/Sigvara/pull/337
 [#338]: https://github.com/RunTimeAdmin/Sigvara/pull/338
+[#339]: https://github.com/RunTimeAdmin/Sigvara/pull/339
+[#340]: https://github.com/RunTimeAdmin/Sigvara/pull/340
