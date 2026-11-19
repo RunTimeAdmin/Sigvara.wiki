@@ -70,7 +70,7 @@ Metrics --> App
 - [oracle/index.js:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L47)
 - [oracle/index.js:329-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L329-L389)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
-- [oracle/Caddyfile.oracle.example:37-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L149)
+- [oracle/Caddyfile.oracle.example:37-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L168)
 
 **Section sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
@@ -121,7 +121,7 @@ Proxy-->>Client : Attestation result
 **Diagram sources**
 - [oracle/README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
 - [oracle/README.md:232-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
-- [oracle/Caddyfile.oracle.example:37-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L149)
+- [oracle/Caddyfile.oracle.example:37-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L168)
 
 ## Detailed Component Analysis
 
@@ -266,7 +266,7 @@ Run --> State["Persist state to oracle_state volume"]
 
 **Diagram sources**
 - [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L116)
-- [oracle/Caddyfile.oracle.example:37-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L149)
+- [oracle/Caddyfile.oracle.example:37-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L168)
 
 **Section sources**
 - [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L116)
@@ -340,7 +340,7 @@ Action --> |Skip| Wait["Wait for next epoch"]
 The example Caddy configuration publishes only the intended public endpoints: `/health`, `/score/*`, `/evidence/*`, `/badge/*`, `/outcomes`, and `POST /attest`. All other paths return 404. Write endpoints such as `/flag`, `/flag/resolve`, `/link`, and `/epoch` remain loopback-only.
 
 Security-relevant proxy behaviors:
-- The example refuses an `/attest` body over 64 KB at Caddy, and the oracle itself takes at most 32 KB there and drops a body still arriving after 10 seconds ([Caddyfile.oracle.example:82-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L82-L87)).
+- The example refuses an `/attest` body over 64 KB at Caddy, and the oracle itself takes at most 32 KB there and drops a body still arriving after 10 seconds ([Caddyfile.oracle.example:82-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L87-L92)).
 - `/attest` is published but not opened: positive attestations carrying verified payments need no token, and record no outcome without one; an outcome the payer signed needs no token either; negative attestations require a bearer token.
 - Read endpoints are rate-limited by the oracle using socket address or `X-Forwarded-For`, which it believes only from loopback or from a peer in `TRUSTED_PROXIES`. Behind a proxy in a container, set `TRUSTED_PROXIES` to the proxy network or every visitor shares one bucket.
 - CORS is restricted to the site origin for browser access.
@@ -364,7 +364,7 @@ Admin --> Epoch["POST /epoch"]
 ```
 
 **Diagram sources**
-- [oracle/Caddyfile.oracle.example:37-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L149)
+- [oracle/Caddyfile.oracle.example:37-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L168)
 - [oracle/README.md:42-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L42-L47)
 
 **Section sources**
@@ -569,7 +569,7 @@ Divergence endpoints:
 **Section sources**
 - [oracle/index.js:108-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L108-L109)
 - [oracle/README.md:42-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L42-L47)
-- [oracle/Caddyfile.oracle.example:37-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L149)
+- [oracle/Caddyfile.oracle.example:37-149](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L168)
 
 #### Token and Credential Management
 - Use distinct bearer tokens for different integrations when configuring admin credentials.

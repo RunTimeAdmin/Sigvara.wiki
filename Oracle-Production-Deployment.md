@@ -57,7 +57,7 @@ Oracle --> StateVol
 
 **Diagram sources**
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
-- [Caddyfile.oracle.example:37-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L162)
+- [Caddyfile.oracle.example:37-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L181)
 - [nginx-checker.conf.example:23-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/nginx-checker.conf.example#L23-L96)
 - [index.js:102-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
 
@@ -105,7 +105,7 @@ Note over Oracle,Store : Attestations, flags, payments, divergences persisted to
 ```
 
 **Diagram sources**
-- [Caddyfile.oracle.example:92-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L92-L139)
+- [Caddyfile.oracle.example:92-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L97-L144)
 - [index.js:4323-4352](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4323-L4352)
 - [store.js:630-674](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L630-L674)
 
@@ -153,7 +153,7 @@ Best practices:
 ### Reverse Proxy Configuration: Caddy
 Public read surface:
 - Only explicitly listed paths are proxied: /health, /score/*, /evidence/*, /badge/*, /outcomes. The oracle answers 404 on /outcomes unless `PAYER_OUTCOMES` and `PAYER_OUTCOMES_PUBLISH` are on.
-- POST /attest is proxied with CORS headers and no-store cache policy, and Caddy refuses a body over 64 KB in that block; the oracle itself takes at most 32 KB on `/attest` and drops a body still arriving after 10 seconds ([Caddyfile.oracle.example:82-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L82-L87)).
+- POST /attest is proxied with CORS headers and no-store cache policy, and Caddy refuses a body over 64 KB in that block; the oracle itself takes at most 32 KB on `/attest` and drops a body still arriving after 10 seconds ([Caddyfile.oracle.example:82-87](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L87-L92)).
 - Read endpoints set short Cache-Control to absorb bursts without serving stale data.
 - X-Forwarded-For is preserved so per-client rate limiting works behind the proxy. The oracle believes the header only from loopback or from a peer listed in `TRUSTED_PROXIES`. Caddy reaches the oracle from a Docker bridge address, so set `TRUSTED_PROXIES` to the proxy network (for example `172.16.0.0/12`); without it every visitor shares one rate-limit bucket.
 - Security headers include HSTS, nosniff, referrer policy, and Server header removal.
@@ -164,7 +164,7 @@ Important behaviors:
 - /metrics is intentionally excluded from the public proxy.
 
 **Section sources**
-- [Caddyfile.oracle.example:1-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L1-L162)
+- [Caddyfile.oracle.example:1-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L1-L181)
 
 ### Reverse Proxy Configuration: Nginx (Checker Operator)
 Use this when the host already runs Nginx and you need to expose checker endpoints without running another web server.
@@ -302,7 +302,7 @@ Network considerations:
 - Use a shared Docker network for inter-service communication rather than host loopback.
 
 **Section sources**
-- [Caddyfile.oracle.example:92-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L92-L139)
+- [Caddyfile.oracle.example:92-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L97-L144)
 - [index.js:1750-1804](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1750-L1804)
 
 ### Security Hardening
@@ -315,7 +315,7 @@ Network considerations:
 - Use least-privilege containers and restrict filesystem writes to the state volume (the mainnet compose file runs read-only with every capability dropped).
 
 **Section sources**
-- [Caddyfile.oracle.example:151-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L151-L162)
+- [Caddyfile.oracle.example:151-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L170-L181)
 - [index.js:3561-3957](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3561-L3957)
 
 ### Monitoring and Observability
