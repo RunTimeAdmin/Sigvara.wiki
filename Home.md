@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now, how the scores spread across the bands a threshold is set in, and what followed each band.
 
-Last checked against the code on 19 November 2026 (main [`83f8ea1`](https://github.com/RunTimeAdmin/Sigvara/commit/83f8ea1)). The SDK pages describe 1.0.0-alpha.22.
+Last checked against the code on 20 November 2026 (main [`b991651`](https://github.com/RunTimeAdmin/Sigvara/commit/b991651)). The SDK pages describe 1.0.0-alpha.22.
 
 ## Start here
 
@@ -52,7 +52,7 @@ calendar tenure and an unflagged baseline, neither of which costs an attacker an
 
 Since 3 November 2026 an adversarial drill has been taking three more agents through the other ways a slash can end: a disputed slash the admin drops, a veto, a withdrawal, and a proposal left to lapse and expire, with the re-file cooldown and every guard checked along the way. Its predictions were written before it ran, every day-0 prediction held, and it ends on 24 November. It does not show that the admin rules well or that the committee files in good faith: one person holds both keys on testnet ([slash-drill.md:335-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L335-L428), [slash-drill-log.md:188-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md#L188-L267)).
 
-Nothing settles an undisputed slash unless someone calls `executeSlash`, so two keepers on separate hosts now call it once a window closes. They stop at the lapse and expire nothing, and as of 16 November 2026 neither has executed one ([oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30), [docs/operations-runbook.md:647-725](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L725)).
+Nothing settles an undisputed slash unless someone calls `executeSlash`, so two keepers on separate hosts now call it once a window closes. They stop at the lapse and expire nothing, and on 19 November 2026 the primary keeper executed its first, against one of the simulation's ring agents, in [this transaction](https://explorer.testnet.arc.io/tx/0x801de41e50e7113b23c942265feea145d56f53cae6d8f483c85f9c2d14633337) ([oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30), [docs/operations-runbook.md:647-725](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L725)).
 
 Payment evidence arrives by **pull** as well as push: each operator indexes `Transfer` logs
 itself, so a payment counts because it happened rather than because somebody posted it to

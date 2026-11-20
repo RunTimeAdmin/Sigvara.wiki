@@ -2,6 +2,10 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 19 November: the keepers' first slash
+
+At 22:56 UTC on 19 November the primary keeper executed the slash the committee filed on 12 November against one of the simulation's ring agents, 2 minutes after its challenge window closed. 750 SVR of the agent's 1,000 SVR bond were burned and 250 SVR went to the victim ([transaction](https://explorer.testnet.arc.io/tx/0x801de41e50e7113b23c942265feea145d56f53cae6d8f483c85f9c2d14633337)). It is the first slash on the live contracts that nobody executed by hand. The simulation was set to execute it too, at its next hourly check; the keeper got there first, and the backup keeper, which waits an hour to give the primary the first chance, had nothing to do ([#341]).
+
 ## 18 and 19 November: SDK 1.0.0-alpha.22, and an example that had drifted
 
 SDK 1.0.0-alpha.22 is on npm and in the MCP Registry. It carries one change: when `sigvaraX402Fetch` refuses a 402, it now cancels the response body, so a seller that keeps sending cannot hold the connection open ([#339]). That fix sat on main for four days after alpha.21 because nobody cut a release. On 18 November we rehearsed next week's staking upgrade on a local fork of Arc testnet, and every check passed.
@@ -181,3 +185,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#338]: https://github.com/RunTimeAdmin/Sigvara/pull/338
 [#339]: https://github.com/RunTimeAdmin/Sigvara/pull/339
 [#340]: https://github.com/RunTimeAdmin/Sigvara/pull/340
+[#341]: https://github.com/RunTimeAdmin/Sigvara/pull/341

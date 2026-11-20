@@ -303,7 +303,7 @@ A dispute raises `A slash was disputed and needs a ruling` once, when it is firs
 
 Two run on separate hosts with separate keys, the primary with no grace and the backup with an hour (`KEEPER_GRACE_SECONDS`), so the primary goes first. Neither key holds a role. `scripts/check-live.mjs services` watches the outcome from outside them: it fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose, and when a wallet under `wallets` in `deployments/5042002.json`, each keeper included, is under its floor.
 
-Both have been live on Arc testnet since 5 November 2026, funded with 20 USDC each, with alerts on, and as of 16 November 2026 neither has executed a slash.
+Both have been live on Arc testnet since 5 November 2026, funded with 20 USDC each, with alerts on, and on 19 November 2026 the primary keeper executed its first slash, against one of the simulation's ring agents, in [this transaction](https://explorer.testnet.arc.io/tx/0x801de41e50e7113b23c942265feea145d56f53cae6d8f483c85f9c2d14633337).
 
 **Section sources**
 - [oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)
