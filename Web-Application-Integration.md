@@ -33,7 +33,7 @@ This document explains how to integrate Sigvara into web applications using the 
 The Sigvara protocol provides computed reputation and staked accountability on top of ERC-8004 identity. The TypeScript SDK exposes agent identity, challenge-response authentication, on-chain reads, stake helpers, and a gate that turns reputation checks into actionable decisions.
 
 **Section sources**
-- [README.md:1-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L37)
+- [overview.md:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L1-L18)
 - [packages/sdk/README.md:1-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L1-L11)
 
 ## Project Structure
@@ -167,7 +167,7 @@ Implementation notes:
 - Debounce frequent UI updates to avoid layout thrashing.
 
 **Section sources**
-- [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
+- [overview.md:384-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L384-L423)
 - [docs/reputation-model.md:424-445](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L445)
 - [packages/sdk/src/verifier.ts:163-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L163-L210)
 

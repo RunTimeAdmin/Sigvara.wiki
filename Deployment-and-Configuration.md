@@ -6,11 +6,11 @@
 - [oracle/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md)
 - [oracle/index.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
-- [docker-compose.checker.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml)
-- [docker-compose.oracle.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml)
-- [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml)
-- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
+- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml)
+- [docker-compose.checker.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.yml)
+- [docker-compose.oracle.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.vps.yml)
+- [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.vps.yml)
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.mainnet.yml)
 - [oracle/.env.mainnet.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.example)
 - [oracle/Caddyfile.oracle.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example)
 </cite>
@@ -33,7 +33,7 @@ This document describes how to deploy and operate the Sigvara oracle service, in
 The repository also includes a second operator running in checker mode that independently recomputes scores, compares them against pending on-chain proposals, and exposes divergence information for the slashing committee. A separate watcher component monitors checker divergence endpoints and alerts when actionable disagreements occur, and when the checker itself stops checking.
 
 **Section sources**
-- [README.md:123-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L159)
+- [overview.md:104-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L140)
 - [oracle/README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 
 ## Project Structure
@@ -69,12 +69,12 @@ Metrics --> App
 **Diagram sources**
 - [oracle/index.js:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L47)
 - [oracle/index.js:329-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L329-L389)
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
 - [oracle/Caddyfile.oracle.example:37-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L168)
 
 **Section sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
 - [oracle/Caddyfile.oracle.example:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L1-L24)
 
 ## Core Components
@@ -234,11 +234,11 @@ Volume --> Store["State survives restarts"]
 ```
 
 **Diagram sources**
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
 - [oracle/README.md:33-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L47)
 
 **Section sources**
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
 - [oracle/README.md:33-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L47)
 
 #### Production Deployment on Bare VPS
@@ -265,11 +265,11 @@ Run --> State["Persist state to oracle_state volume"]
 ```
 
 **Diagram sources**
-- [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L116)
+- [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.vps.yml#L1-L116)
 - [oracle/Caddyfile.oracle.example:37-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L168)
 
 **Section sources**
-- [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L116)
+- [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.vps.yml#L1-L116)
 
 #### Mainnet Deployment
 `docker-compose.mainnet.yml` runs the primary, the checker and the watcher from one file. A host runs exactly one of them, chosen by `COMPOSE_PROFILES` in its `.env` (`oracle`, `checker` or `watcher`), and the three belong on three separate hosts. `oracle/.env.mainnet.example` and its checker and watcher siblings are the starting points; one role's file is not copied to another.
@@ -285,7 +285,7 @@ Key behaviors:
 - The mainnet examples set `EXPECTED_CHAIN_ID=5042`, `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` and a `TRUSTED_PROXIES` to fill in, and leave the epoch-fee registry, the ERC-8004 feed and the jobs reader unset at launch. They also leave payer-signed outcomes off (`PAYER_OUTCOMES=off`, with publishing and peers off until the retention policy covers copies held elsewhere). The scoring settings must be identical on the primary and the checker.
 
 **Section sources**
-- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.mainnet.yml)
 - [oracle/.env.mainnet.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.example)
 - [oracle/.env.mainnet.checker.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.checker.example)
 - [oracle/.env.mainnet.watcher.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.watcher.example)
@@ -327,13 +327,13 @@ Action --> |Skip| Wait["Wait for next epoch"]
 ```
 
 **Diagram sources**
-- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
-- [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml)
+- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.yml#L1-L32)
+- [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.vps.yml)
 - [oracle/README.md:802-886](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L886)
 
 **Section sources**
-- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
-- [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml)
+- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.yml#L1-L32)
+- [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.vps.yml)
 - [oracle/README.md:802-886](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L886)
 
 ### Reverse Proxy and Public Surface
@@ -503,7 +503,7 @@ Divergence endpoints:
 
 **Section sources**
 - [oracle/README.md:16-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L16-L31)
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
 
 #### Production Steps
 1. Prepare a bare VPS with Docker.
@@ -521,7 +521,7 @@ Divergence endpoints:
 13. Run a pair of slash keepers, on separate hosts with their own keys ([operations-runbook.md:647-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L698)).
 
 **Section sources**
-- [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.vps.yml#L1-L116)
+- [docker-compose.oracle.vps.yml:1-115](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.vps.yml#L1-L116)
 - [oracle/README.md:1246-1263](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1246-L1263)
 - [oracle/Caddyfile.oracle.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example)
 
@@ -542,8 +542,8 @@ Divergence endpoints:
 
 **Section sources**
 - [oracle/README.md:802-886](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L886)
-- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
-- [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.vps.yml)
+- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.yml#L1-L32)
+- [docker-compose.checker.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.vps.yml)
 
 ### Security Considerations
 
@@ -621,7 +621,7 @@ Metrics --> Package
 **Diagram sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [oracle/index.js:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L47)
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
 
 **Section sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)

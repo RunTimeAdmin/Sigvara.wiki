@@ -5,16 +5,16 @@
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
 - [deploy-testnet.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 - [oracle README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md)
-- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
-- [docker-compose.checker.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml)
-- [docker-compose.watcher.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml)
-- [docker-compose.keeper.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.keeper.vps.yml)
+- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml)
+- [docker-compose.checker.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.yml)
+- [docker-compose.watcher.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.watcher.yml)
+- [docker-compose.keeper.vps.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.keeper.vps.yml)
 - [keeper.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js)
 - [check-live.mjs](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs)
 - [Deploy.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol)
 - [Upgrade.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol)
 - [SplitAuthority.s.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol)
-- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.mainnet.yml)
 - [check-mainnet.sh](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-mainnet.sh)
 - [check-role-holders.mjs](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-role-holders.mjs)
 - [record-implementations.mjs](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/record-implementations.mjs)
@@ -43,10 +43,10 @@ This document is the production deployment and operations guide for Sigvara’s 
 The repository currently documents a live Arc testnet deployment and an explicit mainnet readiness review; mainnet registries are not yet deployed. The testnet proxies run the contracts as of `949cc17`, except staking: all four were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, the oracle bond proxy on 2 and 3 November, the reputation proxy on 4 November, the reputation and oracle bond proxies on 5 and 10 November, the reputation proxy on 15 November, and the identity and reputation proxies on 16 November (blocks 72491463 and 72491520, tag `arc-testnet-2026-11-16`), so the contract behaviour described below (the guardian pause, admin-ruled disputes, launch floors and ceilings, operator signers) is live there. The staking changes since `25c2d59` wait for the slash drill to end, after 24 November 2026: the staking proxy stays on `25c2d59`, whose ceiling on the challenge period is still 30 days. `SigvaraReader` was deployed on 4 November at `7e461f4`; a new one, which reads staking's `slashState`, follows the staking upgrade. The timelocked role grants are the exception: they come from role administrators written when a registry is initialised, and the testnet's were written by the 21 September code. The Oracle service is designed for production with token-gated write endpoints, unauthenticated read paths, rate limiting, persistent state, and checker-mode redundancy. Which commit each service runs is in the runbook's table ([operations-runbook.md:19-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L19-L30)).
 
 **Section sources**
-- [README.md:79-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L120)
-- [README.md:177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L177-L177)
-- [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
-- [README.md:786-799](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
+- [overview.md:60-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L60-L101)
+- [overview.md:158-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L158-L158)
+- [overview.md:684-710](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L684-L710)
+- [overview.md:767-780](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L767-L780)
 
 ## Project Structure
 At a high level, production concerns are split between:
@@ -95,15 +95,15 @@ MONITOR --> METRICS
 - [Deploy.s.sol:13-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L60)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
-- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
-- [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.yml#L1-L32)
+- [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.watcher.yml#L1-L41)
 
 **Section sources**
-- [README.md:123-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
-- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
-- [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
+- [overview.md:104-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L158)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.yml#L1-L32)
+- [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.watcher.yml#L1-L41)
 
 ## Core Components
 - **Sigvara Identity**: Agent registration, Ed25519 key management, bond-gated status transitions, and operator transfer.
@@ -119,11 +119,11 @@ Key operational properties:
 - Read endpoints are intentionally unauthenticated and rate-limited; write endpoints require per-integration bearer tokens.
 
 **Section sources**
-- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
-- [README.md:226-251](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L226-L251)
-- [README.md:254-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L254-L275)
-- [README.md:279-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L279-L345)
-- [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
+- [overview.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L144-L158)
+- [overview.md:207-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L207-L232)
+- [overview.md:235-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L235-L256)
+- [overview.md:260-326](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L260-L326)
+- [overview.md:684-710](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L684-L710)
 - [oracle README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
 
@@ -160,7 +160,7 @@ end
 ```
 
 **Diagram sources**
-- [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
+- [overview.md:384-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L384-L423)
 - [oracle README.md:232-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
 - [oracle README.md:753-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L753-L800)
 - [oracle README.md:802-890](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L890)
@@ -283,14 +283,14 @@ Epoch --> Propose["proposeReputation on chain"]
 **Diagram sources**
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
 
 **Section sources**
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 - [oracle README.md:85-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L85-L190)
 - [oracle README.md:232-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
 
 ### Environment Configuration and Scaling Considerations
 Required Oracle configuration includes RPC URL, private key, and contract addresses. Recommended production settings include admin tokens, `EXPECTED_CHAIN_ID`, persistent state path, attestation cooldown, and payment verification parameters. Numeric settings are checked at startup: a value that is set and unusable stops the process, and a blank value means unset.
@@ -318,16 +318,16 @@ Watcher --> Checker
 ```
 
 **Diagram sources**
-- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
-- [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
+- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.yml#L1-L32)
+- [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.watcher.yml#L1-L41)
 - [oracle README.md:802-890](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L890)
 - [oracle README.md:891-950](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
 - [oracle README.md:1044-1122](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1044-L1122)
 
 **Section sources**
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
-- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.checker.yml#L1-L32)
-- [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.watcher.yml#L1-L41)
+- [docker-compose.checker.yml:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.checker.yml#L1-L32)
+- [docker-compose.watcher.yml:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.watcher.yml#L1-L41)
 
 ### Monitoring and Alerting Setup
 Monitoring relies on:
@@ -379,7 +379,7 @@ Classify --> Alert["Send webhook/alert"]
   - If a score proposal looks wrong, the slashing committee can reject it with `rejectReputation` within the challenge window.
   - If an agent key is compromised, suspend the agent, rotate the key, then reinstate.
   - If the Oracle service cannot persist state, stop exposing write endpoints until storage is restored.
-  - On `main`, a slash that is wrong can be vetoed by the admin Safe while it is pending or disputed, and a live bug can be contained by the guardian key, which pauses new registrations, stake deposits, score proposals and bond deposits for three days at a time. A pause never covers withdrawals, disputes, rulings, slash execution or finalization, and the admin can lift it or revoke the guardian at once. The Arc testnet contracts have had both since the upgrade of 26 October 2026 ([README.md:93-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L93-L96)).
+  - On `main`, a slash that is wrong can be vetoed by the admin Safe while it is pending or disputed, and a live bug can be contained by the guardian key, which pauses new registrations, stake deposits, score proposals and bond deposits for three days at a time. A pause never covers withdrawals, disputes, rulings, slash execution or finalization, and the admin can lift it or revoke the guardian at once. The Arc testnet contracts have had both since the upgrade of 26 October 2026 ([overview.md:74-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L74-L77)).
 
 ```mermaid
 flowchart TD
@@ -397,13 +397,13 @@ Recover --> HealthCheck["Validate /health and /metrics"]
 **Diagram sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
+- [overview.md:427-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L427-L436)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
 
 **Section sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
+- [overview.md:427-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L427-L436)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
 
 ### Security Hardening, Backup Strategy, Disaster Recovery
@@ -431,7 +431,7 @@ Disaster recovery:
 - [oracle README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
 - [Deploy.s.sol:215-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L215-L233)
-- [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
+- [overview.md:684-710](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L684-L710)
 
 ### Operational Runbooks
 Common operational tasks:
@@ -483,7 +483,7 @@ The explorer pages on sigvara.xyz read the contracts' history from an event inde
 - A request never reaches the RPC, and the RPC URL, which carries the provider's key, is never logged or served.
 - One answer holds at most 5,000 logs and 4 MiB of them as JSON, though always one log when one matches. A longer history ends with `next`, and a reader asks again with `after` set to it until `next` is null; only then does `toBlock` say the history is whole ([event-index.js:18-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/event-index.js#L18-L25), [event-index.js:202-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/event-index.js#L202-L233)). The pages follow `next` for up to 20 answers ([explorer.js:33-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L33-L34), [explorer.js:495-512](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L495-L512)). The whole testnet history, about 750 logs and 400 KB on 4 November 2026, fits in one answer ([event-index.md:50](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L50-L50)).
 - Each query's answer is encoded once and kept until the index moves on, at most 64 answers and 32 MiB of them, the oldest dropped first ([indexer.js:320-350](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L320-L350)). Building a new answer is limited to 120 a minute per client, read through `TRUSTED_PROXIES`, and past that the client gets 429 with `Retry-After: 60`. An answer already in the cache does not count ([indexer.js:325-328](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L325-L328), [indexer.js:383-384](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L383-L384)).
-- It holds at most `INDEX_MAX_LOGS` logs, 100,000 by default, which fits the container's `mem_limit` of 256 MB ([indexer.js:81-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L81-L83), [docker-compose.indexer.vps.yml:55](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L55-L55)). At the limit it stops reading on, keeps answering with what it has, and `/health` answers 503 with `full: true`. To carry on, raise `INDEX_MAX_LOGS` and `mem_limit` together, by about 2 MB per thousand logs, and restart ([indexer.js:211-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L211-L224), [event-index.md:56](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L56-L56)).
+- It holds at most `INDEX_MAX_LOGS` logs, 100,000 by default, which fits the container's `mem_limit` of 256 MB ([indexer.js:81-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L81-L83), [docker-compose.indexer.vps.yml:55](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.indexer.vps.yml#L55-L55)). At the limit it stops reading on, keeps answering with what it has, and `/health` answers 503 with `full: true`. To carry on, raise `INDEX_MAX_LOGS` and `mem_limit` together, by about 2 MB per thousand logs, and restart ([indexer.js:211-224](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L211-L224), [event-index.md:56](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L56-L56)).
 - `docs/event-index.md` lists what else is not bounded, all fine for the testnet history and to be settled before the index serves a much larger one ([event-index.md:54-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L54-L61)).
 - It holds no key that signs. Each log names its transaction, so an added event would not match its transaction, but the pages do not catch a left-out one. An agent's current status, score, stake and evidence roots are still read from the contracts, two or more reads at a time through Multicall3 ([explorer.js:351-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L351-L354)).
 - When it does not answer, the pages fall back to the Arc explorer and the newest blocks from the chain, and say so.
@@ -496,7 +496,7 @@ It runs on archipelago-standby from `docker-compose.indexer.vps.yml`, pinned to 
 - [indexer.js:3-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L3-L21)
 - [indexer.js:90-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L90-L96)
 - [indexer.js:163-193](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L163-L193)
-- [docker-compose.indexer.vps.yml:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L1-L21)
+- [docker-compose.indexer.vps.yml:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.indexer.vps.yml#L1-L21)
 - [explorer.js:482-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L482-L537)
 - [operations-runbook.md:382-429](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L382-L429)
 - [check-live.mjs:217-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L217-L229)
@@ -520,7 +520,7 @@ A payment chain is a chain the oracle only reads payments from ([ADR 0009](https
 
 ### ERC-8004 publisher and signer
 
-The publisher (`oracle/publisher.js`) posts the spendable score of each agent linked on chain to the ERC-8004 Reputation Registry as Sigvara's own feedback ([External Trust Integration](External-Trust-Integration)). It runs on the primary's host only, never on the checker, from `docker-compose.publisher.vps.yml`, pinned to one commit like the watcher ([docker-compose.publisher.vps.yml:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L1-L12)). It holds no key: in live mode it signs through the policy signer (`oracle/signer.js`) on `packrai-vps`, run from `docker-compose.signer.vps.yml` ([docker-compose.signer.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L1-L8)). The signer listens on its own host's `127.0.0.1:28600`, so it opens no port ([docker-compose.signer.vps.yml:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L16-L18)). The publisher reaches it through a `signer-tunnel` container, an SSH local forward with its own key and a pinned host key, so requests and the signed transactions they return are encrypted on the way ([docker-compose.publisher.vps.yml:74-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L74-L92)). That key works only from the publisher's host, and the account it logs in to may open that one forward and nothing else ([operations-runbook.md:462-463](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L462-L463), [sshd_config.signer-tunnel:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/sshd_config.signer-tunnel#L10-L20)). The signer also checks an HMAC on every request ([signer.js:165-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L165-L270)). It signs a post only when `feedbackHash` is the keccak256 of the file in the URI ([signer.js:93-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L93-L96)), and `SIGNER_HOST` defaults to `127.0.0.1` ([signer.js:296](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L296-L296)). The publisher posts through the signer's hash rule every day: on 16 November 2026 it made four posts at 00:04 UTC, each signed there. The signer reads the chain with an 8 second deadline a request, retried by `readWithBackoff`, and answers `chain read failed` when it still cannot ([signer.js:174-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L174-L182), [signer.js:237-240](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L237-L240), [signer.js:326-332](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L326-L332)). For 120 seconds after it starts, twice `MAX_SKEW_SECONDS`, it signs nothing: its record of requests already used does not survive a restart, and a request's time may be up to 60 seconds either side of its clock. A publisher send in that time fails with `starting; signing from 120 s after start`, and the agent stays pending for the next run ([signer.js:157-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L157-L175), [signer-auth.js:11](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer-auth.js#L11-L11)).
+The publisher (`oracle/publisher.js`) posts the spendable score of each agent linked on chain to the ERC-8004 Reputation Registry as Sigvara's own feedback ([External Trust Integration](External-Trust-Integration)). It runs on the primary's host only, never on the checker, from `docker-compose.publisher.vps.yml`, pinned to one commit like the watcher ([docker-compose.publisher.vps.yml:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.publisher.vps.yml#L1-L12)). It holds no key: in live mode it signs through the policy signer (`oracle/signer.js`) on `packrai-vps`, run from `docker-compose.signer.vps.yml` ([docker-compose.signer.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.signer.vps.yml#L1-L8)). The signer listens on its own host's `127.0.0.1:28600`, so it opens no port ([docker-compose.signer.vps.yml:16-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.signer.vps.yml#L16-L18)). The publisher reaches it through a `signer-tunnel` container, an SSH local forward with its own key and a pinned host key, so requests and the signed transactions they return are encrypted on the way ([docker-compose.publisher.vps.yml:74-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.publisher.vps.yml#L74-L92)). That key works only from the publisher's host, and the account it logs in to may open that one forward and nothing else ([operations-runbook.md:462-463](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L462-L463), [sshd_config.signer-tunnel:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/sshd_config.signer-tunnel#L10-L20)). The signer also checks an HMAC on every request ([signer.js:165-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L165-L270)). It signs a post only when `feedbackHash` is the keccak256 of the file in the URI ([signer.js:93-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L93-L96)), and `SIGNER_HOST` defaults to `127.0.0.1` ([signer.js:296](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L296-L296)). The publisher posts through the signer's hash rule every day: on 16 November 2026 it made four posts at 00:04 UTC, each signed there. The signer reads the chain with an 8 second deadline a request, retried by `readWithBackoff`, and answers `chain read failed` when it still cannot ([signer.js:174-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L174-L182), [signer.js:237-240](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L237-L240), [signer.js:326-332](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L326-L332)). For 120 seconds after it starts, twice `MAX_SKEW_SECONDS`, it signs nothing: its record of requests already used does not survive a restart, and a request's time may be up to 60 seconds either side of its clock. A publisher send in that time fails with `starting; signing from 120 s after start`, and the agent stays pending for the next run ([signer.js:157-175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L157-L175), [signer-auth.js:11](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer-auth.js#L11-L11)).
 
 - Shadow mode, the default, reads and logs everything and sends nothing. Each run logs `[publisher] run: N planned, M sent, K skipped`, and a failed live gate logs `posting blocked: ...`. A send the registry refuses at the gas estimate for one agent, as EIP-8004 does when that agent's owner has approved the publisher's address, skips that agent, which stays pending and takes nothing from the run's cap; any other failed send ends the run ([publisher.js:178-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L178-L201)). A live run with a gate failing records nothing and logs each send it would make as `would send (blocked)`, so every pending update waits for a run that can send, an unlinked agent's revoke and a slashed agent's 0 included ([publisher.js:143-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L143-L155), [publisher.js:182-191](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L182-L191), [publisher.js:224-229](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L224-L229)). A send is confirmed by polling for its receipt every 2 seconds, for up to 120. A revert says `reverted` and names the transaction, and no receipt by then says `was sent, with no receipt after 120 seconds`, since it may still land. Either way the run stops there and the agent stays pending for the next one ([publisher.js:284-290](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L284-L290), [publisher.js:366-377](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L366-L377)).
 - Its state volume holds the record of which 8004 agent each score went to. That record cannot be rebuilt from the chain, and without it a score left on an agent that is no longer linked is not revoked, so the runbook has the primary's nightly backup copy the volume with the oracle state. The publisher claims its record before a post and when it finds a score already live, so a post that lands late is still cleaned up on unlink ([publisher.js:164-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L164-L170), [publisher.js:208-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L208-L211), [publisher.js:269-272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L269-L272)).
@@ -528,8 +528,8 @@ The publisher (`oracle/publisher.js`) posts the spendable score of each agent li
 
 **Section sources**
 - [publisher.js:3-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L20)
-- [docker-compose.publisher.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.publisher.vps.yml#L1-L8)
-- [docker-compose.signer.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.signer.vps.yml#L1-L8)
+- [docker-compose.publisher.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.publisher.vps.yml#L1-L8)
+- [docker-compose.signer.vps.yml:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.signer.vps.yml#L1-L8)
 - [signer.js:165-270](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L165-L270)
 - [sshd_config.signer-tunnel:10-20](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/sshd_config.signer-tunnel#L10-L20)
 - [operations-runbook.md:431-582](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L431-L582)
@@ -542,12 +542,12 @@ An undisputed slash settles only when someone calls `executeSlash`, and from 14 
 - It stops at the lapse though the contract does not: 14 days past a slash's deadline it raises an alert and leaves the decision to a person. It never calls `expireSlash` or `expireDispute`, since each reinstates an agent, and live mode will not start without `KEEPER_SKIP_AGENTS`, even if only set to `none` ([keeper.js:16-23](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L16-L23), [keeper.js:338-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L338-L343)). As of 5 November 2026 that list on Arc testnet names agent C of the slash drill, which the drill leaves to lapse on purpose on 24 November ([operations-runbook.md:674-678](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L674-L678)).
 - Two run on separate hosts, each with its own key: the primary on `archipelago-standby` with no grace, and the backup on `packrai-vps` with an hour (`KEEPER_GRACE_SECONDS`). If both act, the second simulates, finds nothing Pending and sends nothing ([operations-runbook.md:680-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L680-L682)).
 - `scripts/check-live.mjs services` watches the outcome from outside: it fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose, and when a keeper's wallet in `deployments/5042002.json` is below its floor. Each keeper also alerts by webhook ([check-live.mjs:345-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L345-L366), [operations-runbook.md:684-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L684-L698)).
-- `docker ps` shows a keeper unhealthy when no run has finished for an hour. The healthcheck reads `lastRunWallMs` from the state file, the host's clock when the last run finished (`lastRunAt` is chain time), and falls back to the file's age only for a file written before that field existed, since each run's scan rewrites the file before the run has finished ([docker-compose.keeper.vps.yml:42-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.keeper.vps.yml#L42-L51), [keeper.js:215-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L215-L218)).
+- `docker ps` shows a keeper unhealthy when no run has finished for an hour. The healthcheck reads `lastRunWallMs` from the state file, the host's clock when the last run finished (`lastRunAt` is chain time), and falls back to the file's age only for a file written before that field existed, since each run's scan rewrites the file before the run has finished ([docker-compose.keeper.vps.yml:42-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.keeper.vps.yml#L42-L51), [keeper.js:215-218](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L215-L218)).
 - Both have been live on Arc testnet since 5 November 2026, funded with 20 USDC each, with alerts on, and on 19 November 2026 the primary keeper executed its first slash, against one of the simulation's ring agents, in [this transaction](https://explorer.testnet.arc.io/tx/0x801de41e50e7113b23c942265feea145d56f53cae6d8f483c85f9c2d14633337) ([operations-runbook.md:711-725](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L711-L725)). Mainnet needs its own pair, funded with their own keys ([launch-checklist.md:65-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#L65-L72)).
 
 **Section sources**
 - [keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)
-- [docker-compose.keeper.vps.yml:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.keeper.vps.yml#L1-L18)
+- [docker-compose.keeper.vps.yml:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.keeper.vps.yml#L1-L18)
 - [.env.keeper.example:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.keeper.example#L1-L47)
 - [operations-runbook.md:647-741](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L741)
 
@@ -625,7 +625,7 @@ Sigvara’s production model combines UUPS-upgradeable contracts with a robust O
   - `docs/launch-checklist.md` opens with "Where this stands", the public list of what is open ([launch-checklist.md:5-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#L5-L34)).
 
 **Section sources**
-- [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
-- [README.md:786-799](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L786-L799)
+- [overview.md:684-710](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L684-L710)
+- [overview.md:767-780](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L767-L780)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:110-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L157)

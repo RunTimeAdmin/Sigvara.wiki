@@ -15,7 +15,7 @@
 - [src/SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
 - [test/E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
 - [test/SlashDrillFork.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol)
-- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
+- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml)
 </cite>
 
 ## Table of Contents
@@ -44,7 +44,7 @@ The repository exposes:
 - On-chain staking and slashing logic that zeroes reputation and distributes slashed stake.
 
 **Section sources**
-- [README.md:123-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L176)
+- [overview.md:104-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L157)
 - [oracle/README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 
 ## Project Structure
@@ -279,7 +279,7 @@ SlashedAgent --> [*]
 
 **Diagram sources**
 - [src/SigvaraStaking.sol:393-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L393-L416)
-- [README.md:285-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L314)
+- [overview.md:266-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L266-L295)
 - [test/E2E.t.sol:472-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L472-L507)
 - [test/SlashDrillFork.t.sol:253-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L253-L273)
 
@@ -301,7 +301,7 @@ Recommended alert categories:
 - [src/SigvaraStaking.sol:393-416](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L393-L416)
 - [test/E2E.t.sol:472-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L472-L507)
 - [test/SlashDrillFork.t.sol:253-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L253-L273)
-- [README.md:285-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L345)
+- [overview.md:266-326](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L266-L326)
 
 ### Oracle Failure Detection
 The oracle distinguishes between transient provider failures and protocol-level failures.
@@ -415,7 +415,7 @@ Grafana integration recommendations:
 **Section sources**
 - [oracle/README.md:191-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L191-L230)
 - [oracle/metrics.js:170-484](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L170-L484)
-- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
+- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml)
 
 ### Incident Response Procedures
 Incidents fall into several categories:
@@ -455,7 +455,7 @@ Communication protocols:
 - [oracle/README.md:891-950](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L891-L950)
 - [oracle/watcher.js:74-117](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L74-L117)
 - [oracle/watcher-policy.js:155-201](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher-policy.js#L155-L201)
-- [README.md:285-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L345)
+- [overview.md:266-326](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L266-L326)
 
 ### Best Practices for Monitoring
 - Prefer labeled Prometheus metrics over ad-hoc log parsing for alerting.
@@ -578,7 +578,7 @@ Common symptoms and diagnostics:
 | A payer-signed outcome on one operator only for more than two hours | The import is failing, stalled, or refused it | Read the `payer outcomes from` log lines and the import counters; run `node scripts/check-live.mjs outcomes` | Follow `docs/operations-runbook.md`, section 2. |
 | Proposals throttled | RPC provider rate limit | Check `proposeThrottled` and `rateLimitHits` | Pace requests or upgrade provider tier. |
 | `index.sigvara.xyz/health` fails, or the explorer pages say the event index did not answer | The index's RPC key revoked or out of credits, the poll lagging, the index full, or the container down | Read `lastError`, `behind` and `full` on `/health`, then `docker logs sigvara-index`; `node scripts/check-live.mjs services` checks it on the live-checks schedule | Follow `docs/operations-runbook.md`, section 4. |
-| The explorer pages fall back because a history takes more than 20 `/events` answers (`the event index has more than 20 pages for this history`), `/health` says `full: true`, or `check-live` says `index: holds N of at most M logs` | The history has outgrown the pages' 20 answers of up to 5,000 logs, or the index holds `INDEX_MAX_LOGS` logs (100,000 by default, which fits the 256 MB `mem_limit`), or more than 80% of them | Read `logs`, `maxLogs` and `full` on `index.sigvara.xyz/health` | A full index stops reading on and keeps answering with what it has, and the pages read the rest from the chain. Raise `INDEX_MAX_LOGS` and `mem_limit` together, by about 2 MB per thousand logs, and restart. That does not change the pages' 20 answers: settle what `docs/event-index.md` lists as not bounded before the index serves a much larger history ([explorer.js:33-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L33-L34), [explorer.js:501](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L501-L501), [event-index.md:54-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L54-L61), [docker-compose.indexer.vps.yml:55](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.indexer.vps.yml#L55-L55)). |
+| The explorer pages fall back because a history takes more than 20 `/events` answers (`the event index has more than 20 pages for this history`), `/health` says `full: true`, or `check-live` says `index: holds N of at most M logs` | The history has outgrown the pages' 20 answers of up to 5,000 logs, or the index holds `INDEX_MAX_LOGS` logs (100,000 by default, which fits the 256 MB `mem_limit`), or more than 80% of them | Read `logs`, `maxLogs` and `full` on `index.sigvara.xyz/health` | A full index stops reading on and keeps answering with what it has, and the pages read the rest from the chain. Raise `INDEX_MAX_LOGS` and `mem_limit` together, by about 2 MB per thousand logs, and restart. That does not change the pages' 20 answers: settle what `docs/event-index.md` lists as not bounded before the index serves a much larger history ([explorer.js:33-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L33-L34), [explorer.js:501](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/explorer.js#L501-L501), [event-index.md:54-61](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/event-index.md#L54-L61), [docker-compose.indexer.vps.yml:55](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.indexer.vps.yml#L55-L55)). |
 | `/events` answers 429, `too many new questions; try again in a minute` | A client has had 120 new answers in a minute; an answer already in the cache does not count. With `TRUSTED_PROXIES` unset, everyone behind the proxy shares that limit | Read `TRUSTED_PROXIES` in the index's `.env` | Keep it at the proxy network's subnet ([indexer.js:325-328](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.js#L325-L328), [operations-runbook.md:406-410](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L406-L410)). |
 | `the ERC-8004 link scan has not reached block N, today's snapshot`, or `scoring nothing this epoch` | The link scan is behind, its logs cannot be listed, or the registry's chain cannot be read (only with `EXTERNAL_LINK_FROM_BLOCK` set) | Read the epoch log, and compare `linkScanState.cursor` in the two operators' state files | Follow `docs/operations-runbook.md`, section 3, "ERC-8004 links made on chain". |
 | `[publisher] posting blocked: ...` | A live gate failed: the `agentWallet` changed, the signer is not answering or signs as another address, the balance is under the floor, or a transaction is pending | `docker logs sigvara-publisher` on the primary's host | Follow `docs/operations-runbook.md`, section 5. A pending transaction that never settles needs a look by hand. |

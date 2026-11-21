@@ -56,7 +56,7 @@ REP --> CONSUMERS["On-chain consumers"]
 - [SigvaraOracleBond.sol:48-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L48-L144)
 
 **Section sources**
-- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
+- [overview.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L144-L158)
 
 ## Core Components
 - **SigvaraIdentity**: Base registry that computes deterministic DIDs, stores Ed25519 keys, manages operator ownership, and gates status transitions against collateral via a stake view.
@@ -466,7 +466,7 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 - [SigvaraStaking.sol:105-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L105-L120)
 - [SigvaraStaking.sol:496-500](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L496-L500)
 - [SigvaraReputation.sol:41-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L41-L77)
-- [README.md:703-729](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L729)
+- [overview.md:684-710](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L684-L710)
 
 ### Upgrade Procedures and Migration Strategies
 - Use UUPS proxies; proxy addresses are stable while the implementation behind them changes.
@@ -484,4 +484,4 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 - [SigvaraStaking.sol:298-307](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L298-L307)
 - [SigvaraReputation.sol:332-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L332-L369)
 - [SigvaraReputation.sol:602-613](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L602-L613)
-- [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)
+- [overview.md:60-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L60-L69)

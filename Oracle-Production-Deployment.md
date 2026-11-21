@@ -2,8 +2,8 @@
 
 <cite>
 **Referenced Files in This Document**
-- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml)
-- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
+- [docker-compose.oracle.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml)
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.mainnet.yml)
 - [.env.mainnet.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.mainnet.example)
 - [Dockerfile](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile)
 - [Caddyfile.oracle.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example)
@@ -56,13 +56,13 @@ Oracle --> StateVol
 ```
 
 **Diagram sources**
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
 - [Caddyfile.oracle.example:37-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L181)
 - [nginx-checker.conf.example:23-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/nginx-checker.conf.example#L23-L96)
 - [index.js:102-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
 
 **Section sources**
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
 - [Dockerfile](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Dockerfile)
 - [package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 
@@ -130,8 +130,8 @@ Mainnet:
 - Each container runs as the unprivileged `node` user on a read-only root filesystem with every capability dropped and a 768 MB memory limit. The only writable places are `/data` and `/tmp`. Only the primary joins the edge network it shares with the reverse proxy.
 
 **Section sources**
-- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.oracle.yml#L1-L25)
-- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/docker-compose.mainnet.yml)
+- [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
+- [docker-compose.mainnet.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.mainnet.yml)
 
 ### Container Image Build
 - Base image: Node 24 Alpine, pinned by digest (the VPS compose files, which fetch one pinned commit at container start, use the same digest).

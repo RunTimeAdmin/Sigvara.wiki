@@ -56,11 +56,11 @@ OR --> CACHE
 ```
 
 **Diagram sources**
-- [README.md:123-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L176)
+- [overview.md:104-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L157)
 - [architecture.md:10-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L42)
 
 **Section sources**
-- [README.md:123-176](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L176)
+- [overview.md:104-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L157)
 - [architecture.md:10-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L10-L42)
 
 ## Core Components
@@ -105,11 +105,11 @@ end
 ```
 
 **Diagram sources**
-- [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
+- [overview.md:384-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L384-L423)
 - [SigvaraReputation.sol:375-538](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L538)
 
 **Section sources**
-- [README.md:403-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L403-L442)
+- [overview.md:384-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L384-L423)
 - [SigvaraReputation.sol:375-538](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L538)
 
 ## Detailed Component Analysis
@@ -148,12 +148,12 @@ Error --> End
 ```
 
 **Diagram sources**
-- [README.md:349-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L349-L376)
+- [overview.md:330-357](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L330-L357)
 - [SigvaraIdentity.sol:242-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 - [SigvaraStaking.sol:325-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
 
 **Section sources**
-- [README.md:349-376](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L349-L376)
+- [overview.md:330-357](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L330-L357)
 - [SigvaraIdentity.sol:242-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 - [SigvaraStaking.sol:325-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
 
@@ -240,11 +240,11 @@ end
 ```
 
 **Diagram sources**
-- [README.md:285-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L314)
+- [overview.md:266-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L266-L295)
 - [SigvaraStaking.sol:482-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L800)
 
 **Section sources**
-- [README.md:285-314](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L285-L314)
+- [overview.md:266-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L266-L295)
 - [SigvaraStaking.sol:482-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L800)
 
 ### Integration Scenarios
@@ -286,10 +286,10 @@ end
 ```
 
 **Diagram sources**
-- [README.md:378-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L378-L401)
+- [overview.md:359-382](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L359-L382)
 
 **Section sources**
-- [README.md:378-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L378-L401)
+- [overview.md:359-382](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L359-L382)
 
 ## Dependency Analysis
 Key dependencies:
@@ -504,7 +504,7 @@ Key procedures:
   - Coordinate disclosure after fix availability.
 
 **Section sources**
-- [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
+- [overview.md:427-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L427-L436)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 
 ## Conclusion
@@ -535,6 +535,6 @@ Operational questions:
   - [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call: `isTrusted(agent, minScore, minBond)` on `SigvaraReader`, at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` on Arc testnet. It tells you about an address, not that your caller controls it.
 
 **Section sources**
-- [README.md:254-275](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L254-L275)
-- [README.md:279-345](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L279-L345)
-- [README.md:459-563](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L459-L563)
+- [overview.md:235-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L235-L256)
+- [overview.md:260-326](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L260-L326)
+- [overview.md:440-544](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L440-L544)

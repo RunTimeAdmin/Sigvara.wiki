@@ -62,12 +62,12 @@ A --> J["Configuration<br/>foundry.toml"]
 ```
 
 **Diagram sources**
-- [README.md:123-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
+- [overview.md:104-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L158)
 - [.github/workflows/ci.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 **Section sources**
-- [README.md:123-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
+- [overview.md:104-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L158)
 - [.github/workflows/ci.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
 
 ## Core Components
@@ -89,9 +89,9 @@ This section summarizes the core components relevant to code quality and contrib
   - The authorisation matrix is checked against the contracts' modifiers, and the deployed testnet bytecode against the build.
 
 **Section sources**
-- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
-- [README.md:574-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L701)
-- [README.md:733-784](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L733-L784)
+- [overview.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L144-L158)
+- [overview.md:555-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L555-L682)
+- [overview.md:714-765](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L714-L765)
 - [.github/workflows/ci.yml:54-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L54-L128)
 
 ## Architecture Overview
@@ -127,7 +127,7 @@ REP --> CONS
 ```
 
 **Diagram sources**
-- [README.md:123-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L159)
+- [overview.md:104-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L140)
 
 ## Detailed Component Analysis
 
@@ -365,7 +365,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 **Section sources**
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 - [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
-- [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)
+- [overview.md:60-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L60-L69)
 
 ### Documentation Requirements
 - Inline comments:
@@ -382,7 +382,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
   - Ensure selectors, status enums, and published addresses match reality.
 
 **Section sources**
-- [README.md:38-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L38-L76)
+- [overview.md:19-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L19-L57)
 - [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
 - [.github/workflows/ci.yml:99-128](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L99-L128)
 
@@ -416,4 +416,4 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 
 **Section sources**
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
-- [README.md:1-28](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L28)
+- [overview.md:1-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L1-L9)

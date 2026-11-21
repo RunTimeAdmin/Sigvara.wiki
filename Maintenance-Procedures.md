@@ -61,10 +61,10 @@ FEES --> ID
 
 **Diagram sources**
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
-- [README.md:129-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L129-L159)
+- [overview.md:110-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L110-L140)
 
 **Section sources**
-- [README.md:123-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L177)
+- [overview.md:104-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L158)
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 
 ## Core Components
@@ -103,10 +103,10 @@ Script-->>Gov : Verify implementation slot changed
 
 **Diagram sources**
 - [Upgrade.s.sol:71-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L71-L108)
-- [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)
+- [overview.md:60-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L60-L69)
 
 **Section sources**
-- [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)
+- [overview.md:60-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L60-L69)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
 ## Detailed Component Analysis
@@ -247,7 +247,7 @@ Maintenance gates:
 - Upgrade tests must confirm storage layout and state preservation.
 
 **Section sources**
-- [README.md:574-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L701)
+- [overview.md:555-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L555-L682)
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Governance Approval Workflows
@@ -262,7 +262,7 @@ Operational guidance:
 - After execution, record changes and notify stakeholders.
 
 **Section sources**
-- [README.md:703-730](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L703-L730)
+- [overview.md:684-711](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L684-L711)
 - [SigvaraIdentity.sol:179-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L179-L197)
 - [SigvaraReputation.sol:285-320](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L285-L320)
 - [SigvaraStaking.sol:242-282](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L242-L282)
@@ -312,7 +312,7 @@ Operational safeguards:
 - Avoid exposing sensitive management endpoints publicly.
 
 **Section sources**
-- [README.md:446-455](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L446-L455)
+- [overview.md:427-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L427-L436)
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
 - [oracle README.md:438-530](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L438-L530)
 - [oracle README.md:670-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L670-L692)
@@ -382,7 +382,7 @@ Operational practices:
 **Section sources**
 - [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
 - [SigvaraStaking.sol:87-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L87-L99)
-- [README.md:737-766](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L737-L766)
+- [overview.md:718-747](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L718-L747)
 
 ### Maintenance Schedules, Automation Tools, Operational Runbooks
 - Daily:
@@ -483,5 +483,5 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 - The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, the oracle bond proxy on 2 and 3 November, the reputation proxy on 4 November, the reputation and oracle bond proxies on 5 and 10 November, the reputation proxy on 15 November, and the identity and reputation proxies on 16 November 2026. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `949cc17` (tag `arc-testnet-2026-11-16`, on the commit that records it), except staking, whose new source waits for the slash drill to end (`arc-testnet-2026-11-04b` builds what it runs), and the reader, whose new source waits for staking's upgrade (`arc-testnet-2026-11-15` builds it). `SigvaraReader` is deployed at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` ([5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L9)).
 
 **Section sources**
-- [README.md:79-88](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L79-L88)
+- [overview.md:60-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L60-L69)
 - [5042002.json:1-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L180)

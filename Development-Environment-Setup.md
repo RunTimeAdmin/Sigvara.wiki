@@ -44,8 +44,8 @@ Sigvara is an on-chain reputation and staking layer built on top of ERC-8004 ide
 The repository’s own README provides the high-level contract setup commands and describes the protocol architecture, while the Arc deployment guide and quickstart provide chain-specific details and environment variable examples.
 
 **Section sources**
-- [README.md:1-37](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L1-L37)
-- [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
+- [overview.md:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L1-L18)
+- [overview.md:555-576](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L555-L576)
 
 ## Project Structure
 At a high level, the repository is organized by responsibility:
@@ -78,12 +78,12 @@ Root --> Deployments["deployments/ — On-chain deployment artifacts"]
 ```
 
 **Diagram sources**
-- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
+- [overview.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L144-L158)
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
 
 **Section sources**
-- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
-- [README.md:574-609](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L609)
+- [overview.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L144-L158)
+- [overview.md:555-590](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L555-L590)
 
 ## Core Components
 This section summarizes the main components you will interact with during setup.
@@ -99,8 +99,8 @@ The core protocol contracts include:
 These contracts are compiled and tested with Foundry. The repository’s README documents the basic Foundry workflow: install dependencies, build, and run tests.
 
 **Section sources**
-- [README.md:163-177](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L163-L177)
-- [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
+- [overview.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L144-L158)
+- [overview.md:555-576](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L555-L576)
 
 ### Oracle Service (`oracle/`)
 The Oracle is a Node.js service that:
@@ -127,13 +127,13 @@ Its `package.json` defines build, test, and typecheck scripts, a `prepublishOnly
 
 **Section sources**
 - [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
-- [README.md:459-571](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L459-L571)
+- [overview.md:440-552](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L440-L552)
 
 ### Tests (`test/` and per-package tests)
 Foundry tests cover unit, fuzz, invariant, E2E, and upgrade scenarios. The Oracle has its own Node.js test suite, and the SDK uses Vitest. The README lists the default commands for running each suite.
 
 **Section sources**
-- [README.md:597-701](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L597-L701)
+- [overview.md:578-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L578-L682)
 
 ## Architecture Overview
 For development setup purposes, think of Sigvara as three layers:
@@ -152,8 +152,8 @@ Oracle --> Rpc["Chain RPC Endpoint"]
 ```
 
 **Diagram sources**
-- [README.md:123-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L123-L159)
-- [README.md:459-571](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L459-L571)
+- [overview.md:104-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L140)
+- [overview.md:440-552](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L440-L552)
 - [oracle/README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
 
 ## Detailed Component Analysis
@@ -184,10 +184,10 @@ Result --> |No| Debug["Inspect failing test and re-run"]
 
 **Diagram sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
-- [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
+- [overview.md:555-576](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L555-L576)
 
 **Section sources**
-- [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
+- [overview.md:555-576](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L555-L576)
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 
 ### Node.js Requirements and Package Scripts
@@ -290,7 +290,7 @@ Run the SDK test suite with Vitest.
 - Confirm the SDK builds and tests pass
 
 **Section sources**
-- [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
+- [overview.md:555-576](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L555-L576)
 - [oracle/README.md:16-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L16-L31)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
@@ -347,7 +347,7 @@ When tuning your workflow:
 - If deployment scripts fail at fee estimation on Arc, the Arc guide mentions retrying with legacy mode.
 
 **Section sources**
-- [README.md:574-595](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L595)
+- [overview.md:555-576](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L555-L576)
 - [docs/arc.md:36-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L44)
 
 ### Node.js Version Problems
@@ -431,6 +431,6 @@ Once the environment is verified, you can proceed to local development, testing,
 11. Optionally run SDK integration tests against Arc testnet with the documented environment variables
 
 **Section sources**
-- [README.md:574-609](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L574-L609)
+- [overview.md:555-590](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L555-L590)
 - [oracle/README.md:16-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L16-L31)
 - [docs/arc.md:245-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L245-L277)
