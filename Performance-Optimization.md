@@ -314,9 +314,9 @@ Detection strategies:
 ### Profiling, Benchmarking, and Load Testing
 
 #### Existing Test Coverage
-- Contract tests include unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant suites (815 tests as of 15 November 2026).
-- Oracle tests (1559 as of 16 November 2026) cover adversarial scenarios, badges, the JSON-RPC batch limit and the epoch's read pace, chain interactions and chain safety (fee caps, transaction replacement, wrong chain), epoch policy, external feeds, the ERC-8004 reviewer filter and links made on chain, the ERC-8004 publisher and its signer, HTTP helpers, jobs, merkle proofs, metrics, payments, payments scanning, scoring, startup settings and the signing key, store behavior and the streamed state file, policy watchers, and end-to-end runs of the real `index.js` and `watcher.js` against a stubbed chain.
-- SDK tests (392) cover agent, challenge, DID, evidence, gate, keys, MCP, outcomes, standing, stake, verifier, x402 and integration paths.
+- Contract tests include unit, fuzz, E2E, upgrade, deploy-script, handover, and invariant suites (816 tests as of 21 November 2026).
+- Oracle tests (1570 as of 21 November 2026) cover adversarial scenarios, badges, the JSON-RPC batch limit and the epoch's read pace, chain interactions and chain safety (fee caps, transaction replacement, wrong chain), epoch policy, external feeds, the ERC-8004 reviewer filter and links made on chain, the ERC-8004 publisher and its signer, HTTP helpers, jobs, merkle proofs, metrics, payments, payments scanning, scoring, startup settings and the signing key, store behavior and the streamed state file, policy watchers, and end-to-end runs of the real `index.js` and `watcher.js` against a stubbed chain.
+- SDK tests (394) cover agent, challenge, DID, evidence, gate, keys, MCP, outcomes, standing, stake, verifier, x402 and integration paths.
 
 Benchmarking guidance:
 - Use Foundry fuzz profiles to stress edge cases and gas-sensitive paths.

@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies run the code on main as of `949cc17`, except staking, with the older role administrators described on the Governance and Upgrades page: identity and reputation since their upgrades of 16 November 2026, and the oracle bond since its upgrade of 10 November. The staking proxy stays on its upgrade of 2 November until the slash drill ends, after 24 November 2026, so as of 16 November 2026 its ceiling on the challenge period is still 30 days and it does not yet refuse the admin as a slash's victim, a withdrawal of zero or slash evidence over 256 bytes. This page describes the code on main. The SDK is at 1.0.0-alpha.22, published to npm on 19 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
+The testnet proxies run the code on main as of `949cc17`, except staking, with the older role administrators described on the Governance and Upgrades page: identity and reputation since their upgrades of 16 November 2026, and the oracle bond since its upgrade of 10 November. The staking proxy stays on its upgrade of 2 November until the slash drill ends, after 24 November 2026, so as of 16 November 2026 its ceiling on the challenge period is still 30 days and it does not yet refuse the admin as a slash's victim, a withdrawal of zero or slash evidence over 256 bytes. This page describes the code on main. The SDK is at 1.0.0-alpha.23, published to npm on 21 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
 
 **Section sources**
 - [README.md:3-36](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md#L3-L36)
@@ -190,7 +190,7 @@ forge build
 forge test
 ```
 
-`forge test` runs offline except for three fork suites: `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 815 tests across 36 files, and 803 of them run without a fork URL (counted on 15 November 2026).
+`forge test` runs offline except for three fork suites: `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 816 tests across 36 files, and 804 of them run without a fork URL (as of 21 November 2026).
 
 Foundry configuration lives in `foundry.toml`. It sets the source directory, output directory, library remappings, optimizer settings, Solidity version, EVM version (`cancun`), fuzz runs, CI fuzz profile, and RPC endpoints for Arc testnet and Arc mainnet.
 

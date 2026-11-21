@@ -2,6 +2,12 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 21 November: a four-stage review, fixed the same day
+
+On 21 November an AI agent reviewed main in four stages: a baseline of the code, a check of the roadmap, a security pass and the fixes. We checked each finding against the code, and each fix has a test that fails on the code before it. The one rated high: on a payment chain, one block holding more transfers to an agent than one answer from the node can carry stopped that chain's scan for good, and since an epoch waits for every payment chain, every agent's score stopped with it. Such a block is now passed over for that address and logged, and the scan goes on ([#343]). That reverses a rule we chose on purpose, that a block too big to read fails the scan rather than being skipped. The trade is one agent's payments in one block against every agent's epoch. The same pull request halves a refund read the node refuses for its size, where one refused span could keep an agent unscored, and holds each epoch to the registry chain it read at its start, so a `/health` check failing halfway through cannot drop the links made on chain. Both testnet operators have run it since 15:26 UTC on 21 November, and the checker's first epoch on it found no divergence.
+
+The publisher now skips an agent whose registry refuses it instead of stopping the run: EIP-8004 refuses feedback from an address the agent's owner approved, and any owner can approve ours ([#344]). SDK 1.0.0-alpha.23 refuses an x402 payment header it cannot read, caps an outcome's signature at the oracles' 1,024 bytes, and answers false for a DID with a bad checksum ([#345], [#348]). The handover script refuses a timelock delay over 7 days, and the mainnet checks now read the SVR lock's owner and the order of the staking periods ([#346]). The roadmap drops the dead-watcher candidate, built on 15 November, and adds posting scores to the ERC-8004 registries on Base ([#347]). The review was run and checked by AI agents, which is no substitute for an independent audit.
+
 ## 19 November: the keepers' first slash
 
 At 22:56 UTC on 19 November the primary keeper executed the slash the committee filed on 12 November against one of the simulation's ring agents, 2 minutes after its challenge window closed. 750 SVR of the agent's 1,000 SVR bond were burned and 250 SVR went to the victim ([transaction](https://explorer.testnet.arc.io/tx/0x801de41e50e7113b23c942265feea145d56f53cae6d8f483c85f9c2d14633337)). It is the first slash on the live contracts that nobody executed by hand. The simulation was set to execute it too, at its next hourly check; the keeper got there first, and the backup keeper, which waits an hour to give the primary the first chance, had nothing to do ([#341]).
@@ -186,3 +192,9 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#339]: https://github.com/RunTimeAdmin/Sigvara/pull/339
 [#340]: https://github.com/RunTimeAdmin/Sigvara/pull/340
 [#341]: https://github.com/RunTimeAdmin/Sigvara/pull/341
+[#343]: https://github.com/RunTimeAdmin/Sigvara/pull/343
+[#344]: https://github.com/RunTimeAdmin/Sigvara/pull/344
+[#345]: https://github.com/RunTimeAdmin/Sigvara/pull/345
+[#346]: https://github.com/RunTimeAdmin/Sigvara/pull/346
+[#347]: https://github.com/RunTimeAdmin/Sigvara/pull/347
+[#348]: https://github.com/RunTimeAdmin/Sigvara/pull/348
