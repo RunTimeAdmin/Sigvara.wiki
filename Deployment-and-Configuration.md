@@ -224,7 +224,7 @@ Key behaviors:
 
 ```mermaid
 flowchart TD
-Start(["docker compose -f docker-compose.oracle.yml up"]) --> Build["Build oracle image"]
+Start(["docker compose up with deploy/docker-compose.oracle.yml, from the repo root"]) --> Build["Build oracle image"]
 Build --> Run["Run container sigvara-oracle"]
 Run --> Bind["Bind 127.0.0.1:3030"]
 Run --> Volume["Mount /data for persistent state"]
@@ -499,7 +499,7 @@ Divergence endpoints:
 3. Install dependencies with `npm install`.
 4. Run the oracle with `node index.js`.
 5. Run tests with `node --test`.
-6. Deploy with `docker compose -f docker-compose.oracle.yml up -d`.
+6. Deploy with `docker compose --project-directory . -f deploy/docker-compose.oracle.yml up -d` from the repo root.
 
 **Section sources**
 - [oracle/README.md:16-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L16-L31)
@@ -537,7 +537,7 @@ Divergence endpoints:
 9. Use a different RPC provider and host.
 10. Mount a separate state volume.
 11. Set `PAYER_OUTCOMES`, `PAYER_OUTCOMES_PUBLISH` and `PAYER_OUTCOMES_PEERS` as the primary does, each operator naming the other in `PAYER_OUTCOMES_PEERS`.
-12. Deploy with `docker compose -f docker-compose.checker.yml up -d` or the VPS compose file.
+12. Deploy with `docker compose --project-directory . -f deploy/docker-compose.checker.yml up -d` from the repo root, or the VPS compose file.
 13. Monitor `/divergence` and configure a watcher if needed.
 
 **Section sources**

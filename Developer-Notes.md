@@ -2,6 +2,10 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 21 November: a README that shows it working
+
+The README had grown to about 9,200 words, and the token box sat above anything that explained the product. It is now one screen: the problem and the answer, the five-line check, a live agent to try, a screenshot of the check answering for it, and what the check returns for that agent, with three lines on where things stand. The long version moved unchanged to [docs/overview.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md) ([#350]), and the compose files moved from the top folder to `deploy/` ([#352]).
+
 ## 21 November: a four-stage review, fixed the same day
 
 On 21 November an AI agent reviewed main in four stages: a baseline of the code, a check of the roadmap, a security pass and the fixes. We checked each finding against the code, and each fix has a test that fails on the code before it. The one rated high: on a payment chain, one block holding more transfers to an agent than one answer from the node can carry stopped that chain's scan for good, and since an epoch waits for every payment chain, every agent's score stopped with it. Such a block is now passed over for that address and logged, and the scan goes on ([#343]). That reverses a rule we chose on purpose, that a block too big to read fails the scan rather than being skipped. The trade is one agent's payments in one block against every agent's epoch. The same pull request halves a refund read the node refuses for its size, where one refused span could keep an agent unscored, and holds each epoch to the registry chain it read at its start, so a `/health` check failing halfway through cannot drop the links made on chain. Both testnet operators have run it since 15:26 UTC on 21 November, and the checker's first epoch on it found no divergence.
@@ -198,3 +202,5 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#346]: https://github.com/RunTimeAdmin/Sigvara/pull/346
 [#347]: https://github.com/RunTimeAdmin/Sigvara/pull/347
 [#348]: https://github.com/RunTimeAdmin/Sigvara/pull/348
+[#350]: https://github.com/RunTimeAdmin/Sigvara/pull/350
+[#352]: https://github.com/RunTimeAdmin/Sigvara/pull/352

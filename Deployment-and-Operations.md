@@ -51,7 +51,7 @@ The repository currently documents a live Arc testnet deployment and an explicit
 ## Project Structure
 At a high level, production concerns are split between:
 - Protocol contracts and deployment/upgrade scripts under `script/`.
-- The off-chain Oracle service under `oracle/`, with Docker Compose files at the repository root.
+- The off-chain Oracle service under `oracle/`, with Docker Compose files in `deploy/`.
 - Documentation and runbooks under `docs/` and `oracle/`.
 
 ```mermaid
@@ -256,7 +256,7 @@ Dev->>Dev : Run record-implementations.mjs --check
 The Oracle service computes and proposes reputation scores, verifies payment-backed attestations, and exposes public read endpoints plus token-gated write endpoints.
 
 Production deployment essentials:
-- Use `docker compose -f docker-compose.oracle.yml up -d`.
+- Use `docker compose --project-directory . -f deploy/docker-compose.oracle.yml up -d` from the repo root.
 - Mount a persistent volume at `/data` for attestation and flag state.
 - Bind to localhost by default; expose only selected endpoints through a reverse proxy.
 - Configure `.env` with RPC URL, private key (or `ORACLE_PRIVATE_KEY_FILE`), contract addresses, `EXPECTED_CHAIN_ID`, and `ORACLE_ADMIN_TOKEN`; behind a reverse proxy also set `TRUSTED_PROXIES`.
