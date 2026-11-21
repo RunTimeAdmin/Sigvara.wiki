@@ -4,7 +4,7 @@ What we built, what went wrong and what is still missing, newest first. Each not
 
 ## 21 November: a README that shows it working
 
-The README had grown to about 9,200 words, and the token box sat above anything that explained the product. It is now one screen: the problem and the answer, the five-line check, a live agent to try, a screenshot of the check answering for it, and what the check returns for that agent, with three lines on where things stand. The long version moved unchanged to [docs/overview.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md) ([#350]), and the compose files moved from the top folder to `deploy/` ([#352]).
+The README had grown to about 9,200 words, and the token box sat above anything that explained the product. It is now one screen: the problem and the answer, the five-line check, a live agent to try, a screenshot of the check answering for it, and what the check returns for that agent, with three lines on where things stand. The long version moved unchanged to [docs/overview.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md) ([#350]), and the compose files moved from the top folder to `deploy/` ([#352]). Later that day the old token-launch material and the original build document moved under `docs/archive/`, and the README says what the demo agent's 46 means: a short record, on a scale no agent can pass 70 of until agents have ERC-8004 feedback ([#354]).
 
 ## 21 November: a four-stage review, fixed the same day
 
@@ -205,3 +205,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#350]: https://github.com/RunTimeAdmin/Sigvara/pull/350
 [#351]: https://github.com/RunTimeAdmin/Sigvara/pull/351
 [#352]: https://github.com/RunTimeAdmin/Sigvara/pull/352
+[#354]: https://github.com/RunTimeAdmin/Sigvara/pull/354
