@@ -397,7 +397,7 @@ Operational steps:
 
 **Section sources**
 - [Upgrade.s.sol:110-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L110-L157)
-- [Deploy.s.sol:214-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L214-L232)
+- [Deploy.s.sol:214-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L215-L233)
 - [Upgrade.t.sol:100-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L100-L202)
 
 ## Conclusion
@@ -422,7 +422,7 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
 - Addresses are written to `deployments/<chainId>.json`.
 
 **Section sources**
-- [Deploy.s.sol:111-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L111-L212)
+- [Deploy.s.sol:111-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L112-L213)
 
 ### Initialization Procedures
 - Each contract uses `initializer` and `reinitializer` versioning to support multi-step setup:

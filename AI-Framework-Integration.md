@@ -97,7 +97,7 @@ AF --> VER
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [server.mjs:1-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L205)
-- [index.js:1-2272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L2272)
+- [index.js:1-2272](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L2292)
 - [ai-frameworks.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md)
 - [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
 
@@ -123,7 +123,7 @@ Key responsibilities:
 
 **Section sources**
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
-- [verifier.ts:89-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L444)
+- [verifier.ts:89-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L453)
 - [gate.ts:218-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L218-L444)
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
@@ -166,7 +166,7 @@ Service-->>Client : "work or refusal"
 **Diagram sources**
 - [server.mjs:118-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L118-L181)
 - [gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
-- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
 
 ## Detailed Component Analysis
 
@@ -230,13 +230,13 @@ SigvaraAgent --> Challenge : "issues"
 
 **Diagram sources**
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
-- [verifier.ts:89-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L444)
+- [verifier.ts:89-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L453)
 - [gate.ts:218-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L218-L444)
 - [challenge.ts:49-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L77)
 
 **Section sources**
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
-- [verifier.ts:89-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L444)
+- [verifier.ts:89-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L89-L453)
 - [gate.ts:218-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L218-L444)
 
 ### LangChain Integration Pattern
@@ -348,7 +348,7 @@ Server-->>Host : "admitted or refusal"
 **Diagram sources**
 - [server.mjs:63-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L63-L181)
 - [gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
-- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
 
 **Section sources**
 - [server.mjs:1-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L205)
@@ -384,7 +384,7 @@ Threshold --> |Yes| Admit["Admit"]
 **Diagram sources**
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [gate.ts:362-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
-- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
 
 **Section sources**
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
@@ -455,8 +455,8 @@ Oracle-side optimizations include:
 - [verifier.ts:94-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L94-L139)
 - [verifier.ts:163-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L163-L192)
 - [gate.ts:90-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L90-L125)
-- [index.js:1750-1804](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1750-L1804)
-- [index.js:701-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L701-L824)
+- [index.js:1750-1804](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1770-L1824)
+- [index.js:701-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L707-L830)
 
 ## Troubleshooting Guide
 Common issues and diagnostics:
@@ -484,9 +484,9 @@ Environment and configuration checks:
 **Section sources**
 - [gate.ts:35-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L58)
 - [gate.ts:362-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
-- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
 - [index.js:178-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L178-L283)
-- [index.js:1518-1595](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1518-L1595)
+- [index.js:1518-1595](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1537-L1614)
 
 ## Conclusion
 Sigvara enables reputation-aware AI agents through a consistent SDK pattern:

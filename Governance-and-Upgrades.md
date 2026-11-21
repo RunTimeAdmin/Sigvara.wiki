@@ -74,7 +74,7 @@ ORB_PROXY --> ORB_IMPL
 
 **Diagram sources**
 - [SplitAuthority.s.sol:8-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L24)
-- [SplitAuthority.s.sol:384-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L384-L427)
+- [SplitAuthority.s.sol:384-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L389-L432)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [SigvaraIdentity.sol:32-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L42)
 - [SigvaraStaking.sol:46-65](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L65)
@@ -126,8 +126,8 @@ Proxy-->>Dev : Upgrade complete
 ```
 
 **Diagram sources**
-- [SplitAuthority.s.sol:384-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L384-L427)
-- [SplitAuthority.s.sol:575-642](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L575-L642)
+- [SplitAuthority.s.sol:384-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L389-L432)
+- [SplitAuthority.s.sol:575-642](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L580-L647)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [SplitAuthorityFork.t.sol:252-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L252-L284)
 
@@ -159,12 +159,12 @@ Renounce --> End(["Migration Complete"])
 ```
 
 **Diagram sources**
-- [SplitAuthority.s.sol:271-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L271-L281)
-- [SplitAuthority.s.sol:288-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L288-L322)
-- [SplitAuthority.s.sol:401-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L401-L427)
-- [SplitAuthority.s.sol:433-467](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L433-L467)
-- [SplitAuthority.s.sol:484-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L484-L517)
-- [SplitAuthority.s.sol:575-642](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L575-L642)
+- [SplitAuthority.s.sol:271-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L276-L286)
+- [SplitAuthority.s.sol:288-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L293-L327)
+- [SplitAuthority.s.sol:401-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L406-L432)
+- [SplitAuthority.s.sol:433-467](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L438-L472)
+- [SplitAuthority.s.sol:484-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L489-L522)
+- [SplitAuthority.s.sol:575-642](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L580-L647)
 
 Key safeguards:
 - Phase 3 is additive; the deployer still holds roles if something fails.
@@ -177,15 +177,15 @@ Key safeguards:
   - Every target has granted admin to Safe and upgrader to timelock.
   - The Safe has already removed the deployer's admin on every target, which is the evidence that it can execute there.
   - On every target `UPGRADER_ROLE` administers itself, and the admin cannot grant the slasher, slashing committee or staking-core role. A registry initialized by older code fails these two checks.
-  - A passing report from `scripts/check-before-renounce.mjs` exists for this chain, Safe, timelock, deployer and deployment artifact, is under an hour old, neither the Safe nor the deployer has made a transaction since, the deployer has no code (an EIP-7702 delegation could act without moving its nonce), no timelock operation the report recorded has run or been cancelled since, and every pending one is in `REVIEWED_TIMELOCK_OPERATIONS`, which must be the list the report was made with ([SplitAuthority.s.sol:835-913](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L835-L913)).
+  - A passing report from `scripts/check-before-renounce.mjs` exists for this chain, Safe, timelock, deployer and deployment artifact, is under an hour old, neither the Safe nor the deployer has made a transaction since, the deployer has no code (an EIP-7702 delegation could act without moving its nonce), no timelock operation the report recorded has run or been cancelled since, and every pending one is in `REVIEWED_TIMELOCK_OPERATIONS`, which must be the list the report was made with ([SplitAuthority.s.sol:835-913](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L841-L919)).
 
 **Section sources**
 - [SplitAuthority.s.sol:8-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L8-L142)
-- [SplitAuthority.s.sol:271-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L271-L281)
-- [SplitAuthority.s.sol:384-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L384-L427)
-- [SplitAuthority.s.sol:433-467](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L433-L467)
-- [SplitAuthority.s.sol:484-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L484-L517)
-- [SplitAuthority.s.sol:575-642](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L575-L642)
+- [SplitAuthority.s.sol:271-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L276-L286)
+- [SplitAuthority.s.sol:384-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L389-L432)
+- [SplitAuthority.s.sol:433-467](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L438-L472)
+- [SplitAuthority.s.sol:484-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L489-L522)
+- [SplitAuthority.s.sol:575-642](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L580-L647)
 
 ### Upgrade Script and UUPS Pattern
 The upgrade script performs a controlled, verifiable upgrade:
@@ -285,7 +285,7 @@ After the handover the powers divide as follows. The Safe's powers are not delay
 - The parameters the admin sets have floors and ceilings in the contracts, so a typo or a compromised key cannot move one outside them: the slash challenge period (3 to 10 days, so a dispute filed on a slash's first day can still be upheld; 30 days on the Arc testnet staking proxy, as of 5 November 2026), the unbonding periods (1 to 90 days), the reputation challenge window (1 hour to 7 days) and the maturity rate (above 0, at most 100 points a day). The minimum stake and the bond amount only have to be above zero. On `main` staking's two setters also keep its unbonding period longer than its challenge period (`PeriodTooShort`, `PeriodTooLong`), which takes effect on the staking proxy when it is upgraded to that implementation ([SigvaraStaking.sol:857-876](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L857-L876)).
 - `InflowGuard` lets the guardian close only the ways something new enters: `registerAgent`, `depositStake`, `proposeReputation` and `proposeIfEmpty`, and `depositBond`. It never covers withdrawals and claims, unbonding, disputes, rulings, slash execution, finalizing or rejecting a score already proposed, operator transfers, or any admin call. A pause lasts 3 days, longer than the 48 hour upgrade delay, so it can bridge an emergency upgrade. The next one cannot begin until a day after the last would have ended, counted from its start even if it was lifted early. The guardian or the admin lifts a pause early, and the admin revokes a guardian at once.
 - A change of stake view, reputation's operator registry or slash beneficiary therefore takes 48 hours of notice, so a redeployed staking contract is a scheduled operation. Resolve every Pending or Disputed slash proposal before repointing the stake view or revoking `STAKING_CORE_ROLE` from staking: every drop and every executed slash calls back into the identity registry with that role and reverts without it, and on `main` a drop reinstates its agent only if the stake view says it is bonded ([SigvaraIdentity.sol:533-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L533-L537)). (`SigvaraEpochFees`, which is not deployed, lets the admin set its own operator registry at once.) Taking a role away is immediate.
-- The treasury, where slashed bonds go, is a second timelock of the same kind: the Safe proposes and cancels, anyone executes, it administers itself, and its delay is 48 hours ([0005-governance-and-emergency-powers.md:191-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L191-L205)). `PHASE=deploy-treasury` builds it ([SplitAuthority.s.sol:90-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L90-L94)), and on mainnet `script/DeployOracleBond.s.sol` refuses a slash beneficiary that is a plain account, does not answer as a timelock, waits under 48 hours, or that the deployer can propose to or administer ([DeployOracleBond.s.sol:158-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L158-L182)). `check_treasury` and `check_treasury_queue` read it after the deploy ([check-mainnet.sh:230-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-mainnet.sh#L230-L247), [check-mainnet.sh:327-334](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-mainnet.sh#L327-L334)). A payment from it is scheduled by the Safe and executes two days later at the earliest, and the funds sit in the timelock, so the Safe's owners cannot move them directly. It was rehearsed on Arc testnet from 8 November 2026 ([treasury-rehearsal.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/treasury-rehearsal.md)). On Arc mainnet the treasury is [`0xBc6acE041434368dBD20a092425F6008bCFe50d4`](https://explorer.arc.io/address/0xBc6acE041434368dBD20a092425F6008bCFe50d4), driven by the 2-of-3 admin Safe [`0x6ba985D721925357DBf0Fa1E45037CFC3C245983`](https://explorer.arc.io/address/0x6ba985D721925357DBf0Fa1E45037CFC3C245983), since 9 November 2026.
+- The treasury, where slashed bonds go, is a second timelock of the same kind: the Safe proposes and cancels, anyone executes, it administers itself, and its delay is 48 hours ([0005-governance-and-emergency-powers.md:191-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L191-L205)). `PHASE=deploy-treasury` builds it ([SplitAuthority.s.sol:90-94](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L90-L94)), and on mainnet `script/DeployOracleBond.s.sol` refuses a slash beneficiary that is a plain account, does not answer as a timelock, waits under 48 hours, or that the deployer can propose to or administer ([DeployOracleBond.s.sol:158-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L158-L182)). `check_treasury` and `check_treasury_queue` read it after the deploy ([check-mainnet.sh:230-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-mainnet.sh#L231-L251), [check-mainnet.sh:327-334](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-mainnet.sh#L331-L338)). A payment from it is scheduled by the Safe and executes two days later at the earliest, and the funds sit in the timelock, so the Safe's owners cannot move them directly. It was rehearsed on Arc testnet from 8 November 2026 ([treasury-rehearsal.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/treasury-rehearsal.md)). On Arc mainnet the treasury is [`0xBc6acE041434368dBD20a092425F6008bCFe50d4`](https://explorer.arc.io/address/0xBc6acE041434368dBD20a092425F6008bCFe50d4), driven by the 2-of-3 admin Safe [`0x6ba985D721925357DBf0Fa1E45037CFC3C245983`](https://explorer.arc.io/address/0x6ba985D721925357DBf0Fa1E45037CFC3C245983), since 9 November 2026.
 
 **Section sources**
 - [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
@@ -379,9 +379,9 @@ Actions:
 - Do not proceed to renounce until the Safe's removal of the deployer's admin has landed on every target.
 
 **Section sources**
-- [SplitAuthority.s.sol:288-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L288-L322)
-- [SplitAuthority.s.sol:484-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L484-L517)
-- [SplitAuthority.s.sol:575-642](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L575-L642)
+- [SplitAuthority.s.sol:288-322](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L293-L327)
+- [SplitAuthority.s.sol:484-517](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L489-L522)
+- [SplitAuthority.s.sol:575-642](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L580-L647)
 
 ### Renounce Refuses on a Role Check
 Symptoms:
@@ -450,7 +450,7 @@ Actions:
 - To remove a compromised slasher, committee member or staking core, the admin revokes the role at once. Granting a replacement takes the timelock's delay on a registry initialized by the current code.
 
 **Section sources**
-- [SplitAuthority.s.sol:575-642](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L575-L642)
+- [SplitAuthority.s.sol:575-642](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L580-L647)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 
 ## Conclusion
@@ -480,6 +480,6 @@ Sigvara’s governance model separates administration from code changes. The Saf
 - Record implementation addresses and histories in the deployment artifact.
 
 **Section sources**
-- [SplitAuthority.s.sol:384-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L384-L427)
+- [SplitAuthority.s.sol:384-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L389-L432)
 - [SplitAuthorityFork.t.sol:252-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L252-L284)
 - [5042002.json:32-178](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L32-L178)

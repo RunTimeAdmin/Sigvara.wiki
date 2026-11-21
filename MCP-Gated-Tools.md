@@ -145,7 +145,7 @@ Server-->>Client : "tool result or refusal"
 **Diagram sources**
 - [server.mjs:118-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L118-L185)
 - [gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
-- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
 - [verifier.ts:158-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L158-L192)
 
 ## Detailed Component Analysis
@@ -284,7 +284,7 @@ Fail --> Exit
 ```
 
 **Diagram sources**
-- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
 - [challenge.ts:98-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L98-L168)
 
 **Section sources**
@@ -469,7 +469,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 
 **Section sources**
 - [gate.ts:17-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L17-L58)
-- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L418)
+- [verifier.ts:338-418](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
 - [challenge.ts:27-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L27-L47)
 
 ### Reputation Threshold Guidance
