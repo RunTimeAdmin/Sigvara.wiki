@@ -4,7 +4,7 @@
 **Referenced Files in This Document**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/README.md)
-- [Sigvara_Build_Document.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara_Build_Document.md)
+- [Sigvara_Build_Document.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/archive/Sigvara_Build_Document.md)
 - [test/E2E.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol)
 - [test/StakingInvariant.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
@@ -36,7 +36,7 @@ The repository is organized into clear layers:
 - Deployment scripts under `script/`
 - Repository checks and tools under `scripts/` (including `scripts/fetch-deps.sh`, which fetches the Solidity dependencies, and `scripts/check-docs.mjs`) and worked examples under `examples/`
 - Documentation under `docs/` and site assets under `site/`
-- Archive token-launch contracts under `archive/token-launch/`
+- Archive token-launch contracts under `docs/archive/token-launch/`
 
 ```mermaid
 graph TB
@@ -69,7 +69,7 @@ These contracts use UUPS proxies and role-based access control. The README docum
 
 **Section sources**
 - [overview.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L144-L158)
-- [Sigvara_Build_Document.md:72-102](https://github.com/RunTimeAdmin/Sigvara/blob/main/Sigvara_Build_Document.md#L72-L102)
+- [Sigvara_Build_Document.md:72-102](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/archive/Sigvara_Build_Document.md#L72-L102)
 
 ## Architecture Overview
 The system integrates ERC-8004 identity and feedback registries with Sigvara’s computed reputation and staked-slashing layer. The oracle computes normalized scores from payment-backed attestations and community signals, proposes them to the reputation registry, and the slashing committee enforces accountability through staking and slashing.

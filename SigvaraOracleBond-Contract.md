@@ -8,7 +8,7 @@
 - [SigvaraOracleBond.t.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol)
 - [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
 - [arc.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md)
-- [tokenomics.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md)
+- [tokenomics.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/archive/token-launch/docs/tokenomics.md)
 - [RUNBOOK-second-operator.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md)
 - [InflowGuard.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/InflowGuard.sol)
 - [TimelockedGrants.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/TimelockedGrants.sol)
@@ -41,7 +41,7 @@ This page describes the contract on `main`. The Arc testnet proxy has run it sin
 **Section sources**
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 - [SigvaraReputation.sol:12-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L62)
-- [tokenomics.md:119-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L119-L130)
+- [tokenomics.md:119-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/archive/token-launch/docs/tokenomics.md#L119-L130)
 
 ## Project Structure
 The relevant codebase parts are:
@@ -57,7 +57,7 @@ The relevant codebase parts are:
 - Documentation:
   - `docs/reputation-model.md`: describes the six-factor score, maturity, oracle epochs, and multi-operator design.
   - `docs/arc.md`: deployment runbook notes and operational guidance around bonding, admission order, and live behavior.
-  - `archive/token-launch/docs/tokenomics.md`: high-level tokenomics context for oracle operator bonds.
+  - `docs/archive/token-launch/docs/tokenomics.md`: high-level tokenomics context for oracle operator bonds.
   - `oracle/RUNBOOK-second-operator.md`: practical testnet operator onboarding, bond floor changes, and failure modes.
 
 ```mermaid
@@ -294,7 +294,7 @@ Emit --> SlashEnd(["Penalty applied"])
 
 **Section sources**
 - [SigvaraOracleBond.sol:408-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L408-L442)
-- [tokenomics.md:127-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L127-L130)
+- [tokenomics.md:127-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/archive/token-launch/docs/tokenomics.md#L127-L130)
 
 ### Governance Controls for Trusted Oracle Networks
 Governance controls operator admission and key parameters:
@@ -368,7 +368,7 @@ The economic model ties oracle credibility to a bond of SVR:
 The tokenomics documentation states that each oracle operator must stake a defined amount of SVR as a performance bond, managed via this dedicated contract. Slashing applies for provably incorrect reputation data or extended downtime.
 
 **Section sources**
-- [tokenomics.md:119-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L119-L130)
+- [tokenomics.md:119-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/archive/token-launch/docs/tokenomics.md#L119-L130)
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 - [SigvaraOracleBond.sol:273-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L273-L312)
 
@@ -411,7 +411,7 @@ The design balances quality assurance with openness:
 The architecture encourages multiple bonded operators, with one proposer per epoch and others recomputing from committed evidence to detect divergence.
 
 **Section sources**
-- [tokenomics.md:127-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/archive/token-launch/docs/tokenomics.md#L127-L130)
+- [tokenomics.md:127-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/archive/token-launch/docs/tokenomics.md#L127-L130)
 - [reputation-model.md:424-484](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L484)
 - [SigvaraReputation.sol:12-62](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L12-L62)
 
