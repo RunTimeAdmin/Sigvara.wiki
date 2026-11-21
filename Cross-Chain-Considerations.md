@@ -91,7 +91,7 @@ TS_SDK --> STK
 ```
 
 **Diagram sources**
-- [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L142-L213)
+- [Deploy.s.sol:142-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L142-L213)
 - [Upgrade.s.sol:190-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L190-L213)
 - [external.js:124-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L124-L170)
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
@@ -244,12 +244,12 @@ Verify --> Monitor["Monitor health, divergence, and metrics"]
 **Diagram sources**
 - [arc.md:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L1-L18)
 - [arc.md:67-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L67-L90)
-- [Deploy.s.sol:185-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L186-L213)
+- [Deploy.s.sol:186-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L186-L213)
 
 **Section sources**
 - [arc.md:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L1-L18)
 - [arc.md:67-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L67-L90)
-- [Deploy.s.sol:185-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L186-L213)
+- [Deploy.s.sol:186-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L186-L213)
 
 ### Contract Instantiation Strategies
 The deployment script deploys implementations, deploys UUPS proxies, initializes contracts, wires roles, and writes addresses to `deployments/{chainId}.json`. Upgrades deploy fresh implementations and update proxy pointers.
@@ -294,12 +294,12 @@ SigvaraReputation --> SigvaraOracleBond : "requires bonded operator"
 ```
 
 **Diagram sources**
-- [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L142-L213)
+- [Deploy.s.sol:142-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L142-L213)
 - [Upgrade.s.sol:190-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L190-L213)
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 
 **Section sources**
-- [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L142-L213)
+- [Deploy.s.sol:142-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L142-L213)
 - [Upgrade.s.sol:190-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L190-L213)
 
 ### Network-Specific Configuration
@@ -308,7 +308,7 @@ Arc demonstrates how network differences matter:
 - Bond token configuration: the contracts take the bond token by address at initialization, and decimals must match the intended economic model.
 - RPC providers: production oracle indexing should use a dedicated provider rather than the public endpoint, and the provider has to be measured, not assumed. On Arc testnet only QuickNode worked among the alternatives: dRPC accepts `eth_getLogs` ranges of only about 100 blocks and no JSON-RPC batch over 10 calls, and Blockdaemon returns nothing for older transactions.
 - External feeds: the oracle can read an external ERC-8004 feed on another chain (Base Sepolia historically), but that is a read-only signal, not a bridge.
-- Payment chains: the oracle can read payments from another chain with an RPC, asset, start block and fee unit of its own, up to that chain's `finalized` block rather than a block count ([payment-chains.js:145-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L145-L156), [payment-chains.js:13-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L13-L14)). It stops before the first block dated at or after the last block the scored chain's registry scan has read, as the scored chain's own payment scan stops at that block, since transfers are asked for only to the agents that scan has found ([index.js:1369-1375](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1388-L1394), [payment-chains.js:548-565](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L548-L565), [index.js:1189-1197](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1202-L1210)). An address derived from a key is the same account on every chain and a contract is not, so a payment to an agent registered at a contract is skipped as `contract_recipient` ([payment-chains.js:15-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L15-L17)). This reads and never writes that chain, so it is not a bridge either ([payment-chains.js:6-7](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L7)).
+- Payment chains: the oracle can read payments from another chain with an RPC, asset, start block and fee unit of its own, up to that chain's `finalized` block rather than a block count ([payment-chains.js:145-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L145-L156), [payment-chains.js:13-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L13-L14)). It stops before the first block dated at or after the last block the scored chain's registry scan has read, as the scored chain's own payment scan stops at that block, since transfers are asked for only to the agents that scan has found ([index.js:1388-1394](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1388-L1394), [payment-chains.js:548-565](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L548-L565), [index.js:1202-1210](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1202-L1210)). An address derived from a key is the same account on every chain and a contract is not, so a payment to an agent registered at a contract is skipped as `contract_recipient` ([payment-chains.js:15-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L15-L17)). This reads and never writes that chain, so it is not a bridge either ([payment-chains.js:6-7](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L6-L7)).
 
 ```mermaid
 flowchart TD
@@ -427,12 +427,12 @@ Broadcast --> Verify["Verify deployed addresses and roles"]
 **Diagram sources**
 - [arc.md:36-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L44)
 - [arc.md:794-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L794-L806)
-- [Deploy.s.sol:185-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L186-L213)
+- [Deploy.s.sol:186-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L186-L213)
 
 **Section sources**
 - [arc.md:36-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L44)
 - [arc.md:794-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L794-L806)
-- [Deploy.s.sol:185-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L186-L213)
+- [Deploy.s.sol:186-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L186-L213)
 
 ### Monitoring and Alerting Strategies for Multi-Chain Deployments
 Monitoring should cover:
@@ -495,12 +495,12 @@ STK --> ID
 **Diagram sources**
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 - [external.js:124-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L124-L170)
-- [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L142-L213)
+- [Deploy.s.sol:142-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L142-L213)
 
 **Section sources**
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 - [external.js:124-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L124-L170)
-- [Deploy.s.sol:141-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L142-L213)
+- [Deploy.s.sol:142-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L142-L213)
 
 ## Performance Considerations
 Multi-chain performance depends on oracle scalability, RPC reliability, and chain throughput:
