@@ -44,7 +44,7 @@ The repository currently documents a live Arc testnet deployment and an explicit
 
 **Section sources**
 - [overview.md:60-101](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L60-L101)
-- [overview.md:158-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L158-L158)
+- [overview.md:158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L158-L158)
 - [overview.md:684-710](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L684-L710)
 - [overview.md:767-780](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L767-L780)
 
