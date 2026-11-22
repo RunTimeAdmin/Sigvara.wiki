@@ -2,6 +2,12 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 22 November: one heading face, and docs that fit a phone
+
+Headings across the site now use one typeface, Public Sans ExtraBold, served from the site itself with its license beside it ([#362]). The words that were drawn in a gradient are plain text again, every heading has the same letter spacing, and no stylesheet asks for Inter any more, a font the site never served anyway.
+
+Checking that change on phones turned up an older problem. Four docs pages and the check page were wider than a phone screen, so phones zoomed them out or scrolled them sideways ([#363]). Tables now scroll inside their own box, long addresses wrap, and the CounterAudit page's sealed packet wraps its hashes. Our first check had missed it: a phone browser widens its viewport to fit wide content, so comparing the page with the viewport said nothing was wrong. Both changes are site files only; nothing on chain or in the operators changed.
+
 ## 22 November: what the site keeps, and what it could not read
 
 An outside review of sigvara.xyz found no privacy, terms or contact page. All three are now linked from every page's footer ([#357]). Writing the privacy page turned up something to fix first: the primary oracle's proxy had kept its access log, which holds visitors' IP addresses, since September. It now starts a new file each day and deletes files older than 28 days, and the old log was deleted. The same review found that a browser could not post to `/attest` from the site, because the oracle answered the CORS preflight with a 404 ([#358]).
@@ -218,3 +224,5 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#358]: https://github.com/RunTimeAdmin/Sigvara/pull/358
 [#360]: https://github.com/RunTimeAdmin/Sigvara/pull/360
 [#361]: https://github.com/RunTimeAdmin/Sigvara/pull/361
+[#362]: https://github.com/RunTimeAdmin/Sigvara/pull/362
+[#363]: https://github.com/RunTimeAdmin/Sigvara/pull/363
