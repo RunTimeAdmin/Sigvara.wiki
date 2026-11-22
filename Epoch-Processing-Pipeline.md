@@ -400,7 +400,7 @@ F --> G["Return counts, dropped reasons, evidence"]
 - [jobs.js:182-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L182-L253)
 - [jobs.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L288-L316)
 - [jobs.js:328-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L328-L343)
-- [index.js:4250-4302](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4250-L4302)
+- [index.js:4250-4302](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4259-L4311)
 
 **Section sources**
 - [jobs.js:121-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L121-L137)
@@ -408,7 +408,7 @@ F --> G["Return counts, dropped reasons, evidence"]
 - [jobs.js:182-253](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L182-L253)
 - [jobs.js:288-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L288-L316)
 - [jobs.js:328-343](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/jobs.js#L328-L343)
-- [index.js:4250-4302](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4250-L4302)
+- [index.js:4250-4302](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4259-L4311)
 
 ### Scoring Model and Normalized Reputation Scores
 - Factors
@@ -523,7 +523,7 @@ Index --> Score["scoring.js"]
 - [index.js:707-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L707-L830)
 - [index.js:1770-1824](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1770-L1824)
 - [index.js:2593-2600](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2593-L2600)
-- [index.js:4304-4341](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4304-L4341)
+- [index.js:4304-4341](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4313-L4350)
 - [chain.js:233-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L233-L247)
 - [read-retry.js:93-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L93-L109)
 - [response-cache.js:35-43](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L43)
@@ -542,7 +542,7 @@ Index --> Score["scoring.js"]
 - Divergence investigation
   - Use `/divergence` endpoints to inspect factor deltas, evidence roots, and recommended comparison endpoint.
   - Ensure checker epoch is shorter than half the challenge window to observe proposals.
-  - To follow one agent, the site's Score epochs page (sigvara.xyz/epochs) shows its pending proposal, every past proposal and what became of it, the payments behind its score and whether the checker disagreed, read from the chain, Sigvara's event index (the Arc explorer's when the index does not answer) and both operators' public endpoints. When the checker's latest run recorded nothing for a pending proposal it had disputed, the page says the checker disagreed from the record's `firstAt` until its `at` ([epochs.js:470-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/epochs.js#L470-L477)).
+  - To follow one agent, the site's Score epochs page (sigvara.xyz/epochs) shows its pending proposal, every past proposal and what became of it, the payments behind its score and whether the checker disagreed, read from the chain, Sigvara's event index (the Arc explorer's when the index does not answer) and both operators' public endpoints. When the checker's latest run recorded nothing for a pending proposal it had disputed, the page says the checker disagreed from the record's `firstAt` until its `at` ([epochs.js:470-477](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/epochs.js#L475-L482)).
 - Payment scan canary
   - When no payments are credited, the canary verifies the filter shape; “failed” indicates a broken query, not quietness, and the checkpoint stays where it was so the range is scanned again next epoch.
 
@@ -552,7 +552,7 @@ Index --> Score["scoring.js"]
 - [index.js:2446-2480](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2446-L2480)
 - [index.js:3470-3556](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3470-L3556)
 - [store.js:630-674](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L630-L674)
-- [index.js:3980-4035](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3980-L4035)
+- [index.js:3980-4035](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3989-L4044)
 - [payment-scan.js:278-354](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L278-L354)
 
 ## Conclusion
