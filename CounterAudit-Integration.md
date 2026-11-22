@@ -60,14 +60,14 @@ ECO --> REP
 
 **Diagram sources**
 - [counteraudit-integration.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md)
-- [counteraudit.html:80-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L81-L186)
+- [counteraudit.html:81-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L81-L186)
 - [ecosystem.md:144-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ecosystem.md#L144-L186)
 - [SigvaraIdentity.sol:22-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L32)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 
 **Section sources**
 - [counteraudit-integration.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md)
-- [counteraudit.html:80-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L81-L186)
+- [counteraudit.html:81-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L81-L186)
 - [ecosystem.md:144-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ecosystem.md#L144-L186)
 
 ## Core Components
@@ -97,7 +97,7 @@ Key behaviors:
 **Section sources**
 - [counteraudit-integration.md:28-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L28-L48)
 - [counteraudit-integration.md:251-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L251-L276)
-- [counteraudit.html:119-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L120-L186)
+- [counteraudit.html:120-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L120-L186)
 - [SigvaraIdentity.sol:22-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L32)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 
@@ -128,7 +128,7 @@ end
 **Diagram sources**
 - [counteraudit-integration.md:40-48](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L40-L48)
 - [counteraudit-integration.md:218-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L218-L276)
-- [counteraudit.html:160-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L161-L186)
+- [counteraudit.html:161-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L161-L186)
 - [ecosystem.md:155-183](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ecosystem.md#L155-L183)
 - [SigvaraIdentity.sol:568-574](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L568-L574)
 - [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
@@ -196,11 +196,11 @@ CA-->>App : Sealed packet result
 
 **Diagram sources**
 - [counteraudit-integration.md:12-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L12-L26)
-- [counteraudit.html:160-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L161-L186)
+- [counteraudit.html:161-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L161-L186)
 
 **Section sources**
 - [counteraudit-integration.md:12-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L12-L26)
-- [counteraudit.html:160-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L161-L186)
+- [counteraudit.html:161-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L161-L186)
 
 ### Payer-Signed Outcomes
 Live on Arc testnet since 1 November 2026. An outcome the payer signed (ADR 0006) goes through its own connector, `sigvara-payment-outcome-v1`. Its `raw_event` is exactly the body the oracle’s `POST /attest` takes: the agent’s `didHash`, the settlement `payment.txHash`, and the `payerOutcome` that `signPaymentOutcome` in `@sigvara/protocol-sdk` returns.
@@ -240,7 +240,7 @@ Add `agent_did` to your existing CounterAudit ingest payload. If you already use
 
 **Section sources**
 - [counteraudit-integration.md:52-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L52-L100)
-- [counteraudit.html:86-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L87-L93)
+- [counteraudit.html:87-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L87-L93)
 
 ### Code Examples for Integrating Reputation Checks into Audit Pipelines
 
@@ -272,7 +272,7 @@ After ingestion, call the verify endpoint with the returned `packet_id`. The dec
 **Section sources**
 - [counteraudit-integration.md:104-168](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L104-L168)
 - [counteraudit-integration.md:218-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L218-L276)
-- [counteraudit.html:94-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L95-L159)
+- [counteraudit.html:95-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L95-L159)
 
 ### Handling Edge Cases
 
@@ -374,7 +374,7 @@ Key dependencies:
 - [counteraudit-integration.md:52-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L52-L100)
 - [counteraudit-integration.md:265-276](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L265-L276)
 - [counteraudit-integration.md:280-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L280-L301)
-- [counteraudit.html:160-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L161-L186)
+- [counteraudit.html:161-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L161-L186)
 
 ## Security and Privacy Considerations
 
@@ -394,7 +394,7 @@ Key dependencies:
 **Section sources**
 - [counteraudit-integration.md:280-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L280-L301)
 - [counteraudit-integration.md:305-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/counteraudit-integration.md#L305-L327)
-- [counteraudit.html:183-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L184-L186)
+- [counteraudit.html:184-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/docs/counteraudit.html#L184-L186)
 
 ## Conclusion
 CounterAudit’s integration with Sigvara turns ordinary audit trails into cryptographically anchored, reputation-aware records. By freezing identity and reputation at seal time, and by carrying outcomes the payer signed to every operator, organizations can build defensible AI audit pipelines that combine staked identity, audited behavior, and time-bound reputation signals. Proper setup, careful handling of edge cases, and strong security and privacy practices ensure that the integration remains reliable, verifiable, and resilient.
