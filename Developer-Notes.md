@@ -8,6 +8,8 @@ An outside review of sigvara.xyz found no privacy, terms or contact page. All th
 
 A review of how the site handles state found pages that showed a default where a read had failed or gone stale ([#360]). The testnet app read receipts through the wallet, so one failed read reported a confirmed bond as failed and invited a second one. It now reads receipts from Arc's RPC and keeps each action on the agent and account it started with. The explorer's evidence check verified against the root read when the row loaded, so an agent finalized since then could fail a check it should pass. The check page called an "unavailable" badge live. Failed reads now say so, and each fix has a test that fails on the code before it.
 
+A follow-up handled the smaller cases ([#361]). A lookup no longer leaves the faucet button disabled, and a balance read for an account that is no longer connected is dropped. The agents page keeps its filter and page in the URL. Pages that find nothing still say when some blocks could not be read, and the status page updates only the rows that changed.
+
 ## 21 November: a README that shows it working
 
 The README had grown to about 9,200 words, and the token box sat above anything that explained the product. It is now one screen: the problem and the answer, the five-line check, a live agent to try, a screenshot of the check answering for it, and what the check returns for that agent, with three lines on where things stand. The long version moved unchanged to [docs/overview.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md) ([#350]), and the compose files moved from the top folder to `deploy/` ([#352]). Later that day the old token-launch material and the original build document moved under `docs/archive/`, and the README says what the demo agent's 46 means: a short record, on a scale no agent can pass 70 of until agents have ERC-8004 feedback ([#354]).
@@ -215,3 +217,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#357]: https://github.com/RunTimeAdmin/Sigvara/pull/357
 [#358]: https://github.com/RunTimeAdmin/Sigvara/pull/358
 [#360]: https://github.com/RunTimeAdmin/Sigvara/pull/360
+[#361]: https://github.com/RunTimeAdmin/Sigvara/pull/361
