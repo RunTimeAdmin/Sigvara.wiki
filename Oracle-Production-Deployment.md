@@ -57,7 +57,7 @@ Oracle --> StateVol
 
 **Diagram sources**
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
-- [Caddyfile.oracle.example:37-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L188)
+- [Caddyfile.oracle.example:37-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L37-L188)
 - [nginx-checker.conf.example:23-96](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/nginx-checker.conf.example#L23-L96)
 - [index.js:102-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
 
@@ -106,7 +106,7 @@ Note over Oracle,Store : Attestations, flags, payments, divergences persisted to
 
 **Diagram sources**
 - [Caddyfile.oracle.example:97-144](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L97-L144)
-- [index.js:4343-4372](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4352-L4381)
+- [index.js:4352-4381](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4352-L4381)
 - [store.js:630-674](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L630-L674)
 
 ## Detailed Component Analysis
@@ -165,7 +165,7 @@ Important behaviors:
 - /metrics is intentionally excluded from the public proxy.
 
 **Section sources**
-- [Caddyfile.oracle.example:1-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L1-L188)
+- [Caddyfile.oracle.example:1-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L1-L188)
 
 ### Reverse Proxy Configuration: Nginx (Checker Operator)
 Use this when the host already runs Nginx and you need to expose checker endpoints without running another web server.
@@ -228,7 +228,7 @@ Startup validation:
 - Missing required variables cause immediate failure.
 - Invalid epoch intervals or tolerance values abort startup.
 - Any numeric setting that is set and is not a plain number in range aborts startup, with every offending setting named. A blank value means unset and takes the default.
-- An `ORACLE_MODE` other than `primary` or `checker`, or both forms of the signing key, abort startup, as does a non-loopback bind with no write credential. A named `ORACLE_TOKEN_<NAME>` counts as one, for that refusal and for the startup warning that writes are unauthenticated ([http-helpers.js:406-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L406-L413), [index.js:4467-4469](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4476-L4478)).
+- An `ORACLE_MODE` other than `primary` or `checker`, or both forms of the signing key, abort startup, as does a non-loopback bind with no write credential. A named `ORACLE_TOKEN_<NAME>` counts as one, for that refusal and for the startup warning that writes are unauthenticated ([http-helpers.js:406-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L406-L413), [index.js:4476-4478](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4476-L4478)).
 - Checker mode rejects fee gating configuration to prevent double-charging.
 - A payment chain aborts startup when `PAYMENT_VERIFICATION=required`, `PAYMENT_SCAN_ENABLED=1` or `EXPECTED_CHAIN_ID` is missing, when it names the scored chain, or when one of its settings is unusable. So does a `TX_WAIT_SECONDS` too long for a proposal to land in time once a chain is `on` ([payment-chains.js:162-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L162-L207), [index.js:195-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L195-L211)).
 
@@ -316,8 +316,8 @@ Network considerations:
 - Use least-privilege containers and restrict filesystem writes to the state volume (the mainnet compose file runs read-only with every capability dropped).
 
 **Section sources**
-- [Caddyfile.oracle.example:170-181](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L170-L188)
-- [index.js:3581-3977](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3590-L3986)
+- [Caddyfile.oracle.example:170-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L170-L188)
+- [index.js:3590-3986](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3590-L3986)
 
 ### Monitoring and Observability
 - Scrape /metrics with Prometheus.
