@@ -545,5 +545,5 @@ The site demo illustrates the slash lifecycle with a simulated chain that follow
 - Executing a slash after 7 days shows the 75% burn and the victim's 25%, notes that the reporter takes nothing, and shows the terminal status.
 
 **Section sources**
-- [demo-page.js:154-169](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js#L169-L184)
+- [demo-page.js:169-184](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo-page.js#L169-L184)
 - [demo.js:280-401](https://github.com/RunTimeAdmin/Sigvara/blob/main/site/assets/demo.js#L280-L401)
