@@ -34,7 +34,7 @@ This document describes Sigvara’s off-chain oracle service that computes norma
 
 The oracle is designed so that anyone can audit its outputs: it publishes Merkle roots over the evidence used to compute each score, and serves the underlying events with proofs.
 
-This page describes the oracle as it is on `main`. The testnet oracles each run one pinned commit (`SIGVARA_COMMIT` in the environment file) and report it in `/health`. Both have run `59b0600` since 21 November 2026, 15:26 UTC ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L24-L25)), and `/health` reports the commit each one runs. The other services run other commits, which the runbook's table lists ([operations-runbook.md:19-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L19-L30)). A change merged to main reaches them only when someone changes the pin and recreates the container.
+This page describes the oracle as it is on `main`. The testnet oracles each run one pinned commit (`SIGVARA_COMMIT` in the environment file) and report it in `/health`. Both have run `ab89294` since 22 November 2026, 16:17 UTC ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L24-L25)), and `/health` reports the commit each one runs. The other services run other commits, which the runbook's table lists ([operations-runbook.md:19-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L19-L30)). A change merged to main reaches them only when someone changes the pin and recreates the container.
 
 **Section sources**
 - [README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)

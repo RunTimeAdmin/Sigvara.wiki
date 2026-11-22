@@ -105,6 +105,8 @@ Submits an attestation for a Sigvara agent. The endpoint supports two modes:
 - **Verified-payment mode** (`PAYMENT_VERIFICATION=required`): Every attestation carries `payment.txHash`, the settlement of a real payment to the agent’s own address. A positive attestation (`success: true`) can be submitted without a bearer token: the verified payment is the credential for the *payment*, and the payer is read from the transfer log. Without a token it is recorded with no outcome (the response says `"outcomeRecorded": false`), because a settlement hash is public and does not show that the caller paid or saw the work. With a token the outcome is recorded: `true`, `false`, or left out for none. Negative attestations, and any whose `success` is missing or not a boolean, still require a bearer token, unless the request carries the payer's signed outcome in `payerOutcome` instead of `success` (below).
 - **Token-only mode** (`PAYMENT_VERIFICATION=off`, the default): A bearer token is always required, and the caller must provide an `attester` identifier.
 
+A browser that posts to `/attest` from another origin sends an `OPTIONS` preflight first. The oracle answers it with 204 and no body, and the proxy adds the CORS headers for the site's origin ([index.js:3578-3585](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3578-L3585)).
+
 #### Request
 - Method: `POST`
 - Path: `/attest`

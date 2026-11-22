@@ -2,6 +2,12 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 22 November: what the site keeps, and what it could not read
+
+An outside review of sigvara.xyz found no privacy, terms or contact page. All three are now linked from every page's footer ([#357]). Writing the privacy page turned up something to fix first: the primary oracle's proxy had kept its access log, which holds visitors' IP addresses, since September. It now starts a new file each day and deletes files older than 28 days, and the old log was deleted. The same review found that a browser could not post to `/attest` from the site, because the oracle answered the CORS preflight with a 404 ([#358]).
+
+A review of how the site handles state found pages that showed a default where a read had failed or gone stale ([#360]). The testnet app read receipts through the wallet, so one failed read reported a confirmed bond as failed and invited a second one. It now reads receipts from Arc's RPC and keeps each action on the agent and account it started with. The explorer's evidence check verified against the root read when the row loaded, so an agent finalized since then could fail a check it should pass. The check page called an "unavailable" badge live. Failed reads now say so, and each fix has a test that fails on the code before it.
+
 ## 21 November: a README that shows it working
 
 The README had grown to about 9,200 words, and the token box sat above anything that explained the product. It is now one screen: the problem and the answer, the five-line check, a live agent to try, a screenshot of the check answering for it, and what the check returns for that agent, with three lines on where things stand. The long version moved unchanged to [docs/overview.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md) ([#350]), and the compose files moved from the top folder to `deploy/` ([#352]). Later that day the old token-launch material and the original build document moved under `docs/archive/`, and the README says what the demo agent's 46 means: a short record, on a scale no agent can pass 70 of until agents have ERC-8004 feedback ([#354]).
@@ -206,3 +212,6 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#351]: https://github.com/RunTimeAdmin/Sigvara/pull/351
 [#352]: https://github.com/RunTimeAdmin/Sigvara/pull/352
 [#354]: https://github.com/RunTimeAdmin/Sigvara/pull/354
+[#357]: https://github.com/RunTimeAdmin/Sigvara/pull/357
+[#358]: https://github.com/RunTimeAdmin/Sigvara/pull/358
+[#360]: https://github.com/RunTimeAdmin/Sigvara/pull/360

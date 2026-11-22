@@ -347,6 +347,7 @@ Security-relevant proxy behaviors:
 - CORS is restricted to the site origin for browser access, except on the badge. Its block has no header lines, so the oracle's own `Access-Control-Allow-Origin: *`, Cache-Control and Cross-Origin-Resource-Policy reach the browser once each; a Caddy `header` line adds to what the oracle sends rather than replacing it ([Caddyfile.oracle.example:147-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L147-L159)).
 - Cache headers protect freshness without caching writes.
 - Security headers include HSTS, content-type sniffing prevention, and referrer policy.
+- Access logs start a new file each day, and a file older than 28 days is deleted at the next rotation, which keeps them within the 30 days the [privacy page](https://sigvara.xyz/privacy) states ([Caddyfile.oracle.example:177-187](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example#L177-L187)).
 
 ```mermaid
 flowchart TD

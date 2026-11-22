@@ -33,7 +33,7 @@ The repository uses a layered testing approach:
 - Oracle Node.js tests under `oracle/` using Node’s built-in test runner.
 - TypeScript SDK tests under `packages/sdk/test/` using Vitest.
 
-As of 21 November 2026 the contract suite has 816 tests in 36 files (each of the 22 invariants counts once), the oracle suite 1572 and the SDK suite 394, in 22 files. Without a fork URL, 804 of the contract tests run and 12 skip. After `npm run build`, 385 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
+As of 21 November 2026 the contract suite has 816 tests in 36 files (each of the 22 invariants counts once), the oracle suite 1587 and the SDK suite 394, in 22 files. Without a fork URL, 804 of the contract tests run and 12 skip. After `npm run build`, 385 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
 
 ```mermaid
 graph TB
