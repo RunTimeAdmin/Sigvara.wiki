@@ -429,7 +429,7 @@ Adversarial --> Payments
 - **Read-time maturity**: Maturity accrues on read, avoiding frequent writes and allowing honest agents to mature even if oracles go offline.
 - **Efficient grouping**: The oracle groups events once and reuses the grouped map for volume, attestations, and distinct payer calculations.
 - **Gas-aware indexing**: Identity maintains an index for operator-agent lists to avoid linear scans on transfers.
-- **Configurable parameters**: Maturity rate, challenge window, unbonding period, and decay half-life are tunable to balance security and responsiveness. On main the contract parameters sit between a floor and a ceiling enforced where they are set, including the initializers: the score challenge window from 1 hour to 7 days, the maturity rate up to 100 points a day, the slash challenge period from 3 to 10 days (30 on the Arc testnet staking proxy, as of 5 November 2026) and the unbonding period from 1 to 90 days.
+- **Configurable parameters**: Maturity rate, challenge window, unbonding period, and decay half-life are tunable to balance security and responsiveness. On main the contract parameters sit between a floor and a ceiling enforced where they are set, including the initializers: the score challenge window from 1 hour to 7 days, the maturity rate up to 100 points a day, the slash challenge period from 3 to 10 days and the unbonding period from 1 to 90 days.
 ## Troubleshooting Guide
 Common issues and mitigations:
 - **Proposal replacement race**: Use `proposeIfEmpty` for backup oracles to avoid overwriting live proposals.

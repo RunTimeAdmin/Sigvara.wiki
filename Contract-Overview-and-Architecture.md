@@ -387,7 +387,7 @@ Common issues and mitigations:
 - Upgrade ordering: upgrading Reputation before Identity can cause read failures if newer code calls functions not present in older Identity versions. The upgrade script checks for required function signatures and reverts if dependencies are missing.
 - Role separation: deploying with deployer holding multiple roles (oracle, committee, admin) is warned and blocked on mainnet to prevent single-key attacks. Mainnet also requires a guardian that is none of those keys.
 - Stake view wiring: Identity must have `stakeView` set to SigvaraStaking before allowing agents to return to Active; otherwise activation attempts revert with `StakeViewNotSet`.
-- Unbonding and challenge periods: parameters have minimum bounds enforced to prevent trivially short windows that undermine dispute rights. On main they also have ceilings (a 10 day slash challenge period, 30 on the Arc testnet staking proxy as of 5 November 2026, a 7 day score window, a 90 day unbonding period, a maturity rate of 100 points a day), refused in the initializers as well as the setters.
+- Unbonding and challenge periods: parameters have minimum bounds enforced to prevent trivially short windows that undermine dispute rights. On main they also have ceilings (a 10 day slash challenge period, a 7 day score window, a 90 day unbonding period, a maturity rate of 100 points a day), refused in the initializers as well as the setters.
 - Paused inflows: on main, `registerAgent`, `depositStake`, `proposeReputation`, `proposeIfEmpty` and `depositBond` revert with `InflowsPausedUntil` while a guardian pause runs. Exits, disputes, rulings, slash execution and finalization are never paused.
 
 Operational steps:

@@ -357,7 +357,7 @@ Note over ST : Not executed within 14 days of the deadline, anyone may expireSla
 end
 ```
 
-This is the flow on main, which the testnet staking proxy runs: the admin ruling since 26 October 2026, the refusal of an uphold once the dispute can be expired since 28 October, and the split that pays the reporter nothing since 2 November. As of 5 November 2026 two slash keepers make the `executeSlash` call on Arc testnet, and have not yet had a slash to execute. The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
+This is the flow on main, which the testnet staking proxy runs: the admin ruling since 26 October 2026, the refusal of an uphold once the dispute can be expired since 28 October, and the split that pays the reporter nothing since 2 November. Since 5 November 2026 two slash keepers make the `executeSlash` call on Arc testnet, and the primary executed its first on 19 November 2026. The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
 
 **Diagram sources**
 - [overview.md:266-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L266-L295)

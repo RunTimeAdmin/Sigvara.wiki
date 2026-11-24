@@ -4,9 +4,9 @@ What we built, what went wrong and what is still missing, newest first. Each not
 
 ## 24 November: the slash drill ends, and staking takes its held-back changes
 
-The adversarial slash drill ended on 24 November. Day 21 expired the last agent's lapsed slash with a key that holds no role, both guards around it gave the errors predicted, and all three drill agents kept their bonds, so every prediction written before the drill held ([#364]). The day before, the admin upheld a disputed slash against one of the simulation's ring agents once its challenge window had closed.
+The adversarial slash drill ended on 24 November. Day 21 expired the last agent's lapsed slash with a key that holds no role, the two guards run after it gave the errors predicted, and all three drill agents kept their bonds. Every prediction written before the drill held ([#364]). The day before, the admin upheld a disputed slash against one of the simulation's ring agents once its challenge window had closed.
 
-Ten minutes after day 21 the staking proxy moved to `4e8c56b`, taking the changes held back so the drill would run on the code it started on: a 10 day ceiling on the challenge period, the refusal of the admin as a slash's victim and of a withdrawal of zero, a 256 byte bound on slash evidence, and `slashState`. A new `SigvaraReader` that reads `slashState` followed, at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`, and every testnet contract now matches a build of `4e8c56b` (tag `arc-testnet-2026-11-24`). The earlier reader still answers.
+Ten minutes after that expiry the staking proxy moved to `4e8c56b`, taking the changes held back so the drill would run on the code it started on: a 10 day ceiling on the challenge period, the refusal of the admin as a slash's victim and of a withdrawal of zero, a 256 byte bound on slash evidence, and `slashState`. A new `SigvaraReader` that reads `slashState` followed, at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`, and every testnet contract now matches a build of `4e8c56b` (tag `arc-testnet-2026-11-24`). The earlier reader still answers.
 
 ## 22 November: one heading face, and docs that fit a phone
 
