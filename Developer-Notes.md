@@ -2,6 +2,12 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 24 November: the slash drill ends, and staking takes its held-back changes
+
+The adversarial slash drill ended on 24 November. Day 21 expired the last agent's lapsed slash with a key that holds no role, both guards around it gave the errors predicted, and all three drill agents kept their bonds, so every prediction written before the drill held ([#364]). The day before, the admin upheld a disputed slash against one of the simulation's ring agents once its challenge window had closed.
+
+Ten minutes after day 21 the staking proxy moved to `4e8c56b`, taking the changes held back so the drill would run on the code it started on: a 10 day ceiling on the challenge period, the refusal of the admin as a slash's victim and of a withdrawal of zero, a 256 byte bound on slash evidence, and `slashState`. A new `SigvaraReader` that reads `slashState` followed, at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`, and every testnet contract now matches a build of `4e8c56b` (tag `arc-testnet-2026-11-24`). The earlier reader still answers.
+
 ## 22 November: one heading face, and docs that fit a phone
 
 Headings across the site now use one typeface, Public Sans ExtraBold, served from the site itself with its license beside it ([#362]). The words that were drawn in a gradient are plain text again, every heading has the same letter spacing, and no stylesheet asks for Inter any more, a font the site never served anyway.
@@ -226,3 +232,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#361]: https://github.com/RunTimeAdmin/Sigvara/pull/361
 [#362]: https://github.com/RunTimeAdmin/Sigvara/pull/362
 [#363]: https://github.com/RunTimeAdmin/Sigvara/pull/363
+[#364]: https://github.com/RunTimeAdmin/Sigvara/pull/364

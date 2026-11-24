@@ -108,7 +108,7 @@ Validation and state handling:
 - Agent must be registered and not Slashed.
 - Caller must match the identity’s operator.
 - Suspended agents may deposit but are not automatically reactivated.
-- On `main` the agent is read with identity's `standingOf`, which returns only its operator, status and `registeredAt`; withdrawals, claims and disputes read it the same way. The Arc testnet staking proxy still calls `getIdentity`, until its upgrade after the slash drill.
+- On `main` the agent is read with identity's `standingOf`, which returns only its operator, status and `registeredAt`; withdrawals, claims and disputes read it the same way. The Arc testnet staking proxy has read it this way since its upgrade of 24 November 2026.
 
 Token transfer and fee-on-transfer handling:
 - Uses SafeERC20.safeTransferFrom.
@@ -184,7 +184,7 @@ Unbonding mechanics:
 - Emits WithdrawalInitiated with claimableAt = current timestamp + unbondingPeriod. That time is fixed here: a later change to unbondingPeriod moves only withdrawals queued after it.
 
 Edge cases:
-- Cannot queue an amount of zero; returns ZeroWithdrawal. The Arc testnet staking proxy does not refuse it yet, as of 5 November 2026.
+- Cannot queue an amount of zero; returns ZeroWithdrawal. The Arc testnet staking proxy has refused it since its upgrade of 24 November 2026.
 - Cannot withdraw more than held; returns InsufficientStake with context.
 - Cannot initiate while slash is Pending or Disputed.
 - Cannot drain an Active agent below minimumStake; full exit requires Suspension.

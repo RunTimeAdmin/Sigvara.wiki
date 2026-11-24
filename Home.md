@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now, how the scores spread across the bands a threshold is set in, and what followed each band.
 
-Last checked against the code on 22 November 2026 (main [`4e8c56b`](https://github.com/RunTimeAdmin/Sigvara/commit/4e8c56b)). The SDK pages describe 1.0.0-alpha.23.
+Last checked against the code on 24 November 2026 (main [`2976815`](https://github.com/RunTimeAdmin/Sigvara/commit/2976815)). The SDK pages describe 1.0.0-alpha.23.
 
 ## Start here
 
@@ -50,7 +50,7 @@ testnet burns 75%, credits 25% to the victim and pays the reporter nothing. The 
 records what it proves and what it does not, including that every one of those 15 points was
 calendar tenure and an unflagged baseline, neither of which costs an attacker anything.
 
-Since 3 November 2026 an adversarial drill has been taking three more agents through the other ways a slash can end: a disputed slash the admin drops, a veto, a withdrawal, and a proposal left to lapse and expire, with the re-file cooldown and every guard checked along the way. Its predictions were written before it ran, every day-0 prediction held, and it ends on 24 November. It does not show that the admin rules well or that the committee files in good faith: one person holds both keys on testnet ([slash-drill.md:335-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L335-L428), [slash-drill-log.md:188-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md#L188-L267)).
+From 3 to 24 November 2026 an adversarial drill took three more agents through the other ways a slash can end: a disputed slash the admin drops, a veto, a withdrawal, and a proposal left to lapse and expire, with the re-file cooldown and every guard checked along the way. Its predictions were written before it ran, and every one held. It does not show that the admin rules well or that the committee files in good faith: one person holds both keys on testnet ([slash-drill.md:335-428](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L335-L428), [slash-drill-log.md:188-325](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill-log.md#L188-L325)).
 
 Nothing settles an undisputed slash unless someone calls `executeSlash`, so two keepers on separate hosts now call it once a window closes. They stop at the lapse and expire nothing, and on 19 November 2026 the primary keeper executed its first, against one of the simulation's ring agents, in [this transaction](https://explorer.testnet.arc.io/tx/0x801de41e50e7113b23c942265feea145d56f53cae6d8f483c85f9c2d14633337) ([oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30), [docs/operations-runbook.md:647-725](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L725)).
 
@@ -96,7 +96,7 @@ links were repointed at the repository so you can check any claim against the co
 from, and generator placeholders were removed. Generated at commit
 [`f852051`](https://github.com/RunTimeAdmin/Sigvara/commit/f852051).
 
-The pages describe the code on main. On Arc testnet every proxy runs it except staking, and
+The pages describe the code on main. On Arc testnet every proxy runs it, and
 [arc.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#implementation-history) lists every implementation. All four were upgraded
 in place to the contracts on main on 26 October 2026 (`fdce1a7`), so the guardian pause,
 admin-ruled disputes and the rest are live there.
@@ -111,15 +111,14 @@ can be discarded, and to `a101f07` on 15 November, where a finalize leaves the p
 On 16 November the identity proxy moved to `949cc17` (implementation `0x6c7Aa1a546AcF2F495586DCEBB7472416C7F8387`),
 where `standingOf` returns the three fields the registries use, and the reputation proxy followed it
 (implementation `0x461C8f61670C2c24f01Ab714818FDAdA590A3b57`), reading the standing alone and checking a proof from calldata.
-`SigvaraReader` was deployed on 4 November at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` from `7e461f4`.
-The staking changes on main wait for the slash drill to end, after 24 November 2026, so the staking proxy stays on `25c2d59`
-(implementation `0x347D01d33bc07120c67BCaDB5C32fe0D8AF6C943`; on 10 November a `44ff8e8` build ran on it by mistake for
-about 400 blocks and was rolled back): its ceiling on the challenge period is still 30 days, where main has 10, it does not
-yet refuse the admin as a slash's victim or a withdrawal of zero, and it takes slash evidence of any length, where main
-stops at 256 bytes. A new Reader follows that upgrade, since the Reader on main reads staking's new `slashState`.
-Every testnet contract is source-verified on the Arc explorer and matches a build of `949cc17`
-(tag `arc-testnet-2026-11-16`), except staking, which `arc-testnet-2026-11-04b` builds, and the Reader, which
-`arc-testnet-2026-11-15` builds. An upgrade does not rewrite role administrators, so the testnet
+On 24 November, once the slash drill had ended, the staking proxy moved to `4e8c56b` (implementation
+`0xa62c6e05E1Cf989bE83046bEfE27e7dC0Bc4C01A`; on 10 November a `44ff8e8` build had run on it by mistake for about
+400 blocks and was rolled back), which brought the 10 day ceiling on the challenge period, the refusal of the admin as a
+slash's victim and of a withdrawal of zero, the 256 byte bound on slash evidence, and `slashState`.
+`SigvaraReader` was deployed on 4 November from `7e461f4` and replaced after that upgrade by one that reads `slashState`,
+at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`.
+Every testnet contract is source-verified on the Arc explorer and matches a build of `4e8c56b`
+(tag `arc-testnet-2026-11-24`). An upgrade does not rewrite role administrators, so the testnet
 keeps the older arrangement: its admin still grants the slasher, committee and staking-core roles,
 and the timelocked grants apply to a fresh deployment only.
 

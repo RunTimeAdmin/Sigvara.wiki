@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies run the code on main as of `949cc17`, except staking, with the older role administrators described on the Governance and Upgrades page: identity and reputation since their upgrades of 16 November 2026, and the oracle bond since its upgrade of 10 November. The staking proxy stays on its upgrade of 2 November until the slash drill ends, after 24 November 2026, so as of 16 November 2026 its ceiling on the challenge period is still 30 days and it does not yet refuse the admin as a slash's victim, a withdrawal of zero or slash evidence over 256 bytes. This page describes the code on main. The SDK is at 1.0.0-alpha.23, published to npm on 21 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
+The testnet proxies run the code on main as of `4e8c56b`, with the older role administrators described on the Governance and Upgrades page: identity and reputation since their upgrades of 16 November 2026, the oracle bond since its upgrade of 10 November, and staking since its upgrade of 24 November, made once the slash drill had ended. This page describes the code on main. The SDK is at 1.0.0-alpha.23, published to npm on 21 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
 
 **Section sources**
 - [overview.md:5-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L5-L17)
@@ -48,7 +48,7 @@ At a high level, this repository contains:
 
 | Area | Purpose |
 |---|---|
-| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`) |
+| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`) |
 | `oracle/` | Reference oracle implementation that computes scores and serves evidence |
 | `packages/sdk/` | TypeScript SDK for registration, verification, challenges, and reputation queries |
 | `script/` | Foundry deployment and upgrade scripts |
@@ -470,7 +470,7 @@ From a developer perspective, performance and reliability matter in three places
 
 Practical implications:
 
-- Consumers should read `getTotalScore` and `meetsThreshold`, not just the raw earned score. `meetsThreshold` compares the score alone, so a suspended agent passes it. A contract that needs standing as well should call `SigvaraReader.isTrusted`, which also checks that the agent is Active and that the bond it holds now meets the current minimum stake. The reader is on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, and `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond`.
+- Consumers should read `getTotalScore` and `meetsThreshold`, not just the raw earned score. `meetsThreshold` compares the score alone, so a suspended agent passes it. A contract that needs standing as well should call `SigvaraReader.isTrusted`, which also checks that the agent is Active and that the bond it holds now meets the current minimum stake. The reader is on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`, and `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond`.
 - Thresholds should account for the reachable ceiling when ERC-8004 external trust is low.
 - Operators should monitor oracle health, payment scanning progress, and divergence endpoints.
 

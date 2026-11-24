@@ -94,7 +94,7 @@ Sigvara’s core components are:
 - **SigvaraStaking**: Agent stake, unbonding, slash initiation/dispute, and execution with reputation zeroing.
 - **SigvaraOracleBond**: Operator performance bond registry that gates who may propose scores when enabled.
 - **Oracle processes**: Primary oracle, checker, and watcher running on separate hosts and RPC providers.
-- **SigvaraReader**: A stateless, non-upgradeable read helper (`isTrusted`, `isTrustedFresh`, `trust`) for on-chain consumers. The protocol does not call it. It is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`.
+- **SigvaraReader**: A stateless, non-upgradeable read helper (`isTrusted`, `isTrustedFresh`, `trust`) for on-chain consumers. The protocol does not call it. It is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`.
 - **Shared bases (main)**: `TimelockedGrants` and `InflowGuard`, inherited by the four registries. Roles that move funds or change an agent’s standing are granted by `UPGRADER_ROLE` (the timelock, on mainnet) and revoked by the admin at once, and a guardian can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time.
 
 Key responsibilities:

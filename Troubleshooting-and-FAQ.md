@@ -532,7 +532,7 @@ Operational questions:
 - Are the testnet services up?
   - [sigvara.xyz/status](https://sigvara.xyz/status) reads each one from its public endpoint in your browser: the oracle operators and their last epoch, disagreements between them, and how far behind the event index is. The team runs them, so it is their own report of themselves. A second card shows how the scores spread and what followed each band.
 - How do I check an agent from my own service or contract?
-  - [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call: `isTrusted(agent, minScore, minBond)` on `SigvaraReader`, at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` on Arc testnet. It tells you about an address, not that your caller controls it.
+  - [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call: `isTrusted(agent, minScore, minBond)` on `SigvaraReader`, at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17` on Arc testnet. It tells you about an address, not that your caller controls it.
 
 **Section sources**
 - [overview.md:235-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L235-L256)

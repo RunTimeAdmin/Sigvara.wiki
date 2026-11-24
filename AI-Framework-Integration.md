@@ -243,7 +243,7 @@ SigvaraAgent --> Challenge : "issues"
 - Wrap tools so every call includes the agent DID and posts an audit event
 - Use a verifier to enforce minimum reputation before executing sensitive tasks
 - The Python examples are illustrative pseudocode; there is no Python SDK, and the `sigvara` package they import does not exist. Production Python agents should call the oracle HTTP API directly or run the TypeScript SDK in a sidecar
-- The oracle's `/score` is a preview, not the finalized score. To gate on a threshold, read `getTotalScore` or `meetsThreshold` from the reputation contract with a plain `eth_call`, which any language can make. Both read the matured score alone and ignore status and bond, so also check `isActive` and `hasMinimumStake`, or call `SigvaraReader.isTrusted`, on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, which takes the same plain `eth_call` (see [sigvara.xyz/integrate](https://sigvara.xyz/integrate))
+- The oracle's `/score` is a preview, not the finalized score. To gate on a threshold, read `getTotalScore` or `meetsThreshold` from the reputation contract with a plain `eth_call`, which any language can make. Both read the matured score alone and ignore status and bond, so also check `isActive` and `hasMinimumStake`, or call `SigvaraReader.isTrusted`, on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`, which takes the same plain `eth_call` (see [sigvara.xyz/integrate](https://sigvara.xyz/integrate))
 
 Implementation guidance:
 - Initialize `SigvaraAgent` from environment variables

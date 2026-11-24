@@ -112,7 +112,7 @@ For multi-chain deployment, the following components must be understood and repl
 | `SigvaraEpochFees` | Collects epoch fees when enabled. Never deployed, and left out of the mainnet launch and the first audit. | Fee policy and collection may vary by chain. `script/DeployEpochFees.s.sol` refuses chain 5042. |
 | Oracle service | Scans identity/reputation events, verifies payment-backed attestations, computes scores, and proposes/finalizes them. | Each chain needs its own indexer configuration, RPC provider, start block, and external feed settings. |
 | TypeScript SDK | Provides registration, verification, challenge-response, and threshold checks. | Consumers configure one chain at a time through addresses and chain ID. |
-| `SigvaraReader` | Stateless read helper for on-chain consumers: `isTrusted`, `isTrustedFresh` (adds a limit on the score’s age) and `trust`. `isTrusted` can also ask for a `minBond`. The protocol never calls it. It is deployed on Arc testnet at `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8` (block 70760219, tag `arc-testnet-2026-11-04b`). | Deploy one per chain, pointed at that chain’s identity, reputation and staking proxies. |
+| `SigvaraReader` | Stateless read helper for on-chain consumers: `isTrusted`, `isTrustedFresh` (adds a limit on the score’s age) and `trust`. `isTrusted` can also ask for a `minBond`. The protocol never calls it. It is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17` (block 73808267, tag `arc-testnet-2026-11-24`). | Deploy one per chain, pointed at that chain’s identity, reputation and staking proxies. |
 
 **Section sources**
 - [overview.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L144-L158)
