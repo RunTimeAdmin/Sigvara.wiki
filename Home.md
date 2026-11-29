@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now, how the scores spread across the bands a threshold is set in, and what followed each band.
 
-Last checked against the code on 29 November 2026 (main [`52e9ca0`](https://github.com/RunTimeAdmin/Sigvara/commit/52e9ca0)). The SDK pages describe 1.0.0-alpha.24.
+Last checked against the code on 29 November 2026 (main [`6f5d8c8`](https://github.com/RunTimeAdmin/Sigvara/commit/6f5d8c8)). The SDK pages describe 1.0.0-alpha.24.
 
 ## Start here
 
@@ -77,8 +77,8 @@ Payments can also settle on a second chain. Base Sepolia has counted on both ope
 - **On the testnet, admin and upgrade rights sit on a deployer EOA.** The migration script to
   a Safe and timelock exists and has not been run on a live deployment.
 - **The ERC-8004 publisher signs with a software key.** On testnet the key is an encrypted keystore
-  behind a policy signer on another host, which signs only Sigvara's own feedback calls and its
-  `agentWallet` message; mainnet
+  behind a policy signer on another host, which signs only Sigvara's own feedback calls, its `answer` and
+  `retire` calls to `SigvaraValidator`, and its `agentWallet` message; mainnet
   needs a KMS or HSM behind it ([signer.js:25-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L25-L26)).
 - **Both operators are run by the same party.** The checker provides a real second
   computation on separate hardware and a separate RPC provider, but not independent

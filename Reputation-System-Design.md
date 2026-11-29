@@ -347,7 +347,7 @@ Maturity controls spendability:
 ### Oracle Role, Challenge Windows, and Finalization
 
 #### Oracle Epochs
-The oracle recomputes every factor each epoch, scans agent registrations, and proposes a score plus a Merkle root over evidence. Two bonded operators run: one proposes, another checks independently without overwriting live proposals.
+The oracle recomputes every factor each epoch, scans the identity registry for agents that have bonded, and proposes a score plus a Merkle root over evidence. Two bonded operators run: one proposes, another checks independently without overwriting live proposals.
 
 **Section sources**
 - [reputation-model.md:424-445](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L424-L445)

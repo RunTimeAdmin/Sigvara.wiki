@@ -98,6 +98,7 @@ On main they also inherit two small shared bases, `TimelockedGrants` and `Inflow
 - [SigvaraStaking.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol)
 - [SigvaraReputation.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol)
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [SigvaraValidator.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraValidator.sol)
 
 ## Architecture Overview
 The system follows a layered model:
@@ -345,7 +346,6 @@ Active --> Bonded : "slash() drops below bondAmount"
 
 **Section sources**
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
-- [SigvaraValidator.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraValidator.sol)
 
 ## Dependency Analysis
 The dependency graph reflects a clear hierarchy:

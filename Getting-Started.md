@@ -48,7 +48,7 @@ At a high level, this repository contains:
 
 | Area | Purpose |
 |---|---|
-| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`), and `SigvaraValidator`, which answers ERC-8004 validation requests with the score (at `0x66A2F051C32CD897082840fe3bae59Df3833c263`) |
+| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`), and `SigvaraValidator`, which answers ERC-8004 validation requests with the score (on Arc testnet at `0x66A2F051C32CD897082840fe3bae59Df3833c263`) |
 | `oracle/` | Reference oracle implementation that computes scores and serves evidence |
 | `packages/sdk/` | TypeScript SDK for registration, verification, challenges, and reputation queries |
 | `script/` | Foundry deployment and upgrade scripts |

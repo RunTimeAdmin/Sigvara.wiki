@@ -10,15 +10,15 @@ Running the whole suite caught one thing the new tests had not. An outcome on a 
 
 ## 25 to 29 November: validation answers, and an outage nothing caught
 
-On 25 November the Arc RPC name the publisher and the backup keeper used, `rpc.testnet.arc.network`, stopped resolving. Both failed for three and a half days before we noticed. No check watched the publisher, and the keeper's failed-run alert is sent once. Every service now uses `rpc.testnet.arc.io`. Then the publisher could not finish catching up, because a run that failed lost what it had read; it now keeps it ([#370]). The publisher now alerts after six failed runs in a row, again each day they go on, and when they end, and the keepers' alert repeats each day too ([#373]).
+On 25 November the Arc RPC name the publisher and the backup keeper used, `rpc.testnet.arc.network`, stopped resolving. Both failed for three and a half days before we noticed. No check watched the publisher, and a keeper's failed-run alert was then raised only once. Both now use `rpc.testnet.arc.io`. Then the publisher could not finish catching up, because a run that failed lost what it had read; it now keeps it ([#370]). The publisher now alerts after six failed runs in a row, again each day they go on, and when they end, and the keepers' alert repeats each day too ([#373]).
 
-Sigvara now answers ERC-8004 validation requests ([ADR 0014](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0014-answer-erc8004-validation-requests.md)). `SigvaraValidator` (`0x66A2F051C32CD897082840fe3bae59Df3833c263`) answers with the linked agent's spendable score, which it checks against the score on chain, and the publisher keeps the answer current ([#367], [#368], [#369], [#371]). It is live for one simulation agent so far, whose first answer, 51, was read back on 29 November. SDK 1.0.0-alpha.24 can open the request and read the answer ([#375], [#376]).
+Sigvara now answers ERC-8004 validation requests ([ADR 0014](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0014-answer-erc8004-validation-requests.md)). `SigvaraValidator` (`0x66A2F051C32CD897082840fe3bae59Df3833c263` on Arc testnet) answers with the linked agent's spendable score, which it checks against the score on chain, and the publisher keeps the answer current ([#367], [#368], [#369], [#371]). It is live for one simulation agent so far, whose first answer, 51, was read back on 29 November. SDK 1.0.0-alpha.24 can open the request and read the answer ([#375], [#376]).
 
 The publisher now runs the operators' registry scan itself, so link logs naming agents it does not hold cost it no reads ([#377]). Its first catch-up took an hour and 40 minutes at the public rate limit and set off the new alert once ([#379]). The handover fork test's slash case had stopped testing anything once the 3 October drill was executed; it now files and settles a slash of its own, and all twelve tests run in full ([#378]). CI now scans the whole git history for leaked keys ([#366]).
 
 ## Where things stand, 29 November 2026
 
-- Everything runs on Arc testnet. No protocol contract is on mainnet.
+- The protocol runs on Arc testnet, and no protocol contract is on mainnet.
 - 48 agents have registered, all of them bonded, and 3 have been slashed. One comes from outside the team. The rest are ours, most of them simulated and labelled as such.
 - Nobody outside the team checks scores in production yet. CounterAudit, the MCP example and `sigvara-mcp` are all ours, and the one ERC-8004 agent that has asked for a validation answer is our own simulation agent.
 - We run both oracle operators, the publisher and both keepers. On testnet one person holds the admin key and the slashing committee key.
