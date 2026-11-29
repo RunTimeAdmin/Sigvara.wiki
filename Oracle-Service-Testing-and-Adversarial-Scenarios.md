@@ -47,7 +47,7 @@ The repository includes:
 
 **Section sources**
 - [overview.md:19-57](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L19-L57)
-- [overview.md:578-590](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L580-L592)
+- [overview.md:580-592](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L580-L592)
 
 ## Project Structure
 The oracle test suite is organized by feature:
@@ -61,7 +61,7 @@ The oracle test suite is organized by feature:
 - Payment chain tests (`payment-chains.test.js`, `payment-chains-e2e.test.js`) cover the config, the delay before a payment counts, the conversion into the scored chain's fee units, the hold when a scan is behind, the contract-recipient rule, finality by tag and a leaf that names its chain, then `index.js` end to end against a JSON-RPC endpoint standing in for Base Sepolia ([payment-chains.test.js:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.test.js#L3-L6), [payment-chains-e2e.test.js:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains-e2e.test.js#L3-L6)).
 - Event index tests (`event-index.test.js`, `indexer.test.js`) cover answers a page at a time, by rows or by bytes, and run `indexer.js` as a process against a fake RPC ([event-index.test.js:157-202](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/event-index.test.js#L157-L202), [indexer.test.js:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.test.js#L3-L6)). `indexer.test.js` also covers a full index, which stops reading on and keeps what it holds whole, and a span or answer too large for one read, read in pieces with nothing lost ([indexer.test.js:271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.test.js#L271-L271), [indexer.test.js:349](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.test.js#L349-L349), [indexer.test.js:443](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/indexer.test.js#L443-L443)).
 - Log read tests (`log-spans.test.js`) cover what counts as a read refused for its size and reading a refused span in halves, with no block left out or read twice ([log-spans.test.js:10](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.test.js#L10-L10), [log-spans.test.js:108-119](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.test.js#L108-L119)).
-- Slash keeper tests (`keeper.test.js`) give each thing it refuses to do a test of its own, among them past the lapse, the skip list, a simulated revert and shadow mode, and hold `scripts/check-live.mjs` to the keeper's rules ([keeper.test.js:3-4](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.test.js#L3-L4), [keeper.test.js:521-545](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.test.js#L541-L565)).
+- Slash keeper tests (`keeper.test.js`) give each thing it refuses to do a test of its own, among them past the lapse, the skip list, a simulated revert and shadow mode, and hold `scripts/check-live.mjs` to the keeper's rules ([keeper.test.js:3-4](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.test.js#L3-L4), [keeper.test.js:541-565](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.test.js#L541-L565)).
 - `watcher.test.js` runs the real watcher against a fake checker, node and webhook, and checks that the RPC URL stays out of the alert and that what a checker sent instead of JSON is not repeated ([watcher.test.js:3-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.test.js#L3-L5), [watcher.test.js:145-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.test.js#L145-L166)).
 - `operator-change.test.js` holds a payment to the operator of its own block on every path ([operator-change.test.js:3-11](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/operator-change.test.js#L3-L11)). `wallet-check.test.js` holds `check-live`'s wallet floors, and `status-page.test.js` holds the status page to the limits `check-live` applies ([wallet-check.test.js:3](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/wallet-check.test.js#L3-L3), [status-page.test.js:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/status-page.test.js#L3-L6)).
 - Startup and state tests (`config.test.js`, `secrets.test.js`, `store.test.js`, `state-serialize.test.js`) cover the refusal of unusable settings and malformed keys, state loading with `.bak` recovery, and the state file written in pieces.
@@ -94,7 +94,7 @@ SCAN --> PAYMENTS
 - [payment-scan.test.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L1-L8)
 
 **Section sources**
-- [overview.md:578-590](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L580-L592)
+- [overview.md:580-592](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L580-L592)
 
 ## Core Components
 This section maps the core components exercised by the tests and their responsibilities.
@@ -140,12 +140,12 @@ Checker->>Reputation : finalize only if agreed
 ```
 
 **Diagram sources**
-- [overview.md:388-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L390-L415)
+- [overview.md:390-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L390-L415)
 - [epoch-policy.js:139-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L139-L228)
 
 **Section sources**
 - [overview.md:104-140](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L140)
-- [overview.md:388-413](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L390-L415)
+- [overview.md:390-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L390-L415)
 
 ## Detailed Component Analysis
 
@@ -502,6 +502,6 @@ The oracle test suite rigorously validates scoring economics, payment integrity,
 
 **Section sources**
 - [overview.md:60-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L60-L100)
-- [overview.md:578-590](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L580-L592)
+- [overview.md:580-592](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L580-L592)
 - [epoch-policy.test.js:75-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.test.js#L75-L130)
 - [payment-scan.test.js:243-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.test.js#L243-L286)

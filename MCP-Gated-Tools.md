@@ -423,7 +423,7 @@ The yes or no applies the gate's rule, `standingDecision`: Active with the minim
 To ask the same question from your own code rather than over MCP, `SigvaraTrustCheck` in the SDK (from 1.0.0-alpha.16) applies the same rule to a bare address, and does take `minBond`. `sigvaraX402Fetch` puts it under an x402 client, and `sigvaraTrustTool` and `requireTrustedAgent` put it in an agent framework's tools. See [TypeScript SDK](TypeScript-SDK#before-paying-or-hiring-sigvaratrustcheck).
 
 **Section sources**
-- [README.md:415-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L454-L557)
+- [README.md:454-557](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md#L454-L557)
 - [mcp.ts:196-279](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L196-L279)
 - [standing.ts:27-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/standing.ts#L27-L42)
 - [mcp.ts:671-796](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/mcp.ts#L671-L796)

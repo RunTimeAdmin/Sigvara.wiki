@@ -247,7 +247,7 @@ Maintenance gates:
 - Upgrade tests must confirm storage layout and state preservation.
 
 **Section sources**
-- [overview.md:555-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L557-L684)
+- [overview.md:557-684](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L557-L684)
 - [Upgrade.t.sol:23-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/Upgrade.t.sol#L23-L31)
 
 ### Governance Approval Workflows
@@ -262,7 +262,7 @@ Operational guidance:
 - After execution, record changes and notify stakeholders.
 
 **Section sources**
-- [overview.md:684-711](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L686-L713)
+- [overview.md:686-713](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L686-L713)
 - [SigvaraIdentity.sol:179-197](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L179-L197)
 - [SigvaraReputation.sol:285-320](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L285-L320)
 - [SigvaraStaking.sol:242-282](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L242-L282)
@@ -277,7 +277,7 @@ The Oracle persists state to a file path configured by `ORACLE_STATE_PATH`. Oper
   - Ensure `/attest` idempotency and deduplication remain effective after restarts.
   - A state file that exists but cannot be read falls back to the `.bak` and is kept aside as `<state>.corrupt-<time>`; with no usable backup the process stops rather than start empty. Deleting the file is the documented way to rescan, but a rescan rebuilds only what the chain holds, so a token holder's outcomes, flags, links and the record of used settlements are lost with it. Payer-signed outcomes the other operator holds come back through the import at the next epoch, unless their deadline passed more than `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` before it runs. Any `.bak` beside it is moved aside as `<state>.bak.orphaned-<time>`.
   - The oracle holds state in memory and rewrites the file at every save, so edit it only with the oracle stopped. `scripts/backfill-payment-blocks.mjs --write`, which fills in `blockNumber` on payment events that predate the field, notes the file's modification time and size when it reads it, and checks them again before it makes its backup and before it renames its copy over the file. If either changed, it leaves the file as it is, exits 1 and says to stop the oracle and run it again ([backfill-payment-blocks.mjs:99-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/backfill-payment-blocks.mjs#L99-L108), [backfill-payment-blocks.mjs:152-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/backfill-payment-blocks.mjs#L152-L158)).
-  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor. A file holding a payer's "not delivered" is version 3, which a build from before the negative hold refuses, since it would count the negative at once. Once pruning has dropped a payment's replay key the file is version 4, which a build from before the age limit on credits refuses, since it would credit that payment again ([store.js:220-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L220-L259), [operations-runbook.md:642-645](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L761-L764)).
+  - A file holding anything from a payment chain is format version 2, which a build from before payment chains refuses to load. A cursor from a chain in shadow leaves the file at version 1, so such a build still loads it and drops the cursor. A file holding a payer's "not delivered" is version 3, which a build from before the negative hold refuses, since it would count the negative at once. Once pruning has dropped a payment's replay key the file is version 4, which a build from before the age limit on credits refuses, since it would credit that payment again ([store.js:220-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L220-L259), [operations-runbook.md:761-764](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L761-L764)).
 - Performance optimization:
   - Tune `LOG_CHUNK_SIZE`, `PAYMENT_SCAN_PACE_MS`, and confirmation depths.
   - Monitor `/metrics` counters for epoch failures, propose attempts, finalize attempts, evidence cache hits/misses.
@@ -312,7 +312,7 @@ Operational safeguards:
 - Avoid exposing sensitive management endpoints publicly.
 
 **Section sources**
-- [overview.md:427-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L429-L438)
+- [overview.md:429-438](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L429-L438)
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
 - [oracle README.md:438-530](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L438-L530)
 - [oracle README.md:670-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L670-L692)
@@ -321,7 +321,7 @@ Operational safeguards:
 Critical incident response:
 - Suspend misbehaving agents via staking core role to halt activity.
 - Reject bad reputation proposals during the challenge window.
-- Execute slash if undisputed after challenge period. On `main` a slash nobody executes can be lapsed by anyone 14 days after its deadline, so execute a legitimate one as soon as its window closes. On Arc testnet, as of 5 November 2026, two keepers (`oracle/keeper.js`) execute any slash past its deadline that is not on their skip list. They stop at the lapse and never call `expireSlash` or `expireDispute`, so a lapsed slash stays a person's decision ([operations-runbook.md:664-672](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L783-L791)).
+- Execute slash if undisputed after challenge period. On `main` a slash nobody executes can be lapsed by anyone 14 days after its deadline, so execute a legitimate one as soon as its window closes. On Arc testnet, as of 5 November 2026, two keepers (`oracle/keeper.js`) execute any slash past its deadline that is not on their skip list. They stop at the lapse and never call `expireSlash` or `expireDispute`, so a lapsed slash stays a person's decision ([operations-runbook.md:783-791](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L783-L791)).
 - On `main`, the admin Safe can veto a pending or disputed slash, and the guardian key can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time. A pause never covers withdrawals, rulings, slash execution or finalization.
 - For Oracle outages:
   - Checker mode can propose when primary is silent.
@@ -382,7 +382,7 @@ Operational practices:
 **Section sources**
 - [SigvaraReputation.sol:202-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L202-L223)
 - [SigvaraStaking.sol:87-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L87-L99)
-- [overview.md:718-747](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L720-L749)
+- [overview.md:720-749](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L720-L749)
 
 ### Maintenance Schedules, Automation Tools, Operational Runbooks
 - Daily:
@@ -484,4 +484,4 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 
 **Section sources**
 - [overview.md:60-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L60-L69)
-- [5042002.json:1-185](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L187)
+- [5042002.json:1-186](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L1-L187)

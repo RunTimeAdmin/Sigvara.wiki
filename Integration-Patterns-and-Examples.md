@@ -79,13 +79,13 @@ SDK_README --> IDX
 ```
 
 **Diagram sources**
-- [packages/sdk/src/index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L75)
+- [packages/sdk/src/index.ts:1-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L75)
 - [examples/mcp-gated-tool/server.mjs:46-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L46-L58)
 - [docs/quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md)
 - [packages/sdk/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md)
 
 **Section sources**
-- [packages/sdk/src/index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L75)
+- [packages/sdk/src/index.ts:1-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L75)
 - [packages/sdk/README.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/README.md)
 - [docs/quickstart.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md)
 - [examples/mcp-gated-tool/server.mjs:1-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L205)
@@ -112,7 +112,7 @@ Key responsibilities:
 - [packages/sdk/src/challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [packages/sdk/src/stake.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L41)
 - [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
-- [packages/sdk/src/abis.ts:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
+- [packages/sdk/src/abis.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
 
 ## Architecture Overview
 The typical integration involves three roles:
@@ -247,7 +247,7 @@ On-chain consumers: a contract that must decide whether to deal with an agent ca
 - `isTrusted(agent, minScore, minBond)` also requires a bond held now of at least `minBond`, in the bond token's units, for a consumer with more at stake than the minimum covers. It can only ask for more: a `minBond` under the current minimum still needs the minimum, and an amount queued for withdrawal does not count ([src/SigvaraReader.sol:82-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L82-L85), [src/interfaces/ISigvara.sol:184-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/interfaces/ISigvara.sol#L184-L188)). `SigvaraGate` takes the same floor as `minBond`, from 1.0.0-alpha.16. A score below roughly 60 says little on its own, so read [whitepaper.md:468-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L468-L473) before choosing a number.
 - `isTrustedFresh(agent, minScore, maxAgeSeconds)` is `isTrusted` plus a limit on how long ago the score was proposed, because nothing on chain ages a score. It counts from the proposal and not the finalize, so finalizing a score late does not make it read as new. Choose a limit above two of your oracle's proposals apart: a score reaches about 15 hours old on Arc testnet, where a day is a sensible limit, and about two days on mainnet's daily epoch, where three days tolerates one late epoch ([docs/integration.md:103-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L103-L124)). A `maxAgeSeconds` of 0 can never be met by a finalized score, because a window lies between a proposal and its finalize. `trust(agent)` returns the whole standing as one struct, and its `scoreUpdatedAt` is when the score now in force was proposed.
 - `SigvaraGate` checks Active status, the bond held now against the current minimum, and the spendable score, as `isTrusted` does, and has an optional limit on the score's age, `maxScoreAgeSeconds`, as `isTrustedFresh` does, and an optional bond floor, `minBond`, as `isTrusted(agent, minScore, minBond)` does (alpha.9 checks the stored status and the score only).
-- The Reader is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17` ([deployments/5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L9)), block 73808267, tag `arc-testnet-2026-11-24`. [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call from a service and from a contract. To point at other registries, a consumer deploys its own with `script/DeployReader.s.sol`. A reader built from `main` reads staking's `slashState`, so point it only at a staking proxy that has that view, as the Arc testnet one has had since its upgrade of 24 November, and deploy it with `SMOKE_AGENT` set; the earlier testnet reader, `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, calls `getSlashProposal`, which stays, so it still answers ([integration.md:251-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L287-L291)). The worked example is [`examples/gated-marketplace/GatedMarketplace.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/gated-marketplace/GatedMarketplace.sol), and the guide is [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md).
+- The Reader is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17` ([deployments/5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L9)), block 73808267, tag `arc-testnet-2026-11-24`. [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call from a service and from a contract. To point at other registries, a consumer deploys its own with `script/DeployReader.s.sol`. A reader built from `main` reads staking's `slashState`, so point it only at a staking proxy that has that view, as the Arc testnet one has had since its upgrade of 24 November, and deploy it with `SMOKE_AGENT` set; the earlier testnet reader, `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, calls `getSlashProposal`, which stays, so it still answers ([integration.md:287-291](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L287-L291)). The worked example is [`examples/gated-marketplace/GatedMarketplace.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/gated-marketplace/GatedMarketplace.sol), and the guide is [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md).
 
 ```mermaid
 classDiagram
@@ -287,7 +287,7 @@ SigvaraAgent --> SigvaraVerifier : "peer verification"
 **Section sources**
 - [packages/sdk/src/verifier.ts:455-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L455-L516)
 - [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L40)
-- [packages/sdk/src/abis.ts:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
+- [packages/sdk/src/abis.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
 
 ### Before Paying or Hiring an Agent
 A gate asks a caller to prove who it is. To decide whether to pay or hire an address, what matters is who the money goes to, so `SigvaraTrustCheck` (from 1.0.0-alpha.16) asks the same question with no proof, by the same rule.
@@ -363,24 +363,24 @@ STK --> ABI
 ```
 
 **Diagram sources**
-- [packages/sdk/src/index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L75)
+- [packages/sdk/src/index.ts:1-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L75)
 - [packages/sdk/src/agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 - [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [packages/sdk/src/gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [packages/sdk/src/challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [packages/sdk/src/stake.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L41)
 - [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
-- [packages/sdk/src/abis.ts:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
+- [packages/sdk/src/abis.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
 
 **Section sources**
-- [packages/sdk/src/index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L75)
+- [packages/sdk/src/index.ts:1-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L75)
 - [packages/sdk/src/agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 - [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [packages/sdk/src/gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [packages/sdk/src/challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [packages/sdk/src/stake.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L41)
 - [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
-- [packages/sdk/src/abis.ts:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
+- [packages/sdk/src/abis.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
 
 ## Performance Considerations
 - Batching operations:

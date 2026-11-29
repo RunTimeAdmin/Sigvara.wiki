@@ -219,7 +219,7 @@ Mathematical summary:
 Rationale:
 - External standing counts only feedback from bonded Sigvara agents registered for 30 days that paid the agent, clustered by operator and funding, so the agent cannot fill it from its own fresh wallets ([reputation-model.md:163-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L163-L205)).
 - Ownership verification ensures the linked ERC-8004 identity belongs to the operator.
-- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:294-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L294-L312)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1735-1747](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1733-L1745)).
+- An unconfigured external feed returns zero. A node that cannot answer for the feed skips the agent for the epoch rather than reading as zero ([external.js:294-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L294-L312)), and with `EXTERNAL_LINK_FROM_BLOCK` set an ERC-8004 registry whose chain cannot be read stops all scoring, so the two operators cannot score from different links ([index.js:1733-1745](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1733-L1745)).
 
 Evidence sources:
 - ERC-8004 Reputation Registry feedback rows.

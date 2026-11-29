@@ -65,7 +65,7 @@ REP --> CON
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 
 **Section sources**
-- [overview.md:104-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L166)
+- [overview.md:104-166](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L104-L166)
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 
 ## Core Components
@@ -231,7 +231,7 @@ ORASRC --> SRC
 ORADST --> DST
 ```
 **Section sources**
-- [overview.md:767-780](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L769-L782)
+- [overview.md:769-782](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L769-L782)
 - [architecture.md:1-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L1-L42)
 
 ### Governance and Upgrade Mechanisms
@@ -260,7 +260,7 @@ Script-->>Gov : Record live implementation
 - [SigvaraStaking.sol:930-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L930-L931)
 
 **Section sources**
-- [overview.md:684-711](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L686-L713)
+- [overview.md:686-713](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L686-L713)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [Upgrade.s.sol:127-157](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L127-L157)
@@ -335,7 +335,7 @@ Key mitigations:
 - The strength of the contract tests is measured with the mutation harnesses in `scripts/mutation`.
 
 **Section sources**
-- [overview.md:578-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L580-L684)
+- [overview.md:580-684](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L580-L684)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 - [SigvaraReputation.sol:656-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L656-L667)
 - [SigvaraStaking.sol:737-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L737-L800)
