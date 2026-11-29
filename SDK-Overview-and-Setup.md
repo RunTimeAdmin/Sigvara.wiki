@@ -62,14 +62,14 @@ Verifier --> Keys["keys.ts (key encoding)"]
 ```
 
 **Diagram sources**
-- [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L72)
+- [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L74)
 - [agent.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts)
 - [verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 
 **Section sources**
-- [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L72)
+- [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L74)
 
 ## Core Components
 - **Agent**: Generates and holds an Ed25519 keypair, derives the agent’s DID and on-chain `didHash`, signs challenges, and exposes the bytes32 public key used during registration.
@@ -173,7 +173,7 @@ The SDK exposes:
 Import from the package root rather than internal files. The exception is the trust server: `createTrustServer` and `serveStdio` are only in `@sigvara/protocol-sdk/dist/mcp`, kept out of the main entry because they use Node's `readline`. The two newer constants, `MAX_FUTURE_SKEW_SECONDS` (60, in `challenge.ts`) and `DEFAULT_RPC_TIMEOUT_MS` (30000, in `verifier.ts`), are exported from their modules but not re-exported from the package root.
 
 **Section sources**
-- [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L72)
+- [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L74)
 
 ### Agent Identity Management
 An agent has:
@@ -198,7 +198,7 @@ Stake --> Active["Agent becomes Active"]
 **Diagram sources**
 - [agent.ts:43-68](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L43-L68)
 - [verifier.ts:468-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L468-L516)
-- [overview.md:330-350](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L330-L350)
+- [overview.md:330-350](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L332-L352)
 
 **Section sources**
 - [agent.ts:7-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L7-L125)
@@ -236,7 +236,7 @@ R-->>V : Boolean
 **Diagram sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
 - [verifier.ts:338-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
-- [overview.md:359-382](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L359-L382)
+- [overview.md:359-382](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L361-L384)
 
 **Section sources**
 - [agent.ts:70-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L70-L124)
@@ -442,7 +442,7 @@ Gate --> Challenge
 ```
 
 **Diagram sources**
-- [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L72)
+- [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L74)
 - [agent.ts:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/agent.ts#L1-L5)
 - [verifier.ts:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L1-L24)
 - [gate.ts:2-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L2-L6)
@@ -450,7 +450,7 @@ Gate --> Challenge
 
 **Section sources**
 - [package.json:21-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L21-L24)
-- [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L72)
+- [index.ts:1-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L74)
 
 ## Performance Considerations
 - Prefer `getTotalScore` when you only need the matured score for threshold checks.

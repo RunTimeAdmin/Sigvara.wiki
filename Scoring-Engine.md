@@ -123,7 +123,7 @@ Contract-->>Consumers : "getTotalScore / meetsThreshold"
 
 **Diagram sources**
 - [index.js:477-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L477-L507)
-- [index.js:1996-2065](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1996-L2065)
+- [index.js:1996-2065](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1994-L2063)
 - [payments.js:167-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L286)
 - [payments.js:296-317](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L296-L317)
 - [payments.js:486-495](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L486-L495)
@@ -552,9 +552,9 @@ Trade-offs:
 - Float drift tolerance allows minor differences between operators while preserving auditability.
 
 **Section sources**
-- [index.js:1770-1824](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1770-L1824)
-- [index.js:1856-1933](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1856-L1933)
-- [index.js:2068-2241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2068-L2241)
+- [index.js:1770-1824](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1768-L1822)
+- [index.js:1856-1933](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1854-L1931)
+- [index.js:2068-2241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2066-L2239)
 - [payments.js:288-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L288-L301)
 
 ## Troubleshooting Guide
@@ -578,7 +578,7 @@ Recommended steps:
 **Section sources**
 - [index.js:178-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L178-L283)
 - [index.js:1104-1118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1104-L1118)
-- [index.js:2068-2241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2068-L2241)
+- [index.js:2068-2241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2066-L2239)
 - [SigvaraReputation.sol:656-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L656-L667)
 - [SigvaraReputation.sol:577-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L577-L593)
 

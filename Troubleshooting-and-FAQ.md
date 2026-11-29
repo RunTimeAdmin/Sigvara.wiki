@@ -75,7 +75,7 @@ OR --> CACHE
 - [SigvaraStaking.sol:31-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L223)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [chain.js:69-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L69-L208)
+- [chain.js:69-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L69-L211)
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
 
 ## Architecture Overview
@@ -105,11 +105,11 @@ end
 ```
 
 **Diagram sources**
-- [overview.md:384-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L384-L423)
+- [overview.md:384-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L386-L425)
 - [SigvaraReputation.sol:375-538](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L538)
 
 **Section sources**
-- [overview.md:384-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L384-L423)
+- [overview.md:384-423](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L386-L425)
 - [SigvaraReputation.sol:375-538](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L538)
 
 ## Detailed Component Analysis
@@ -148,12 +148,12 @@ Error --> End
 ```
 
 **Diagram sources**
-- [overview.md:330-357](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L330-L357)
+- [overview.md:330-357](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L332-L359)
 - [SigvaraIdentity.sol:242-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 - [SigvaraStaking.sol:325-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
 
 **Section sources**
-- [overview.md:330-357](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L330-L357)
+- [overview.md:330-357](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L332-L359)
 - [SigvaraIdentity.sol:242-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L242-L323)
 - [SigvaraStaking.sol:325-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
 
@@ -240,11 +240,11 @@ end
 ```
 
 **Diagram sources**
-- [overview.md:266-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L266-L295)
+- [overview.md:266-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L268-L297)
 - [SigvaraStaking.sol:482-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L800)
 
 **Section sources**
-- [overview.md:266-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L266-L295)
+- [overview.md:266-295](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L268-L297)
 - [SigvaraStaking.sol:482-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L482-L800)
 
 ### Integration Scenarios
@@ -286,10 +286,10 @@ end
 ```
 
 **Diagram sources**
-- [overview.md:359-382](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L359-L382)
+- [overview.md:359-382](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L361-L384)
 
 **Section sources**
-- [overview.md:359-382](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L359-L382)
+- [overview.md:359-382](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L361-L384)
 
 ## Dependency Analysis
 Key dependencies:
@@ -347,13 +347,13 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:325-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L800)
 - [SigvaraReputation.sol:375-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L824)
-- [chain.js:962-1102](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L962-L1102)
+- [chain.js:962-1102](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1035-L1175)
 
 **Section sources**
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:325-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L800)
 - [SigvaraReputation.sol:375-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L824)
-- [chain.js:962-1102](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L962-L1102)
+- [chain.js:962-1102](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1035-L1175)
 
 ## Performance Considerations
 Gas optimization tips:
@@ -373,9 +373,9 @@ Caching strategies:
 - Invalidate via revision tokens rather than explicit invalidation calls.
 
 **Section sources**
-- [chain.js:233-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L233-L248)
-- [chain.js:318-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L318-L389)
-- [chain.js:589-609](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L589-L609)
+- [chain.js:233-248](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L232-L247)
+- [chain.js:318-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L373-L462)
+- [chain.js:589-609](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L662-L682)
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
 - [response-cache.js:35-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L123)
 
@@ -459,9 +459,9 @@ Errors to watch:
 - Provider throttling (-32005, 429)
 
 **Section sources**
-- [chain.js:962-1042](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L962-L1042)
+- [chain.js:962-1042](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1035-L1115)
 - [read-retry.js:75-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L75-L83)
-- [chain.js:428-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L428-L443)
+- [chain.js:428-443](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L501-L516)
 
 ### Slash Lifecycle Problems
 Symptoms:
@@ -474,7 +474,7 @@ Checklist:
 - The admin must resolve disputed slashes; otherwise expireDispute after period.
 - ExecuteSlash requires undisputed window to have elapsed, and the reporter to still hold the committee role (`ReporterNotAuthorized` otherwise).
 - On `main`, a pending slash that nobody executes or cancels can be expired with `expireSlash` once 14 days have passed since its deadline.
-- On Arc testnet, since 5 November 2026, two keepers execute a slash once its deadline has passed, unless its agent is on `KEEPER_SKIP_AGENTS`; on 19 November 2026 the primary keeper executed its first, against one of the simulation's ring agents, in [this transaction](https://explorer.testnet.arc.io/tx/0x801de41e50e7113b23c942265feea145d56f53cae6d8f483c85f9c2d14633337). They do not execute past the lapse. Read `[keeper] run at block N: ...` in `docker logs sigvara-keeper` ([operations-runbook.md:700-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L700-L709)). `scripts/check-live.mjs services` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose.
+- On Arc testnet, since 5 November 2026, two keepers execute a slash once its deadline has passed, unless its agent is on `KEEPER_SKIP_AGENTS`; on 19 November 2026 the primary keeper executed its first, against one of the simulation's ring agents, in [this transaction](https://explorer.testnet.arc.io/tx/0x801de41e50e7113b23c942265feea145d56f53cae6d8f483c85f9c2d14633337). They do not execute past the lapse. Read `[keeper] run at block N: ...` in `docker logs sigvara-keeper` ([operations-runbook.md:700-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L819-L828)). `scripts/check-live.mjs services` fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose.
 - After execution, identity becomes Slashed and reputation is zeroed.
 
 Errors to watch:
@@ -504,7 +504,7 @@ Key procedures:
   - Coordinate disclosure after fix availability.
 
 **Section sources**
-- [overview.md:427-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L427-L436)
+- [overview.md:427-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L429-L438)
 - [SECURITY.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/SECURITY.md)
 
 ## Conclusion
@@ -535,6 +535,6 @@ Operational questions:
   - [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call: `isTrusted(agent, minScore, minBond)` on `SigvaraReader`, at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17` on Arc testnet. It tells you about an address, not that your caller controls it.
 
 **Section sources**
-- [overview.md:235-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L235-L256)
-- [overview.md:260-326](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L260-L326)
-- [overview.md:440-544](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L440-L544)
+- [overview.md:235-256](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L237-L258)
+- [overview.md:260-326](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L262-L328)
+- [overview.md:440-544](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L442-L546)

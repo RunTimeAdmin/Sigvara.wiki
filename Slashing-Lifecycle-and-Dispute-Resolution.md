@@ -299,7 +299,7 @@ What it leaves alone, on purpose:
 - Live mode will not start without `KEEPER_SKIP_AGENTS`, even if it only says `none`, and a listed agent is not executed.
 - A proposal that fails the simulation sends nothing. One whose reporter has left the committee (`ReporterNotAuthorized`), or any other refusal, raises an alert. One someone has just settled or dropped (`NoActivePendingSlash`) does not, and the next run forgets it.
 
-A dispute raises `A slash was disputed and needs a ruling` once, when it is first seen. Every alert about an agent's slash ends with that slash: once it is settled or dropped the keeper forgets them, so a slash filed against the same agent later raises its own alerts, a second dispute included. An execution is saved to the state file as soon as it confirms, so a run that fails after it does not later report that slash as executed by someone else ([keeper.js:68-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L68-L72), [keeper.js:127-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L127-L132), [keeper.js:158-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L158-L182), [keeper.js:256-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L256-L264)).
+A dispute raises `A slash was disputed and needs a ruling` once, when it is first seen. Every alert about an agent's slash ends with that slash: once it is settled or dropped the keeper forgets them, so a slash filed against the same agent later raises its own alerts, a second dispute included. An execution is saved to the state file as soon as it confirms, so a run that fails after it does not later report that slash as executed by someone else ([keeper.js:68-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L68-L72), [keeper.js:127-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L128-L133), [keeper.js:158-182](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L159-L183), [keeper.js:256-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L257-L265)).
 
 Two run on separate hosts with separate keys, the primary with no grace and the backup with an hour (`KEEPER_GRACE_SECONDS`), so the primary goes first. Neither key holds a role. `scripts/check-live.mjs services` watches the outcome from outside them: it fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose, and when a wallet under `wallets` in `deployments/5042002.json`, each keeper included, is under its floor.
 
@@ -309,13 +309,13 @@ Both have been live on Arc testnet since 5 November 2026, funded with 20 USDC ea
 - [oracle/keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)
 - [oracle/keeper.js:65-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L65-L67)
 - [oracle/keeper.js:85-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L85-L100)
-- [oracle/keeper.js:227-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L227-L271)
-- [oracle/keeper.js:340-341](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L340-L341)
+- [oracle/keeper.js:227-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L228-L272)
+- [oracle/keeper.js:340-341](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L342-L343)
 - [scripts/check-live.mjs:47-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L47-L52)
 - [scripts/check-live.mjs:290-304](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L290-L304)
 - [scripts/check-live.mjs:345-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L345-L366)
-- [deployments/5042002.json:10-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L10-L31)
-- [docs/operations-runbook.md:647-725](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L647-L725)
+- [deployments/5042002.json:10-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L11-L32)
+- [docs/operations-runbook.md:647-725](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L766-L846)
 
 ### Settlement Process and Token Distribution
 Settlement details:
