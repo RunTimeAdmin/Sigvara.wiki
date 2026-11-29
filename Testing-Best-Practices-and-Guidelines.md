@@ -33,7 +33,7 @@ The repository uses a layered testing approach:
 - Oracle Node.js tests under `oracle/` using Node’s built-in test runner.
 - TypeScript SDK tests under `packages/sdk/test/` using Vitest.
 
-As of 21 November 2026 the contract suite has 816 tests in 36 files (each of the 22 invariants counts once), the oracle suite 1614 and the SDK suite 394, in 22 files. Without a fork URL, 804 of the contract tests run and 12 skip. After `npm run build`, 385 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
+As of 29 November 2026 the contract suite has 843 tests in 37 files (each of the 22 invariants counts once), the oracle suite 1681 and the SDK suite 409, in 23 files. Without a fork URL, 831 of the contract tests run and 12 skip. After `npm run build`, 400 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
 
 ```mermaid
 graph TB
@@ -246,7 +246,7 @@ VC["packages/sdk/vitest.config.ts"] --> ST["SDK Tests"]
   - Use verbose output for E2E: `forge test --match-contract E2EIntegrationTest -vvv`.
   - Check expected revert selectors match contract errors.
   - Verify proxy initialization and role grants in `setUp()`.
-  - Three suites fork Arc testnet. `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork it on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer. `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`.
+  - Four suites fork Arc testnet. `SlashDrillFork.t.sol`, `SlashDrillAdversarialFork.t.sol` and `SigvaraValidatorFork.t.sol` fork it on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer. `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`.
 - Oracle:
   - Confirm configuration values like `PAYMENT_VERIFICATION` and asset addresses.
   - Inspect console logs from adversarial scenarios to understand score ceilings.
@@ -323,7 +323,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - [E2E.t.sol:407-446](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L407-L446)
 
 ### Code Coverage and Continuous Integration
-- Run the contract suite with `forge test`. It runs offline except for the three fork suites described in the Troubleshooting Guide. Fetch the Solidity dependencies first with `sh scripts/fetch-deps.sh`.
+- Run the contract suite with `forge test`. It runs offline except for the four fork suites described in the Troubleshooting Guide. Fetch the Solidity dependencies first with `sh scripts/fetch-deps.sh`.
 - Increase fuzz intensity with `FOUNDRY_PROFILE=ci forge test`.
 - Execute oracle tests with `cd oracle && node --test`.
 - Execute SDK tests with `cd packages/sdk && npx vitest run`.
@@ -383,9 +383,11 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - Default Foundry profile for local runs; CI profile for fuzz intensity.
 - Node test script for oracle suite.
 - Vitest command for SDK suite.
-- `.github/workflows/ci.yml` runs on every push to `main` and every pull request, with read-only repository permissions. It pins Foundry to v1.9.0, builds the contracts (`forge build --sizes`) and tests them on the `ci` profile with 5,000 fuzz runs, including `SlashDrillFork`. After the build it compares the deployed testnet contracts with it (`scripts/check-bytecode.mjs`, which reports rather than fails a mismatch once main's contract sources have moved past the commit the deployment file records). It builds and tests the SDK, runs the oracle tests and the simulation plan tests, and runs the repository checks: `scripts/check-docs.mjs`, `scripts/check-authz.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs`, `scripts/check-outcome-vectors.mjs`, `scripts/check-secrets.mjs` (after its self-test) and `scripts/check-before-renounce.mjs --self-test`. It also runs Slither, which fails the build on High findings only.
+- `.github/workflows/ci.yml` runs on every push to `main` and every pull request, with read-only repository permissions. It pins Foundry to v1.9.0, builds the contracts (`forge build --sizes`) and tests them on the `ci` profile with 5,000 fuzz runs, including `SlashDrillFork`, `SlashDrillAdversarialFork` and `SigvaraValidatorFork`, which fork Arc testnet. After the build it compares the deployed testnet contracts with it (`scripts/check-bytecode.mjs`, which reports rather than fails a mismatch once main's contract sources have moved past the commit the deployment file records). It builds and tests the SDK, runs the oracle tests and the simulation plan tests, and runs the repository checks: `scripts/check-docs.mjs`, `scripts/check-authz.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs`, `scripts/check-outcome-vectors.mjs`, `scripts/check-secrets.mjs` (after its self-test) and `scripts/check-before-renounce.mjs --self-test`. It also runs Slither, which fails the build on High findings only.
+- `.github/workflows/secret-scan.yml` scans every commit in the git history for leaked keys and tokens with gitleaks 8.30.1, on each pull request and push to `main`. It runs the gitleaks binary only if it matches a pinned SHA-256, and known fixtures are listed by fingerprint in `.gitleaksignore`.
 
 **Section sources**
+- [secret-scan.yml:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/secret-scan.yml#L1-L47)
 - [foundry.toml:23-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L23-L27)
 - [package.json:6-9](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L6-L9)
 - [vitest.config.ts:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/vitest.config.ts#L1-L9)

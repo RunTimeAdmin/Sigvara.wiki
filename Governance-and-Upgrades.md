@@ -321,7 +321,7 @@ The fork test rehearses the migration against a live-like chain:
 - Confirms upgrades require the timelock delay.
 - Confirms other roles remain untouched.
 - Builds Safes through Arc's own 1.3.0, 1.4.1 and 1.5.0 factories and checks that phase 5 recognizes each, and that it refuses a real Safe with a module enabled, one whose creation it cannot show, and one whose setup ran other code.
-- Confirms an in-flight slash drill still settles. The test skips itself once the drill proposal is no longer Pending, which is the case now that the drill was executed on 3 October 2026.
+- Confirms a slash in flight across the migration still settles. The test registers and bonds an agent of its own, with SVR from the testnet token's faucet, files a slash on it as the live committee, runs the migration while the slash is in its challenge window, and settles it once the window has closed: 25% to the victim, the rest burned, the identity `Slashed` and the score zero.
 
 **Section sources**
 - [SplitAuthorityFork.t.sol:67-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L67-L92)
@@ -330,6 +330,7 @@ The fork test rehearses the migration against a live-like chain:
 - [SplitAuthorityFork.t.sol:249-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L249-L281)
 - [SplitAuthorityFork.t.sol:285-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L285-L301)
 - [SplitAuthorityFork.t.sol:310-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L310-L547)
+- [SplitAuthorityFork.t.sol:553-571](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L553-L571)
 
 ## Dependency Analysis
 The upgrade process must respect inter-contract dependencies:

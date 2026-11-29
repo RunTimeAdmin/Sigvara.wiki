@@ -146,7 +146,7 @@ The oracle validates required variables at startup and exits if they are missing
 | `MAX_FEE_GWEI` | Default `1000` | Highest `maxFeePerGas` the oracle will sign |
 | `MAX_TX_COST` | Default `1` | Most one transaction may cost at its worst, in the native token |
 | `MAX_CLOCK_SKEW_SECONDS` | Default `600` | How far the chain's latest block time may be from the host's clock before the epoch is not run |
-| `FROM_BLOCK` | Default `0` | Block to start scanning AgentRegistered events from |
+| `FROM_BLOCK` | Default `0` | Block the registry scan starts from (the identity registry's status and operator logs) |
 | `LOG_CHUNK_SIZE` | Default `2000` | Max blocks per `eth_getLogs` call |
 | `FEE_REGISTRY_ADDRESS` | Empty | Enables fee-gated scoring when set and on-chain fee is non-zero |
 | `EXTERNAL_RPC` | Empty | RPC for ERC-8004 external score lookups |
@@ -250,6 +250,7 @@ Key behaviors:
 - Copies `oracle/*.js`, `package.json`, and `package-lock.json` into `/app`.
 - Removes test files.
 - Runs `npm ci --omit=dev --no-audit --no-fund`.
+- Starts node with `NODE_OPTIONS: --max-old-space-size=640`, since V8's own heap limit in its 768 MB container is 432 MB.
 - Exposes `127.0.0.1:3030:3030`.
 - Mounts `oracle_state:/data` and `oracle_app:/app`.
 - Shares an external network named `sigvara-web`.
@@ -278,7 +279,7 @@ Key behaviors:
 - Builds from `SIGVARA_REF`, a full 40-character commit hash, not from `main`. A deploy is a change to that line and `docker compose up -d`; a restart reruns the same image and fetches nothing. The primary and the checker get the same commit unless a change is being rolled out one operator at a time, because differing scoring code shows up as divergence.
 - The build has no key in its environment, and nothing in the running container runs git, a package manager or a download at start.
 - The signing key is a file secret (`secrets/oracle_key`, owner uid 1000, mode 0400) read through `ORACLE_PRIVATE_KEY_FILE`. The checker uses a different key from the primary.
-- Runs as an unprivileged user on a read-only root filesystem with every capability dropped, a limit of 256 processes, 768 MB of memory and one CPU. The only writable places are `/data` and `/tmp`.
+- Runs as an unprivileged user on a read-only root filesystem with every capability dropped, a limit of 256 processes, 768 MB of memory and one CPU. The primary and the checker start node with `NODE_OPTIONS: --max-old-space-size=640`, since V8's own heap limit in a 768 MB container is 432 MB. The only writable places are `/data` and `/tmp`.
 - `HOST`, `PORT`, `ORACLE_STATE_PATH` and `ORACLE_PRIVATE_KEY_FILE` are fixed in the compose file and override `.env`.
 - Publishes `127.0.0.1:${HOST_PORT}` (3030 for the primary, 3031 for the checker). Only the primary joins the external edge network (`EDGE_NETWORK`, default `sigvara-edge`) that it shares with the reverse proxy.
 - The watcher has no key, no volume and no inbound port, and its image health check is switched off.
@@ -304,6 +305,7 @@ Production compose:
 - Uses `npm ci`.
 - Exposes `127.0.0.1:3031:3030`.
 - Mounts `checker_state:/data` and `checker_app:/app`.
+- Starts node with `NODE_OPTIONS: --max-old-space-size=640`, as the primary's does.
 
 Important constraints:
 - Do not share the primary’s state volume.
@@ -387,7 +389,7 @@ Important fields:
 - `commit`: reported git revision of the cloned or built code, or `null` when the deployment does not report one. It catches a box that missed a deploy; it is not a trust anchor.
 - `externalFeed`: status of ERC-8004 external feed.
 - `paymentScan` and `paymentScanBlock`: status of pull-based payment scanning, and how far it has got.
-- `agents`: `{ registered, bonded }`, the registrations the registry scan holds and how many have bonded, the only ones read and scanned for (ADR 0013). Two operators that have read the same blocks report the same; on 16 November 2026 both Arc testnet operators reported 46 and 46 ([index.js:3508-3510](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3508-L3510)).
+- `agents`: `{ bonded }`, the agents the registry scan holds, each from its first bond, the only ones read and scanned for (ADR 0013, section 8). Two operators that have read the same blocks report the same; on 29 November 2026 both Arc testnet operators reported 45 ([index.js:3508-3510](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3508-L3510)).
 - `paymentChains` and `paymentChainHold`: only with a payment chain configured. Each chain's mode, asset, `fromBlock`, fee unit, minimum, delay, cursor and last scan, so two operators can compare what they must share, and what held back the last epoch, or `null`. A hold lists the `chains` when a scan behind held the whole epoch, or counts the `agents` left unscored while it ran, and `reasons` says why: `scan_behind`, `payer_negative` or `write_budget` ([index.js:1722-1726](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1722-L1726), [index.js:2532-2542](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2532-L2542), [index.js:3544-3550](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3544-L3550), [payment-chains.js:461-479](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L461-L479)).
 - `jobsFeed`: status of ERC-8183 job feed.
 
@@ -636,7 +638,7 @@ Metrics --> Package
 - Evidence responses are cached to reduce expensive Merkle tree rebuilds.
 - Checker mode recomputation avoids unnecessary writes and focuses on comparison.
 - Health checks distinguish writable probe from actual persisted writes because large state files can fail after small probes pass.
-- The state file is written in pieces of about 1 MB, so the memory peak of a save is the live state plus one piece. Size the container for that peak, not for the size of the file (the mainnet compose file limits it to 768 MB).
+- The state file is written in pieces of about 1 MB, so the memory peak of a save is the live state plus one piece. Size the container for that peak, not for the size of the file (the mainnet compose file limits it to 768 MB, and node's heap to 640 MB).
 ## Troubleshooting Guide
 
 ### Health Check Returns 503

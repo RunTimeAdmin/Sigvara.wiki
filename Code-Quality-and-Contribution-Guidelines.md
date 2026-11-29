@@ -197,7 +197,7 @@ class VitestConfig {
 }
 class PackageJSON {
 +name @sigvara/protocol-sdk
-+version 1.0.0-alpha.23
++version 1.0.0-alpha.24
 +scripts build,test,typecheck
 +dependencies ethers,tweetnacl
 +devDependencies typescript,vitest
@@ -337,6 +337,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
   - Test oracle.
   - Validate docs/site alignment, response headers, and evidence fixtures.
   - Run Slither and block merges on high findings.
+  - Scan every commit in the git history for leaked keys and tokens with gitleaks 8.30.1, in a workflow of its own (`.github/workflows/secret-scan.yml`).
   - Run with read-only repository permissions. A newer push to a pull request replaces the run still going for it, while every push to `main` keeps its own run, so a burst of merges does not cancel the pending ones.
 - Review criteria:
   - All CI jobs pass.
@@ -349,13 +350,14 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
 
 **Section sources**
 - [.github/workflows/ci.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml)
+- [.github/workflows/secret-scan.yml](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/secret-scan.yml)
 
 ### Branching Strategy and Version Management
 - Branching:
   - `main` is the active development target.
   - Feature branches derive from `main`; release branches may be used for coordinated deployments.
 - Versioning:
-  - SDK uses semantic versioning with pre-release tags (e.g., alpha). npm has 1.0.0-alpha.23, published on 21 November 2026, as its latest release, and changes made after it are recorded under an Unreleased heading in `packages/sdk/CHANGELOG.md` until the next publish.
+  - SDK uses semantic versioning with pre-release tags (e.g., alpha). npm has 1.0.0-alpha.24, published on 29 November 2026, as its latest release, and changes made after it are recorded under an Unreleased heading in `packages/sdk/CHANGELOG.md` until the next publish.
   - Oracle and other Node packages use npm versioning.
   - Contract upgrades are tracked via UUPS proxies and deployment manifests.
 - Releases:

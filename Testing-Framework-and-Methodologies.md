@@ -39,7 +39,7 @@ Sigvara organizes tests by layer and runtime:
 - TypeScript SDK tests under packages/sdk/test/ using Vitest
 - Oracle service tests under oracle/ using Node’s built-in test runner
 
-As of 21 November 2026 the contract suite has 816 tests in 36 files (each of the 22 invariants counts once), the oracle suite 1614 and the SDK suite 394, in 22 files. Without a fork URL, 804 of the contract tests run and 12 skip. After `npm run build`, 385 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
+As of 29 November 2026 the contract suite has 843 tests in 37 files (each of the 22 invariants counts once), the oracle suite 1681 and the SDK suite 409, in 23 files. Without a fork URL, 831 of the contract tests run and 12 skip. After `npm run build`, 400 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
 
 ```mermaid
 graph TB
@@ -127,7 +127,7 @@ Node-->>Node : Validate caps, decay, community impact
   - Default profile sets source, output, libraries, remappings, optimizer, solc version, EVM version, and fuzz runs (1,000).
   - CI profile increases fuzz runs to 5,000 for stricter coverage.
   - RPC endpoints for Arc testnet/mainnet are defined for script/test usage.
-  - Three suites fork Arc testnet. `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork it on every run, so they need the `arc_testnet` endpoint to answer. `SplitAuthorityFork.t.sol` skips its twelve tests unless `--fork-url https://rpc.testnet.arc.io` is passed.
+  - Four suites fork Arc testnet. `SlashDrillFork.t.sol`, `SlashDrillAdversarialFork.t.sol` and `SigvaraValidatorFork.t.sol` fork it on every run, so they need the `arc_testnet` endpoint to answer. `SplitAuthorityFork.t.sol` skips its twelve tests unless `--fork-url https://rpc.testnet.arc.io` is passed.
 - End-to-end tests:
   - Deploy mock ERC20 token and proxy-backed implementations for Identity, Reputation, and Staking.
   - Wire roles between contracts and fund operators.

@@ -93,6 +93,7 @@ SDK --> |"Read Scores + Verify Evidence"| REP
 - **Oracle Service**: Computes epochs, scans payments, aggregates factors, builds Merkle evidence roots, proposes or finalizes scores, and runs checker mode for divergence detection.
 - **SDK**: Provides agent registration, challenge-response flows, stake deposit helpers, reputation gating, DID parsing/formatting, and cryptographic key utilities.
 - **Shared bases and the reader (main)**: all four registries inherit `TimelockedGrants` and `InflowGuard`. With the timelock holding `UPGRADER_ROLE` (the mainnet plan), granting a role that moves funds or changes an agent’s standing takes its delay, while revoking one is instant, and a guardian can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time. `SigvaraReader` is a separate stateless contract that answers `isTrusted`, `isTrustedFresh` and `trust` for on-chain consumers; the protocol itself never calls it. It is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`.
+- **SigvaraValidator**: A separate, non-upgradeable contract, owned by the ERC-8004 publisher's key, that answers ERC-8004 validation requests with the linked agent's spendable score and refuses any answer `SigvaraReputation` does not hold. It is deployed on Arc testnet at `0x66A2F051C32CD897082840fe3bae59Df3833c263`.
 
 **Section sources**
 - [SigvaraIdentity.sol:22-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L22-L108)
@@ -101,6 +102,7 @@ SDK --> |"Read Scores + Verify Evidence"| REP
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
 - [index.js:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L47)
 - [index.ts:1-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/index.ts#L1-L75)
+- [SigvaraValidator.sol:9-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraValidator.sol#L9-L41)
 
 ## Architecture Overview
 The high-level signal topology connects signal sources to ERC-8004 registries, Sigvara’s trust layer, and consumers:

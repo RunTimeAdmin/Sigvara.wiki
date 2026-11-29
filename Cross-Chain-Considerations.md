@@ -113,6 +113,7 @@ For multi-chain deployment, the following components must be understood and repl
 | Oracle service | Scans identity/reputation events, verifies payment-backed attestations, computes scores, and proposes/finalizes them. | Each chain needs its own indexer configuration, RPC provider, start block, and external feed settings. |
 | TypeScript SDK | Provides registration, verification, challenge-response, and threshold checks. | Consumers configure one chain at a time through addresses and chain ID. |
 | `SigvaraReader` | Stateless read helper for on-chain consumers: `isTrusted`, `isTrustedFresh` (adds a limit on the score’s age) and `trust`. `isTrusted` can also ask for a `minBond`. The protocol never calls it. It is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17` (block 73808267, tag `arc-testnet-2026-11-24`). | Deploy one per chain, pointed at that chain’s identity, reputation and staking proxies. |
+| `SigvaraValidator` | Answers ERC-8004 validation requests with the linked agent's spendable score, and refuses any answer `SigvaraReputation` does not hold. Not upgradeable; the publisher's key owns it. It is deployed on Arc testnet at `0x66A2F051C32CD897082840fe3bae59Df3833c263` (block 74645550, tag `arc-testnet-2026-11-29`). | Deploy one per chain, bound at construction to that chain's ERC-8004 Validation and Identity Registries and its identity and reputation proxies. |
 
 **Section sources**
 - [overview.md:144-158](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L144-L158)
@@ -365,7 +366,7 @@ The oracle service is the operational heart of multi-chain deployment. For each 
 flowchart TD
 Start["Start oracle node"] --> LoadEnv["Load .env configuration"]
 LoadEnv --> InitChain["Initialize chain reader"]
-InitChain --> ScanEvents["Scan AgentRegistered and related events"]
+InitChain --> ScanEvents["Scan first bonds and operator changes"]
 ScanEvents --> ComputeScores["Compute 6-factor reputation"]
 ComputeScores --> Propose["Propose reputation on chain"]
 Propose --> Finalize["Finalize after challenge window"]

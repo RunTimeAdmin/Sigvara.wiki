@@ -156,7 +156,7 @@ Commands:
 - Oracle: `cd oracle && node --test`
 - SDK: `cd packages/sdk && npx vitest run`
 
-The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 21 November 2026 the contract suite has 816 tests in 36 files (each of the 22 invariants counts once), the oracle suite 1614 and the SDK suite 394, in 22 files. Without a fork URL, 804 of the contract tests run and 12 skip. After `npm run build`, 385 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
+The README enumerates these commands and counts, while package manifests define scripts and dependencies. As of 29 November 2026 the contract suite has 843 tests in 37 files (each of the 22 invariants counts once), the oracle suite 1681 and the SDK suite 409, in 23 files. Without a fork URL, 831 of the contract tests run and 12 skip. After `npm run build`, 400 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
 
 The Solidity dependencies are fetched into `lib/` before the first build with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin and forge-std each by commit, because `lib/` is gitignored and there are no submodules.
 
@@ -166,7 +166,7 @@ The Solidity dependencies are fetched into `lib/` before the first build with `s
 - [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
 
 ### Unit Tests
-Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Three fork suites are the exception: `test/SlashDrillFork.t.sol` and `test/SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
+Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Four fork suites are the exception: `test/SlashDrillFork.t.sol`, `test/SlashDrillAdversarialFork.t.sol` and `test/SigvaraValidatorFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
 - Run all contract tests: `forge test`
 - Increase fuzz density: `FOUNDRY_PROFILE=ci forge test`
 
@@ -334,7 +334,7 @@ Sigvara’s development and testing infrastructure combines robust Foundry confi
 - Node.js: Modularize oracle components, add tests per module, and handle errors gracefully.
 ### Pull Request Processes and Contribution Workflows
 - Branching strategy: Feature branches off main, PRs reviewed before merge.
-- CI checks: Ensure all tests pass (contracts, oracle, SDK, and the simulation plan) along with `scripts/check-bytecode.mjs`, `scripts/check-docs.mjs`, `scripts/check-authz.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs`, `scripts/check-outcome-vectors.mjs`, `scripts/check-secrets.mjs`, `scripts/check-before-renounce.mjs --self-test` and Slither, which fails the build on High findings only. `check-bytecode.mjs` reports a mismatch without failing once main's contract sources have moved past the commit the deployment file records. CI pins Foundry to v1.9.0 ([ci.yml:29-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L29-L32)).
+- CI checks: Ensure all tests pass (contracts, oracle, SDK, and the simulation plan) along with `scripts/check-bytecode.mjs`, `scripts/check-docs.mjs`, `scripts/check-authz.mjs`, `scripts/check-headers.mjs`, `scripts/check-evidence-fixture.mjs`, `scripts/check-outcome-vectors.mjs`, `scripts/check-secrets.mjs`, `scripts/check-before-renounce.mjs --self-test` and Slither, which fails the build on High findings only. `check-bytecode.mjs` reports a mismatch without failing once main's contract sources have moved past the commit the deployment file records. CI pins Foundry to v1.9.0 ([ci.yml:29-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/ci.yml#L29-L32)). A separate workflow scans every commit in the git history for leaked keys and tokens with gitleaks 8.30.1, on each pull request and push to `main` ([secret-scan.yml:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/secret-scan.yml#L1-L47)).
 - Documentation: Update relevant docs for protocol changes.
 - Security: Include audit notes and threat model updates where applicable.
 ### Security Considerations
@@ -346,6 +346,7 @@ Sigvara’s development and testing infrastructure combines robust Foundry confi
 
 **Section sources**
 - [overview.md:686-713](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L686-L713)
+- [secret-scan.yml:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/.github/workflows/secret-scan.yml#L1-L47)
 
 ### Audit Preparation Checklist
 - Complete unit, integration, fuzz, and invariant tests.

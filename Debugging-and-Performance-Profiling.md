@@ -225,7 +225,7 @@ The Oracle service tracks evidence response cache statistics:
 - Hits, misses, evictions, entries, and serialized bytes.
 - Optional exposure when evidence cache stats are supplied to metrics exposition.
 
-The state file is the other large allocation. It is written in pieces of about 1 MB (`state-serialize.js`), and the peak memory of one save was measured on Node 20 at 189 MB with 100,000 payments (a 38 MB file) against 449 MB before, 280 MB against 700 MB with 200,000, and 395 MB against 1,628 MB with 400,000. The mainnet compose file limits a container to 768 MB, which the old save would have passed at roughly 225,000 payments. Stored payment events are frozen, and `merkle.js` caches each leaf and each agent's root by identity; on 5,000 events, building the leaves became about three times faster (1,450 ms to 480 ms by the figures in `merkle.js`) with the encoding written by hand, and a cache hit costs a lookup.
+The state file is the other large allocation. It is written in pieces of about 1 MB (`state-serialize.js`), and the peak memory of one save was measured on Node 20 at 189 MB with 100,000 payments (a 38 MB file) against 449 MB before, 280 MB against 700 MB with 200,000, and 395 MB against 1,628 MB with 400,000. The mainnet compose file limits a container to 768 MB, which the old save would have passed at roughly 225,000 payments, and starts node with a 640 MB heap, above the 432 MB V8 allows there by default. Stored payment events are frozen, and `merkle.js` caches each leaf and each agent's root by identity; on 5,000 events, building the leaves became about three times faster (1,450 ms to 480 ms by the figures in `merkle.js`) with the encoding written by hand, and a cache hit costs a lookup.
 
 Profiling approach:
 

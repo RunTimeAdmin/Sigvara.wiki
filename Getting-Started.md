@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies run the code on main as of `4e8c56b`, with the older role administrators described on the Governance and Upgrades page: identity and reputation since their upgrades of 16 November 2026, the oracle bond since its upgrade of 10 November, and staking since its upgrade of 24 November, made once the slash drill had ended. This page describes the code on main. The SDK is at 1.0.0-alpha.23, published to npm on 21 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
+The testnet proxies run the code on main as of `4e8c56b`, with the older role administrators described on the Governance and Upgrades page: identity and reputation since their upgrades of 16 November 2026, the oracle bond since its upgrade of 10 November, and staking since its upgrade of 24 November, made once the slash drill had ended. This page describes the code on main. The SDK is at 1.0.0-alpha.24, published to npm on 29 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
 
 **Section sources**
 - [overview.md:5-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L5-L17)
@@ -48,7 +48,7 @@ At a high level, this repository contains:
 
 | Area | Purpose |
 |---|---|
-| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`) |
+| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`), and `SigvaraValidator`, which answers ERC-8004 validation requests with the score (at `0x66A2F051C32CD897082840fe3bae59Df3833c263`) |
 | `oracle/` | Reference oracle implementation that computes scores and serves evidence |
 | `packages/sdk/` | TypeScript SDK for registration, verification, challenges, and reputation queries |
 | `script/` | Foundry deployment and upgrade scripts |
@@ -190,7 +190,7 @@ forge build
 forge test
 ```
 
-`forge test` runs offline except for three fork suites: `SlashDrillFork.t.sol` and `SlashDrillAdversarialFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 816 tests across 36 files, and 804 of them run without a fork URL (as of 21 November 2026).
+`forge test` runs offline except for four fork suites: `SlashDrillFork.t.sol`, `SlashDrillAdversarialFork.t.sol` and `SigvaraValidatorFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 843 tests across 37 files, and 831 of them run without a fork URL (as of 29 November 2026).
 
 Foundry configuration lives in `foundry.toml`. It sets the source directory, output directory, library remappings, optimizer settings, Solidity version, EVM version (`cancun`), fuzz runs, CI fuzz profile, and RPC endpoints for Arc testnet and Arc mainnet.
 
@@ -492,7 +492,7 @@ Common issues and how to diagnose them:
 
 Key diagnostics:
 
-- Use `forge test` for contract testing. It is offline apart from the three fork suites described under installation.
+- Use `forge test` for contract testing. It is offline apart from the four fork suites described under installation.
 - Use `npx vitest run` in `packages/sdk` for SDK tests.
 - Use `pwsh scripts/check-arc.ps1` to verify Arc setup.
 - Check `/health`, `/score/:didHash`, and `/evidence/:didHash` for oracle status.

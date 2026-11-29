@@ -91,7 +91,7 @@ UpgradeTest --> Staking
 
 All four contracts inherit from OpenZeppelin’s `Initializable`, `AccessControlUpgradeable`, and `UUPSUpgradeable`, and implement `_authorizeUpgrade` gated by `UPGRADER_ROLE`.
 
-On main they also inherit two small shared bases, `TimelockedGrants` and `InflowGuard`. Each registry’s `initialize` names `UPGRADER_ROLE` as the admin of the roles that move bonded funds or change an agent’s standing, so once the timelock holds `UPGRADER_ROLE`, as planned for mainnet, granting one waits out its delay, and `TimelockedGrants` lets the admin revoke any of them at once, except `UPGRADER_ROLE` itself. `InflowGuard` lets a guardian pause new registrations, stake deposits, score proposals and bond deposits for three days at a time, and nothing else. `SigvaraReader` is separate: a stateless, non-upgradeable contract that answers `isTrusted`, `isTrustedFresh` and `trust` for on-chain consumers, and that the protocol itself never calls. The Arc testnet proxies have had these bases since 26 October 2026, but they were initialised by the 21 September code, so their role administrators are the older ones and the timelocked grants do not apply to them. The reader is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`, and `isTrusted` has a three-argument form, `isTrusted(agent, minScore, minBond)`, for a bond floor the caller chooses.
+On main they also inherit two small shared bases, `TimelockedGrants` and `InflowGuard`. Each registry’s `initialize` names `UPGRADER_ROLE` as the admin of the roles that move bonded funds or change an agent’s standing, so once the timelock holds `UPGRADER_ROLE`, as planned for mainnet, granting one waits out its delay, and `TimelockedGrants` lets the admin revoke any of them at once, except `UPGRADER_ROLE` itself. `InflowGuard` lets a guardian pause new registrations, stake deposits, score proposals and bond deposits for three days at a time, and nothing else. `SigvaraReader` is separate: a stateless, non-upgradeable contract that answers `isTrusted`, `isTrustedFresh` and `trust` for on-chain consumers, and that the protocol itself never calls. The Arc testnet proxies have had these bases since 26 October 2026, but they were initialised by the 21 September code, so their role administrators are the older ones and the timelocked grants do not apply to them. The reader is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`, and `isTrusted` has a three-argument form, `isTrusted(agent, minScore, minBond)`, for a bond floor the caller chooses. `SigvaraValidator` is separate too and not upgradeable: owned by the ERC-8004 publisher's key, it answers ERC-8004 validation requests with the spendable score and refuses any answer `SigvaraReputation` does not hold. It is deployed on Arc testnet at `0x66A2F051C32CD897082840fe3bae59Df3833c263`.
 
 **Section sources**
 - [SigvaraIdentity.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol)
@@ -345,6 +345,7 @@ Active --> Bonded : "slash() drops below bondAmount"
 
 **Section sources**
 - [SigvaraOracleBond.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol)
+- [SigvaraValidator.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraValidator.sol)
 
 ## Dependency Analysis
 The dependency graph reflects a clear hierarchy:

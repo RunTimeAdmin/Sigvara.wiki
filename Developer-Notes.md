@@ -2,6 +2,30 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 29 November: a registry that holds only agents that have bonded
+
+On 29 November an AI agent reviewed main for security again, and we checked its two findings against the code. One needed a change. The 16 November fix stopped the oracle reading agents that never bond, but its registry scan still kept a record of every registration, in memory and in its saved state, and a registration costs only gas. Enough of them could have run the operators out of memory. The scan now keeps nothing for an agent until its first bond, when it reads the agent from the identity registry as of that block, and a link made on chain counts only from the bond, as evidence does ([ADR 0013, section 8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0013-evidence-starts-at-the-first-bond.md#8-addendum-29-november-2026-nothing-is-held-before-the-first-bond), [#380], [#381]). The same numbers showed the operators had less memory than we thought: Node's default heap in their 768 MB containers was 432 MB, so they now start it at 640 MB.
+
+Running the whole suite caught one thing the new tests had not. An outcome on a payment chain for an agent the scan does not hold would have been told to try again forever, where it used to be refused once the scan had read past the payment. It goes to the bond check as before. Both operators and the publisher have run the change since 20:34 UTC: the operators hold the same 45 agents as before, and no link or evidence changed. The test counts in the repository were a week old, and are current again ([#382]).
+
+## 25 to 29 November: validation answers, and an outage nothing caught
+
+On 25 November the Arc RPC name the publisher and the backup keeper used, `rpc.testnet.arc.network`, stopped resolving. Both failed for three and a half days before we noticed. No check watched the publisher, and the keeper's failed-run alert is sent once. Every service now uses `rpc.testnet.arc.io`. Then the publisher could not finish catching up, because a run that failed lost what it had read; it now keeps it ([#370]). The publisher now alerts after six failed runs in a row, again each day they go on, and when they end, and the keepers' alert repeats each day too ([#373]).
+
+Sigvara now answers ERC-8004 validation requests ([ADR 0014](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0014-answer-erc8004-validation-requests.md)). `SigvaraValidator` (`0x66A2F051C32CD897082840fe3bae59Df3833c263`) answers with the linked agent's spendable score, which it checks against the score on chain, and the publisher keeps the answer current ([#367], [#368], [#369], [#371]). It is live for one simulation agent so far, whose first answer, 51, was read back on 29 November. SDK 1.0.0-alpha.24 can open the request and read the answer ([#375], [#376]).
+
+The publisher now runs the operators' registry scan itself, so link logs naming agents it does not hold cost it no reads ([#377]). Its first catch-up took an hour and 40 minutes at the public rate limit and set off the new alert once ([#379]). The handover fork test's slash case had stopped testing anything once the 3 October drill was executed; it now files and settles a slash of its own, and all twelve tests run in full ([#378]). CI now scans the whole git history for leaked keys ([#366]).
+
+## Where things stand, 29 November 2026
+
+- Everything runs on Arc testnet. No protocol contract is on mainnet.
+- 48 agents have registered, all of them bonded, and 3 have been slashed. One comes from outside the team. The rest are ours, most of them simulated and labelled as such.
+- Nobody outside the team checks scores in production yet. CounterAudit, the MCP example and `sigvara-mcp` are all ours, and the one ERC-8004 agent that has asked for a validation answer is our own simulation agent.
+- We run both oracle operators, the publisher and both keepers. On testnet one person holds the admin key and the slashing committee key.
+- Every slash so far was staged by us. There has been no external audit.
+- The best score an agent can reach today is 70. Two of the six factors depend on ERC-8004 feedback that no agent has yet, so they read zero.
+- Most of the code and docs are written with AI coding agents, as the commit trailers show, and one maintainer decides what merges.
+
 ## 24 November: the slash drill ends, and staking takes its held-back changes
 
 The adversarial slash drill ended on 24 November. Day 21 expired the last agent's lapsed slash with a key that holds no role, the two guards run after it gave the errors predicted, and all three drill agents kept their bonds. Every prediction written before the drill held ([#364]). The day before, the admin upheld a disputed slash against one of the simulation's ring agents once its challenge window had closed.
@@ -233,3 +257,18 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#362]: https://github.com/RunTimeAdmin/Sigvara/pull/362
 [#363]: https://github.com/RunTimeAdmin/Sigvara/pull/363
 [#364]: https://github.com/RunTimeAdmin/Sigvara/pull/364
+[#366]: https://github.com/RunTimeAdmin/Sigvara/pull/366
+[#367]: https://github.com/RunTimeAdmin/Sigvara/pull/367
+[#368]: https://github.com/RunTimeAdmin/Sigvara/pull/368
+[#369]: https://github.com/RunTimeAdmin/Sigvara/pull/369
+[#370]: https://github.com/RunTimeAdmin/Sigvara/pull/370
+[#371]: https://github.com/RunTimeAdmin/Sigvara/pull/371
+[#373]: https://github.com/RunTimeAdmin/Sigvara/pull/373
+[#375]: https://github.com/RunTimeAdmin/Sigvara/pull/375
+[#376]: https://github.com/RunTimeAdmin/Sigvara/pull/376
+[#377]: https://github.com/RunTimeAdmin/Sigvara/pull/377
+[#378]: https://github.com/RunTimeAdmin/Sigvara/pull/378
+[#379]: https://github.com/RunTimeAdmin/Sigvara/pull/379
+[#380]: https://github.com/RunTimeAdmin/Sigvara/pull/380
+[#381]: https://github.com/RunTimeAdmin/Sigvara/pull/381
+[#382]: https://github.com/RunTimeAdmin/Sigvara/pull/382

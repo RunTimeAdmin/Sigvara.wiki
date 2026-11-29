@@ -95,6 +95,7 @@ Sigvara’s core components are:
 - **SigvaraOracleBond**: Operator performance bond registry that gates who may propose scores when enabled.
 - **Oracle processes**: Primary oracle, checker, and watcher running on separate hosts and RPC providers.
 - **SigvaraReader**: A stateless, non-upgradeable read helper (`isTrusted`, `isTrustedFresh`, `trust`) for on-chain consumers. The protocol does not call it. It is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`.
+- **SigvaraValidator**: A non-upgradeable contract, owned by the ERC-8004 publisher's key, that answers ERC-8004 validation requests with the linked agent's spendable score and refuses any answer `SigvaraReputation` does not hold. It is deployed on Arc testnet at `0x66A2F051C32CD897082840fe3bae59Df3833c263` and, as of 29 November 2026, answers agent 897766 only.
 - **Shared bases (main)**: `TimelockedGrants` and `InflowGuard`, inherited by the four registries. Roles that move funds or change an agent’s standing are granted by `UPGRADER_ROLE` (the timelock, on mainnet) and revoked by the admin at once, and a guardian can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time.
 
 Key responsibilities:
@@ -110,6 +111,7 @@ Key responsibilities:
 - [SigvaraReputation.sol:15-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L15-L77)
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
 - [SigvaraOracleBond.sol:14-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L14-L47)
+- [SigvaraValidator.sol:9-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraValidator.sol#L9-L41)
 
 ## Architecture Overview
 The signal flow starts with payment attestations and ends with a finalized, matured reputation score.
@@ -243,6 +245,7 @@ The integration points are:
 - ERC-8004 Identity Registry provides canonical agent identity.
 - ERC-8004 Reputation Registry provides raw signed feedback.
 - Sigvara reads ERC-8004 feedback to compute `externalScore`.
+- Sigvara writes to ERC-8004 as well: the publisher posts each linked agent's spendable score as Sigvara's own feedback and, through `SigvaraValidator`, answers the validation request a linked agent opens, on Arc testnet for agent 897766 only as of 29 November 2026 (see [External Trust Integration](External-Trust-Integration)).
 - CounterAudit can publish an org's reported outcomes to both the oracle and ERC-8004 (both paths are limited to orgs it allowlists and have been off in production since 30 October 2026), but double-counting is prevented because its ERC-8004 feedback carries its own `counteraudit` tag, which the normalizer does not recognise.
 
 ```mermaid
@@ -262,6 +265,7 @@ ORA --> REP["SigvaraReputation"]
 **Section sources**
 - [0001-erc8004-as-identity-layer.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md)
 - [architecture.md:143-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L143-L153)
+- [0014-answer-erc8004-validation-requests.md:77-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0014-answer-erc8004-validation-requests.md#L77-L98)
 
 ### Signal Flow from Attestations to Scores
 The complete signal path is:
