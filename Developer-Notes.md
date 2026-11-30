@@ -2,6 +2,16 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 30 November: the first simulation ends, and what it showed
+
+The first simulation batch ran its 28 days, from 2 to 30 November, and stopped by itself. It recorded 4,378 payments to 20 agents, and two more reached the chain because it sent them twice. Both operators hold every one, with the same evidence root for each agent, and the checker recorded no divergence in the whole run. The numbers are in [docs/simulation.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#results-of-the-first-batch) ([#385], [#387]). Three things stand out:
+
+- The mediocre agents, which delivered about 70% of their jobs, ended at 51, as high as any steady agent, because in the first batch customers sign only delivered jobs. Recorded failures, which the second batch sends, are meant to tell them apart.
+- The failing agents were paid far less often and ended at 32 and 36. The late agents lost tenure: their age factors read 12, 11, 10 and 8 for starts on days 7, 10, 14 and 18, against 13.
+- The ring's money bought no extra score. Its fee factor sat at the same 20-point maximum as that of agents paid a third as much, and the per-payer cap counted its outcomes as six customers'. Its unslashed agent still scored like a steady agent, so the score alone did not set the ring apart; the two slashes, planned from the start, removed the other two. The simulation page used to say the ring does not buy a high score, and now says what the run showed ([#386], [#387]).
+
+The second batch runs until 9 December. Six of the first batch's agents, at 50 and 51, pay and rate its reviewed agents on 2 and 3 December.
+
 ## 29 November: a registry that holds only agents that have bonded
 
 On 29 November an AI agent reviewed main for security again, and we checked its two findings against the code. One needed a change. The 16 November fix stopped the oracle reading agents that never bond, but its registry scan still kept a record of every registration, in memory and in its saved state, and a registration costs only gas. Enough of them could have run the operators out of memory. The scan now keeps nothing for an agent until its first bond, when it reads the agent from the identity registry as of that block, and a link made on chain counts only from the bond, as evidence does ([ADR 0013, section 8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0013-evidence-starts-at-the-first-bond.md#8-addendum-29-november-2026-nothing-is-held-before-the-first-bond), [#380], [#381]). The same numbers showed the operators had less memory than we thought: Node's default heap in their 768 MB containers was 432 MB, so they now start it at 640 MB.
@@ -272,3 +282,6 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#380]: https://github.com/RunTimeAdmin/Sigvara/pull/380
 [#381]: https://github.com/RunTimeAdmin/Sigvara/pull/381
 [#382]: https://github.com/RunTimeAdmin/Sigvara/pull/382
+[#385]: https://github.com/RunTimeAdmin/Sigvara/pull/385
+[#386]: https://github.com/RunTimeAdmin/Sigvara/pull/386
+[#387]: https://github.com/RunTimeAdmin/Sigvara/pull/387

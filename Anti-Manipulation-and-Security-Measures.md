@@ -95,7 +95,7 @@ Reputation --> OracleBond
 Key anti-manipulation properties:
 - Scores are earned immediately but spendable over time (maturity).
 - Payment-backed attestations prevent fake volume.
-- Per-payer caps and distinct counterparty counts resist rings.
+- Per-payer caps and distinct counterparty counts limit what a ring can buy. In the first testnet simulation a six-wallet ring's money bought no extra score: its fee factor sat at the same 20-point maximum as that of agents paid a third as much, and the per-payer cap counted its outcomes as six customers'. Its unslashed agent still scored like a steady agent, so the score alone did not set the ring apart; the two planned slashes removed the other two ([simulation.md, Results of the first batch](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#results-of-the-first-batch)).
 - Tenure measures paid activity span and recency, not registration age.
 - Slashing and unbonding periods penalize misbehavior and exit attempts.
 - Challenge windows and evidence roots allow third-party verification and committee intervention.
