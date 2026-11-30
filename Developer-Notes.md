@@ -12,6 +12,8 @@ The first simulation batch ran its 28 days, from 2 to 30 November, and stopped b
 
 The second batch runs until 9 December. Six of the first batch's agents, at 50 and 51, pay and rate its reviewed agents on 2 and 3 December.
 
+The same evening the publisher began answering every linked agent's ERC-8004 validation request, not just our simulation agent's ([#388]). That agent is still the only one that has asked, so nothing else changed. Its first answer after a score change, the last check in ADR 0014's testnet step, comes when its score next moves.
+
 ## 29 November: a registry that holds only agents that have bonded
 
 On 29 November an AI agent reviewed main for security again, and we checked its two findings against the code. One needed a change. The 16 November fix stopped the oracle reading agents that never bond, but its registry scan still kept a record of every registration, in memory and in its saved state, and a registration costs only gas. Enough of them could have run the operators out of memory. The scan now keeps nothing for an agent until its first bond, when it reads the agent from the identity registry as of that block, and a link made on chain counts only from the bond, as evidence does ([ADR 0013, section 8](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0013-evidence-starts-at-the-first-bond.md#8-addendum-29-november-2026-nothing-is-held-before-the-first-bond), [#380], [#381]). The same numbers showed the operators had less memory than we thought: Node's default heap in their 768 MB containers was 432 MB, so they now start it at 640 MB.
@@ -285,3 +287,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#385]: https://github.com/RunTimeAdmin/Sigvara/pull/385
 [#386]: https://github.com/RunTimeAdmin/Sigvara/pull/386
 [#387]: https://github.com/RunTimeAdmin/Sigvara/pull/387
+[#388]: https://github.com/RunTimeAdmin/Sigvara/pull/388
