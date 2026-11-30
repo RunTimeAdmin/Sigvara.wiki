@@ -265,7 +265,7 @@ ORA --> REP["SigvaraReputation"]
 **Section sources**
 - [0001-erc8004-as-identity-layer.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0001-erc8004-as-identity-layer.md)
 - [architecture.md:143-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L143-L153)
-- [0014-answer-erc8004-validation-requests.md:77-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0014-answer-erc8004-validation-requests.md#L77-L98)
+- [0014-answer-erc8004-validation-requests.md:77-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0014-answer-erc8004-validation-requests.md#L78-L99)
 
 ### Signal Flow from Attestations to Scores
 The complete signal path is:
