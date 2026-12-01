@@ -50,7 +50,7 @@ The staking logic lives in one main Solidity contract and integrates with identi
 ```mermaid
 graph TB
 Client["Client / SDK"] --> Staking["SigvaraStaking"]
-Staking --> Token["SVR ERC-20 Token"]
+Staking --> Token["Stake token (ERC-20)"]
 Staking --> Identity["SigvaraIdentity"]
 Staking --> Reputation["SigvaraReputation"]
 Committee["Slashing Committee"] --> Staking
@@ -110,7 +110,7 @@ participant Operator as "Operator"
 participant Staking as "SigvaraStaking"
 participant Identity as "SigvaraIdentity"
 participant Reputation as "SigvaraReputation"
-participant Token as "SVR Token"
+participant Token as "Stake token"
 Operator->>Token : approve(staking, amount)
 Operator->>Staking : depositStake(didHash, amount)
 Staking->>Token : safeTransferFrom(operator, staking, amount)
@@ -324,7 +324,7 @@ end
 
 #### Example: Stake Deposit
 - Register an agent → status `PendingBond`.
-- Approve SVR tokens to the staking contract.
+- Approve the stake token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet) to the staking contract.
 - Call `depositStake` with enough to reach `minimumStake`.
 - Agent becomes `Active`; `StakeDeposited` emitted.
 
@@ -363,7 +363,7 @@ Validation examples:
 - **Deterrence via unbonding**: Queued withdrawals remain slashable, preventing exit-before-discovery.
 - **No reporter reward**: The committee member who files a slash takes no share of it, and no member can be named as the victim, so nobody on the committee profits from slashing (ADR 0007).
 - **Victim compensation**: Victims receive a share, aligning incentives for affected parties.
-- **Burn mechanism**: Three quarters of slashed stake is burned, reducing supply and signaling cost.
+- **Burn mechanism**: Three quarters of slashed stake is burned to `0xdead`, where no one holds a key to spend it. On Arc mainnet the stake is USDC, so this does not reduce USDC's supply.
 - **Terminal penalty**: Slashed agents become terminal and lose reputation, preventing reuse of compromised identities.
 
 **Section sources**
@@ -507,7 +507,7 @@ SigvaraStaking --> IReputationZero : "zeros reputation"
 - **View functions**: Minimal returns reduce calldata costs for off-chain consumers.
 ## Troubleshooting Guide
 Common issues and resolutions:
-- **Insufficient allowance**: Approve SVR tokens to the staking contract before depositing.
+- **Insufficient allowance**: Approve the stake token to the staking contract before depositing.
 - **Not operator**: Ensure the caller matches the agent’s operator in the identity registry.
 - **Agent not active**: Registration alone leaves an agent `PendingBond`; deposit at least `minimumStake` to activate.
 - **Withdrawal blocked by slash**: Wait for slash resolution or expiration; withdrawals are frozen during `Pending` or `Disputed`.

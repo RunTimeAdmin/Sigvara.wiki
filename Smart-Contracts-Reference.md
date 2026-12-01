@@ -62,7 +62,7 @@ REP --> CONSUMERS["On-chain consumers"]
 
 ## Core Components
 - **SigvaraIdentity**: Base registry that computes deterministic DIDs, stores Ed25519 keys, manages operator ownership, and gates status transitions against collateral via a stake view.
-- **SigvaraStaking**: Manages SVR token bonds per agent, enforces minimum stake, unbonding, and committee-filed slashing with admin-ruled dispute resolution.
+- **SigvaraStaking**: Manages each agent's stake in the stake token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet), enforces minimum stake, unbonding, and committee-filed slashing with admin-ruled dispute resolution.
 - **SigvaraReputation**: Stores oracle-proposed 6-factor scores, exposes matured spendable scores, and supports evidence verification.
 - **SigvaraOracleBond**: Tracks bonded oracle operators, admits/removes them, slashes their performance bonds, and lets an operator name a signer.
 
@@ -84,7 +84,7 @@ Key design principles across all contracts:
 ## Architecture Overview
 The architecture layers ERC-8004 identity with Sigvara’s trust layer:
 - Identity is anchored by `SigvaraIdentity`, which also binds operator control and agent status.
-- Staking backs agents with SVR and enables slashing; it coordinates with identity and reputation.
+- Staking backs agents with the stake token (USDC on Arc mainnet) and enables slashing; it coordinates with identity and reputation.
 - Reputation stores computed scores from oracles and exposes threshold checks.
 - Oracle bond ensures only admitted, bonded operators can propose scores when configured.
 
@@ -203,7 +203,7 @@ Slashed --> [*] : terminal
 Manages agent bonds and slashing.
 
 #### Key responsibilities
-- Deposit and track SVR token stakes per agent.
+- Deposit and track each agent's stake in the stake token.
 - Enforce minimum stake and unbonding period.
 - Initiate slash proposals, handle disputes, execute slashes, and distribute proceeds.
 - Zero reputation upon slash.
@@ -460,7 +460,7 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 - **Token assumptions**: Only exact-transfer ERC-20 tokens are fully supported; rebasing tokens are explicitly unsupported.
 - **Role separation**: Governance timelock targets mainnet; testnet currently uses single EOAs. On mainnet the roles that move funds are granted through the timelock, the admin rules on disputed slashes and can veto, and a guardian can pause new inflows only.
 - **Upgrade safety**: UUPS upgrades gated by `UPGRADER_ROLE`, which administers itself; initialize methods enforce fail-closed wiring.
-- **Launch floors**: On chain 5042 `script/Deploy.s.sol` refuses a minimum stake under 10,000 SVR and `script/DeployOracleBond.s.sol` a bond under 2,500,000 SVR, refuses periods outside the contracts' floors and ceilings, and requires a guardian that is not the deployer, oracle, committee or slasher.
+- **Launch floors**: On chain 5042 `script/Deploy.s.sol` refuses a stake token other than Arc's USDC and a minimum stake under 5 USDC or over 1,000,000 USDC, and `script/DeployOracleBond.s.sol` a bond under 2,500,000 SVR, refuses periods outside the contracts' floors and ceilings, and requires a guardian that is not the deployer, oracle, committee or slasher.
 - **Slash integrity**: Total stake (active + queued) is checked to prevent evasion via unbonding.
 - **Reputation gating**: Scores require a bonded agent and valid identity; handover restarts maturity.
 

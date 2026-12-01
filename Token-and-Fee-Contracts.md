@@ -30,7 +30,7 @@
 
 ## Introduction
 This document explains the tokenomics and fee management design centered on the SVR token and the SigvaraEpochFees registry. It covers:
-- The role of SVR as a bond and fee asset for agent activation, oracle participation, and epoch coverage.
+- The role of SVR as the oracle bond and fee asset, for oracle participation and epoch coverage, and of the stake token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet) for agent activation.
 - How epoch fees are collected, routed, and distributed across protocol stages.
 - The relationship between token holdings and protocol participation rights.
 - Special token behaviors such as fee-on-transfer handling and rebasing restrictions.
@@ -360,13 +360,13 @@ Operational tips:
 - [SigvaraEpochFees.t.sol:94-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraEpochFees.t.sol#L94-L284)
 
 ## Conclusion
-SVR serves as the core bond and fee asset enabling agent activation, oracle participation, and epoch coverage. The fee registry provides a robust mechanism to collect, route, and distribute fees across evolving protocol stages while remaining compatible with fee-on-transfer tokens and upgrade-safe. The archived launch contracts describe an earlier fixed-supply, vesting and sale design that was never deployed; the current token plan is in `docs/token.md`.
+SVR serves as the oracle bond and fee asset, enabling oracle participation and epoch coverage. Agents are activated by a stake in the stake token, USDC on Arc mainnet and the faucet SVRToken on Arc testnet. The fee registry provides a robust mechanism to collect, route, and distribute fees across evolving protocol stages while remaining compatible with fee-on-transfer tokens and upgrade-safe. The archived launch contracts describe an earlier fixed-supply, vesting and sale design that was never deployed; the current token plan is in `docs/token.md`.
 
 ## Appendices
 
 ### Token Utility and Participation Rights
 - Bonding:
-  - Operators must stake SVR to activate agents (registration itself costs only gas) and to participate in the protocol.
+  - Operators must stake to activate agents (registration itself costs only gas), in USDC on Arc mainnet and the faucet SVRToken on Arc testnet. Oracle operators bond SVR to propose scores.
 - Fees:
   - Epoch fees gate inclusion in the oracle’s scoring run once the fee module is deployed; reads remain free.
 - Governance:
@@ -391,12 +391,12 @@ SVR serves as the core bond and fee asset enabling agent activation, oracle part
 
 ### Economic Modeling Notes
 - Supply dynamics:
-  - Fixed total supply; deflationary pressure from fee burns and slashing burns.
+  - Fixed total supply; deflationary pressure from fee burns. A slash on Arc mainnet burns no SVR: an agent's stake there is USDC, and a slashed oracle bond goes to the slash beneficiary.
 - Inflation/deflation:
   - No mint function on mainnet; testnet has controlled minting via faucet and owner.
 - Parameter sensitivity:
-  - The operator bond is denominated in SVR so that it scales with the payoff from attacking the protocol. The minimum stake and the epoch fee are in SVR too, but for the stake that argument does not hold: a payer's loss to a slashed agent is in USDC, while the quarter of the stake paid to the payer named as victim moves with SVR. The stake gates who is scored, and it is not cover for that loss. Governance reviews the bond and the minimum stake before the mainnet registries are deployed, before an operator run by another party is admitted, and on the triggers in [token.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#when-these-get-revisited).
-  - At launch the registries are initialized with a minimum stake of 10,000 SVR and an operator bond of 2,500,000 SVR (`docs/token.md`), and the mainnet deploy scripts refuse less than either figure. The epoch fee is not part of the launch.
+  - The operator bond is denominated in SVR so that it scales with the payoff from attacking the protocol. That argument does not hold for the agent stake, whose jobs are all measured in dollars: it gates who is scored, it is what a slash takes when a payer has lost USDC, and it is the floor a consumer compares with a job. So on Arc mainnet the stake is USDC ([ADR 0015](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0015-agent-stake-in-usdc.md)), while the epoch fee stays in SVR. The stake is still not cover for a payer's loss: the payer named as victim receives a quarter of the slashed stake, 1.25 USDC at the minimum. Governance reviews the bond before the mainnet registries are deployed, and both figures before an operator run by another party is admitted and on the triggers that apply to each in [token.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#when-these-get-revisited).
+  - At launch the registries are initialized with a minimum stake of 5 USDC and an operator bond of 2,500,000 SVR (`docs/token.md`), and the mainnet deploy scripts refuse less than either figure, and a minimum stake over 1,000,000 USDC. The epoch fee is not part of the launch.
 
 **Section sources**
 - [SVR.sol:30-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/archive/token-launch/src/SVR.sol#L30-L74)

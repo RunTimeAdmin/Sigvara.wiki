@@ -42,7 +42,7 @@ StakingCommittee["Slashing Committee<br/>STAKING_CORE_ROLE caller"]
 Identity["SigvaraIdentity"]
 Staking["SigvaraStaking"]
 Reputation["Reputation Registry"]
-Token["SVR Token"]
+Token["Stake token"]
 Operator --> Identity
 StakingCommittee --> Staking
 Staking --> Identity

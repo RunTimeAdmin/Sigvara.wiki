@@ -419,7 +419,7 @@ The UUPS proxy pattern enables safe upgrades guarded by `UPGRADER_ROLE`, with ca
   4. Staking proxy initialized with token, Identity, Reputation, minimum stake, challenge period, and unbonding period. The script then calls `initializeV2` with the same unbonding period, which uses up the one call a fresh deployment leaves open.
   5. Cross-role wiring: grant STAKING_CORE_ROLE to Staking on Identity and Reputation; grant ORACLE_ROLE and SLASHING_COMMITTEE_ROLE on Reputation; grant SLASHING_COMMITTEE_ROLE on Staking.
   6. If `GUARDIAN_ADDRESS` is set, grant `GUARDIAN_ROLE` on Identity, Reputation and Staking. It is required on mainnet.
-- On chain 5042 (Arc mainnet) the script first refuses a missing or non-18-decimal bond token, periods outside the contracts’ floors and ceilings, a maturity rate above 100, a minimum stake under 10,000 SVR, and a missing guardian or one that is the deployer, the oracle or the committee.
+- On chain 5042 (Arc mainnet) the script first refuses a missing stake token or any but Arc's USDC at 6 decimals, periods outside the contracts’ floors and ceilings, a maturity rate above 100, a minimum stake under 5 USDC or over 1,000,000 USDC, and a missing guardian or one that is the deployer, the oracle or the committee.
 - Addresses are written to `deployments/<chainId>.json`.
 
 **Section sources**

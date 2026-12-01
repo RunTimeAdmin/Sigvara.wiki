@@ -91,7 +91,7 @@ DT --> D
 - [docs/deploy-testnet.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md)
 
 ## Core Components
-- Deploy.s.sol: Deploys SVR token (or reuses an existing one), then deploys UUPS proxies for Identity, Reputation, and Staking; wires roles, and grants the pause guardian its role on all three when `GUARDIAN_ADDRESS` is set; logs parameters; writes `deployments/{chainId}.json` only on broadcast.
+- Deploy.s.sol: Takes the stake token from `STAKE_TOKEN_ADDRESS`, which must be Arc's USDC on mainnet; elsewhere, with none named, stakes the SVR token, deploying the testnet one unless `SVR_ADDRESS` names one. Then deploys UUPS proxies for Identity, Reputation, and Staking; wires roles, and grants the pause guardian its role on all three when `GUARDIAN_ADDRESS` is set; logs parameters; writes `deployments/{chainId}.json` only on broadcast.
 - DeployOracleBond.s.sol: Deploys Oracle Bond behind a UUPS proxy, grants SLASHER_ROLE (and the guardian role, when set), validates initialization, and appends its address to the existing deployment artifact.
 - DeployEpochFees.s.sol: Deploys Epoch Fees behind a UUPS proxy, grants ORACLE_ROLE, sets the epoch length and the operator bond registry, records the address as `epochFees` in the artifact, and leaves fee gating disabled until governance sets a non-zero fee. It refuses to run on Arc mainnet.
 - DeployReader.s.sol: Deploys `SigvaraReader`, the stateless read for contracts that gate on an agent's standing. It has no proxy, no roles and nothing to initialize, and nothing in the protocol reads from it. It is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17` (block 73808267, tag `arc-testnet-2026-11-24`), after the staking upgrade of 24 November. A reader built from `main` reads staking's `slashState`, which a staking proxy from before that view cannot answer, so every `trust` call for a registered agent would revert there; deploy one only against a staking proxy that has the view, with `SMOKE_AGENT` set. The earlier testnet reader, `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, calls `getSlashProposal`, which stays, so it still answers ([integration.md:287-291](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L287-L291)). `isTrusted(agent, minScore, minBond)` also holds the bond to a minimum of the caller's own ([SigvaraReader.sol:82-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L82-L85)).
@@ -99,7 +99,7 @@ DT --> D
 - Upgrade.s.sol: Upgrades a single target proxy to a freshly compiled implementation, reads the ERC1967 implementation slot before and after the upgrade, checks dependencies and that the proxy is the kind the target names, and supports optional init calldata. After the handover it cannot act as the timelock that holds `UPGRADER_ROLE`.
 - SplitAuthority.s.sol: Multi-phase migration moving DEFAULT_ADMIN_ROLE and UPGRADER_ROLE off the deployer onto a Safe and TimelockController, with safety checks and read-only planning. It needs the four launch registries (`identity`, `reputation`, `staking`, `oracleBond`) in the artifact in every phase that reads them (plan, grant, safe-calldata and renounce) and stops with `MissingTarget` at one that is missing, zero or without code; `epochFees` is optional. Phases 3 and 5 refuse a timelock that is not the one phase 2 creates from the deployer, and phases 2 to 5 refuse a Safe that is an EIP-7702 delegated account. The renounce phase also holds the timelock and the Safe to the arrangement the ADR describes (see Governance and Upgrades) and refuses what falls short. It believes the Safe only as Safe's own published code, made by Safe's own factory, with no module and no guard, and it will not run without a fresh passing report from `scripts/check-before-renounce.mjs`.
 
-Key environment variables include DEPLOYER_PRIVATE_KEY, SVR_ADDRESS, ORACLE_ADDRESS, COMMITTEE_ADDRESS, GUARDIAN_ADDRESS, MINIMUM_STAKE, CHALLENGE_PERIOD, SCORE_CHALLENGE_WINDOW, UNBONDING_PERIOD, MATURITY_RATE_PER_DAY, SLASHER_ADDRESS, SLASH_BENEFICIARY, ORACLE_BOND_AMOUNT, ORACLE_UNBONDING, EPOCH_FEE, EPOCH_LENGTH, OPERATOR_BOND, REWARD_POOL, IDENTITY_ADDRESS, REPUTATION_ADDRESS, STAKING_ADDRESS, SMOKE_AGENT, TARGET, PROXY, INIT_CALLDATA, PHASE, SAFE, TIMELOCK, TIMELOCK_MIN_DELAY, and CONFIRM.
+Key environment variables include DEPLOYER_PRIVATE_KEY, STAKE_TOKEN_ADDRESS, SVR_ADDRESS, ORACLE_ADDRESS, COMMITTEE_ADDRESS, GUARDIAN_ADDRESS, MINIMUM_STAKE, CHALLENGE_PERIOD, SCORE_CHALLENGE_WINDOW, UNBONDING_PERIOD, MATURITY_RATE_PER_DAY, SLASHER_ADDRESS, SLASH_BENEFICIARY, ORACLE_BOND_AMOUNT, ORACLE_UNBONDING, EPOCH_FEE, EPOCH_LENGTH, OPERATOR_BOND, REWARD_POOL, IDENTITY_ADDRESS, REPUTATION_ADDRESS, STAKING_ADDRESS, SMOKE_AGENT, TARGET, PROXY, INIT_CALLDATA, PHASE, SAFE, TIMELOCK, TIMELOCK_MIN_DELAY, and CONFIRM.
 
 **Section sources**
 - [script/Deploy.s.sol:13-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L234)
@@ -174,7 +174,7 @@ COM --> |SLASHER_ROLE| P_OB
 ### Testnet vs Mainnet Deployment Procedures
 - Network configuration is defined in foundry.toml with rpc_endpoints for arc_testnet and arc_mainnet. Gas on Arc chains is USDC at the EVM level.
 - The testnet runbook documents chain ID 5042002, funding via faucet.circle.com, simulating before broadcasting, verifying role wiring, committing the deployments artifact, pointing the oracle service, updating frontend constants, and deploying the static site.
-- Mainnet usage mirrors testnet commands but uses arc_mainnet and enforces stricter rules before anything is sent. `Deploy.s.sol` refuses to run on chain 5042 without `SVR_ADDRESS`, with a bond token that has no code or is not 18 decimals, with the oracle or committee equal to the deployer or to each other, without a `GUARDIAN_ADDRESS` that is none of them, with `MINIMUM_STAKE` at the testnet default or under the published 10,000 SVR, or with periods outside the floors and ceilings the contracts enforce, or with an unbonding period that is not longer than the challenge period (`UnbondingNotAfterChallenge`, the order staking's setters keep). `DeployOracleBond.s.sol` applies the same kind of checks to its bond amount (not the default, not under 2,500,000 SVR), its unbonding period and its guardian. The variable is named in the error.
+- Mainnet usage mirrors testnet commands but uses arc_mainnet and enforces stricter rules before anything is sent. `Deploy.s.sol` refuses to run on chain 5042 without `STAKE_TOKEN_ADDRESS`, with any stake token but Arc's USDC (which must answer as a 6-decimal token), with the oracle or committee equal to the deployer or to each other, without a `GUARDIAN_ADDRESS` that is none of them, with `MINIMUM_STAKE` at the testnet default, under the published 5 USDC or over 1,000,000 USDC, or with periods outside the floors and ceilings the contracts enforce, or with an unbonding period that is not longer than the challenge period (`UnbondingNotAfterChallenge`, the order staking's setters keep). `DeployOracleBond.s.sol` applies the same kind of checks to its bond amount (not the default, not under 2,500,000 SVR), its unbonding period and its guardian. The variable is named in the error.
 
 ```mermaid
 flowchart TD
@@ -316,7 +316,7 @@ D --> E["Governed Upgrades"]
   - Ensure lib/ is populated (`sh scripts/fetch-deps.sh` fetches OpenZeppelin and forge-std, each at a pinned commit; there are no submodules) and foundry.toml is configured.
   - Fund the deployer with USDC on Arc testnet if applicable.
 - Deploy Core Registries:
-  - Export DEPLOYER_PRIVATE_KEY, ORACLE_ADDRESS, COMMITTEE_ADDRESS, MINIMUM_STAKE (and, on mainnet, SVR_ADDRESS and GUARDIAN_ADDRESS).
+  - Export DEPLOYER_PRIVATE_KEY, ORACLE_ADDRESS, COMMITTEE_ADDRESS, MINIMUM_STAKE (and, on mainnet, STAKE_TOKEN_ADDRESS and GUARDIAN_ADDRESS).
   - Simulate: forge script script/Deploy.s.sol --rpc-url arc_testnet -vvvv.
   - Broadcast: forge script script/Deploy.s.sol --rpc-url arc_testnet --broadcast -vvvv.
   - Check every proxy in the artifact against the chain with `node scripts/record-implementations.mjs` (run `cd oracle && npm ci` once first; it exits non-zero on an address that is not a proxy). Do not use `--resume`: the file is written when forge runs the script locally, before the transactions confirm.
@@ -351,7 +351,7 @@ D --> E["Governed Upgrades"]
 
 ### Setting Up Governance Parameters
 - Initial parameters:
-  - MINIMUM_STAKE: default 1,000 units of an 18-decimal token; override for non-18 decimals like USDC. On mainnet the default is refused and the figure may not be under 10,000 SVR.
+  - MINIMUM_STAKE: default 1,000 units of an 18-decimal token; override for non-18 decimals like USDC. On mainnet the default is refused and the figure, in USDC's 6 decimals, may not be under 5 USDC (`5000000`) or over 1,000,000 USDC.
   - CHALLENGE_PERIOD: default 7 days.
   - SCORE_CHALLENGE_WINDOW: default 6 hours.
   - UNBONDING_PERIOD: default 21 days.
@@ -382,7 +382,7 @@ D --> E["Governed Upgrades"]
 - foundry.toml enables optimizer with 200 runs and solc version 0.8.24, and pins `evm_version = "cancun"` so a Foundry upgrade cannot change what is compiled (Arc runs Osaka, and cancun bytecode runs there).
 - On Arc networks, fee estimation may require --legacy flag for forge script runs.
 - Avoid unnecessary state changes in deployment scripts; rely on deterministic initialization and minimal role grants.
-- Prefer reusing existing tokens (SVR_ADDRESS) on mainnet to reduce deployment cost and complexity.
+- On mainnet no script deploys a token: staking takes Arc's USDC from `STAKE_TOKEN_ADDRESS`, and the oracle bond takes SVR from `SVR_ADDRESS`.
 
 **Section sources**
 - [foundry.toml:10-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml#L10-L12)
@@ -442,7 +442,7 @@ OB["SigvaraOracleBond"] --> SVR
 - Optimizer enabled with 200 runs reduces bytecode size and runtime costs.
 - Use --legacy with forge script on Arc networks if fee estimation fails.
 - Minimize role grants and initialization calls; batch operations where possible.
-- Avoid deploying redundant tokens; reuse SVR_ADDRESS on mainnet.
+- Avoid deploying redundant tokens; on mainnet staking holds Arc's USDC (`STAKE_TOKEN_ADDRESS`) and the oracle bond reuses SVR (`SVR_ADDRESS`).
 - Monitor gas usage during simulation and broadcast; adjust MINIMUM_STAKE appropriately for non-18 decimal tokens.
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -478,11 +478,12 @@ The Sigvara deployment strategy centers on deterministic Foundry scripts, UUPS p
 
 ### Environment Variables Reference
 - DEPLOYER_PRIVATE_KEY: Required for broadcast operations.
-- SVR_ADDRESS: Existing ERC-20 to use as bond token. Required on mainnet; otherwise `Deploy.s.sol` deploys the testnet token. `DeployOracleBond.s.sol` and `DeployEpochFees.s.sol` always require it.
+- STAKE_TOKEN_ADDRESS: The ERC-20 `SigvaraStaking` holds, recorded as `stakeToken` in the artifact. Required on mainnet, where it must be Arc's USDC (`0x3600000000000000000000000000000000000000`, 6 decimals). Elsewhere, when unset, staking holds the SVR token.
+- SVR_ADDRESS: An existing SVR token, recorded as `svrToken` in the artifact. `Deploy.s.sol` does not read it on mainnet; elsewhere, when it and `STAKE_TOKEN_ADDRESS` are both unset, it deploys the testnet token. `DeployOracleBond.s.sol` and `DeployEpochFees.s.sol` always require it.
 - ORACLE_ADDRESS: Wallet granted ORACLE_ROLE on Reputation and Epoch Fees.
 - COMMITTEE_ADDRESS: Initial SLASHING_COMMITTEE_ROLE holder.
 - GUARDIAN_ADDRESS: Key granted GUARDIAN_ROLE, which pauses new inflows for three days at a time. Required on mainnet.
-- MINIMUM_STAKE: Minimum stake in wei; override for non-18 decimals.
+- MINIMUM_STAKE: Minimum stake in the stake token's smallest unit; override the 18-decimal default for other tokens. On mainnet it is in USDC's 6 decimals, from 5 USDC (`5000000`) to 1,000,000 USDC.
 - CHALLENGE_PERIOD: Slash challenge window in seconds.
 - SCORE_CHALLENGE_WINDOW: Reputation score challenge window in seconds.
 - UNBONDING_PERIOD: Unbonding cooldown in seconds.

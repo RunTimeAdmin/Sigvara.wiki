@@ -281,7 +281,7 @@ Construction and reads (new in 1.0.0-alpha.10):
 Deployment settings:
 - `instances` (from 1.0.0-alpha.13) says how many processes serve the gate. It defaults to `'single'`; `'multiple'` makes the constructor throw unless the `nonceStore` has a `consume()`, which must be atomic and shared by every instance
 - `profile: 'production'` (from 1.0.0-alpha.14) makes the constructor throw until `instances` and `maxScoreAgeSeconds` are both set, and names everything missing in one error. Any other `profile` value throws too, so `'prod'` read from an environment variable does not build an unchecked gate
-- `minBond` (from 1.0.0-alpha.16) refuses an agent holding less, as `below_bond`, after `not_active` and before `stale_score`. It is in the bond token's base units, as a bigint or a string of digits, and a number is refused. It compares the same number as `SigvaraReader.isTrusted(agent, minScore, minBond)` and costs one more read per admit, only when set
+- `minBond` (from 1.0.0-alpha.16) refuses an agent holding less, as `below_bond`, after `not_active` and before `stale_score`. It is in the stake token's base units (6 decimals for USDC on Arc mainnet, 18 for the testnet faucet token), as a bigint or a string of digits, and a number is refused. It compares the same number as `SigvaraReader.isTrusted(agent, minScore, minBond)` and costs one more read per admit, only when set
 - `challengeSecret` (from 1.0.0-alpha.16, at least 32 characters) makes the gate accept only challenges it issued, with no state shared between instances, and refuse any other as `bad_proof` before any read. Give every instance of a gate the same secret
 
 ```mermaid

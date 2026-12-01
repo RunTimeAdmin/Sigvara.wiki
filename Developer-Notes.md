@@ -2,6 +2,10 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 1 December: agents stake USDC on mainnet
+
+Agents will stake USDC on Arc mainnet, not SVR ([ADR 0015](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0015-agent-stake-in-usdc.md), [#390]). Every job the stake does is measured in dollars: it gates who is scored, it is what a slash takes when a payer has lost USDC, and it is the floor a consumer compares with a job. The minimum is 5 USDC, a gate rather than cover for a payer's loss, and a consumer that wants more asks for it with `minBond`, which on mainnet is in USDC's 6 decimals. On mainnet, ADR 0010's single-loss test compares a loss with the stake directly, and a wrongful slash of an agent's stake is repaid in USDC. The oracle operator bond stays at 2,500,000 SVR. `Deploy.s.sol` now takes the stake token from `STAKE_TOKEN_ADDRESS`, and on mainnet refuses any token but Arc's USDC and a minimum under 5 USDC or over 1,000,000 USDC, so a figure written in 18 decimals is caught. No contract changed. Arc testnet moves later, after the simulation run that ends on 9 December; until then it stakes the faucet token.
+
 ## 30 November: the first simulation ends, and what it showed
 
 The first simulation batch ran its 28 days, from 2 to 30 November, and stopped by itself. It recorded 4,378 payments to 20 agents, and two more reached the chain because it sent them twice. Both operators hold every one, with the same evidence root for each agent, and the checker recorded no divergence in the whole run. The numbers are in [docs/simulation.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#results-of-the-first-batch) ([#385], [#387]). Three things stand out:
@@ -291,3 +295,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#387]: https://github.com/RunTimeAdmin/Sigvara/pull/387
 [#388]: https://github.com/RunTimeAdmin/Sigvara/pull/388
 [#389]: https://github.com/RunTimeAdmin/Sigvara/pull/389
+[#390]: https://github.com/RunTimeAdmin/Sigvara/pull/390

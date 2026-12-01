@@ -32,7 +32,7 @@ Client["Client / Operator"] --> SDK["SDK stake helpers<br/>packages/sdk/src/stak
 SDK --> ABI["STAKING_ABI<br/>packages/sdk/src/abis.ts"]
 ABI --> Contract["SigvaraStaking<br/>src/SigvaraStaking.sol"]
 Contract --> Identity["SigvaraIdentity"]
-Contract --> Token["IERC20 SVR Token"]
+Contract --> Token["IERC20 stake token"]
 Contract --> Reputation["IReputationZero"]
 Tests["SigvaraStaking tests<br/>test/SigvaraStaking.t.sol"] --> Contract
 ```
@@ -70,14 +70,14 @@ Key data structures:
 The staking flow integrates three main parties:
 - **Operator**: Agent controller who deposits stake, queues withdrawals, and claims them after unbonding.
 - **Committee**: Authorized role that initiates slashes. It does not rule on disputes; the admin does.
-- **Token**: ERC-20 bond token (SVR), treated as a plain ERC-20 with explicit fee-on-transfer safety notes.
+- **Token**: ERC-20 stake token fixed at initialize (USDC on Arc mainnet, the faucet SVRToken on Arc testnet), treated as a plain ERC-20 with explicit fee-on-transfer safety notes.
 
 ```mermaid
 sequenceDiagram
 participant Operator as "Operator"
 participant Staking as "SigvaraStaking"
 participant Identity as "SigvaraIdentity"
-participant Token as "IERC20 SVR"
+participant Token as "IERC20 stake token"
 Operator->>Staking : "depositStake(didHash, amount)"
 Staking->>Identity : "standingOf(didHash)"
 Identity-->>Staking : "operator, status, registeredAt"

@@ -50,7 +50,7 @@ Identity["SigvaraIdentity.sol"]
 SVR["SVR Token (ERC-20)"]
 Staking --> Identity
 Staking --> Reputation
-Staking --> SVR
+Staking --> StakeToken["Stake token (USDC on Arc mainnet)"]
 Bond --> SVR
 Reputation --> Identity
 Reputation --> Bond
@@ -67,7 +67,7 @@ Reputation --> Bond
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 
 ## Core Components
-- **Agent stake**: Operators deposit SVR to back an agent identity. The stake must meet a minimum to activate the agent. Stake remains slashable even while queued for withdrawal during the unbonding period.
+- **Agent stake**: Operators deposit the stake token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet) to back an agent identity. The stake must meet a minimum to activate the agent. Stake remains slashable even while queued for withdrawal during the unbonding period.
 - **Slash lifecycle**: A committee member initiates a slash; the agent is suspended; a challenge window opens; the operator may dispute; if undisputed, anyone can execute the slash. Execution burns three quarters of the stake and credits the remaining quarter to the victim; the committee takes nothing. The admin can veto a proposal at any point, and one that nobody executes can be lapsed by anyone 14 days after its deadline. Two slash keepers execute a slash that falls due; as of 5 November 2026 both are live on Arc testnet and have not yet had one to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:831-832](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L831-L832)).
 - **Dispute resolution**: Disputes freeze the stake and move the proposal to an admin ruling. If the admin does not rule within a bounded period, anyone can expire the dispute to unfreeze the bond.
 - **Unbonding**: Withdrawals are queued and become claimable only after the unbonding period. During this time, they remain slashable.
@@ -446,7 +446,7 @@ Staking --> Reputation["SigvaraReputation"]
 Reputation --> Identity
 Reputation --> Bond["SigvaraOracleBond"]
 Bond --> SVR["SVR Token"]
-Staking --> SVR
+Staking --> StakeToken["Stake token (USDC on Arc mainnet)"]
 ```
 
 **Diagram sources**

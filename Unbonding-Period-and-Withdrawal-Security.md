@@ -449,7 +449,7 @@ The staking contract depends on:
 
 ```mermaid
 graph LR
-SVR["SVR Token (IERC20)"] --> Staking["SigvaraStaking"]
+SVR["Stake token (IERC20)"] --> Staking["SigvaraStaking"]
 Identity["SigvaraIdentity"] --> Staking
 Reputation["SigvaraReputation"] --> Staking
 Access["OpenZeppelin AccessControlUpgradeable"] --> Staking
@@ -494,7 +494,7 @@ The unbonding period in Sigvara is a core security mechanism that prevents insta
 ### Default Configuration Values
 | Setting | Default Value | Notes |
 |---|---:|---|
-| Minimum stake | 1,000 SVR | Assumes 18 decimals; override for other tokens. On Arc mainnet (5042) the script refuses this default and anything under 10,000 SVR |
+| Minimum stake | 1,000 SVR | Assumes 18 decimals; override for other tokens. On Arc mainnet (5042) the stake token is USDC, and the script refuses this default and anything under 5 USDC or over 1,000,000 USDC |
 | Challenge period | 7 days | Slash dispute window; 3 to 10 days |
 | Score challenge window | 6 hours | Reputation score challenge window; 1 hour to 7 days |
 | Unbonding period | 21 days | Queued withdrawal cooldown; 1 to 90 days |
