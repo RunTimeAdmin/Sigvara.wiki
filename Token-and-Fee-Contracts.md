@@ -391,7 +391,7 @@ SVR is the token the treasury pays rewards in, and no registry holds it at launc
 
 ### Economic Modeling Notes
 - Supply dynamics:
-  - Fixed total supply; deflationary pressure from fee burns. A slash on Arc mainnet burns no SVR: an agent's stake and an oracle bond there are both USDC, and a slashed oracle bond goes to the slash beneficiary.
+  - Fixed total supply. Fee burns would reduce it only if the epoch-fee module is deployed charging SVR, which is decided then. A slash on Arc mainnet burns no SVR: an agent's stake and an oracle bond there are both USDC, and a slashed oracle bond goes to the slash beneficiary.
 - Inflation/deflation:
   - No mint function on mainnet; testnet has controlled minting via faucet and owner.
 - Parameter sensitivity:
