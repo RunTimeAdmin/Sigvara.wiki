@@ -123,7 +123,7 @@ Metrics-->>Dev : Prometheus text exposition
 
 **Diagram sources**
 - [overview.md:557-685](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L557-L685)
-- [Deploy.s.sol:367-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L367-L397)
+- [Deploy.s.sol:367-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L396-L426)
 - [index.js:1046-1118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1046-L1118)
 - [metrics.js:170-207](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L170-L207)
 
@@ -158,7 +158,7 @@ Recommended commands and references:
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [overview.md:557-685](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L557-L685)
 - [E2E.t.sol:13-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L17)
-- [Deploy.s.sol:367-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L367-L397)
+- [Deploy.s.sol:367-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L396-L426)
 
 ### Transaction Tracing and State Inspection
 Foundry’s EVM environment enables deep inspection:
@@ -307,7 +307,7 @@ Monitoring strategy:
 - Epoch interval misconfiguration: startup validation refuses invalid values to prevent runaway scheduling.
 
 **Section sources**
-- [Deploy.s.sol:367-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L367-L397)
+- [Deploy.s.sol:367-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L396-L426)
 - [metrics.test.js:258-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.test.js#L258-L301)
 - [index.js:240-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L240-L246)
 

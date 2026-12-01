@@ -54,13 +54,13 @@ OracleBondTest --> OracleBond
 
 **Diagram sources**
 - [SigvaraStaking.sol:31-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L51)
-- [Deploy.s.sol:48-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L48-L73)
+- [Deploy.s.sol:48-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L52-L80)
 - [StakingInvariant.t.sol:207-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L268)
 - [SigvaraOracleBond.sol:22-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L22-L93)
 
 **Section sources**
 - [SigvaraStaking.sol:31-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L51)
-- [Deploy.s.sol:48-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L48-L73)
+- [Deploy.s.sol:48-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L52-L80)
 - [StakingInvariant.t.sol:207-268](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/StakingInvariant.t.sol#L207-L268)
 - [SigvaraOracleBond.sol:22-93](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L22-L93)
 
@@ -290,7 +290,7 @@ The staking contract defines a minimum unbonding period constant. Admin setters 
 The challenge period also has an upper bound of 10 days, so a slash cannot be put out of reach by a typo or a compromised key, and a dispute filed on a slash's first day can still be upheld.
 
 **Section sources**
-- [Deploy.s.sol:71-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L71-L73)
+- [Deploy.s.sol:71-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L78-L80)
 - [SigvaraStaking.sol:826-876](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L826-L876)
 
 ### Relationship Between Unbonding Period and Challenge Period
@@ -501,4 +501,4 @@ The unbonding period in Sigvara is a core security mechanism that prevents insta
 | Maturity rate per day | 4 points | Reputation maturity schedule; at most 100 |
 
 **Section sources**
-- [Deploy.s.sol:62-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L62-L77)
+- [Deploy.s.sol:62-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L69-L84)
