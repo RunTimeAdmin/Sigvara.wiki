@@ -27,7 +27,7 @@
 This document explains the economic security model that makes Sigvara agent operators accountable through staked collateral, and shows how incentives align community participants with protocol safety. The system has two related but distinct bonding paths:
 
 - Agent stake: `SigvaraStaking` holds the collateral for each registered agent, in the stake token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet). It enforces minimum stake, unbonding, a challenge period, dispute freezing, and a fixed slash distribution.
-- Operator bond: `SigvaraOracleBond` holds a separate performance bond for oracle operators who propose reputation scores. Governance can slash operator bonds for provably incorrect data or excessive downtime.
+- Operator bond: `SigvaraOracleBond` holds a separate performance bond for oracle operators who propose reputation scores. Governance can slash operator bonds for provably incorrect data, never for downtime, which costs an operator its reward instead ([ADR 0010](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md)).
 
 The design ensures that an agent cannot become Active without collateral, that slashing remains possible even during withdrawal, that victims are compensated while no committee member profits from a slash, and that reputation is only meaningful when backed by at-risk capital.
 
@@ -382,7 +382,7 @@ The contracts form a directed dependency graph where identity is the anchor, sta
 ```mermaid
 graph LR
 StakeToken["Stake token (USDC on Arc mainnet)"] --> Staking["SigvaraStaking"]
-SVR["SVR Token"] --> OracleBond["SigvaraOracleBond"]
+SVR["Bond token (USDC on Arc mainnet)"] --> OracleBond["SigvaraOracleBond"]
 Identity["SigvaraIdentity"] --> Staking
 Staking --> Identity
 Staking --> Reputation["SigvaraReputation"]

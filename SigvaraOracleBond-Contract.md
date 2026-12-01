@@ -32,7 +32,7 @@
 ## Introduction
 This document explains the SigvaraOracleBond contract, which manages oracle operator admission and performance bonding for the Sigvara oracle network. It is a separate accounting and slashing path from agent staking: it bonds oracle operators who propose reputation scores, not the agents whose scores are computed.
 
-The contract defines a four-state lifecycle for operators: None, Bonded, Active, Exiting. Operators deposit SVR to become Bonded, governance admits them into the Active set, and they may initiate unbonding or be removed by governance. A designated slasher can slash active or exiting operators; slashing below the minimum bond demotes an operator out of the active set. The contract emits events for every state change and economic action, and its `isActiveOperator` view enforces both status and current bond level. An operator can also name a signer, the key an oracle service signs with, so the key on a server need not be the key that holds the bond.
+The contract defines a four-state lifecycle for operators: None, Bonded, Active, Exiting. Operators deposit the bond token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet) to become Bonded, governance admits them into the Active set, and they may initiate unbonding or be removed by governance. A designated slasher can slash active or exiting operators; slashing below the minimum bond demotes an operator out of the active set. The contract emits events for every state change and economic action, and its `isActiveOperator` view enforces both status and current bond level. An operator can also name a signer, the key an oracle service signs with, so the key on a server need not be the key that holds the bond.
 
 The broader system uses this registry as an optional gate on score proposals: when configured, only an admitted, bonded operator, or the signer it has named, that holds ORACLE_ROLE may propose reputation updates. Oracle scoring itself is off-chain; the on-chain layer stores proposed and finalized scores, evidence roots, maturity, and committee challenges.
 
@@ -50,7 +50,7 @@ The relevant codebase parts are:
   - `SigvaraOracleBond.sol`: operator bonding, admission, slashing, and unbonding.
   - `SigvaraReputation.sol`: optimistic score proposal, challenge window, evidence roots, and optional operator-bond gating.
 - Deployment script under `script/`:
-  - `DeployOracleBond.s.sol`: deploys the proxy, initializes parameters, validates role separation, and records the proxy address. On chain 5042 it also refuses the default bond amount or one under 2,500,000 SVR, an unbonding period outside 1 to 90 days, and a missing or unseparated guardian.
+  - `DeployOracleBond.s.sol`: deploys the proxy, initializes parameters, validates role separation, and records the proxy address. It takes the bond token from `BOND_TOKEN_ADDRESS`, or, off mainnet with that unset, the SVR token from `SVR_ADDRESS`. On chain 5042 it also refuses any bond token but Arc's USDC, a bond amount that is the default, under 1,000 USDC or over 1,000,000 USDC, an unbonding period outside 1 to 90 days, and a missing or unseparated guardian.
 - Tests under `test/`:
   - `SigvaraOracleBond.t.sol`: covers initialization, deposit/admit, slashing, unbonding, admin setters, signers, incumbent behavior, and storage layout pinning.
   - `OracleBondInvariant.t.sol`: seven stateful invariants over arbitrary sequences of deposits, signers, slashes and exits.
@@ -67,7 +67,7 @@ OB["SigvaraOracleBond"]
 REP["SigvaraReputation"]
 ID["SigvaraIdentity"]
 STK["SigvaraStaking"]
-SVR["SVR Token"]
+SVR["Bond token (USDC on Arc mainnet)"]
 end
 subgraph "Off-chain"
 ORA["Oracle Network<br/>Scoring + Evidence"]
@@ -96,10 +96,10 @@ STK --> REP
 SigvaraOracleBond implements:
 
 - Operator lifecycle management:
-  - Deposit bond: moves SVR into the contract and sets operator to Bonded. It is refused while a guardian pause is running.
+  - Deposit bond: moves the bond token into the contract and sets operator to Bonded. It is refused while a guardian pause is running.
   - Admit: governance promotes a Bonded operator with sufficient bond to Active.
   - Initiate unbonding: operator signals exit and starts cooldown. The time it may withdraw is fixed then (`unbondingClaimableAt`), so a later change to the unbonding period does not move it.
-  - Withdraw bond: after cooldown, operator clears their record and receives remaining SVR. Any signer the operator named is released.
+  - Withdraw bond: after cooldown, operator clears their record and receives what remains of the bond. Any signer the operator named is released.
   - Remove operator: governance forces an operator into Exiting and fixes its withdrawal time the same way.
   - Signer registry: an Active operator names one signer with `setSigner`, `clearSigner` removes it in any status, and a named address can step down with `releaseSigner`.
 - Slashing:
@@ -109,7 +109,7 @@ SigvaraOracleBond implements:
 - Governance parameters:
   - Minimum bond amount (zero is refused).
   - Unbonding period (between 1 and 90 days, in `initialize` and in the setter). A change applies to operators that start to leave afterwards.
-  - Slash beneficiary (changed through the timelock, and never an address that holds the slasher role). On mainnet it is the treasury, itself a timelock the admin Safe drives, so slashed SVR leaves it only through a payment scheduled 48 hours ahead.
+  - Slash beneficiary (changed through the timelock, and never an address that holds the slasher role). On mainnet it is the treasury, itself a timelock the admin Safe drives, so slashed USDC leaves it only through a payment scheduled 48 hours ahead.
 - Read-only checks:
   - `isActiveOperator(operator)` returns true only if the operator is Active and their bond meets the current requirement. A registered signer is answered for as the operator that named it.
   - `bondOf(operator)` returns the recorded bond.
@@ -169,7 +169,7 @@ REP->>OB : "isActiveOperator(operator)"
 OB-->>REP : "true/false"
 REP-->>OP : "ScoreProposed"
 SLP->>OB : "slash(operator, amount)"
-OB->>BEN : "transfer slashed SVR"
+OB->>BEN : "transfer slashed tokens"
 OB-->>SLP : "OperatorSlashed(demoted?)"
 ```
 
@@ -183,17 +183,17 @@ OB-->>SLP : "OperatorSlashed(demoted?)"
 ## Detailed Component Analysis
 
 ### Operator Registration and Admission
-An operator begins by approving SVR and calling `depositBond`. The contract credits the actual received amount, handles fee-on-transfer differences safely, and transitions the operator from None to Bonded. Governance then calls `admit`, which verifies that the operator is Bonded and has at least `bondAmount`. On success, the operator becomes Active and increments the active count.
+An operator begins by approving the bond token and calling `depositBond`. The contract credits the actual received amount, handles fee-on-transfer differences safely, and transitions the operator from None to Bonded. Governance then calls `admit`, which verifies that the operator is Bonded and has at least `bondAmount`. On success, the operator becomes Active and increments the active count.
 
 Important operational detail: raising `bondAmount` does not retroactively remove incumbents’ status, but `isActiveOperator` re-reads the bond requirement live. Therefore, an incumbent below the new threshold immediately fails the active-operator check even though their stored status remains Active until explicitly removed or slashed.
 
 ```mermaid
 flowchart TD
-Start(["Operator Registration"]) --> Approve["Approve SVR to contract"]
+Start(["Operator Registration"]) --> Approve["Approve bond token to contract"]
 Approve --> Deposit["Call depositBond(amount)"]
 Deposit --> StatusCheck{"Status == Exiting?"}
 StatusCheck --> |Yes| RevertDeposit["Revert WrongStatus"]
-StatusCheck --> |No| Transfer["Transfer SVR into contract"]
+StatusCheck --> |No| Transfer["Transfer bond token into contract"]
 Transfer --> Credit["Credit received amount"]
 Credit --> SetBonded["Set status = Bonded if None"]
 SetBonded --> EmitDeposit["Emit BondDeposited"]
@@ -264,7 +264,7 @@ Finalize --> Mature["Matured score grows toward earned score"]
 - [SigvaraReputation.sol:384-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L518)
 
 ### Penalty Mechanisms and Slashing
-Slashing is the primary penalty mechanism enforced by SigvaraOracleBond. A slasher can reduce an operator’s bond for provably incorrect reputation data or extended downtime. Slashed SVR is transferred to the slash beneficiary.
+Slashing is the primary penalty mechanism enforced by SigvaraOracleBond. A slasher can reduce an operator’s bond for provably incorrect reputation data. Downtime is not slashable: [ADR 0010](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md) answers it with no reward instead. The slashed tokens are transferred to the slash beneficiary.
 
 Key behaviors:
 - Slashing is permissioned to SLASHER_ROLE. The role is administered by UPGRADER_ROLE, so the admin cannot install a slasher in the next transaction, but can revoke one at once. The registry never lets one address be both the slasher and the slash beneficiary.
@@ -319,7 +319,7 @@ In the broader system, SigvaraReputation can be pointed at the operator-bond reg
 #### Operator Onboarding
 A typical onboarding flow is:
 
-1. Operator acquires SVR and approves the bond contract.
+1. Operator acquires the bond token and approves the bond contract.
 2. Operator calls `depositBond(amount)`.
 3. Governance calls `admit(operator)`.
 4. Governance grants ORACLE_ROLE on SigvaraReputation and/or SigvaraEpochFees.
@@ -357,15 +357,15 @@ When misbehavior is established:
 - [SigvaraOracleBond.t.sol:119-163](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L119-L163)
 
 ### Economic Model and Skin in the Game
-The economic model ties oracle credibility to a bond of SVR:
+The economic model ties oracle credibility to a bond, at least 1,000 USDC per operator on Arc mainnet:
 
 - Operators must post a defined bond before being admitted.
-- Misreporting or prolonged downtime can trigger slashing.
+- Misreporting can trigger slashing. Downtime earns no reward but is not slashed.
 - Slashed bonds reduce the operator’s ability to propose scores if they fall below the minimum.
 - The unbonding period prevents operators from withdrawing collateral before accountability is resolved.
 - The bond is separate from agent stakes, ensuring oracle misconduct is penalized independently of agent misconduct.
 
-The tokenomics documentation states that each oracle operator must stake a defined amount of SVR as a performance bond, managed via this dedicated contract. Slashing applies for provably incorrect reputation data or extended downtime.
+The archived tokenomics documentation had each oracle operator stake a defined amount of SVR as a performance bond, managed via this dedicated contract. On Arc mainnet the bond is held in USDC instead ([ADR 0016](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0016-operator-bond-in-usdc.md)). Slashing applies for provably incorrect reputation data, not for downtime ([ADR 0010](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md)).
 
 **Section sources**
 - [tokenomics.md:119-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/archive/token-launch/docs/tokenomics.md#L119-L130)
@@ -461,7 +461,7 @@ SigvaraOracleBond depends on:
 
 - OpenZeppelin upgradeable access control (through `TimelockedGrants`) and UUPS upgradeability.
 - `InflowGuard`, for the guardian's pause on bond deposits.
-- ERC20 interfaces for SVR.
+- ERC20 interfaces for the bond token.
 - SafeERC20 for secure token transfers.
 - ReentrancyGuard for protection against reentrant calls.
 
@@ -506,7 +506,7 @@ class SVRToken {
 +safeTransferFrom(...)
 +safeTransfer(...)
 }
-SigvaraOracleBond --> SVRToken : "uses IERC20"
+SigvaraOracleBond --> SVRToken : "uses IERC20 (SVRToken on testnet, USDC on mainnet)"
 SigvaraReputation --> SigvaraOracleBond : "checks IOperatorSet.isActiveOperator"
 ```
 
@@ -583,9 +583,9 @@ Operators must post meaningful collateral, maintain active status, and face econ
 
 | Function | Access | Purpose | Key Behavior |
 |---|---|---|---|
-| `depositBond(amount)` | Operator | Post or top up bond | Transfers SVR, sets Bonded, emits BondDeposited; closed while an inflow pause runs |
+| `depositBond(amount)` | Operator | Post or top up bond | Transfers the bond token, sets Bonded, emits BondDeposited; closed while an inflow pause runs |
 | `initiateUnbond()` | Operator | Signal exit | Sets Exiting, fixes the withdrawal time in `unbondingClaimableAt`, emits UnbondInitiated |
-| `withdrawBond()` | Operator | Claim bond after cooldown | Waits for the time fixed at unbonding; clears record, fixed time and signer, transfers remaining SVR |
+| `withdrawBond()` | Operator | Claim bond after cooldown | Waits for the time fixed at unbonding; clears record, fixed time and signer, transfers the remaining bond |
 | `setSigner(signer)` | Active operator | Name the key that signs | Replaces any earlier signer, requires an address nobody else uses, emits SignerSet |
 | `clearSigner()` | Operator, any status | Stop anyone signing for the operator | Takes effect in the same block, emits SignerCleared |
 | `releaseSigner()` | A named signer | Step down | Works as `clearSigner` for the operator that named it, emits SignerCleared; the address stays bound to that operator until it bonds for itself |

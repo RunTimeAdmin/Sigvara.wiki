@@ -263,7 +263,7 @@ Clone the repository and fetch the Solidity dependencies with `sh scripts/fetch-
 Run the Foundry build command. This compiles the Solidity contracts using the settings in `foundry.toml`.
 
 #### Step 4: Run Contract Tests
-Run the full Foundry test suite. For higher-intensity fuzzing, use the CI profile. Everything runs offline except four fork suites: `SlashDrillFork.t.sol`, `SlashDrillAdversarialFork.t.sol` and `SigvaraValidatorFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Without a fork URL, 830 of the 842 contract tests run and 12 skip (as of 1 December 2026).
+Run the full Foundry test suite. For higher-intensity fuzzing, use the CI profile. Everything runs offline except four fork suites: `SlashDrillFork.t.sol`, `SlashDrillAdversarialFork.t.sol` and `SigvaraValidatorFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Without a fork URL, 836 of the 848 contract tests run and 12 skip (as of 1 December 2026).
 
 #### Step 5: Set Up Node.js
 Use Node.js 18 or newer. The Oracle explicitly requires Node 18+.

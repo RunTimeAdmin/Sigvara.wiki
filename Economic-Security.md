@@ -27,7 +27,7 @@
 This document explains Sigvara’s economic security model: how stake and bonds back reputation claims, how misbehavior is punished, and how the system prevents operators from escaping accountability through withdrawals or exits. It covers two separate but complementary mechanisms:
 
 - Agent staking: a slashable bond behind each agent identity that enables slashing when an operator makes false or harmful reputation claims.
-- Oracle operator bonding: a performance bond for oracle participants that can be slashed for provably incorrect data or prolonged downtime, with demotion out of the active operator set if the bond falls below the required amount.
+- Oracle operator bonding: a performance bond for oracle participants that can be slashed for provably incorrect data but not for downtime, with demotion out of the active operator set if the bond falls below the required amount.
 
 The design intentionally separates these paths so agent-level accountability and oracle-operator accountability are enforced independently.
 
@@ -47,7 +47,7 @@ Staking["SigvaraStaking.sol"]
 Bond["SigvaraOracleBond.sol"]
 Reputation["SigvaraReputation.sol"]
 Identity["SigvaraIdentity.sol"]
-SVR["SVR Token (ERC-20)"]
+SVR["Bond token (USDC on Arc mainnet)"]
 Staking --> Identity
 Staking --> Reputation
 Staking --> StakeToken["Stake token (USDC on Arc mainnet)"]
@@ -243,7 +243,7 @@ Executed --> Slashed : "agent terminal"
 ### Oracle Operator Bonds
 The oracle bond registry is separate from agent staking:
 
-- Operators deposit SVR to become Bonded.
+- Operators deposit the bond token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet) to become Bonded.
 - Governance admits Bonded operators into Active.
 - Operators can initiate unbonding or be removed by governance.
 - After the unbonding cooldown, operators withdraw their remaining bond. The cooldown's end is fixed when the operator starts to leave, so a later change to the period does not move it.
@@ -445,7 +445,7 @@ Staking["SigvaraStaking"] --> Identity["SigvaraIdentity"]
 Staking --> Reputation["SigvaraReputation"]
 Reputation --> Identity
 Reputation --> Bond["SigvaraOracleBond"]
-Bond --> SVR["SVR Token"]
+Bond --> SVR["Bond token (USDC on Arc mainnet)"]
 Staking --> StakeToken["Stake token (USDC on Arc mainnet)"]
 ```
 

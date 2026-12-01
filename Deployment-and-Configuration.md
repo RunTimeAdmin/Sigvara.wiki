@@ -529,7 +529,7 @@ Divergence endpoints:
 - [oracle/Caddyfile.oracle.example](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/Caddyfile.oracle.example)
 
 #### Checker Mode Steps
-1. Create a separate wallet and fund it with SVR bond.
+1. Create a separate wallet and fund it with the bond (USDC on Arc mainnet, the faucet SVRToken on Arc testnet).
 2. Deposit bond on `SigvaraOracleBond`.
 3. Admit the checker wallet as an operator.
 4. Grant `ORACLE_ROLE` on `SigvaraReputation`.

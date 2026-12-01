@@ -460,7 +460,7 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 - **Token assumptions**: Only exact-transfer ERC-20 tokens are fully supported; rebasing tokens are explicitly unsupported.
 - **Role separation**: Governance timelock targets mainnet; testnet currently uses single EOAs. On mainnet the roles that move funds are granted through the timelock, the admin rules on disputed slashes and can veto, and a guardian can pause new inflows only.
 - **Upgrade safety**: UUPS upgrades gated by `UPGRADER_ROLE`, which administers itself; initialize methods enforce fail-closed wiring.
-- **Launch floors**: On chain 5042 `script/Deploy.s.sol` refuses a stake token other than Arc's USDC and a minimum stake under 5 USDC or over 1,000,000 USDC, and `script/DeployOracleBond.s.sol` a bond under 2,500,000 SVR, refuses periods outside the contracts' floors and ceilings, and requires a guardian that is not the deployer, oracle, committee or slasher.
+- **Launch floors**: On chain 5042 `script/Deploy.s.sol` refuses a stake token other than Arc's USDC and a minimum stake under 5 USDC or over 1,000,000 USDC, and `script/DeployOracleBond.s.sol` a bond token other than Arc's USDC and a bond under 1,000 USDC or over 1,000,000 USDC, refuses periods outside the contracts' floors and ceilings, and requires a guardian that is not the deployer, oracle, committee or slasher.
 - **Slash integrity**: Total stake (active + queued) is checked to prevent evasion via unbonding.
 - **Reputation gating**: Scores require a bonded agent and valid identity; handover restarts maturity.
 

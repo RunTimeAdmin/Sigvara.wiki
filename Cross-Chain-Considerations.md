@@ -227,8 +227,8 @@ The repository already supports deploying to multiple EVM networks through Found
 Recommended multi-chain patterns:
 - Per-chain deployment artifacts: keep `deployments/{chainId}.json` for each target network.
 - Per-chain operator sets: do not assume the same oracle wallet can operate all chains identically.
-- Per-chain bond assets: Arc uses USDC as native gas and testnet uses a faucet SVR token; on Arc mainnet the agent stake will be USDC and the oracle bond SVR, according to token policy.
-- Per-chain launch parameters: the contracts hold the period floors and ceilings (score window, slash challenge, unbonding, maturity rate) on every chain, but the deploy scripts’ launch checks apply only on chain 5042 (Arc mainnet). There they refuse a missing stake token or any but Arc's USDC, a minimum stake under 5 USDC or over 1,000,000 USDC, an operator bond under 2,500,000 SVR, and a missing guardian or one that is the deployer, the oracle, the committee or the slasher. On any other chain the testnet defaults apply unless the numbers are stated, except that `DeployOracleBond` refuses one address as both slasher and payee on every chain, and both default to the deployer, so a run that states neither stops. The stake-token check is in `Deploy.s.sol` only.
+- Per-chain bond assets: Arc uses USDC as native gas and testnet uses a faucet SVR token; on Arc mainnet the agent stake and the oracle bond will both be USDC, according to token policy.
+- Per-chain launch parameters: the contracts hold the period floors and ceilings (score window, slash challenge, unbonding, maturity rate) on every chain, but the deploy scripts’ launch checks apply only on chain 5042 (Arc mainnet). There they refuse a missing stake or bond token or any but Arc's USDC, a minimum stake under 5 USDC or an operator bond under 1,000 USDC, either one over 1,000,000 USDC, and a missing guardian or one that is the deployer, the oracle, the committee or the slasher. On any other chain the testnet defaults apply unless the numbers are stated, except that `DeployOracleBond` refuses one address as both slasher and payee on every chain, and both default to the deployer, so a run that states neither stops. `Deploy.s.sol` checks the stake token, and `DeployOracleBond.s.sol` the bond token.
 - Per-chain pause guardian: `GUARDIAN_ADDRESS` is optional on a testnet and required on mainnet. It can pause new registrations, stake deposits, score proposals and bond deposits for three days at a time, and nothing else.
 - Per-chain upgrade procedures: simulate against forks, verify proxy storage slots, and rehearse critical upgrades before broadcasting.
 
@@ -411,7 +411,7 @@ Cache --> Health["Report health status"]
 ### Managing Gas Optimization Across Networks
 Gas optimization differs by chain:
 - On Arc, gas is paid in USDC as the native token, so fee estimation and script execution may require legacy mode if standard EIP-1559 estimation fails.
-- Bond token decimals matter: if pointing bonds at USDC, ensure amounts and contract initialization match the token’s decimal model. On chain 5042 the deploy script refuses any stake token but Arc's USDC at 6 decimals, and a minimum stake over 1,000,000 USDC, which is how a figure written in 18 decimals would look.
+- Bond token decimals matter: if pointing bonds at USDC, ensure amounts and contract initialization match the token’s decimal model. On chain 5042 the deploy scripts refuse any stake or bond token but Arc's USDC at 6 decimals, and a minimum stake or bond over 1,000,000 USDC, which is how a figure written in 18 decimals would look.
 - Batch operations where possible, but do not batch unrelated cross-chain state changes.
 - Separate simulation and broadcast steps to reduce risk.
 

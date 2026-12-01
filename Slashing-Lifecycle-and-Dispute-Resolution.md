@@ -134,7 +134,7 @@ Not slashable: running many agents, or a fleet that commits nothing above; a com
 
 The victim's 25% goes to one address. With several payers under A3 it is the largest unrefunded payer. Where nobody was harmed, the committee names `0xdead` and the credit stays locked in `claimable`.
 
-After execution a slash cannot be undone. The admin may publish a finding that it was wrong, and the treasury may then return what the slash took to the operator who lost it, in the token it took: USDC for an agent's stake on mainnet, SVR for an oracle operator's bond. That is not owed, is limited to what the treasury holds of that token, and never goes to a team-operated agent or oracle operator. The victim keeps its 25%, and an agent's operator starts a new DID from zero.
+After execution a slash cannot be undone. The admin may publish a finding that it was wrong, and the treasury may then return what the slash took to the operator who lost it, in USDC, since on mainnet an agent's stake and an oracle operator's bond are both USDC. That is not owed, is limited to the USDC the treasury holds, and never goes to a team-operated agent or oracle operator. The victim keeps its 25%, and an agent's operator starts a new DID from zero.
 
 **Section sources**
 - [0010-what-can-be-slashed.md:31-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L31-L47)

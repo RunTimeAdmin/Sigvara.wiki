@@ -30,7 +30,7 @@
 
 ## Introduction
 This document explains the tokenomics and fee management design centered on the SVR token and the SigvaraEpochFees registry. It covers:
-- The role of SVR as the oracle bond and fee asset, for oracle participation and epoch coverage, and of the stake token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet) for agent activation.
+- The role of SVR as the token the treasury pays rewards in, and of USDC as the stake and bond token on Arc mainnet (the faucet SVRToken on Arc testnet), for agent activation and oracle participation.
 - How epoch fees are collected, routed, and distributed across protocol stages.
 - The relationship between token holdings and protocol participation rights.
 - Special token behaviors such as fee-on-transfer handling and rebasing restrictions.
@@ -299,7 +299,7 @@ end
   - The operator bond registry (through `IOperatorSet`), when one is configured.
 - SVRToken and SVR are both ERC-20 implementations but serve different environments:
   - SVRToken: testnet, mintable, faucet-enabled.
-  - SVR: the mainnet token, launched through Tolly on 9 November 2026 at [`0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B`](https://explorer.arc.io/address/0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B), with a fixed supply and no privileges (the archived `SVR.sol` is not what shipped). Of the team's launch-day buy, the 17,283,004 SVR treasury share is locked until 9 May 2027 in [`0xE246eaF919a39d7E0ff656320f7132Ee8AfBB8FB`](https://explorer.arc.io/address/0xE246eaF919a39d7E0ff656320f7132Ee8AfBB8FB), which releases to the treasury timelock [`0xBc6acE041434368dBD20a092425F6008bCFe50d4`](https://explorer.arc.io/address/0xBc6acE041434368dBD20a092425F6008bCFe50d4), and the 5,000,000 for the two oracle operator bonds stays with the deployer until the bonds are posted (`docs/token.md`). On 12 November 2026 the creator fees accrued since launch, 7.070578 USDC, were claimed and, with 3.788880 USDC of the deployer's own, bought SVR, and 1,890,000 of it went to the treasury timelock. `docs/token.md` records the two buys as team acquisitions and says this departs from the fee policy, under which a claim reaches the treasury as USDC. SVR's pool has a third-party chart on [DexScreener](https://dexscreener.com/arc/0xa9Be080545C6d61529c27294512bDb3Bde67A735).
+  - SVR: the mainnet token, launched through Tolly on 9 November 2026 at [`0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B`](https://explorer.arc.io/address/0xc79298521Ae84e7a43d20E71A2B2A1BB540E889B), with a fixed supply and no privileges (the archived `SVR.sol` is not what shipped). Of the team's launch-day buy, the 17,283,004 SVR treasury share is locked until 9 May 2027 in [`0xE246eaF919a39d7E0ff656320f7132Ee8AfBB8FB`](https://explorer.arc.io/address/0xE246eaF919a39d7E0ff656320f7132Ee8AfBB8FB), which releases to the treasury timelock [`0xBc6acE041434368dBD20a092425F6008bCFe50d4`](https://explorer.arc.io/address/0xBc6acE041434368dBD20a092425F6008bCFe50d4), and the 5,000,000 bought for the two oracle operator bonds is to be sent to the treasury timelock, since each operator now posts its own bond in USDC (`docs/token.md`). On 12 November 2026 the creator fees accrued since launch, 7.070578 USDC, were claimed and, with 3.788880 USDC of the deployer's own, bought SVR, and 1,890,000 of it went to the treasury timelock. `docs/token.md` records the two buys as team acquisitions and says this departs from the fee policy, under which a claim reaches the treasury as USDC. SVR's pool has a third-party chart on [DexScreener](https://dexscreener.com/arc/0xa9Be080545C6d61529c27294512bDb3Bde67A735).
 
 ```mermaid
 graph LR
@@ -360,13 +360,13 @@ Operational tips:
 - [SigvaraEpochFees.t.sol:94-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraEpochFees.t.sol#L94-L284)
 
 ## Conclusion
-SVR serves as the oracle bond and fee asset, enabling oracle participation and epoch coverage. Agents are activated by a stake in the stake token, USDC on Arc mainnet and the faucet SVRToken on Arc testnet. The fee registry provides a robust mechanism to collect, route, and distribute fees across evolving protocol stages while remaining compatible with fee-on-transfer tokens and upgrade-safe. The archived launch contracts describe an earlier fixed-supply, vesting and sale design that was never deployed; the current token plan is in `docs/token.md`.
+SVR is the token the treasury pays rewards in, and no registry holds it at launch. Agents are activated by a stake and oracle operators admitted on a bond, both in USDC on Arc mainnet and in the faucet SVRToken on Arc testnet. The fee registry provides a robust mechanism to collect, route, and distribute fees across evolving protocol stages while remaining compatible with fee-on-transfer tokens and upgrade-safe. The archived launch contracts describe an earlier fixed-supply, vesting and sale design that was never deployed; the current token plan is in `docs/token.md`.
 
 ## Appendices
 
 ### Token Utility and Participation Rights
 - Bonding:
-  - Operators must stake to activate agents (registration itself costs only gas), in USDC on Arc mainnet and the faucet SVRToken on Arc testnet. Oracle operators bond SVR to propose scores.
+  - Operators must stake to activate agents (registration itself costs only gas), in USDC on Arc mainnet and the faucet SVRToken on Arc testnet. Oracle operators bond the same token to propose scores.
 - Fees:
   - Epoch fees gate inclusion in the oracle’s scoring run once the fee module is deployed; reads remain free.
 - Governance:
@@ -391,12 +391,12 @@ SVR serves as the oracle bond and fee asset, enabling oracle participation and e
 
 ### Economic Modeling Notes
 - Supply dynamics:
-  - Fixed total supply; deflationary pressure from fee burns. A slash on Arc mainnet burns no SVR: an agent's stake there is USDC, and a slashed oracle bond goes to the slash beneficiary.
+  - Fixed total supply; deflationary pressure from fee burns. A slash on Arc mainnet burns no SVR: an agent's stake and an oracle bond there are both USDC, and a slashed oracle bond goes to the slash beneficiary.
 - Inflation/deflation:
   - No mint function on mainnet; testnet has controlled minting via faucet and owner.
 - Parameter sensitivity:
-  - The operator bond is denominated in SVR so that it scales with the payoff from attacking the protocol. That argument does not hold for the agent stake, whose jobs are all measured in dollars: it gates who is scored, it is what a slash takes when a payer has lost USDC, and it is the floor a consumer compares with a job. So on Arc mainnet the stake is USDC ([ADR 0015](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0015-agent-stake-in-usdc.md)), while the epoch fee stays in SVR. The stake is still not cover for a payer's loss: the payer named as victim receives a quarter of the slashed stake, 1.25 USDC at the minimum. Governance reviews the bond before the mainnet registries are deployed, and both figures before an operator run by another party is admitted and on the triggers that apply to each in [token.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#when-these-get-revisited).
-  - At launch the registries are initialized with a minimum stake of 5 USDC and an operator bond of 2,500,000 SVR (`docs/token.md`), and the mainnet deploy scripts refuse less than either figure, and a minimum stake over 1,000,000 USDC. The epoch fee is not part of the launch.
+  - The operator bond is what a corrupt oracle loses, and what one gains from a corrupted score is paid work in USDC. A bond fixed in SVR would follow that payoff only if SVR's price followed what Sigvara is worth to corrupt, and nothing in SVR's design ties the two. The agent stake's jobs are all measured in dollars too: it gates who is scored, it is what a slash takes when a payer has lost USDC, and it is the floor a consumer compares with a job. So on Arc mainnet both are USDC ([ADR 0015](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0015-agent-stake-in-usdc.md), [ADR 0016](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0016-operator-bond-in-usdc.md)), and the epoch fee's token is decided when the fee module is deployed. The stake is still not cover for a payer's loss: the payer named as victim receives a quarter of the slashed stake, 1.25 USDC at the minimum. Governance reviews both figures before an operator run by another party is admitted and on the triggers that apply to each in [token.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#when-these-get-revisited).
+  - At launch the registries are initialized with a minimum stake of 5 USDC and an operator bond of 1,000 USDC (`docs/token.md`), and the mainnet deploy scripts refuse less than either figure, and more than 1,000,000 USDC for either. The epoch fee is not part of the launch.
 
 **Section sources**
 - [SVR.sol:30-74](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/archive/token-launch/src/SVR.sol#L30-L74)
