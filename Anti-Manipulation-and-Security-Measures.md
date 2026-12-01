@@ -186,7 +186,7 @@ CapCheck --> |No| ReturnReleased["Return Released"]
 - [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L805)
 - [scoring.js:57-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L57-L98)
 - [payments.js:296-317](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L296-L317)
-- [Deploy.s.sol:51-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L58-L84)
+- [Deploy.s.sol:58-84](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L58-L84)
 
 ### Self-Payment Detection and Wash Trading Prevention
 Self-payment detection and wash trading prevention rely on:

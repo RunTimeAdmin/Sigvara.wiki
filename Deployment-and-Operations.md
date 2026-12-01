@@ -92,7 +92,7 @@ MONITOR --> METRICS
 ```
 
 **Diagram sources**
-- [Deploy.s.sol:13-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L67)
+- [Deploy.s.sol:13-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L67)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
@@ -197,18 +197,18 @@ PointOracle --> End(["Ready for Oracle epochs"])
 - [deploy-testnet.md:11-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L11-L47)
 - [deploy-testnet.md:49-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L49-L112)
 - [deploy-testnet.md:118-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L118-L159)
-- [Deploy.s.sol:13-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L67)
-- [Deploy.s.sol:112-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
-- [Deploy.s.sol:215-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L236-L254)
+- [Deploy.s.sol:13-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L67)
+- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
+- [Deploy.s.sol:236-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L236-L254)
 
 **Section sources**
 - [deploy-testnet.md:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L1-L12)
 - [deploy-testnet.md:29-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L29-L47)
 - [deploy-testnet.md:49-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L49-L112)
 - [deploy-testnet.md:118-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L118-L159)
-- [Deploy.s.sol:13-60](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L67)
-- [Deploy.s.sol:112-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
-- [Deploy.s.sol:215-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L236-L254)
+- [Deploy.s.sol:13-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L67)
+- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
+- [Deploy.s.sol:236-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L236-L254)
 
 ### Proxy Upgrade Procedures and Migration Scripts
 All registries are UUPS proxies. Upgrades are performed via `script/Upgrade.s.sol`, which:
@@ -430,7 +430,7 @@ Disaster recovery:
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
 - [oracle README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
-- [Deploy.s.sol:215-233](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L236-L254)
+- [Deploy.s.sol:236-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L236-L254)
 - [overview.md:686-712](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L686-L712)
 
 ### Operational Runbooks
@@ -576,14 +576,14 @@ Watcher["Watcher"] --> RPC
 
 **Diagram sources**
 - [Deploy.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L4-L10)
-- [Deploy.s.sol:112-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
+- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
 - [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
 
 **Section sources**
 - [Deploy.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L4-L10)
-- [Deploy.s.sol:112-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
+- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
 - [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)

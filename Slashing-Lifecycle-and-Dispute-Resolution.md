@@ -49,7 +49,7 @@ Token["SVR Token (ERC20)"] <--> Staking
 
 **Section sources**
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
-- [Deploy.s.sol:51-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L58-L80)
+- [Deploy.s.sol:58-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L58-L80)
 
 ## Core Components
 - Slash proposal state machine: `SlashState` enum with None, Pending, Executed, Cancelled, Disputed.
@@ -141,8 +141,8 @@ After execution a slash cannot be undone. The admin may publish a finding that i
 - [0010-what-can-be-slashed.md:49-64](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L49-L64)
 - [0010-what-can-be-slashed.md:66-78](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L66-L78)
 - [0010-what-can-be-slashed.md:80-89](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L80-L89)
-- [0010-what-can-be-slashed.md:98-110](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L98-L112)
-- [token.md:116-122](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L118-L126)
+- [0010-what-can-be-slashed.md:98-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0010-what-can-be-slashed.md#L98-L112)
+- [token.md:118-126](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#L118-L126)
 
 ### initiateSlash
 Purpose:
@@ -195,7 +195,7 @@ Constraints:
 
 **Section sources**
 - [SigvaraStaking.sol:823-868](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L823-L868)
-- [Deploy.s.sol:71-73](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L78-L80)
+- [Deploy.s.sol:78-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L78-L80)
 - [slash-drill.md:15-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L15-L18)
 
 ### disputeSlash
@@ -274,7 +274,7 @@ Purpose:
 - Execute a slash after the challenge period has elapsed without dispute.
 
 Behavior:
-- Permissionless: anyone may call it once the challenge window is closed. It stays open until someone lapses the proposal with `expireSlash`, which is possible 14 days after the deadline. From then a late execution and an expiry race, and whichever lands first stands ([docs/adr/0005-governance-and-emergency-powers.md:252-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L253-L255)).
+- Permissionless: anyone may call it once the challenge window is closed. It stays open until someone lapses the proposal with `expireSlash`, which is possible 14 days after the deadline. From then a late execution and an expiry race, and whichever lands first stands ([docs/adr/0005-governance-and-emergency-powers.md:253-255](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0005-governance-and-emergency-powers.md#L253-L255)).
 - Validates that the proposal is still Pending and that the challenge deadline has passed.
 - Refuses with `ReporterNotAuthorized` if the reporter no longer holds `SLASHING_COMMITTEE_ROLE`, checked after the window. Revoking a compromised member therefore defuses the proposals it filed that nobody had executed: any current member can `cancelSlash` them, anyone can lapse them with `expireSlash`, and the committee can file again after the cooldown. The admin's `resolveDispute` ruling does not depend on the reporter. `SigvaraReputation` applies the same rule to a pending score whose proposer has lost its role.
 - Calls `_settleSlash` to distribute proceeds and finalize the slash.

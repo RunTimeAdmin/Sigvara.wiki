@@ -110,7 +110,7 @@ Key responsibilities:
 - [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [packages/sdk/src/gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [packages/sdk/src/challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
-- [packages/sdk/src/stake.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L42)
+- [packages/sdk/src/stake.ts:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L42)
 - [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [packages/sdk/src/abis.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
 
@@ -196,12 +196,12 @@ Active --> End
 **Diagram sources**
 - [docs/quickstart.md:56-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L56-L113)
 - [packages/sdk/src/verifier.ts:455-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L455-L516)
-- [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
+- [packages/sdk/src/stake.ts:9-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
 
 **Section sources**
 - [docs/quickstart.md:56-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L56-L113)
 - [packages/sdk/src/verifier.ts:455-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L455-L516)
-- [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
+- [packages/sdk/src/stake.ts:9-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
 
 ### Web Application Integration (React / Next.js)
 Recommended pattern:
@@ -286,7 +286,7 @@ SigvaraAgent --> SigvaraVerifier : "peer verification"
 
 **Section sources**
 - [packages/sdk/src/verifier.ts:455-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L455-L516)
-- [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
+- [packages/sdk/src/stake.ts:9-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
 - [packages/sdk/src/abis.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
 
 ### Before Paying or Hiring an Agent
@@ -368,7 +368,7 @@ STK --> ABI
 - [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [packages/sdk/src/gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [packages/sdk/src/challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
-- [packages/sdk/src/stake.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L42)
+- [packages/sdk/src/stake.ts:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L42)
 - [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [packages/sdk/src/abis.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
 
@@ -378,7 +378,7 @@ STK --> ABI
 - [packages/sdk/src/verifier.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts)
 - [packages/sdk/src/gate.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts)
 - [packages/sdk/src/challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
-- [packages/sdk/src/stake.ts:1-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L42)
+- [packages/sdk/src/stake.ts:1-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L1-L42)
 - [packages/sdk/src/types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [packages/sdk/src/abis.ts:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L55)
 
@@ -439,7 +439,7 @@ Common issues and resolutions:
 - [packages/sdk/src/verifier.ts:338-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
 - [packages/sdk/src/challenge.ts:49-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L77)
 - [packages/sdk/src/gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
-- [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
+- [packages/sdk/src/stake.ts:9-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
 - [docs/quickstart.md:113-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L113-L138)
 
 ## Conclusion
@@ -473,4 +473,4 @@ Sigvara integrates identity, reputation, and accountability into modern applicat
 - [packages/sdk/src/verifier.ts:338-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
 - [packages/sdk/src/gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 - [packages/sdk/src/verifier.ts:455-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L455-L516)
-- [packages/sdk/src/stake.ts:9-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
+- [packages/sdk/src/stake.ts:9-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)

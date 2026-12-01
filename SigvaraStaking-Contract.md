@@ -64,7 +64,7 @@ Committee["Slashing Committee"] --> Staking
 **Section sources**
 - [SigvaraStaking.sol:46-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L46-L51)
 - [SigvaraStaking.sol:120-142](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L120-L142)
-- [stake.ts:16-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L17-L41)
+- [stake.ts:17-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L17-L41)
 
 ## Core Components
 - **Stake accounting**: Each agent’s `didHash` maps to a `Stake` struct tracking active amount, lock timestamp, queued withdrawal amount, and queue initiation time.
@@ -177,12 +177,12 @@ Transfer --> EmitClaim["Emit WithdrawalClaimed"]
 - [SigvaraStaking.sol:325-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
 - [SigvaraStaking.sol:383-431](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L431)
 - [SigvaraStaking.sol:439-469](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L439-L469)
-- [stake.ts:16-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L17-L41)
+- [stake.ts:17-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L17-L41)
 
 **Section sources**
 - [SigvaraStaking.sol:325-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L369)
 - [SigvaraStaking.sol:383-469](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L383-L469)
-- [stake.ts:16-40](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L17-L41)
+- [stake.ts:17-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L17-L41)
 - [SigvaraStaking.t.sol:123-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L123-L225)
 - [SigvaraStaking.t.sol:236-347](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L236-L347)
 

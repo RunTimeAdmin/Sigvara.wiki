@@ -91,7 +91,7 @@ TS_SDK --> STK
 ```
 
 **Diagram sources**
-- [Deploy.s.sol:142-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L162-L234)
+- [Deploy.s.sol:162-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L162-L234)
 - [Upgrade.s.sol:190-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L190-L213)
 - [external.js:124-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L124-L170)
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
@@ -245,12 +245,12 @@ Verify --> Monitor["Monitor health, divergence, and metrics"]
 **Diagram sources**
 - [arc.md:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L1-L18)
 - [arc.md:67-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L67-L90)
-- [Deploy.s.sol:186-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L206-L234)
+- [Deploy.s.sol:206-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L206-L234)
 
 **Section sources**
 - [arc.md:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L1-L18)
 - [arc.md:67-90](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L67-L90)
-- [Deploy.s.sol:186-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L206-L234)
+- [Deploy.s.sol:206-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L206-L234)
 
 ### Contract Instantiation Strategies
 The deployment script deploys implementations, deploys UUPS proxies, initializes contracts, wires roles, and writes addresses to `deployments/{chainId}.json`. Upgrades deploy fresh implementations and update proxy pointers.
@@ -295,12 +295,12 @@ SigvaraReputation --> SigvaraOracleBond : "requires bonded operator"
 ```
 
 **Diagram sources**
-- [Deploy.s.sol:142-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L162-L234)
+- [Deploy.s.sol:162-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L162-L234)
 - [Upgrade.s.sol:190-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L190-L213)
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 
 **Section sources**
-- [Deploy.s.sol:142-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L162-L234)
+- [Deploy.s.sol:162-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L162-L234)
 - [Upgrade.s.sol:190-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L190-L213)
 
 ### Network-Specific Configuration
@@ -428,12 +428,12 @@ Broadcast --> Verify["Verify deployed addresses and roles"]
 **Diagram sources**
 - [arc.md:36-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L44)
 - [arc.md:794-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L794-L806)
-- [Deploy.s.sol:186-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L206-L234)
+- [Deploy.s.sol:206-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L206-L234)
 
 **Section sources**
 - [arc.md:36-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L44)
 - [arc.md:794-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L794-L806)
-- [Deploy.s.sol:186-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L206-L234)
+- [Deploy.s.sol:206-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L206-L234)
 
 ### Monitoring and Alerting Strategies for Multi-Chain Deployments
 Monitoring should cover:
@@ -496,12 +496,12 @@ STK --> ID
 **Diagram sources**
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 - [external.js:124-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L124-L170)
-- [Deploy.s.sol:142-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L162-L234)
+- [Deploy.s.sol:162-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L162-L234)
 
 **Section sources**
 - [abis.ts:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/abis.ts#L1-L21)
 - [external.js:124-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L124-L170)
-- [Deploy.s.sol:142-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L162-L234)
+- [Deploy.s.sol:162-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L162-L234)
 
 ## Performance Considerations
 Multi-chain performance depends on oracle scalability, RPC reliability, and chain throughput:
