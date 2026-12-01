@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now, how the scores spread across the bands a threshold is set in, and what followed each band.
 
-Last checked against the code on 30 November 2026 (main [`4d511a0`](https://github.com/RunTimeAdmin/Sigvara/commit/4d511a0)). The SDK pages describe 1.0.0-alpha.24.
+Last checked against the code on 30 November 2026 (main [`ee81e9d`](https://github.com/RunTimeAdmin/Sigvara/commit/ee81e9d)). The SDK pages describe 1.0.0-alpha.24.
 
 ## Start here
 
@@ -82,7 +82,8 @@ Payments can also settle on a second chain. Base Sepolia has counted on both ope
   needs a KMS or HSM behind it ([signer.js:25-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/signer.js#L25-L26)).
 - **Both operators are run by the same party.** The checker provides a real second
   computation on separate hardware and a separate RPC provider, but not independent
-  corroboration.
+  corroboration. That party also controls where a slashed operator bond goes, so the bond
+  deters only an operator run by someone else, and none has been admitted.
 
 The public list of what is open, with dates, is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist. What comes next, and what starts each step, is the [roadmap](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/roadmap.md). What changed lately, and what went wrong, is in [Developer Notes](Developer-Notes).
 

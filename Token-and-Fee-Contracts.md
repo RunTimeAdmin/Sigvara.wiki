@@ -395,7 +395,7 @@ SVR serves as the core bond and fee asset enabling agent activation, oracle part
 - Inflation/deflation:
   - No mint function on mainnet; testnet has controlled minting via faucet and owner.
 - Parameter sensitivity:
-  - Minimum stake and epoch fee denominated in SVR scale with network value; governance reviews thresholds based on usage and price volatility.
+  - The operator bond is denominated in SVR so that it scales with the payoff from attacking the protocol. The minimum stake and the epoch fee are in SVR too, but for the stake that argument does not hold: a payer's loss to a slashed agent is in USDC, while the quarter of the stake paid to the payer named as victim moves with SVR. The stake gates who is scored, and it is not cover for that loss. Governance reviews the bond and the minimum stake before the mainnet registries are deployed, before an operator run by another party is admitted, and on the triggers in [token.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/token.md#when-these-get-revisited).
   - At launch the registries are initialized with a minimum stake of 10,000 SVR and an operator bond of 2,500,000 SVR (`docs/token.md`), and the mainnet deploy scripts refuse less than either figure. The epoch fee is not part of the launch.
 
 **Section sources**
