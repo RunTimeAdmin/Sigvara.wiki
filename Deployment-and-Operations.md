@@ -92,7 +92,7 @@ MONITOR --> METRICS
 ```
 
 **Diagram sources**
-- [Deploy.s.sol:13-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L67)
+- [Deploy.s.sol:13-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L68)
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [oracle README.md:33-46](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L46)
 - [docker-compose.oracle.yml:1-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.oracle.yml#L1-L25)
@@ -197,18 +197,18 @@ PointOracle --> End(["Ready for Oracle epochs"])
 - [deploy-testnet.md:11-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L11-L47)
 - [deploy-testnet.md:49-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L49-L112)
 - [deploy-testnet.md:118-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L118-L159)
-- [Deploy.s.sol:13-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L67)
-- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
-- [Deploy.s.sol:236-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L236-L254)
+- [Deploy.s.sol:13-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L68)
+- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L133-L235)
+- [Deploy.s.sol:236-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L237-L255)
 
 **Section sources**
 - [deploy-testnet.md:1-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L1-L12)
 - [deploy-testnet.md:29-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L29-L47)
 - [deploy-testnet.md:49-112](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L49-L112)
 - [deploy-testnet.md:118-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/deploy-testnet.md#L118-L159)
-- [Deploy.s.sol:13-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L67)
-- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
-- [Deploy.s.sol:236-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L236-L254)
+- [Deploy.s.sol:13-67](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L13-L68)
+- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L133-L235)
+- [Deploy.s.sol:236-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L237-L255)
 
 ### Proxy Upgrade Procedures and Migration Scripts
 All registries are UUPS proxies. Upgrades are performed via `script/Upgrade.s.sol`, which:
@@ -430,7 +430,7 @@ Disaster recovery:
 - [oracle README.md:48-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L83)
 - [oracle README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
-- [Deploy.s.sol:236-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L236-L254)
+- [Deploy.s.sol:236-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L237-L255)
 - [overview.md:686-712](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L686-L712)
 
 ### Operational Runbooks
@@ -545,7 +545,7 @@ An undisputed slash settles only when someone calls `executeSlash`, and from 14 
 - Two run on separate hosts, each with its own key: the primary on `archipelago-standby` with no grace, and the backup on `packrai-vps` with an hour (`KEEPER_GRACE_SECONDS`). If both act, the second simulates, finds nothing Pending and sends nothing ([operations-runbook.md:800-802](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L800-L802)).
 - `scripts/check-live.mjs services` watches the outcome from outside: it fails when a Pending slash is more than six hours past its deadline, unless it is held on purpose, and when a keeper's wallet in `deployments/5042002.json` is below its floor. Each keeper also alerts by webhook ([check-live.mjs:345-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L345-L366), [operations-runbook.md:804-818](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L804-L818)).
 - `docker ps` shows a keeper unhealthy when no run has finished for an hour. The healthcheck reads `lastRunWallMs` from the state file, the host's clock when the last run finished (`lastRunAt` is chain time), and falls back to the file's age only for a file written before that field existed, since each run's scan rewrites the file before the run has finished ([docker-compose.keeper.vps.yml:42-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.keeper.vps.yml#L42-L51), [keeper.js:216-219](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L216-L219)).
-- Both have been live on Arc testnet since 5 November 2026, funded with 20 USDC each, with alerts on, and on 19 November 2026 the primary keeper executed its first slash, against one of the simulation's ring agents, in [this transaction](https://explorer.testnet.arc.io/tx/0x801de41e50e7113b23c942265feea145d56f53cae6d8f483c85f9c2d14633337) ([operations-runbook.md:831-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L831-L847)). Mainnet needs its own pair, funded with their own keys ([launch-checklist.md:65-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#L65-L72)).
+- Both have been live on Arc testnet since 5 November 2026, funded with 20 USDC each, with alerts on, and on 19 November 2026 the primary keeper executed its first slash, against one of the simulation's ring agents, in [this transaction](https://explorer.testnet.arc.io/tx/0x801de41e50e7113b23c942265feea145d56f53cae6d8f483c85f9c2d14633337) ([operations-runbook.md:831-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L831-L847)). Mainnet needs its own pair, funded with their own keys ([launch-checklist.md:65-72](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#L66-L73)).
 
 **Section sources**
 - [keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)
@@ -576,14 +576,14 @@ Watcher["Watcher"] --> RPC
 
 **Diagram sources**
 - [Deploy.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L4-L10)
-- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
+- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L133-L235)
 - [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)
 
 **Section sources**
 - [Deploy.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L4-L10)
-- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L132-L234)
+- [Deploy.s.sol:132-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L133-L235)
 - [Upgrade.s.sol:4-10](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L4-L10)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
 - [oracle README.md:952-1246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1246)

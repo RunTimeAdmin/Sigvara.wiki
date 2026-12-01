@@ -49,7 +49,7 @@ Token["Stake token (ERC20), USDC on Arc mainnet"] <--> Staking
 
 **Section sources**
 - [SigvaraStaking.sol:31-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L45)
-- [Deploy.s.sol:58-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L58-L80)
+- [Deploy.s.sol:58-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L59-L81)
 
 ## Core Components
 - Slash proposal state machine: `SlashState` enum with None, Pending, Executed, Cancelled, Disputed.
@@ -195,7 +195,7 @@ Constraints:
 
 **Section sources**
 - [SigvaraStaking.sol:823-868](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L823-L868)
-- [Deploy.s.sol:78-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L78-L80)
+- [Deploy.s.sol:78-80](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L79-L81)
 - [slash-drill.md:15-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L15-L18)
 
 ### disputeSlash

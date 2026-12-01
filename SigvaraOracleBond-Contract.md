@@ -454,7 +454,7 @@ However, collusion is not fully eliminated. The documentation acknowledges that 
 - [SigvaraOracleBond.sol:246-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L246-L271)
 - [SigvaraOracleBond.sol:428-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L428-L442)
 - [SigvaraOracleBond.sol:448-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L448-L486)
-- [DeployOracleBond.s.sol:184-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L184-L208)
+- [DeployOracleBond.s.sol:184-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L240-L264)
 
 ## Dependency Analysis
 SigvaraOracleBond depends on:
@@ -570,7 +570,7 @@ Common issues and resolutions:
 - [RUNBOOK-second-operator.md:169-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L169-L213)
 - [SigvaraOracleBond.sol:277-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L277-L312)
 - [SigvaraOracleBond.sol:413-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L413-L442)
-- [DeployOracleBond.s.sol:184-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L184-L208)
+- [DeployOracleBond.s.sol:184-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L240-L264)
 
 ## Conclusion
 SigvaraOracleBond provides the economic backbone for oracle operator accountability. It separates operator bonding from agent staking, enforces admission through governance, and enables slashing for misbehavior. Combined with SigvaraReputation’s optimistic scoring, evidence roots, challenge windows, and maturity mechanics, the system balances decentralization with quality assurance.
