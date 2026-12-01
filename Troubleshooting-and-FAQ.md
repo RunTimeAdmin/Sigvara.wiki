@@ -75,7 +75,7 @@ OR --> CACHE
 - [SigvaraStaking.sol:31-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L31-L223)
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
-- [chain.js:69-211](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L69-L213)
+- [chain.js:69-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L69-L213)
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
 
 ## Architecture Overview
@@ -347,13 +347,13 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:325-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L800)
 - [SigvaraReputation.sol:375-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L824)
-- [chain.js:1035-1175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1214)
+- [chain.js:1074-1214](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1214)
 
 **Section sources**
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:325-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L800)
 - [SigvaraReputation.sol:375-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L824)
-- [chain.js:1035-1175](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1214)
+- [chain.js:1074-1214](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1214)
 
 ## Performance Considerations
 Gas optimization tips:
@@ -373,9 +373,9 @@ Caching strategies:
 - Invalidate via revision tokens rather than explicit invalidation calls.
 
 **Section sources**
-- [chain.js:232-247](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L239-L254)
-- [chain.js:373-462](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L380-L469)
-- [chain.js:662-682](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L669-L698)
+- [chain.js:239-254](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L239-L254)
+- [chain.js:380-469](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L380-L469)
+- [chain.js:669-698](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L669-L698)
 - [response-cache.js:1-34](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L1-L34)
 - [response-cache.js:35-123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/response-cache.js#L35-L123)
 
@@ -459,9 +459,9 @@ Errors to watch:
 - Provider throttling (-32005, 429)
 
 **Section sources**
-- [chain.js:1035-1115](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1154)
+- [chain.js:1074-1154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1154)
 - [read-retry.js:75-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L75-L83)
-- [chain.js:501-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L508-L523)
+- [chain.js:508-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L508-L523)
 
 ### Slash Lifecycle Problems
 Symptoms:

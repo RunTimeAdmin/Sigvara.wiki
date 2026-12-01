@@ -200,7 +200,7 @@ This prevents an operator from paying itself for only gas cost and treating the 
 
 The check is made for each sender. On the scan, a self-paying sender group is skipped as `self_payment` and the rest of the transaction is credited. On `/attest`, the request is refused with `self_payment` when the largest sender is the operator or the agent address, and any other self-paying leg is skipped, so an operator cannot slip its own leg into a transaction a real customer also paid into.
 
-The operator is the one at the payment's own block on every path, so whether a payment counts does not depend on when it is looked at: a former operator's earlier payment was its own, and a new operator's earlier payment was a customer's. The scan builds that from the operator the identity registry held at the agent's first bond and each `OperatorTransferred` after it (`paymentScan.operatorAt`), and `/attest`, signed outcomes and imports ask the chain at the payment's block (`agentAtPayment`) ([chain.js:272-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L279-L293), [chain.js:288-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L295-L318), [payment-scan.js:398-408](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L398-L408), [index.js:2652-2662](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2652-L2662)).
+The operator is the one at the payment's own block on every path, so whether a payment counts does not depend on when it is looked at: a former operator's earlier payment was its own, and a new operator's earlier payment was a customer's. The scan builds that from the operator the identity registry held at the agent's first bond and each `OperatorTransferred` after it (`paymentScan.operatorAt`), and `/attest`, signed outcomes and imports ask the chain at the payment's block (`agentAtPayment`) ([chain.js:279-293](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L279-L293), [chain.js:295-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L295-L318), [payment-scan.js:398-408](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L398-L408), [index.js:2652-2662](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2652-L2662)).
 
 ```mermaid
 flowchart TD
@@ -220,7 +220,7 @@ CompareAgent --> |No| Accept["Allow arm's-length payment"]
 - [payment-scan.js:245-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L245-L249)
 - [payments.test.js:345-368](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.test.js#L345-L368)
 - [payment-backed-attestations.md:203-239](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L203-L239)
-- [chain.js:272-311](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L279-L318)
+- [chain.js:279-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L279-L318)
 
 #### Payments Before Registration
 A payment in a block before the one the agent registered in does not count, so whether it counts cannot depend on who reported it or when an operator scanned its block. The registration's own block counts ([payment-backed-attestations.md:219-222](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L219-L222)).

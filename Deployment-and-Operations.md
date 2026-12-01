@@ -551,7 +551,7 @@ An undisputed slash settles only when someone calls `executeSlash`, and from 14 
 - [keeper.js:3-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L30)
 - [docker-compose.keeper.vps.yml:1-18](https://github.com/RunTimeAdmin/Sigvara/blob/main/deploy/docker-compose.keeper.vps.yml#L1-L18)
 - [.env.keeper.example:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/.env.keeper.example#L1-L47)
-- [operations-runbook.md:767-864](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L767-L866)
+- [operations-runbook.md:767-866](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L767-L866)
 
 ## Dependency Analysis
 The deployment and upgrade scripts depend on OpenZeppelin proxies and the protocol contracts. The Oracle service depends on chain RPCs, contract addresses, and optionally external feeds. The checker and watcher depend on independent RPC providers and separate state.
