@@ -51,7 +51,7 @@ EXT --> EID["ERC-8004 Identity Registry"]
 - [index.js:102-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
 - [external.js:26-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L44)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L612-L621)
+- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L619-L628)
 - [SigvaraReputation.sol:132-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L137)
 
 **Section sources**
@@ -69,7 +69,7 @@ EXT --> EID["ERC-8004 Identity Registry"]
 - [external.js:1-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L1-L44)
 - [index.js:1994-2063](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1994-L2063)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L612-L621)
+- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L619-L628)
 - [SigvaraReputation.sol:375-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L454)
 
 ## Architecture Overview
@@ -210,11 +210,11 @@ Cap --> Propagation["Add up to 5 propagation points"]
 ```
 
 **Diagram sources**
-- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L612-L621)
+- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L619-L628)
 - [reputation-model.md:227-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L227-L285)
 
 **Section sources**
-- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L612-L621)
+- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L619-L628)
 - [reputation-model.md:227-285](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L227-L285)
 
 ### Configuration Options for External Providers
@@ -395,14 +395,14 @@ External --> ERC8004Rep["ERC-8004 Reputation"]
 - [index.js:102-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
 - [external.js:26-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L44)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L612-L621)
+- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L619-L628)
 - [SigvaraReputation.sol:132-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L137)
 
 **Section sources**
 - [index.js:102-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
 - [external.js:26-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L26-L44)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
-- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L612-L621)
+- [chain.js:612-621](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L619-L628)
 - [SigvaraReputation.sol:132-137](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L137)
 
 ## Performance Considerations
