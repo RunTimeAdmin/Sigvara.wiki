@@ -8,6 +8,8 @@ Agents will stake USDC on Arc mainnet, not SVR ([ADR 0015](https://github.com/Ru
 
 The same day the oracle operator bond followed the stake to USDC ([ADR 0016](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0016-operator-bond-in-usdc.md), [#392]). What a corrupt oracle gains is paid work in USDC, so on mainnet the bond will be 1,000 USDC, which each operator posts itself, and the treasury policy's first use, which let treasury SVR post bonds, is withdrawn. `DeployOracleBond.s.sol` takes the bond token from `BOND_TOKEN_ADDRESS`, and on mainnet refuses any token but Arc's USDC and a bond under 1,000 USDC or over 1,000,000 USDC. No registry holds SVR at launch, and the 5,000,000 SVR held for the two bonds is to be sent to the treasury timelock. No contract changed, and Arc testnet keeps its faucet-token bonds until it moves to USDC with the stake.
 
+Later that day the mainnet deployment was rehearsed on Arc testnet ([record](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/usdc-rehearsal.md), [#397]). From a separate checkout and with throwaway keys, the deploy scripts put staking, the bond registry and a Reader on testnet USDC at the mainnet figures, 5 USDC and 1,000 USDC. All 30 checks of the 6-decimal amounts passed: one unit short of the minimum leaves an agent inactive and an operator unadmittable, a bond figure the operator no longer meets stops its proposals at once, and the Reader compares `minBond` in USDC's 6 decimals. The live testnet deployment was not touched.
+
 ## 30 November: the first simulation ends, and what it showed
 
 The first simulation batch ran its 28 days, from 2 to 30 November, and stopped by itself. It recorded 4,378 payments to 20 agents, and two more reached the chain because it sent them twice. Both operators hold every one, with the same evidence root for each agent, and the checker recorded no divergence in the whole run. The numbers are in [docs/simulation.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#results-of-the-first-batch) ([#385], [#387]). Three things stand out:
@@ -300,3 +302,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#390]: https://github.com/RunTimeAdmin/Sigvara/pull/390
 [#391]: https://github.com/RunTimeAdmin/Sigvara/pull/391
 [#392]: https://github.com/RunTimeAdmin/Sigvara/pull/392
+[#397]: https://github.com/RunTimeAdmin/Sigvara/pull/397
