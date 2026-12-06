@@ -2,6 +2,10 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 6 December: the rest of batch 2's reviewers
+
+The simulation's second batch borrows six of the first batch's agents as ERC-8004 reviewers ([what should happen](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#what-should-happen)). Five of them, funded by the batch's treasury, had never acted: their funding waited on a step the plan never makes for the treasury, with no error, so on days 21 and 22 only the sixth paid and rated the reviewed agents. Its ratings count for nothing, as they should, because the reviewed agents' own operator funded it. The fix ([#399]) was deployed on day 25, and the five funded, paid and rated within the hour. Their ratings count from the next day's snapshot, and the batch's results on 9 December will show whether they count once between them, as one reviewer.
+
 ## 1 December: agents stake USDC on mainnet
 
 Agents will stake USDC on Arc mainnet, not SVR ([ADR 0015](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0015-agent-stake-in-usdc.md), [#390]). Every job the stake does is measured in dollars: it gates who is scored, it is what a slash takes when a payer has lost USDC, and it is the floor a consumer compares with a job. The minimum is 5 USDC, a gate rather than cover for a payer's loss, and a consumer that wants more asks for it with `minBond`, which on mainnet is in USDC's 6 decimals. On mainnet, ADR 0010's single-loss test compares a loss with the stake directly, and a wrongful slash of an agent's stake is repaid in USDC. ADR 0015 left the oracle operator bond in SVR. `Deploy.s.sol` now takes the stake token from `STAKE_TOKEN_ADDRESS`, and on mainnet refuses any token but Arc's USDC and a minimum under 5 USDC or over 1,000,000 USDC, so a figure written in 18 decimals is caught. No contract changed. Arc testnet moves later, after the simulation run that ends on 9 December; until then it stakes the faucet token. The oracle is ready for that move since [#391]: it reads a reviewer's bond through the stake view its snapshot block had, and when the stake view is repointed it reads every agent's bond again in the epoch that sees it, with no restart.
@@ -303,3 +307,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#391]: https://github.com/RunTimeAdmin/Sigvara/pull/391
 [#392]: https://github.com/RunTimeAdmin/Sigvara/pull/392
 [#397]: https://github.com/RunTimeAdmin/Sigvara/pull/397
+[#399]: https://github.com/RunTimeAdmin/Sigvara/pull/399
