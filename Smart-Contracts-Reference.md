@@ -316,7 +316,7 @@ Stores oracle-proposed 6-factor reputation scores and exposes matured spendable 
 - [SigvaraReputation.sol:384-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L518)
 - [SigvaraReputation.sol:528-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L528-L593)
 - [SigvaraReputation.sol:602-708](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L602-L708)
-- [SigvaraReputation.sol:714-861](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L714-L861)
+- [SigvaraReputation.sol:714-861](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L714-L867)
 
 ### SigvaraOracleBond
 Performance-bond registry for oracle operators.
@@ -454,7 +454,7 @@ Sigvara’s contracts form a cohesive trust layer over ERC-8004 identity: determ
 - Evidence verification: `verifyEvidence(didHash, leaf, proof)`.
 
 **Section sources**
-- [SigvaraReputation.sol:732-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L843)
+- [SigvaraReputation.sol:732-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L849)
 
 ### Security Considerations
 - **Token assumptions**: Only exact-transfer ERC-20 tokens are fully supported; rebasing tokens are explicitly unsupported.

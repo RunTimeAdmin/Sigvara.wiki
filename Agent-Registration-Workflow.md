@@ -358,7 +358,7 @@ Common registration failures and resolutions:
   - Cause: Attempting to register an existing `didHash`.
   - Resolution: Check `getIdentity(didHash)` before registering; reuse existing DID if present.
   - References:
-    - [SigvaraIdentity.sol:310](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L310)
+    - [SigvaraIdentity.sol:310](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L307)
 - Zero inputs:
   - Cause: Passing zero address or zero public key.
   - Resolution: Validate inputs before calling `registerAgent()`.

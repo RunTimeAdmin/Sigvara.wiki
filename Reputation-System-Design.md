@@ -299,7 +299,7 @@ Maturity mechanics:
 
 **Section sources**
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
-- [SigvaraReputation.sol:722-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L805)
+- [SigvaraReputation.sol:722-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L811)
 
 #### Self-Payment Detection
 Self-payments are refused when the payer equals the agent’s address, or its operator at the payment’s own block. This raises the cost of fake activity from gas-only to deliberate funding of separate wallets.
@@ -342,7 +342,7 @@ Maturity controls spendability:
 
 **Section sources**
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
-- [SigvaraReputation.sol:722-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L805)
+- [SigvaraReputation.sol:722-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L811)
 
 ### Oracle Role, Challenge Windows, and Finalization
 
@@ -379,7 +379,7 @@ Leaf encoding:
 
 **Section sources**
 - [payment-backed-attestations.md:248-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L248-L318)
-- [SigvaraReputation.sol:808-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L808-L824)
+- [SigvaraReputation.sol:808-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L830)
 
 ### Concrete Score Calculation Examples
 
@@ -421,7 +421,7 @@ This ensures thresholds reflect spendable reputation, not instantly claimable pe
 
 **Section sources**
 - [reputation-model.md:393-421](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L393-L421)
-- [SigvaraReputation.sol:841-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L841-L843)
+- [SigvaraReputation.sol:841-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L847-L849)
 
 ## Dependency Analysis
 The reputation system depends on several components working together:

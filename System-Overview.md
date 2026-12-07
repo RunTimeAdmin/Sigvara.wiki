@@ -343,11 +343,11 @@ Transfer["Agent Transfer"] --> Reset["Restart Maturity Clock"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:722-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L805)
+- [SigvaraReputation.sol:722-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L811)
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 **Section sources**
-- [SigvaraReputation.sol:722-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L805)
+- [SigvaraReputation.sol:722-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L722-L811)
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 ### Slashing and Economic Finality

@@ -94,7 +94,7 @@ STAKING --> REP
 - [reputation-model.md:212-234](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L212-L234)
 - [reputation-model.md:238-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L238-L286)
 - [merkle.js:78-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L249)
-- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L824)
+- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L820-L830)
 
 ## Architecture Overview
 The reputation pipeline is designed so that anyone can independently verify the inputs used to compute a score without trusting the oracle’s internal state file.
@@ -123,7 +123,7 @@ Contract-->>Client : bool
 - [payments.js:167-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L286)
 - [merkle.js:78-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L249)
 - [SigvaraReputation.sol:384-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L384-L518)
-- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L824)
+- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L820-L830)
 
 ## Detailed Component Analysis
 
@@ -273,12 +273,12 @@ Merkle --> SigvaraReputation : "verifies leaves against root"
 **Diagram sources**
 - [merkle.js:78-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L249)
 - [merkle.js:296-300](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L296-L300)
-- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L824)
+- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L820-L830)
 
 **Section sources**
 - [payment-backed-attestations.md:248-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L248-L318)
 - [merkle.js:78-249](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L249)
-- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L814-L824)
+- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L820-L830)
 
 ### Counterparty Validation, Diversity Requirements, and Caps
 - **Self-payment refusal**: Prevents trivial wash attempts using operator or agent addresses.

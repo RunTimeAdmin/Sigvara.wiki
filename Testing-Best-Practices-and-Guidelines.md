@@ -146,9 +146,9 @@ Next --> End(["Exit"])
 - [E2E.t.sol:13-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L13-L109)
 - [SigvaraIdentity.t.sol:52-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L52-L139)
 - [SigvaraIdentity.t.sol:145-466](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L145-L466)
-- [SigvaraIdentity.t.sol:499-645](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L499-L645)
-- [SigvaraIdentity.t.sol:655-850](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L850)
-- [SigvaraIdentity.t.sol:945-967](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L945-L967)
+- [SigvaraIdentity.t.sol:499-645](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L499-L658)
+- [SigvaraIdentity.t.sol:655-850](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L668-L863)
+- [SigvaraIdentity.t.sol:945-967](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L958-L980)
 
 ### Oracle Adversarial Testing
 - Purpose: Validate scoring resilience against wash rings, sybil payers, time decay, and flagging.

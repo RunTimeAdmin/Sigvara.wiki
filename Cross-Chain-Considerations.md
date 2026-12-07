@@ -427,12 +427,12 @@ Broadcast --> Verify["Verify deployed addresses and roles"]
 
 **Diagram sources**
 - [arc.md:36-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L44)
-- [arc.md:794-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L794-L806)
+- [arc.md:794-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L796-L808)
 - [Deploy.s.sol:207-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L207-L235)
 
 **Section sources**
 - [arc.md:36-44](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L36-L44)
-- [arc.md:794-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L794-L806)
+- [arc.md:794-806](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L796-L808)
 - [Deploy.s.sol:207-235](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Deploy.s.sol#L207-L235)
 
 ### Monitoring and Alerting Strategies for Multi-Chain Deployments

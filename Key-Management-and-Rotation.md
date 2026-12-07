@@ -175,7 +175,7 @@ RevertSlashed --> End
 
 **Section sources**
 - [SigvaraIdentity.sol:330-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
-- [SigvaraIdentity.t.sol:655-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L709)
+- [SigvaraIdentity.t.sol:655-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L668-L722)
 
 ### updateOperator Functions (Offer, Cancel, Accept)
 These functions implement a two-phase operator transfer mechanism:

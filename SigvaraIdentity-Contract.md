@@ -195,7 +195,7 @@ Key invariants:
 **Section sources**
 - [overview.md:209-236](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L209-L236)
 - [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
-- [SigvaraIdentity.t.sol:865-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L865-L891)
+- [SigvaraIdentity.t.sol:865-891](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L878-L904)
 
 ### Registration Workflow: registerAgent
 Registration proves that the agent address controls the claimed identity and agrees to be associated with the caller as operator.
@@ -268,7 +268,7 @@ EmitRotate --> End(["Exit"])
 
 **Section sources**
 - [SigvaraIdentity.sol:330-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
-- [SigvaraIdentity.t.sol:655-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L709)
+- [SigvaraIdentity.t.sol:655-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L668-L722)
 
 ### Status Management: updateStatus
 `updateStatus` is the central gatekeeper for lifecycle transitions.
@@ -313,7 +313,7 @@ EmitStatus --> End(["Exit"])
 **Section sources**
 - [SigvaraIdentity.sol:346-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L346-L399)
 - [SigvaraIdentity.t.sol:55-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L55-L132)
-- [SigvaraIdentity.t.sol:715-850](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L715-L850)
+- [SigvaraIdentity.t.sol:715-850](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L728-L863)
 
 ### Operator Transfer: offerOperatorTransfer, cancelOperatorTransfer, acceptOperatorTransfer
 Operator transfer is a two-step process to prevent accidental loss of control:
@@ -446,7 +446,7 @@ Common issues and their causes:
 - [SigvaraIdentity.sol:297-399](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L399)
 - [SigvaraIdentity.sol:412-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L412-L470)
 - [SigvaraIdentity.t.sol:526-634](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L526-L634)
-- [SigvaraIdentity.t.sol:655-850](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L850)
+- [SigvaraIdentity.t.sol:655-850](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L668-L863)
 
 ## Conclusion
 SigvaraIdentity provides a secure, deterministic, and economically grounded agent registry. Its design ensures that identity, operator control, cryptographic keys, and stake-backed accountability are tightly coupled. The lifecycle prevents free minting of unslashable identities, protects against key hijacking and operator abuse, and exposes clear events and views for off-chain systems to monitor and interact with agent identities.
@@ -476,7 +476,7 @@ SigvaraIdentity provides a secure, deterministic, and economically grounded agen
 
 **Section sources**
 - [SigvaraIdentity.sol:330-338](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L330-L338)
-- [SigvaraIdentity.t.sol:655-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L655-L709)
+- [SigvaraIdentity.t.sol:655-709](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraIdentity.t.sol#L668-L722)
 
 #### Operator Transfer Example
 1. Current operator calls `offerOperatorTransfer(didHash, newOperator)`.
