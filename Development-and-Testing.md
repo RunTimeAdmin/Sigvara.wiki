@@ -156,7 +156,7 @@ Commands:
 - Oracle: `cd oracle && node --test`
 - SDK: `cd packages/sdk && npx vitest run`
 
-The README enumerates these commands and counts, while package manifests define scripts and dependencies. The contract suite has 851 tests in 37 files (each of the 22 invariants counts once), the oracle suite 1684 and the SDK suite 409, in 23 files. All three were counted on 29 November 2026, the oracle tests again on 1 December 2026, and the contract tests again on 7 December 2026. Without a fork URL, 839 of the contract tests run and 12 skip. After `npm run build`, 400 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
+The README enumerates these commands and counts, while package manifests define scripts and dependencies. The contract suite has 870 tests in 38 files (each of the 22 invariants counts once), the oracle suite 1684 and the SDK suite 409, in 23 files. All three were counted on 29 November 2026, the oracle tests again on 1 December 2026, and the contract tests again on 7 December 2026. Without a fork URL, 839 of the contract tests run and 31 skip. After `npm run build`, 400 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too. Vitest strips types without checking them, so CI also runs `npm run typecheck` in `packages/sdk`, which checks the SDK's tests against its types as well as its sources.
 
 The Solidity dependencies are fetched into `lib/` before the first build with `sh scripts/fetch-deps.sh`. It fetches OpenZeppelin and forge-std each by commit, because `lib/` is gitignored and there are no submodules.
 
@@ -166,7 +166,7 @@ The Solidity dependencies are fetched into `lib/` before the first build with `s
 - [packages/sdk/package.json:1-54](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L55)
 
 ### Unit Tests
-Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Four fork suites are the exception: `test/SlashDrillFork.t.sol`, `test/SlashDrillAdversarialFork.t.sol` and `test/SigvaraValidatorFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
+Unit tests validate individual contract functions in isolation using Foundry’s in-memory EVM. They do not require external networks or deployed contracts. Five fork suites are the exception: `test/SlashDrillFork.t.sol`, `test/SlashDrillAdversarialFork.t.sol` and `test/SigvaraValidatorFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `test/SplitAuthorityFork.t.sol` and `test/MoveStakeFork.t.sol` skip their twelve and nineteen tests unless you pass `--fork-url https://rpc.testnet.arc.io`. Typical usage:
 - Run all contract tests: `forge test`
 - Increase fuzz density: `FOUNDRY_PROFILE=ci forge test`
 

@@ -190,7 +190,7 @@ forge build
 forge test
 ```
 
-`forge test` runs offline except for four fork suites: `SlashDrillFork.t.sol`, `SlashDrillAdversarialFork.t.sol` and `SigvaraValidatorFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 851 tests across 37 files, and 839 of them run without a fork URL (as of 7 December 2026).
+`forge test` runs offline except for five fork suites: `SlashDrillFork.t.sol`, `SlashDrillAdversarialFork.t.sol` and `SigvaraValidatorFork.t.sol` fork Arc testnet on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer, and `SplitAuthorityFork.t.sol` and `MoveStakeFork.t.sol` skip their twelve and nineteen tests unless you pass `--fork-url https://rpc.testnet.arc.io`. The suite has 870 tests across 38 files, and 839 of them run without a fork URL (as of 7 December 2026).
 
 Foundry configuration lives in `foundry.toml`. It sets the source directory, output directory, library remappings, optimizer settings, Solidity version, EVM version (`cancun`), fuzz runs, CI fuzz profile, and RPC endpoints for Arc testnet and Arc mainnet.
 
@@ -492,7 +492,7 @@ Common issues and how to diagnose them:
 
 Key diagnostics:
 
-- Use `forge test` for contract testing. It is offline apart from the four fork suites described under installation.
+- Use `forge test` for contract testing. It is offline apart from the five fork suites described under installation.
 - Use `npx vitest run` in `packages/sdk` for SDK tests.
 - Use `pwsh scripts/check-arc.ps1` to verify Arc setup.
 - Check `/health`, `/score/:didHash`, and `/evidence/:didHash` for oracle status.

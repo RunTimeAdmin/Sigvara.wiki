@@ -2,6 +2,14 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 7 December: the steps that move testnet to USDC
+
+On Arc testnet the agent stake and the oracle operator bond are still held in the faucet SVR token. Mainnet will hold both in USDC ([ADR 0015](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0015-agent-stake-in-usdc.md), [ADR 0016](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0016-operator-bond-in-usdc.md)), and testnet should run what mainnet will. An upgrade cannot make the move, because each contract's token is set once, when it is initialized. It takes a new bond registry, a new staking contract and every agent bonding again, in an order that matters: if the reputation contract is pointed at the new bond registry before both operators have bonded there and been admitted, they can neither propose nor finalize scores until they have. [Section 10 of the operations runbook](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#10-moving-the-stake-and-the-operator-bond-to-usdc) now sets the move down in that order, with the commands, the checks to make before starting and how to undo each part ([#404]).
+
+The stake half is one script, `script/MoveStake.s.sol`. It deploys the new staking contract on USDC, gives it the old one's roles in the identity and reputation contracts, points the identity contract's stake view at it and takes the roles away from the old one, so a slash filed there can no longer change an agent's standing. Each step is sent only when the chain does not already show it, so a run that stops part way is finished by running it again. `test/MoveStakeFork.t.sol` runs the script against a fork of the live testnet deployment, in 19 tests. An agent bonded only on the old contract stops counting as bonded, bonds again in USDC, and can be slashed through the new contract. The script refuses another chain, any token but USDC, a minimum written in whole USDC or in 18 decimals, and registries from different deployments. Two tests show the bond's order: admitted before the switch, the operators keep going, and switched first, they stop. The move has not been run on testnet yet.
+
+The same day the oracle, the simulation and the SDK started holding the `ws` package at 8.23 or later ([#405]). The newest ethers release pins an older `ws`, in which a peer that floods it with pings can exhaust its memory. None of the three opens a WebSocket, so the old release was never reachable. The pin clears the alerts and keeps a later WebSocket from inheriting the flaw. An override reaches only our own installs: a project that installs the published SDK still gets the `ws` that ethers names, and can add the same override itself. The fork tests also left the documented contract count behind, now corrected to 870, of which 839 run without a fork URL ([#406]).
+
 ## 7 December: two cheaper paths, live on testnet
 
 Two paths in the contracts did work whose result was already known ([#400]). Reading the score of an agent with no earned score, because it has not been scored yet or a slash has zeroed it, went through the maturity bookkeeping and a call to the identity registry before returning zero. It now returns zero at once, which cuts the read from about 25,600 to about 8,200 gas of execution. A duplicate registration was refused only after its signature had been checked, which costs a key recovery or, for a contract agent, a call into it. The identity registry now looks for the duplicate first, so a duplicate gets `AlreadyRegistered` whatever it was signed with. Three regression tests fail on the old code.
@@ -318,3 +326,6 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#401]: https://github.com/RunTimeAdmin/Sigvara/pull/401
 [#402]: https://github.com/RunTimeAdmin/Sigvara/pull/402
 [#403]: https://github.com/RunTimeAdmin/Sigvara/pull/403
+[#404]: https://github.com/RunTimeAdmin/Sigvara/pull/404
+[#405]: https://github.com/RunTimeAdmin/Sigvara/pull/405
+[#406]: https://github.com/RunTimeAdmin/Sigvara/pull/406

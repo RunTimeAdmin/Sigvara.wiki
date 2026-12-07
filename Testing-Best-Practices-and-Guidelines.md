@@ -33,7 +33,7 @@ The repository uses a layered testing approach:
 - Oracle Node.js tests under `oracle/` using Node’s built-in test runner.
 - TypeScript SDK tests under `packages/sdk/test/` using Vitest.
 
-The contract suite has 851 tests in 37 files (each of the 22 invariants counts once), the oracle suite 1684 and the SDK suite 409, in 23 files. All three were counted on 29 November 2026, the oracle tests again on 1 December 2026, and the contract tests again on 7 December 2026. Without a fork URL, 839 of the contract tests run and 12 skip. After `npm run build`, 400 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
+The contract suite has 870 tests in 38 files (each of the 22 invariants counts once), the oracle suite 1684 and the SDK suite 409, in 23 files. All three were counted on 29 November 2026, the oracle tests again on 1 December 2026, and the contract tests again on 7 December 2026. Without a fork URL, 839 of the contract tests run and 31 skip. After `npm run build`, 400 of the SDK tests pass and 9 skip: 8 integration tests that need a live deployment and one check that runs only in CI. Without a build, the 9 built-package tests skip too.
 
 ```mermaid
 graph TB
@@ -246,7 +246,7 @@ VC["packages/sdk/vitest.config.ts"] --> ST["SDK Tests"]
   - Use verbose output for E2E: `forge test --match-contract E2EIntegrationTest -vvv`.
   - Check expected revert selectors match contract errors.
   - Verify proxy initialization and role grants in `setUp()`.
-  - Four suites fork Arc testnet. `SlashDrillFork.t.sol`, `SlashDrillAdversarialFork.t.sol` and `SigvaraValidatorFork.t.sol` fork it on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer. `SplitAuthorityFork.t.sol` skips its twelve tests unless you pass `--fork-url https://rpc.testnet.arc.io`.
+  - Five suites fork Arc testnet. `SlashDrillFork.t.sol`, `SlashDrillAdversarialFork.t.sol` and `SigvaraValidatorFork.t.sol` fork it on every run, so they need the `arc_testnet` endpoint in `foundry.toml` to answer. `SplitAuthorityFork.t.sol` and `MoveStakeFork.t.sol` skip their twelve and nineteen tests unless you pass `--fork-url https://rpc.testnet.arc.io`.
 - Oracle:
   - Confirm configuration values like `PAYMENT_VERIFICATION` and asset addresses.
   - Inspect console logs from adversarial scenarios to understand score ceilings.
@@ -323,7 +323,7 @@ Sigvara’s testing strategy combines deterministic Solidity unit/fuzz/invariant
 - [E2E.t.sol:407-446](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/E2E.t.sol#L407-L446)
 
 ### Code Coverage and Continuous Integration
-- Run the contract suite with `forge test`. It runs offline except for the four fork suites described in the Troubleshooting Guide. Fetch the Solidity dependencies first with `sh scripts/fetch-deps.sh`.
+- Run the contract suite with `forge test`. It runs offline except for the five fork suites described in the Troubleshooting Guide. Fetch the Solidity dependencies first with `sh scripts/fetch-deps.sh`.
 - Increase fuzz intensity with `FOUNDRY_PROFILE=ci forge test`.
 - Execute oracle tests with `cd oracle && node --test`.
 - Execute SDK tests with `cd packages/sdk && npx vitest run`.
