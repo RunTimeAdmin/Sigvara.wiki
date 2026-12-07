@@ -337,14 +337,14 @@ Challenge --> Finalize["Finalize + maturity"]
 - [external.js:51-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L99)
 - [architecture.md:143-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L143-L153)
 - [SigvaraReputation.sol:375-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L454)
-- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
+- [SigvaraReputation.sol:732-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
 
 **Section sources**
 - [external.js:247-310](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L247-L310)
 - [external.js:51-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L99)
 - [architecture.md:143-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L143-L153)
 - [SigvaraReputation.sol:375-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L454)
-- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
+- [SigvaraReputation.sol:732-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
 
 ### Publishing Sigvara Scores to ERC-8004
 The other direction. ERC-8004's guide expects catalogs to filter feedback by trusted signal providers, so Sigvara posts its scores as ERC-8004 feedback from one address it names as its own, and any catalog that trusts that address can show them ([0008-sigvara-as-erc8004-signal-provider.md:6-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L6-L31)).

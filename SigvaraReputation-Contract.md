@@ -116,7 +116,7 @@ Key responsibilities:
 - [SigvaraReputation.sol:285-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L285-L369)
 - [SigvaraReputation.sol:375-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
 - [SigvaraReputation.sol:624-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
-- [SigvaraReputation.sol:732-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L849)
+- [SigvaraReputation.sol:732-849](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L849)
 
 ## Architecture Overview
 The reputation system separates computation and storage:
@@ -150,7 +150,7 @@ CONS->>REP : "verifyEvidence(didHash, leaf, proof)"
 **Diagram sources**
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
 - [SigvaraReputation.sol:375-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
-- [SigvaraReputation.sol:732-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L849)
+- [SigvaraReputation.sol:732-849](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L849)
 
 ## Detailed Component Analysis
 
@@ -207,7 +207,7 @@ SigvaraReputation --> PendingScore : "manages"
 **Diagram sources**
 - [SigvaraReputation.sol:132-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L170)
 - [SigvaraReputation.sol:375-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L593)
-- [SigvaraReputation.sol:827-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L833-L849)
+- [SigvaraReputation.sol:833-849](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L833-L849)
 
 **Section sources**
 - [SigvaraReputation.sol:132-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L170)
@@ -326,19 +326,19 @@ Proof --> Verify["Verify Proof Against Root"]
 - [payment-backed-attestations.md:264-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
 - [merkle.js:78-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
 - [index.js:3246-3258](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3246-L3258)
-- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L820-L830)
+- [SigvaraReputation.sol:820-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L820-L830)
 
 **Section sources**
 - [payment-backed-attestations.md:264-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
 - [merkle.js:78-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/merkle.js#L78-L215)
 - [index.js:3246-3258](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3246-L3258)
-- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L820-L830)
+- [SigvaraReputation.sol:820-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L820-L830)
 
 ### Maturity Mechanism
 Maturity controls how quickly earned reputation becomes spendable:
 - Earned score is available immediately upon finalization.
 - Spendable score climbs toward earned score at a configured rate per day.
-- A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures. The Arc testnet proxy has done this since its upgrade to `f35cbc6` on 4 November 2026, at block 70741942 (tag `arc-testnet-2026-11-04`) ([src/SigvaraReputation.sol:736-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L736-L811)).
+- A finalize keeps the time built up toward the next point, so how often an agent is finalized does not change how fast it matures. The Arc testnet proxy has done this since its upgrade to `f35cbc6` on 4 November 2026, at block 70741942 (tag `arc-testnet-2026-11-04`) ([src/SigvaraReputation.sol:736-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L736-L811)).
 - Falls apply immediately to protect consumers.
 - Operator transfers restart maturity for the new operator, however mature the score was. A transfer accepted in the same second as a finalize counts too. The Arc testnet proxy has done both since 26 October 2026.
 - Slash events reset both score and maturity anchor.
@@ -363,11 +363,11 @@ Cap --> |No| ReturnReleased["Return Released"]
 ```
 
 **Diagram sources**
-- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
+- [SigvaraReputation.sol:732-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 **Section sources**
-- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
+- [SigvaraReputation.sol:732-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
 - [reputation-model.md:287-329](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L329)
 
 ### Examples of Queries and Operations
@@ -383,10 +383,10 @@ Examples include:
 These operations are exercised in tests and documented in the model and architecture files.
 
 **Section sources**
-- [SigvaraReputation.sol:714-843](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L714-L849)
+- [SigvaraReputation.sol:714-849](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L714-L849)
 - [SigvaraReputation.t.sol:119-130](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L119-L130)
 - [SigvaraReputation.t.sol:534-571](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L534-L571)
-- [SigvaraReputation.t.sol:1455-1478](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1479-L1502)
+- [SigvaraReputation.t.sol:1479-1502](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraReputation.t.sol#L1479-L1502)
 - [SigvaraReader.sol](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)
 
 ## Dependency Analysis
@@ -450,7 +450,7 @@ Common issues and resolutions:
 **Section sources**
 - [SigvaraReputation.sol:433-454](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L454)
 - [SigvaraReputation.sol:624-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
-- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
+- [SigvaraReputation.sol:732-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
 - [payment-backed-attestations.md:264-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/payment-backed-attestations.md#L264-L281)
 
 ## Security Analysis
@@ -485,7 +485,7 @@ Mitigations:
 - [reputation-model.md:287-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L287-L389)
 - [SigvaraReputation.sol:132-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L132-L170)
 - [SigvaraReputation.sol:433-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L593)
-- [SigvaraReputation.sol:732-805](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
+- [SigvaraReputation.sol:732-811](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L732-L811)
 
 ## Conclusion
 The `SigvaraReputation` contract provides a robust, verifiable reputation layer that combines multiple signals into a capped, additive score. It enforces governance, slashing, and anti-sybil protections while exposing evidence for third-party verification. Maturity ensures trust cannot be instantly spent, reducing farm-and-cash-out risks. The separation of computation and storage allows flexible evolution of scoring logic without costly migrations. Consumers should rely on matured scores and threshold checks when integrating with the system.

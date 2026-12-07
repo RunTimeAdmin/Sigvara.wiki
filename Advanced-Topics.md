@@ -256,7 +256,7 @@ Script-->>Gov : Record live implementation
 **Diagram sources**
 - [Upgrade.s.sol:12-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L12-L70)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [SigvaraReputation.sol:861-862](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L867-L868)
+- [SigvaraReputation.sol:867-868](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L867-L868)
 - [SigvaraStaking.sol:930-931](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L930-L931)
 
 **Section sources**

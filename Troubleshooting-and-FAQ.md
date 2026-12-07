@@ -346,13 +346,13 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 **Diagram sources**
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:325-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L800)
-- [SigvaraReputation.sol:375-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L830)
+- [SigvaraReputation.sol:375-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L830)
 - [chain.js:1074-1214](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1214)
 
 **Section sources**
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:325-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L800)
-- [SigvaraReputation.sol:375-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L830)
+- [SigvaraReputation.sol:375-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L830)
 - [chain.js:1074-1214](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1214)
 
 ## Performance Considerations
@@ -435,7 +435,7 @@ Errors to watch:
 **Section sources**
 - [SigvaraReputation.sol:433-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L433-L518)
 - [SigvaraReputation.sol:656-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L656-L667)
-- [SigvaraReputation.sol:814-824](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L820-L830)
+- [SigvaraReputation.sol:820-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L820-L830)
 
 ### Oracle Operator Errors
 Symptoms:
