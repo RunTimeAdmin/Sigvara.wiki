@@ -10,6 +10,8 @@ The stake half is one script, `script/MoveStake.s.sol`. It deploys the new staki
 
 The same day the oracle, the simulation and the SDK started holding the `ws` package at 8.23 or later ([#405]). The newest ethers release pins an older `ws`, in which a peer that floods it with pings can exhaust its memory. None of the three opens a WebSocket, so the old release was never reachable. The pin clears the alerts and keeps a later WebSocket from inheriting the flaw. An override reaches only our own installs: a project that installs the published SDK still gets the `ws` that ethers names, and can add the same override itself. The fork tests also left the documented contract count behind, now corrected to 870, of which 839 run without a fork URL ([#406]).
 
+Later that evening the role-holder check, which runs before and after the deployer renounces its upgrade role, started reading each 10,000-block window once for all the contracts, where it had read it once per contract ([#407]). On mainnet that is five times fewer reads. Against a four-contract deployment on testnet, a run over 31 windows went from 187 to 38 seconds and found the same holders. Its default pace still trips the public testnet endpoint's rate limit after about 60 reads, so runs there set `PACE_MS=1100`.
+
 ## 7 December: two cheaper paths, live on testnet
 
 Two paths in the contracts did work whose result was already known ([#400]). Reading the score of an agent with no earned score, because it has not been scored yet or a slash has zeroed it, went through the maturity bookkeeping and a call to the identity registry before returning zero. It now returns zero at once, which cuts the read from about 25,600 to about 8,200 gas of execution. A duplicate registration was refused only after its signature had been checked, which costs a key recovery or, for a contract agent, a call into it. The identity registry now looks for the duplicate first, so a duplicate gets `AlreadyRegistered` whatever it was signed with. Three regression tests fail on the old code.
@@ -329,3 +331,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#404]: https://github.com/RunTimeAdmin/Sigvara/pull/404
 [#405]: https://github.com/RunTimeAdmin/Sigvara/pull/405
 [#406]: https://github.com/RunTimeAdmin/Sigvara/pull/406
+[#407]: https://github.com/RunTimeAdmin/Sigvara/pull/407
