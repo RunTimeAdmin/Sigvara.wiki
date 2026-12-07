@@ -127,7 +127,7 @@ The SDK provides:
 Its `package.json` defines build, test, and typecheck scripts, a `prepublishOnly` hook that builds the package and runs the tests before a release, and depends on `ethers` and `tweetnacl`. The README shows how to install and use the SDK for gating, agent-to-agent verification, registration, and DID resolution.
 
 **Section sources**
-- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L55)
 - [overview.md:442-554](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L442-L554)
 
 ### Tests (`test/` and per-package tests)
@@ -203,7 +203,7 @@ The Oracle requires `dotenv` and `ethers`. The SDK depends on `ethers` and `twee
 
 **Section sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L55)
 
 ### Environment Variables and Configuration
 There are two major configuration surfaces:
@@ -294,7 +294,7 @@ Run the SDK test suite with Vitest.
 - [overview.md:557-578](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L557-L578)
 - [oracle/README.md:16-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L16-L31)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L55)
 
 ## Dependency Analysis
 This section maps the most important development-time dependencies.
@@ -319,12 +319,12 @@ Sdk --> Vitest["vitest"]
 **Diagram sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L55)
 
 **Section sources**
 - [foundry.toml](https://github.com/RunTimeAdmin/Sigvara/blob/main/foundry.toml)
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
-- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L52)
+- [packages/sdk/package.json:1-51](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/package.json#L1-L55)
 
 ## Performance Considerations
 For local development, performance considerations are mostly about toolchain speed and test scope:

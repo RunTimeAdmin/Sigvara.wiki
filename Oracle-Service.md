@@ -34,7 +34,7 @@ This document describes Sigvara’s off-chain oracle service that computes norma
 
 The oracle is designed so that anyone can audit its outputs: it publishes Merkle roots over the evidence used to compute each score, and serves the underlying events with proofs.
 
-This page describes the oracle as it is on `main`. The testnet oracles each run one pinned commit (`SIGVARA_COMMIT` in the environment file) and report it in `/health`. Both have run `6c37c31` since 29 November 2026, the primary from 20:34 UTC and the checker from 20:33 ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L24-L25)), and `/health` reports the commit each one runs. The other services run other commits, which the runbook's table lists ([operations-runbook.md:19-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L19-L30)). A change merged to main reaches them only when someone changes the pin and recreates the container.
+This page describes the oracle as it is on `main`. The testnet oracles each run one pinned commit (`SIGVARA_COMMIT` in the environment file) and report it in `/health`. Both have run `6c37c31` since 29 November 2026, the primary from 20:34 UTC and the checker from 20:33 ([operations-runbook.md:24-25](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L25-L26)), and `/health` reports the commit each one runs. The other services run other commits, which the runbook's table lists ([operations-runbook.md:19-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L20-L31)). A change merged to main reaches them only when someone changes the pin and recreates the container.
 
 **Section sources**
 - [README.md:1-14](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L14)
@@ -60,7 +60,7 @@ The oracle is a Node.js application built around a single HTTP server entry poin
 - `log-spans.js`: What a log read does when a node refuses it for its size: it is asked for in halves, in the link scan, the registry scan, the payment scans and the indexer ([log-spans.js:29-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L29-L83)). A single block still refused is up to the caller: the payment scans and the refund reads pass it over, and the other readers stop there as before ([log-spans.js:61-75](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L61-L75)).
 - `read-retry.js`: `isTransientReadError`, `isRateLimited` and `readWithBackoff`, used by `chain.js`, `external.js`, `keeper.js`, `signer.js` and `watcher.js`. Most reads get four tries, with waits of 0.5, 1 and 2 seconds, and a refusal for the node's rate limit (JSON-RPC `-32005` or HTTP 429, also when ethers reports it as `exceeded maximum retry limit`) gets seven, each wait between half and all of a step that doubles to 8 seconds, about 24 seconds at most ([read-retry.js:36-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L36-L109)).
 - `rpc-provider.js`: How the oracle and its services reach a node. Each request has a 30 second deadline (8 seconds in the policy signer), ethers does not retry it, the network is fixed, so `eth_chainId` is not asked beside every wave of reads, and a batch holds at most 20 calls ([rpc-provider.js:9-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/rpc-provider.js#L9-L29)).
-- `keeper.js`: The slash keeper, a separate process that calls `executeSlash` once a simulated call passes. Its key holds no role, and it stops at the lapse ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:767-832](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L767-L832)).
+- `keeper.js`: The slash keeper, a separate process that calls `executeSlash` once a simulated call passes. Its key holds no role, and it stops at the lapse ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:767-832](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L768-L833)).
 
 ```mermaid
 graph TB
@@ -89,7 +89,7 @@ HTTP --> PaymentScan["Payment Scanner"]
 
 **Section sources**
 - [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L76)
-- [package.json:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L19)
+- [package.json:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L22)
 
 ## Core Components
 - HTTP server and routing: The entry point configures environment variables, initializes chain and external integrations, loads persistent state, and exposes endpoints such as `/health`, `/metrics`, `/attest`, `/flag`, `/flag/resolve`, `/link`, `/score/:didHash`, `/evidence/:didHash`, `/outcomes`, `/badge/:address.svg`, `/jobs/:address`, `/epoch`, and `/divergence`. Numeric settings and `ORACLE_MODE` are validated before anything else starts, and a request target must be a path in canonical form or the answer is `400 bad request target`. An error a route does not handle itself is logged and answered `500 internal error`.
@@ -422,7 +422,7 @@ App --> Metrics["metrics.js"]
 - [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L76)
 
 **Section sources**
-- [package.json:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L19)
+- [package.json:1-19](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L22)
 
 ## Performance Considerations
 - Concurrency control: Epoch phase one batches independent reads in chunks to avoid overwhelming RPC providers while still benefiting from ethers batched JSON-RPC calls. A chunk is sized in calls to fit one batch of at most 20 (`chunkForReads`, `MAX_BATCH_CALLS`), and the epoch waits 1.5 seconds between chunks (`READ_PACE_MS`) ([epoch-policy.js:366-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L366-L379)).
