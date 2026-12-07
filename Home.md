@@ -121,9 +121,9 @@ at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`.
 On 7 December the identity and reputation proxies moved to `8f5e34a` (implementations `0x4AE52154D63aBf62Af758fBb2B35395e369e97dC`
 and `0xd9D7AeC39e4C36EC8F5a5877Fc59ea79A8C740c8`), where a duplicate registration is refused before its signature is checked
 and a zero score skips the maturity reads.
-Every testnet contract, `SigvaraValidator` (deployed on 29 November) included, is source-verified on the Arc explorer and matches a build of `8f5e34a`
-(tag `arc-testnet-2026-12-07`), except the staking implementation, which runs the same code and matches a build of its own
-recorded commit, `4e8c56b`. An upgrade does not rewrite role administrators, so the testnet
+Every testnet contract, `SigvaraValidator` (deployed on 29 November) included, is source-verified on the Arc explorer, and every one
+but the staking implementation matches a build of `8f5e34a` (tag `arc-testnet-2026-12-07`). That one runs the same code and matches
+a build of its own recorded commit, `4e8c56b`. An upgrade does not rewrite role administrators, so the testnet
 keeps the older arrangement: its admin still grants the slasher, committee and staking-core roles,
 and the timelocked grants apply to a fresh deployment only.
 

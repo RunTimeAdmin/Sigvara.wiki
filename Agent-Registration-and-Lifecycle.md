@@ -170,10 +170,10 @@ AgentIdentity --> AgentStatus : "uses"
 - Validation:
   - Reverts with `InflowsPausedUntil` while a guardian pause is running.
   - Zero-address and zero-key checks.
+  - Computes the deterministic didHash from chainId and agentAddress and refuses one already registered (`AlreadyRegistered`), before the signature is checked.
   - Signature verification via SignatureChecker against MessageHashUtils-prefixed digest.
   - Digest binds chainId, registry address, agentAddress, operator, and ed25519PubKey to prevent replay and interception.
 - State setup:
-  - Computes deterministic didHash from chainId and agentAddress.
   - Creates AgentIdentity with operator set to caller, status PendingBond, and registeredAt set to current block timestamp.
   - Updates operator index and emits AgentRegistered event.
 

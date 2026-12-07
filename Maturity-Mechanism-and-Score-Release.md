@@ -93,9 +93,13 @@ Contract->>Contract : "write earned ReputationData"
 Contract->>Contract : "set maturedScore = anchor"
 Contract->>Contract : "set maturedAt = clock, now or earlier if partway to the next point"
 Consumer->>Contract : "getTotalScore(didHash)"
+alt earned score above zero
 Contract->>Identity : "staticcall operatorChangedAt(didHash)"
 Identity-->>Contract : "operatorChangedAt or fallback"
 Contract->>Contract : "extrapolate from anchor at maturityRatePerDay"
+else earned score zero
+Contract->>Contract : "return zero at once"
+end
 Contract-->>Consumer : "spendable score"
 ```
 

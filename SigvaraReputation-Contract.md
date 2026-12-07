@@ -343,14 +343,16 @@ Maturity controls how quickly earned reputation becomes spendable:
 - Operator transfers restart maturity for the new operator, however mature the score was. A transfer accepted in the same second as a finalize counts too. The Arc testnet proxy has done both since 26 October 2026.
 - Slash events reset both score and maturity anchor.
 
-The diagram shows the order, with the handover check before the comparison with the anchor. The Arc testnet proxy has used it since 26 October 2026; the September code compared earned with the anchor first.
+The diagram shows the order: a zero score returns at once, and otherwise the handover check comes before the comparison with the anchor. The Arc testnet proxy has checked the handover first since 26 October 2026 (the September code compared earned with the anchor first) and has returned a zero score at once since 7 December 2026.
 
 ```mermaid
 flowchart TD
 Start(["Finalize Score"]) --> Earned["Set Earned Score"]
 Earned --> Anchor["Set Matured Anchor"]
 Anchor --> Read["Read getTotalScore"]
-Read --> Handover{"Operator changed at or after the anchor?"}
+Read --> ZeroCheck{"Earned == 0?"}
+ZeroCheck --> |Yes| ReturnEarned["Return Earned"]
+ZeroCheck --> |No| Handover{"Operator changed at or after the anchor?"}
 Handover --> |Yes| Restart["Anchor 0, clock restarts at the change"]
 Handover --> |No| Compare{"Earned ≤ Anchor?"}
 Restart --> Compare
