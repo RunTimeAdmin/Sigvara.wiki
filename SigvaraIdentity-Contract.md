@@ -101,7 +101,7 @@ SigvaraIdentity uses OpenZeppelin upgradeable access control:
 - The mainnet target splits the two: an admin Safe holds `DEFAULT_ADMIN_ROLE` and a 48 hour timelock holds `UPGRADER_ROLE`. On main, `initialize` makes `UPGRADER_ROLE` its own role admin and the admin of `STAKING_CORE_ROLE`, so the admin cannot grant either role in the next transaction, and a grant of `STAKING_CORE_ROLE` waits out the timelock’s delay. The admin can still revoke `STAKING_CORE_ROLE` at once (`TimelockedGrants`), but not `UPGRADER_ROLE`.
 - `setStakeView` requires `UPGRADER_ROLE` on main, because the contract it points at decides who counts as bonded. Its NatSpec on main says to resolve every Pending or Disputed slash proposal before repointing it, or before revoking `STAKING_CORE_ROLE` from the staking contract: every drop and every executed slash calls back into this registry with that role and reverts without it, and on main the staking contract reinstates a dropped slash's agent only if this view says it is bonded ([SigvaraIdentity.sol:533-537](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L533-L537)).
 - `GUARDIAN_ROLE` (from `InflowGuard`) may call `pauseInflows()`, which makes `registerAgent` revert with `InflowsPausedUntil` for three days. A pause ends by itself, the guardian or the admin can lift it early, and the next one cannot start until a day after the last would have ended. Status changes, key rotation and operator transfers are never paused.
-- The Arc testnet proxy has run this implementation since 16 November 2026, when it took `standingOf` (`949cc17`, tag `arc-testnet-2026-11-16`), and the rest of it since 26 October 2026, but it was initialised by the September code, so its admin still administers every role. One EOA holds both the admin and the upgrade role there, so `setStakeView` is still a single-key call. The guardian role is granted.
+- The Arc testnet proxy has run this implementation since 7 December 2026, when it took the refusal of a duplicate registration before its signature is checked (`8f5e34a`, tag `arc-testnet-2026-12-07`), `standingOf` since 16 November 2026 (`949cc17`, tag `arc-testnet-2026-11-16`), and the rest of it since 26 October 2026, but it was initialised by the September code, so its admin still administers every role. One EOA holds both the admin and the upgrade role there, so `setStakeView` is still a single-key call. The guardian role is granted.
 
 **Section sources**
 - [SigvaraIdentity.sol:37-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L37-L41)
@@ -208,9 +208,9 @@ Inputs:
 Validation and behavior:
 - Reverts with `InflowsPausedUntil` while a guardian pause is running.
 - Rejects zero agent address and zero public key.
-- Verifies the signature using `SignatureChecker`, supporting both EOAs and ERC-1271 contracts.
 - Computes `didHash` deterministically from chain ID and agent address.
 - Rejects duplicate registrations.
+- Verifies the signature using `SignatureChecker`, supporting both EOAs and ERC-1271 contracts.
 - Stores the identity with status `PendingBond`.
 - Adds the agent to the operator’s indexed list.
 - Emits `AgentRegistered`.
@@ -218,11 +218,11 @@ Validation and behavior:
 ```mermaid
 flowchart TD
 Start(["registerAgent Entry"]) --> ValidateInputs["Validate agentAddress and ed25519PubKey"]
-ValidateInputs --> VerifySig["Verify agent signature over registrationDigest"]
-VerifySig --> ComputeDid["Compute didHash"]
+ValidateInputs --> ComputeDid["Compute didHash"]
 ComputeDid --> CheckDuplicate{"Already registered?"}
 CheckDuplicate --> |Yes| RevertDuplicate["Revert AlreadyRegistered"]
-CheckDuplicate --> |No| StoreIdentity["Store AgentIdentity with PendingBond"]
+CheckDuplicate --> |No| VerifySig["Verify agent signature over registrationDigest"]
+VerifySig --> StoreIdentity["Store AgentIdentity with PendingBond"]
 StoreIdentity --> IndexOperator["Add didHash to operatorAgents"]
 IndexOperator --> EmitEvent["Emit AgentRegistered"]
 EmitEvent --> End(["Return didHash"])

@@ -2,6 +2,12 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 7 December: two cheaper paths, live on testnet
+
+Two paths in the contracts did work whose result was already known ([#400]). Reading the score of an agent with no earned score, because it has not been scored yet or a slash has zeroed it, went through the maturity bookkeeping and a call to the identity registry before returning zero. It now returns zero at once, which cuts the read from about 25,600 to about 8,200 gas of execution. A duplicate registration was refused only after its signature had been checked, which costs a key recovery or, for a contract agent, a call into it. The identity registry now looks for the duplicate first, so a duplicate gets `AlreadyRegistered` whatever it was signed with. Three regression tests fail on the old code.
+
+The identity and reputation proxies on Arc testnet moved to that build about an hour later ([#401]), after a rehearsal on a fork of the chain had found all 48 registered agents reading the same before and after. Both oracle operators finished their next epoch on the new code with no divergence between them. Every deployed contract now runs that build's code. The staking implementation was not upgraded: its code is the same as the new build's, but its source metadata covers the identity contract's source, so `check-bytecode.mjs` reports it as an expected difference, and a build of its own recorded commit, `4e8c56b` of 24 November, still matches it byte for byte. The launch checklist's status says where testnet stands after the upgrade ([#402]).
+
 ## 6 December: the rest of batch 2's reviewers
 
 The simulation's second batch borrows six of the first batch's agents as ERC-8004 reviewers ([what should happen](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#what-should-happen)). Five of them, funded by the batch's treasury, had never acted: their funding waited on a step the plan never makes for the treasury, with no error, so on days 21 and 22 only the sixth paid and rated the reviewed agents. Its ratings count for nothing, as they should, because the reviewed agents' own operator funded it. The fix ([#399]) was deployed on day 25, and the five funded, paid and rated within the hour. Their ratings count from the next day's snapshot, and the batch's results on 9 December will show whether they count once between them, as one reviewer.
@@ -308,3 +314,6 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#392]: https://github.com/RunTimeAdmin/Sigvara/pull/392
 [#397]: https://github.com/RunTimeAdmin/Sigvara/pull/397
 [#399]: https://github.com/RunTimeAdmin/Sigvara/pull/399
+[#400]: https://github.com/RunTimeAdmin/Sigvara/pull/400
+[#401]: https://github.com/RunTimeAdmin/Sigvara/pull/401
+[#402]: https://github.com/RunTimeAdmin/Sigvara/pull/402

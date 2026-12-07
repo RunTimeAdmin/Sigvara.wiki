@@ -208,11 +208,11 @@ Upgradeability:
 ```mermaid
 flowchart TD
 Start(["Register Agent"]) --> ValidateInputs["Validate agentAddress and ed25519PubKey"]
-ValidateInputs --> VerifySignature["Verify agent signature over registrationDigest"]
-VerifySignature --> ComputeDid["Compute didHash from chainId and agentAddress"]
+ValidateInputs --> ComputeDid["Compute didHash from chainId and agentAddress"]
 ComputeDid --> CheckRegistered{"Already registered?"}
 CheckRegistered --> |Yes| RevertAlready["Revert AlreadyRegistered"]
-CheckRegistered --> |No| CreateIdentity["Create AgentIdentity<br/>status = PendingBond"]
+CheckRegistered --> |No| VerifySignature["Verify agent signature over registrationDigest"]
+VerifySignature --> CreateIdentity["Create AgentIdentity<br/>status = PendingBond"]
 CreateIdentity --> IndexOperator["Push to operatorAgents and record position"]
 IndexOperator --> EmitEvent["Emit AgentRegistered"]
 EmitEvent --> End(["Done"])

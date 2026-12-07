@@ -39,7 +39,7 @@ The key concepts are:
 - Scoring caps that ensure the total never exceeds 100 points.
 - Maturity mechanics that delay spendable score growth while allowing immediate drops.
 
-This page describes the contract on `main`. The Arc testnet proxy has run it since 16 November 2026, when it was upgraded at block 72491520 to implementation `0x461C8f61670C2c24f01Ab714818FDAdA590A3b57`, built from `949cc17` (tag `arc-testnet-2026-11-16`). The September implementation, replaced on 26 October 2026, had no proposer or `finalizableAt` in `PendingScore`, read the live `challengeWindow` at finalization, put no bounds on the window, checked the maturity rate only against zero, and returned a score at or below its anchor whole after an operator handover. A proposal made before that October upgrade reads zero in the two new fields and is judged against the live window.
+This page describes the contract on `main`. The Arc testnet proxy has run it since 7 December 2026, when it was upgraded at block 76105684 to implementation `0xd9D7AeC39e4C36EC8F5a5877Fc59ea79A8C740c8`, built from `8f5e34a` (tag `arc-testnet-2026-12-07`). The September implementation, replaced on 26 October 2026, had no proposer or `finalizableAt` in `PendingScore`, read the live `challengeWindow` at finalization, put no bounds on the window, checked the maturity rate only against zero, and returned a score at or below its anchor whole after an operator handover. A proposal made before that October upgrade reads zero in the two new fields and is judged against the live window.
 - Gas optimization strategies embedded in the data layout and read/write paths.
 
 ## Project Structure
@@ -338,7 +338,8 @@ Matured score represents the spendable portion of the earned score:
 
 Read path:
 - `getTotalScore` returns matured score.
-- If the operator changed at or after the anchor (`operatorChangedAt` is non-zero and not earlier than `maturedAt`), the anchor restarts at 0 from the change time. This comes first, so a score that had fully matured, or had fallen below its anchor, is not returned whole to the buyer.
+- If earned score is zero, return zero at once, without reading the anchor or calling the identity registry.
+- If the operator changed at or after the anchor (`operatorChangedAt` is non-zero and not earlier than `maturedAt`), the anchor restarts at 0 from the change time. This comes before the comparison with the anchor, so a score that had fully matured, or had fallen below its anchor, is not returned whole to the buyer.
 - If earned score ≤ anchor, return earned score.
 - Otherwise, calculate released points based on elapsed time and rate.
 - Cap matured score at earned score.
@@ -346,7 +347,9 @@ Read path:
 ```mermaid
 flowchart TD
 Start([Get Total Score]) --> GetEarned["Compute earned score"]
-GetEarned --> CheckSince["Read anchor and its timestamp"]
+GetEarned --> ZeroCheck{"earned == 0?"}
+ZeroCheck --> |Yes| ReturnEarned["Return earned score"]
+ZeroCheck --> |No| CheckSince["Read anchor and its timestamp"]
 CheckSince --> Handover{"Operator changed at or after the anchor?"}
 Handover --> |Yes| ResetAnchor["Reset anchor to 0, use changedAt"]
 Handover --> |No| UseAnchor["Use existing anchor and maturedAt"]

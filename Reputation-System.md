@@ -453,7 +453,9 @@ Decay applies to:
 ```mermaid
 flowchart TD
 M(["Start maturity calculation"]) --> Earned["Get earned score"]
-Earned --> Anchor["Get matured anchor and timestamp"]
+Earned --> ZeroCheck{"Earned == 0?"}
+ZeroCheck --> |Yes| ReturnEarned["Return earned"]
+ZeroCheck --> |No| Anchor["Get matured anchor and timestamp"]
 Anchor --> Handover{"Operator handover since the anchor?"}
 Handover --> |Yes| Restart["Anchor = 0, clock restarts at the handover"]
 Handover --> |No| Compare{"Earned <= Anchor?"}

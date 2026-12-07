@@ -109,7 +109,7 @@ Contract-->>Consumer : "spendable score"
 ### How `getTotalScore` Calculates Spendable Scores
 `getTotalScore` is the canonical view for consumers. Its logic follows this order:
 
-1. Read the earned score from the latest finalized reputation.
+1. Read the earned score from the latest finalized reputation. If it is zero, return zero at once, without reading the anchor or calling the identity registry.
 2. Read the matured anchor and its timestamp.
 3. Check whether the agent changed operators at or after the last maturity anchor (`operatorChangedAt` is non-zero and not earlier than `maturedAt`). If so, restart the clock: set the anchor timestamp to the operator change time and reset the anchor score to zero. This comes before the next step on purpose, so a score that had fully matured, or had fallen below its anchor, does not go to the buyer whole.
 4. If the earned score is less than or equal to the anchor, return the earned score immediately. This handles score falls.
@@ -122,7 +122,9 @@ A finalize runs the same calculation to set the new anchor. If the score is part
 ```mermaid
 flowchart TD
 Start(["getTotalScore entry"]) --> Earned["Read earned score"]
-Earned --> Anchor["Read maturedScore and maturedAt"]
+Earned --> ZeroCheck{"earned == 0?"}
+ZeroCheck --> |Yes| ReturnEarned["Return earned score"]
+ZeroCheck --> |No| Anchor["Read maturedScore and maturedAt"]
 Anchor --> Handover["Check operatorChangedAt on identity registry"]
 Handover --> Changed{"Operator changed at or after anchor?"}
 Changed --> |Yes| Restart["Set anchor timestamp to change time<br/>Reset anchor score to 0"]
@@ -264,7 +266,7 @@ Several edge cases are explicitly handled:
 
 | Edge Case | Handling |
 |---|---|
-| No finalized score yet | `getTotalScore` returns 0 because there is no matured anchor to grow from |
+| No finalized score yet | `getTotalScore` returns 0 at once, because the earned score is zero |
 | First finalize with zero timestamp | Treated as missing anchor; maturity does not instantly release everything |
 | Zero maturity rate | Admin setters reject zero, and on main anything above 100 points a day; if somehow active, maturity is treated as disabled and the earned score is returned |
 | Handover in the same second as a finalize | Counts as a handover after it: `operatorChangedAt >= maturedAt` restarts the clock |

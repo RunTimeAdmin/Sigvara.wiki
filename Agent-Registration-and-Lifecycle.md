@@ -100,8 +100,8 @@ participant StakeView as "IStakeView"
 Client->>SDK : Generate Ed25519 keys<br/>Compute didHash
 SDK-->>Client : publicKeyBytes32, didHash
 Client->>Identity : registerAgent(agentAddress, ed25519PubKey, signature)
-Identity->>Identity : verifyRegistration()
 Identity->>Identity : computeDidHash()
+Identity->>Identity : verifyRegistration()
 Identity-->>Client : didHash (status = PendingBond)
 Client->>Staking : depositStake(didHash, amount)
 Staking->>Identity : standingOf(didHash)
@@ -181,12 +181,12 @@ AgentIdentity --> AgentStatus : "uses"
 flowchart TD
 Start(["registerAgent entry"]) --> ValidateAgent["Validate agentAddress != 0"]
 ValidateAgent --> ValidateKey["Validate ed25519PubKey != 0"]
-ValidateKey --> VerifySig["verifyRegistration(agentAddress, operator, pubKey, sig)"]
-VerifySig --> |Invalid| RevertSig["Revert BadRegistrationSignature"]
-VerifySig --> ComputeDID["computeDidHash(agentAddress)"]
+ValidateKey --> ComputeDID["computeDidHash(agentAddress)"]
 ComputeDID --> CheckDup{"Already registered?"}
 CheckDup --> |Yes| RevertDup["Revert AlreadyRegistered"]
-CheckDup --> Create["Create AgentIdentity<br/>status=PendingBond<br/>registeredAt=block.timestamp"]
+CheckDup --> VerifySig["verifyRegistration(agentAddress, operator, pubKey, sig)"]
+VerifySig --> |Invalid| RevertSig["Revert BadRegistrationSignature"]
+VerifySig --> Create["Create AgentIdentity<br/>status=PendingBond<br/>registeredAt=block.timestamp"]
 Create --> Index["Update operatorAgents list"]
 Index --> Emit["Emit AgentRegistered"]
 Emit --> End(["Return didHash"])

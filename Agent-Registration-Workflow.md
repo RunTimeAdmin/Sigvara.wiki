@@ -72,7 +72,7 @@ verifier --> identity
 - Registration helper:
   - `registerAgent(signer, agentAddress, ed25519PubKeyBytes32, identityAddress, proof)` submits the on-chain registration transaction and returns `didHash` and `txHash`.
 - Identity registry:
-  - `registerAgent(agentAddress, ed25519PubKey, signature)` validates the signature, computes `didHash`, stores the identity, and emits `AgentRegistered`.
+  - `registerAgent(agentAddress, ed25519PubKey, signature)` computes `didHash`, validates the signature, stores the identity, and emits `AgentRegistered`.
   - `computeDidHash(agentAddress)` reproduces the same hash on-chain.
   - `registrationDigest(agentAddress, operator, ed25519PubKey)` defines the signed message structure.
   - `verifyRegistration(...)` checks the signature against the agent address.
@@ -103,8 +103,8 @@ Client->>Verifier : Prepare registration parameters
 Verifier->>Contract : registrationDigest(agentAddress, operator, ed25519PubKey)
 Verifier->>Verifier : Sign digest with agentSigner
 Verifier->>Contract : registerAgent(agentAddress, ed25519PubKey, signature)
-Contract->>Contract : verifyRegistration(...)
 Contract->>Contract : computeDidHash(agentAddress)
+Contract->>Contract : verifyRegistration(...)
 Contract->>Chain : Store AgentIdentity(status=PendingBond)
 Contract-->>Verifier : Emit AgentRegistered(didHash)
 Verifier-->>Client : { didHash, txHash }
@@ -208,21 +208,21 @@ Verifier->>Contract : registerAgent(agentAddress, ed25519PubKey, signature)
 ### On-chain Registration: registerAgent()
 - Reverts with `InflowsPausedUntil` while a guardian pause is running.
 - Validates inputs: non-zero agent address and non-zero public key.
-- Verifies the signature using `verifyRegistration()`, which applies EIP-191 prefixing and supports EOA and ERC-1271 contracts.
 - Computes `didHash` via `computeDidHash(agentAddress)`.
 - Ensures the DID has not been registered before.
+- Verifies the signature using `verifyRegistration()`, which applies EIP-191 prefixing and supports EOA and ERC-1271 contracts.
 - Stores `AgentIdentity` with status `PendingBond`, sets the caller as `operator`, and emits `AgentRegistered`.
 
 ```mermaid
 flowchart TD
 Start(["registerAgent(agentAddress, ed25519PubKey, signature)"]) --> Validate["Validate inputs<br/>non-zero agentAddress and pubKey"]
-Validate --> Verify["verifyRegistration(agentAddress, operator, ed25519PubKey, signature)"]
-Verify --> Valid{"Signature valid?"}
-Valid --> |No| RevertSig["Revert BadRegistrationSignature"]
-Valid --> |Yes| Compute["computeDidHash(agentAddress)"]
+Validate --> Compute["computeDidHash(agentAddress)"]
 Compute --> CheckDup{"Already registered?"}
 CheckDup --> |Yes| RevertDup["Revert AlreadyRegistered"]
-CheckDup --> |No| Store["Store AgentIdentity(status=PendingBond)<br/>set operator=msg.sender"]
+CheckDup --> |No| Verify["verifyRegistration(agentAddress, operator, ed25519PubKey, signature)"]
+Verify --> Valid{"Signature valid?"}
+Valid --> |No| RevertSig["Revert BadRegistrationSignature"]
+Valid --> |Yes| Store["Store AgentIdentity(status=PendingBond)<br/>set operator=msg.sender"]
 Store --> Emit["Emit AgentRegistered(didHash, operator, agentAddress, ed25519PubKey)"]
 Emit --> End(["Return didHash"])
 ```

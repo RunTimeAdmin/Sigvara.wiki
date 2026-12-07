@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now, how the scores spread across the bands a threshold is set in, and what followed each band.
 
-Last checked against the code on 6 December 2026 (main [`52419e4`](https://github.com/RunTimeAdmin/Sigvara/commit/52419e4)). The SDK pages describe 1.0.0-alpha.24.
+Last checked against the code on 7 December 2026 (main [`5ea0463`](https://github.com/RunTimeAdmin/Sigvara/commit/5ea0463)). The SDK pages describe 1.0.0-alpha.24.
 
 ## Start here
 
@@ -118,8 +118,12 @@ On 24 November, once the slash drill had ended, the staking proxy moved to `4e8c
 slash's victim and of a withdrawal of zero, the 256 byte bound on slash evidence, and `slashState`.
 `SigvaraReader` was deployed on 4 November from `7e461f4` and replaced after that upgrade by one that reads `slashState`,
 at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`.
-Every testnet contract, `SigvaraValidator` (deployed on 29 November) included, is source-verified on the Arc explorer and matches a build of `cca67e9`
-(tag `arc-testnet-2026-11-29`). An upgrade does not rewrite role administrators, so the testnet
+On 7 December the identity and reputation proxies moved to `8f5e34a` (implementations `0x4AE52154D63aBf62Af758fBb2B35395e369e97dC`
+and `0xd9D7AeC39e4C36EC8F5a5877Fc59ea79A8C740c8`), where a duplicate registration is refused before its signature is checked
+and a zero score skips the maturity reads.
+Every testnet contract, `SigvaraValidator` (deployed on 29 November) included, is source-verified on the Arc explorer and matches a build of `8f5e34a`
+(tag `arc-testnet-2026-12-07`), except the staking implementation, which runs the same code and matches a build of its own
+recorded commit, `4e8c56b`. An upgrade does not rewrite role administrators, so the testnet
 keeps the older arrangement: its admin still grants the slasher, committee and staking-core roles,
 and the timelocked grants apply to a fresh deployment only.
 
