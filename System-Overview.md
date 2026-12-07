@@ -185,7 +185,7 @@ Sigvara intentionally runs three processes on separate hosts with different RPC 
 
 Separation prevents shared infrastructure failures from hiding divergence and ensures a compromised watcher cannot touch the protocol.
 
-Beside these three run the event index, the ERC-8004 publisher with its policy signer, and two slash keepers. [docs/operations-runbook.md:19-30](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L20-L31) lists what runs where.
+Beside these three run the event index, the ERC-8004 publisher with its policy signer, and two slash keepers. [docs/operations-runbook.md:20-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L20-L31) lists what runs where.
 
 ```mermaid
 graph LR

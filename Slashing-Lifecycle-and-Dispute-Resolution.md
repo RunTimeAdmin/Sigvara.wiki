@@ -315,7 +315,7 @@ Both have been live on Arc testnet since 5 November 2026, funded with 20 USDC ea
 - [scripts/check-live.mjs:290-304](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L290-L304)
 - [scripts/check-live.mjs:345-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L345-L366)
 - [deployments/5042002.json:11-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L11-L32)
-- [docs/operations-runbook.md:767-847](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L768-L848)
+- [docs/operations-runbook.md:768-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L768-L848)
 
 ### Settlement Process and Token Distribution
 Settlement details:
