@@ -437,7 +437,7 @@ Operational recommendations:
 - [oracle README.md:102-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L102-L205)
 - [oracle README.md:777-820](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L777-L820)
 - [oracle README.md:911-970](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L911-L970)
-- [oracle README.md:1064-1142](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1065-L1143)
+- [oracle README.md:1065-1143](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1065-L1143)
 
 ## Conclusion
 Sigvara’s system overview centers on a clean separation of concerns: ERC-8004 owns canonical identity and raw feedback, Sigvara computes a normalized reputation score, and staking/slashing gives that score economic meaning. The three-process oracle architecture isolates computation, auditing, and escalation across hosts and RPC providers. The optimistic scoring model balances liveness and security by allowing permissionless finalization while giving a committee a challenge window to reject bad proposals. The bonded operator system adds another layer of accountability for who may propose scores. Together, these choices make Sigvara auditable, slashable, and resilient against single-point failures.

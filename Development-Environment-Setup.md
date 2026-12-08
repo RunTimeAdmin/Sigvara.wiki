@@ -115,7 +115,7 @@ Its `package.json` declares Node.js 18 or newer, `dotenv`, and `ethers`. The Ora
 **Section sources**
 - [oracle/package.json](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json)
 - [oracle/README.md:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1-L31)
-- [oracle/README.md:972-1105](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1106)
+- [oracle/README.md:972-1106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1106)
 
 ### TypeScript SDK (`packages/sdk/`)
 The SDK provides:
@@ -241,12 +241,12 @@ TestVars --> RunSdkTests["Run SDK integration tests"]
 ```
 
 **Diagram sources**
-- [oracle/README.md:972-1105](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1106)
+- [oracle/README.md:972-1106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1106)
 - [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
 - [docs/arc.md:245-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L245-L277)
 
 **Section sources**
-- [oracle/README.md:972-1105](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1106)
+- [oracle/README.md:972-1106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1106)
 - [docs/quickstart.md:17-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L17-L32)
 - [docs/arc.md:245-277](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L245-L277)
 
@@ -387,7 +387,7 @@ If attestations are rejected unexpectedly, verify:
 - Whether the settlement transaction actually transfers to the agent’s address
 
 **Section sources**
-- [oracle/README.md:1031-1054](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1032-L1055)
+- [oracle/README.md:1032-1055](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1032-L1055)
 
 ### SDK Build or Type Errors
 If the SDK build fails:

@@ -292,8 +292,8 @@ Health and monitoring:
 - [oracle README.md:33-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L33-L47)
 - [oracle README.md:102-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L102-L205)
 - [oracle README.md:206-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L206-L246)
-- [oracle README.md:972-1105](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1106)
-- [oracle README.md:1266-1284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1267-L1285)
+- [oracle README.md:972-1106](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1106)
+- [oracle README.md:1267-1285](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1267-L1285)
 
 ### Security Maintenance
 - Key rotation:
@@ -416,7 +416,7 @@ Runbooks:
 - What is open before mainnet (`docs/launch-checklist.md`, "Where this stands").
 
 **Section sources**
-- [oracle README.md:1266-1284](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1267-L1285)
+- [oracle README.md:1267-1285](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1267-L1285)
 - [oracle README.md:822-907](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L822-L907)
 - [oracle README.md:911-970](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L911-L970)
 
