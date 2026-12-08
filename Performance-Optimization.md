@@ -84,8 +84,8 @@ Key performance characteristics visible in the code:
 **Section sources**
 - [SigvaraIdentity.sol:32-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L32-L109)
 - [SigvaraReputation.sol:78-223](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L78-L223)
-- [index.js:1046-1118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1046-L1118)
-- [metrics.js:1-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L136)
+- [index.js:1046-1118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1051-L1123)
+- [metrics.js:1-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L139)
 
 ## Architecture Overview
 Sigvara’s trust layer sits above ERC-8004 identity and feedback. The oracle consumes signals such as payment-backed attestations, watchdog flags, external feedback, and counterparty standing, then proposes normalized scores. Slashing can zero a score, and consumers gate actions on `meetsThreshold`.
@@ -200,9 +200,9 @@ Tuning recommendations:
 - Each transaction is waited for a bounded time (`TX_WAIT_SECONDS`, then one replacement at the same nonce and twice the fee), so a dropped transaction cannot hold an epoch, and every later tick, for ever.
 
 **Section sources**
-- [index.js:1046-1118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1046-L1118)
-- [index.js:1768-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1768-L1822)
-- [index.js:1854-1936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1854-L1936)
+- [index.js:1046-1118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1051-L1123)
+- [index.js:1768-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1775-L1829)
+- [index.js:1854-1936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1861-L1946)
 
 #### Payment Scanning and Decoupled Evidence Intake
 - The oracle can scan chain `Transfer` logs for the addresses of agents that have bonded, crediting payments even if no attestation was submitted. A registration that never bonds is neither read nor scanned for, so these scans grow with bonded agents, not registrations (ADR 0013).
@@ -215,14 +215,14 @@ Tuning recommendations:
 - Tune `chunkSize`, `paceMs`, and confirmation depth based on RPC provider capabilities.
 - The Arc testnet endpoints limit with a bucket of about 60 requests. Measured on 3 October 2026, back-to-back `getLogs` calls were refused about 60% of the time, 250 ms between calls failed every call after the first 60, and the default 500 ms sustained 72 of 72. Do not lower `LOG_CHUNK_SIZE` to ease throttling: the limit is on request rate, so a smaller chunk means more calls. A mainnet note in `oracle/.env.mainnet.checker.example` records QuickNode refusing 16 of 60 calls at two a second.
 - A log read a node refuses for its size is asked for in halves, in the link scan, the registry scan, the payment scans and the indexer ([log-spans.js:61-70](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/log-spans.js#L61-L70)).
-- Payer standing reads go 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`, [index.js:779-785](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L779-L785)). These are constants, not settings.
-- Both providers (`chain.js`, `external.js`) send at most 20 calls in a JSON-RPC batch (`MAX_BATCH_CALLS`, `batchMaxCount`), where ethers would otherwise send up to 100. Arc's public RPC answered 20 and refused the rest when measured on 4 November 2026 ([read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12), [chain.js:202](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L202-L202), [external.js:128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L128-L128)). Every provider the oracle and its services use is built by `rpc-provider.js`: each request has a 30 second deadline, ethers does not retry it, and the network is fixed, so `eth_chainId` is not asked beside every wave of reads ([rpc-provider.js:9-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/rpc-provider.js#L9-L29)). The epoch's two read steps size their chunks in calls with `chunkForReads` and wait `READ_PACE_MS`, 1.5 seconds, between chunks. The guard step waits before every chunk, since its first follows phase 1 ([epoch-policy.js:366-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L366-L379), [index.js:1786-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1786-L1822), [index.js:1864-1882](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1864-L1882)). These are constants too. Both testnet operators have run this since 5 November 2026 ([operations-runbook.md:25-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L25-L26)). Since 16 November 2026 an agent whose reads the node refused through every retry is read once more, at least `REREAD_PAUSE_MS` (10 seconds) later, before anything is written for it ([epoch-policy.js:381-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L381-L386)).
+- Payer standing reads go 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`, [index.js:779-785](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L784-L790)). These are constants, not settings.
+- Both providers (`chain.js`, `external.js`) send at most 20 calls in a JSON-RPC batch (`MAX_BATCH_CALLS`, `batchMaxCount`), where ethers would otherwise send up to 100. Arc's public RPC answered 20 and refused the rest when measured on 4 November 2026 ([read-retry.js:8-12](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L8-L12), [chain.js:202](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L202-L202), [external.js:128](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L128-L128)). Every provider the oracle and its services use is built by `rpc-provider.js`: each request has a 30 second deadline, ethers does not retry it, and the network is fixed, so `eth_chainId` is not asked beside every wave of reads ([rpc-provider.js:9-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/rpc-provider.js#L9-L29)). The epoch's two read steps size their chunks in calls with `chunkForReads` and wait `READ_PACE_MS`, 1.5 seconds, between chunks. The guard step waits before every chunk, since its first follows phase 1 ([epoch-policy.js:366-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L366-L379), [index.js:1786-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1793-L1829), [index.js:1864-1882](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1871-L1889)). These are constants too. Both testnet operators have run this since 5 November 2026 ([operations-runbook.md:25-26](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L25-L26)). Since 16 November 2026 an agent whose reads the node refused through every retry is read once more, at least `REREAD_PAUSE_MS` (10 seconds) later, before anything is written for it ([epoch-policy.js:381-386](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L381-L386)).
 
 **Section sources**
-- [index.js:1120-1364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1120-L1364)
+- [index.js:1120-1364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1125-L1369)
 
 #### Caching Strategies
-- Payer standings are read at the block of the day's snapshot, the start of the UTC day of the score's time, and kept until the snapshot moves, so a counterparty is read once a day rather than every epoch, and a read already in flight is shared ([index.js:707-749](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L707-L749)).
+- Payer standings are read at the block of the day's snapshot, the start of the UTC day of the score's time, and kept until the snapshot moves, so a counterparty is read once a day rather than every epoch, and a read already in flight is shared ([index.js:707-749](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L712-L754)).
 - Response caching is available through `response-cache.js`, and badge metrics expose cache hits versus RPC errors.
 - Evidence responses can be cached to reduce recomputation and RPC pressure.
 - Stored payment events are frozen, and `merkle.js` caches each leaf and each agent's root by identity. An epoch in which an agent's evidence has not changed reuses its root instead of hashing every payment again.
@@ -233,12 +233,12 @@ Tuning recommendations:
 - The evidence response cache is fixed at 32 MiB and the badge cache at 500 entries for 60 seconds; watch memory against the container limit.
 
 **Section sources**
-- [index.js:707-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L707-L830)
+- [index.js:707-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L712-L835)
 - [metrics.js:54-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L54-L59)
 
 #### Database-like Persistence and State Management
 - The oracle persists attestations, flags, links, scan state, payment events, cooldowns, and divergences through `store.js`.
-- State is loaded at startup and persisted after successful operations, ensuring resilience across restarts. The file is read back a piece at a time from its bytes (`parseJsonBuffer`), so a load peaks at the parsed state plus one piece rather than about twice the file ([state-serialize.js:110-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/state-serialize.js#L110-L120)), and `/attest` writes that arrive within 100 ms of each other share one save ([index.js:2561-2580](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2561-L2580)).
+- State is loaded at startup and persisted after successful operations, ensuring resilience across restarts. The file is read back a piece at a time from its bytes (`parseJsonBuffer`), so a load peaks at the parsed state plus one piece rather than about twice the file ([state-serialize.js:110-120](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/state-serialize.js#L110-L120)), and `/attest` writes that arrive within 100 ms of each other share one save ([index.js:2561-2580](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2579-L2598)).
 - The file is written in pieces of about 1 MB rather than as one string, and the file each save replaces is kept as `<state>.bak`. Measured on Node 20, the peak memory of one save fell from 449 MB to 189 MB with 100,000 payments and from 700 MB to 280 MB with 200,000; save time is unchanged at 100,000 payments and 12 to 26 percent lower beyond that.
 
 Tuning recommendations:
@@ -248,7 +248,7 @@ Tuning recommendations:
 - Back up state files alongside chain indices to enable recovery.
 
 **Section sources**
-- [index.js:329-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L329-L389)
+- [index.js:329-389](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L334-L394)
 
 #### Concurrent Processing Patterns
 - Independent RPC reads are issued concurrently using `Promise.all`, but grouped into chunks to respect provider limits.
@@ -261,8 +261,8 @@ Tuning recommendations:
 - Track `httpRequests`, `rateLimitHits`, and provider-specific throttling metrics.
 
 **Section sources**
-- [index.js:796-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L796-L830)
-- [index.js:1869-1895](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1869-L1895)
+- [index.js:796-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L801-L835)
+- [index.js:1869-1895](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1876-L1902)
 
 ### Monitoring and Metrics Collection
 
@@ -289,8 +289,8 @@ Operational guidance:
 - Use `activeAgents` gauge to understand workload scaling.
 
 **Section sources**
-- [metrics.js:1-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L136)
-- [metrics.js:170-485](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L170-L485)
+- [metrics.js:1-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L139)
+- [metrics.js:170-485](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L173-L493)
 
 #### Bottleneck Identification
 Common bottlenecks visible in the code:
@@ -307,8 +307,8 @@ Detection strategies:
 - Review `badgeCacheHits` vs `badgeRequests` for cache effectiveness.
 
 **Section sources**
-- [index.js:1768-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1768-L1822)
-- [index.js:1323-1364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1323-L1364)
+- [index.js:1768-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1775-L1829)
+- [index.js:1323-1364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1328-L1369)
 - [metrics.js:54-59](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L54-L59)
 
 ### Profiling, Benchmarking, and Load Testing
@@ -345,8 +345,8 @@ Recommendations:
 - Ensure the checker epoch cadence is shorter than half the challenge window.
 
 **Section sources**
-- [index.js:1768-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1768-L1822)
-- [index.js:1854-1936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1854-L1936)
+- [index.js:1768-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1775-L1829)
+- [index.js:1854-1936](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1861-L1946)
 - [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)
 
 #### Memory Management
@@ -361,8 +361,8 @@ Recommendations:
 - Separate process memory for heavy computations from long-lived state stores.
 
 **Section sources**
-- [index.js:707-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L707-L830)
-- [metrics.js:467-482](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L467-L482)
+- [index.js:707-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L712-L835)
+- [metrics.js:467-482](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L475-L490)
 
 #### Resource Allocation Across Distributed Components
 - Primary oracle, checker, and watcher run on separate hosts and RPC providers.
@@ -443,10 +443,10 @@ ORC --> METRICS["metrics.js"]
 - Divergence between operators: inspect `checkerDivergences` and compare evidence roots.
 
 **Section sources**
-- [index.js:1046-1118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1046-L1118)
-- [index.js:1323-1364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1323-L1364)
-- [index.js:2072-2239](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2072-L2239)
-- [metrics.js:106-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L106-L136)
+- [index.js:1046-1118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1051-L1123)
+- [index.js:1323-1364](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1328-L1369)
+- [index.js:2072-2239](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2082-L2249)
+- [metrics.js:106-136](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L106-L139)
 
 ### Contract-Level Issues
 - Missing identity registry or stake view: initialization must complete before proposals or status changes.
@@ -468,4 +468,4 @@ Sigvara’s performance hinges on careful gas-aware contract design, determinist
 
 **Section sources**
 - [index.js:102-162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L102-L162)
-- [index.js:1120-1250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1120-L1250)
+- [index.js:1120-1250](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1125-L1255)

@@ -122,8 +122,8 @@ Contract-->>Consumers : "getTotalScore / meetsThreshold"
 ```
 
 **Diagram sources**
-- [index.js:477-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L477-L507)
-- [index.js:1994-2063](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1994-L2063)
+- [index.js:477-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L482-L512)
+- [index.js:1994-2063](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2004-L2073)
 - [payments.js:167-286](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L167-L286)
 - [payments.js:296-317](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L296-L317)
 - [payments.js:486-495](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L486-L495)
@@ -287,7 +287,7 @@ Key properties:
 
 - Only active when external RPC, identity, and reputation addresses are configured.
 - Verifies that the ERC-8004 NFT owner matches the Sigvara operator.
-- Reads feedback only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each, and keeps the factor per snapshot unless the evidence changes. A node that cannot answer is thrown rather than read as 0, and the agent is skipped for the epoch ([external.js:45-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L45-L49), [external.js:195-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L195-L208), [index.js:867-884](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L867-L884)).
+- Reads feedback only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each, and keeps the factor per snapshot unless the evidence changes. A node that cannot answer is thrown rather than read as 0, and the agent is skipped for the epoch ([external.js:45-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L45-L49), [external.js:195-208](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L195-L208), [index.js:867-884](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L872-L889)).
 - Normalizes recognized tags into a rating from 0 to 1, counts only reviewers that pass `reviewers.js`, and scales the weighted mean to 25 points, in full only with five independent reviewers.
 - Reads only the thirteen recognised tags ([external.js:51-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L51-L77)); CounterAudit and Sigvara's own publisher post under tags of their own (`counteraudit`, `sigvara`), so neither is counted.
 
@@ -524,14 +524,14 @@ External --> Scoring
 
 **Diagram sources**
 - [index.js:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L47)
-- [index.js:477-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L477-L507)
+- [index.js:477-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L482-L512)
 - [payments.js:565-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L565-L588)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [external.js:314-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L314-L318)
 
 **Section sources**
 - [index.js:1-47](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L47)
-- [index.js:477-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L477-L507)
+- [index.js:477-507](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L482-L512)
 - [payments.js:565-588](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L565-L588)
 - [scoring.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js)
 - [external.js:314-318](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L314-L318)
@@ -552,9 +552,9 @@ Trade-offs:
 - Float drift tolerance allows minor differences between operators while preserving auditability.
 
 **Section sources**
-- [index.js:1768-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1768-L1822)
-- [index.js:1854-1931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1854-L1931)
-- [index.js:2066-2239](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2066-L2239)
+- [index.js:1768-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1775-L1829)
+- [index.js:1854-1931](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1861-L1941)
+- [index.js:2066-2239](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2076-L2249)
 - [payments.js:288-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payments.js#L288-L301)
 
 ## Troubleshooting Guide
@@ -576,9 +576,9 @@ Recommended steps:
 5. Use on-chain view functions to inspect earned and matured scores.
 
 **Section sources**
-- [index.js:178-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L178-L283)
-- [index.js:1104-1118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1104-L1118)
-- [index.js:2066-2239](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2066-L2239)
+- [index.js:178-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L178-L288)
+- [index.js:1104-1118](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1109-L1123)
+- [index.js:2066-2239](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2076-L2249)
 - [SigvaraReputation.sol:656-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L656-L667)
 - [SigvaraReputation.sol:577-593](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L577-L593)
 
@@ -601,7 +601,7 @@ The following parameters influence scoring behavior and security trade-offs:
 | `PAYMENT_HALF_LIFE_DAYS` | 90 days | Controls decay speed | Shorter half-life favors recent activity; longer half-life rewards history |
 | `PAYMENT_MAX_PER_PAYER` | 4 points per payer, so five payers with no standing of their own fill the fee factor; 0 disables the cap | Limits Sybil concentration | Lower cap increases diversity requirements |
 | `PAYMENT_TRUST_WEIGHT` | Configurable multiplier | Raises caps for trusted counterparties | Higher weight amplifies external standing but risks collusion if external trust is weak |
-| `PAYMENT_CHAIN_IDS` | Unset, so only the scored chain's payments count | With a chain listed and switched `on`, its payments enter the score once older than its delay, converted into the scored chain's fee units under one per-payer cap ([payment-chains.js:422-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L422-L436), [index.js:484-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L484-L486)) | One more provider to keep up: a scan that falls behind holds the epoch. A chain's default mode, `shadow`, credits nothing ([payment-chains.js:179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L179-L179), [payment-chains.js:680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L680-L680)) |
+| `PAYMENT_CHAIN_IDS` | Unset, so only the scored chain's payments count | With a chain listed and switched `on`, its payments enter the score once older than its delay, converted into the scored chain's fee units under one per-payer cap ([payment-chains.js:422-436](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L422-L436), [index.js:484-486](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L489-L491)) | One more provider to keep up: a scan that falls behind holds the epoch. A chain's default mode, `shadow`, credits nothing ([payment-chains.js:179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L179-L179), [payment-chains.js:680](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-chains.js#L680-L680)) |
 | `EPOCH_HOURS` | 24 hours | Oracle epoch interval | Shorter intervals improve freshness but increase RPC load |
 | `LOG_CHUNK_SIZE` | 2000 blocks | Event scan chunk size | Larger chunks improve throughput; a span a node refuses for its size is read in halves |
 | `DIVERGENCE_TOLERANCE` | Configurable tolerance | Allows minor float drift between operators | Higher tolerance hides disagreements; lower tolerance demands fixed-point arithmetic |

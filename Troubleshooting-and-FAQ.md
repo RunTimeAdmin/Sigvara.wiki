@@ -347,13 +347,13 @@ ChainHelpers --> SigvaraIdentity : "identity queries"
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:325-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L800)
 - [SigvaraReputation.sol:375-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L830)
-- [chain.js:1074-1214](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1214)
+- [chain.js:1074-1214](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1075-L1215)
 
 **Section sources**
 - [SigvaraIdentity.sol:297-470](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraIdentity.sol#L297-L470)
 - [SigvaraStaking.sol:325-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L325-L800)
 - [SigvaraReputation.sol:375-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L375-L830)
-- [chain.js:1074-1214](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1214)
+- [chain.js:1074-1214](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1075-L1215)
 
 ## Performance Considerations
 Gas optimization tips:
@@ -459,7 +459,7 @@ Errors to watch:
 - Provider throttling (-32005, 429)
 
 **Section sources**
-- [chain.js:1074-1154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1074-L1154)
+- [chain.js:1074-1154](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1075-L1155)
 - [read-retry.js:75-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L75-L83)
 - [chain.js:508-523](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L508-L523)
 
