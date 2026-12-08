@@ -80,7 +80,7 @@ HTTP --> PaymentScan["Payment Scanner"]
 ```
 
 **Diagram sources**
-- [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L76)
+- [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L77)
 - [http-helpers.js:1-31](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L1-L31)
 - [scoring.js:1-8](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L1-L8)
 - [epoch-policy.js:1-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L1-L15)
@@ -88,21 +88,21 @@ HTTP --> PaymentScan["Payment Scanner"]
 - [metrics.js:1-5](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L1-L5)
 
 **Section sources**
-- [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L76)
+- [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L77)
 - [package.json:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L22)
 
 ## Core Components
 - HTTP server and routing: The entry point configures environment variables, initializes chain and external integrations, loads persistent state, and exposes endpoints such as `/health`, `/metrics`, `/attest`, `/flag`, `/flag/resolve`, `/link`, `/score/:didHash`, `/evidence/:didHash`, `/outcomes`, `/badge/:address.svg`, `/jobs/:address`, `/epoch`, and `/divergence`. Numeric settings and `ORACLE_MODE` are validated before anything else starts, and a request target must be a path in canonical form or the answer is `400 bad request target`. An error a route does not handle itself is logged and answered `500 internal error`.
 - Authentication: Bearer tokens are loaded from `ORACLE_ADMIN_TOKEN` and named `ORACLE_TOKEN_<NAME>` values. Tokens are compared using constant-time comparison, and callers are attributed by name. `ORACLE_SCOPES_<NAME>` can limit a credential to some of `attest`, `flag`, `link` and `epoch`.
 - Rate limiting: A fixed-window limiter (60 requests per caller per minute) protects write endpoints and the expensive read endpoints, with a separate bucket for each kind of route: writes, `/evidence`, `/divergence`, and the other reads. The caller is the socket address, or an address read from the right of `X-Forwarded-For` when the connection arrives from loopback or from a proxy listed in `TRUSTED_PROXIES`.
-- Persistence: Attestation counts, flag timestamps, agent links, cooldowns, payment events, deduplication keys, divergences, and scan checkpoints are persisted to a mounted volume, together with a `schemaVersion` and the `chainId` the state belongs to. `schemaVersion` is the lowest format that holds the state: 4 once pruning has dropped a payment's replay key, 3 for a file holding a payer's "not delivered", 2 for one holding anything from a payment chain, and 1 otherwise. A build refuses a file of a later format than it reads, so a rollback stays possible until the state needs a later one; a chain in shadow does not count as used ([store.js:220-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L220-L259), [store.js:638](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L638-L638)). A build from before `6c37c31` also needs the state saved before that deploy, or a registry scan from `FROM_BLOCK` ([0013-evidence-starts-at-the-first-bond.md:193-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0013-evidence-starts-at-the-first-bond.md#L193-L194)). Writes go to a temp file in pieces, are flushed with fsync and renamed into place, and the file being replaced is kept as `<state>.bak`.
+- Persistence: Attestation counts, flag timestamps, agent links, cooldowns, payment events, deduplication keys, divergences, and scan checkpoints are persisted to a mounted volume, together with a `schemaVersion` and the `chainId` the state belongs to. `schemaVersion` is the lowest format that holds the state: 4 once pruning has dropped a payment's replay key, 3 for a file holding a payer's "not delivered", 2 for one holding anything from a payment chain, and 1 otherwise. A build refuses a file of a later format than it reads, so a rollback stays possible until the state needs a later one; a chain in shadow does not count as used ([store.js:220-259](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L267-L306), [store.js:638](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L695-L695)). A build from before `6c37c31` also needs the state saved before that deploy, or a registry scan from `FROM_BLOCK` ([0013-evidence-starts-at-the-first-bond.md:193-194](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0013-evidence-starts-at-the-first-bond.md#L193-L194)). Writes go to a temp file in pieces, are flushed with fsync and renamed into place, and the file being replaced is kept as `<state>.bak`.
 - Metrics: Prometheus-format exposition includes epoch lifecycle, proposal/finalization outcomes, attestations, flags, links, badges, jobs, payment scans, payment chain scans and the epochs they held ([metrics.js:384-397](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L384-L397)), throttling, refused or unconfirmed transactions, epoch-fee charges, stranded proposals, refused HTTP requests, evidence cache statistics, and the import of payer-signed outcomes from other operators.
 
 **Section sources**
-- [index.js:87-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L87-L316)
+- [index.js:87-316](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L88-L318)
 - [http-helpers.js:100-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L100-L152)
-- [http-helpers.js:184-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L184-L400)
-- [store.js:630-674](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L630-L674)
+- [http-helpers.js:184-400](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L184-L441)
+- [store.js:630-674](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L687-L732)
 - [metrics.js:8-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L139)
 - [config.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/config.js)
 - [state-serialize.js](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/state-serialize.js)
@@ -154,27 +154,27 @@ API --> Metrics
 
 **Diagram sources**
 - [architecture.md:12-42](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L12-L42)
-- [index.js:1051-1123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1051-L1123)
+- [index.js:1051-1123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1053-L1125)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 
 **Section sources**
 - [architecture.md:44-100](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L44-L100)
-- [index.js:1051-1123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1051-L1123)
+- [index.js:1051-1123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1053-L1125)
 
 ## Detailed Component Analysis
 
 ### REST API Endpoints
 
 #### Health and Diagnostics
-- `GET /health`: Operational status including epoch timing, uptime, store writability, persistence result, where the state was loaded from (`stateSource`: `file`, `fresh` or `backup`), the chain the RPC was last seen on beside the one configured (`chainId`, `expectedChainId`), the commit the deployment reports, external feed reachability, payment scan progress, job registry status, the agents the registry scan holds, each from its first bond (`agents`, [index.js:3526-3528](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3526-L3528)), on a checker `watcherSeenMs` (when the divergence watcher last read its `/divergence`, `null` since a restart), and, with a payment chain configured, `paymentChains` and `paymentChainHold` ([index.js:3562-3568](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3562-L3568)). Where the state file is, and what went wrong writing it, are in the log and not in this answer. Returns 503 when the state path is not writable, state persistence is failing, or scoring is stale: no successful epoch for two epoch intervals, counted from process start until the first success.
+- `GET /health`: Operational status including epoch timing, uptime, store writability, persistence result, where the state was loaded from (`stateSource`: `file`, `fresh` or `backup`), the chain the RPC was last seen on beside the one configured (`chainId`, `expectedChainId`), the commit the deployment reports, external feed reachability, payment scan progress, job registry status, the agents the registry scan holds, each from its first bond (`agents`, [index.js:3526-3528](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3528-L3530)), on a checker `watcherSeenMs` (when the divergence watcher last read its `/divergence`, `null` since a restart), and, with a payment chain configured, `paymentChains` and `paymentChainHold` ([index.js:3562-3568](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3564-L3570)). Where the state file is, and what went wrong writing it, are in the log and not in this answer. Returns 503 when the state path is not writable, state persistence is failing, or scoring is stale: no successful epoch for two epoch intervals, counted from process start until the first success.
 - `GET /metrics`: Prometheus exposition for monitoring and alerting.
 
 **Section sources**
-- [README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L190)
+- [README.md:87-190](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L102-L205)
 - [metrics.js:173-492](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L173-L492)
 
 #### Attestation Submission
-- `POST /attest`: Submits work-outcome attestations. With payment verification required, a positive attestation needs no token because the verified payment is the credential for the payment, but without a token it is stored with no outcome (`outcomeRecorded: false`); recording an outcome takes a bearer token or the payer's signature, and a negative attestation requires a token unless the payer signed it. An outcome the payer signed goes in `payerOutcome` instead of `success` and needs no token, where `PAYER_OUTCOMES` is on; a "not delivered" needs `both`, which the testnet operators have run since 11 November 2026, and is held 7 days under ADR 0011. The endpoint verifies the settlement against the chain, credits the payer from transfer logs, enforces cooldowns, and returns standardized error codes for rejected payments, already-credited settlements, cooldowns, and RPC failures. While the oracle cannot write its state file it answers 202 with `durable: false` instead of 200. Attestations that arrive within 100 ms of each other share one save, and each is answered after a save that holds it. A body over 32 KB is refused with 413, and one still arriving 10 seconds after the oracle starts to read it is dropped with its connection; a settlement already credited, sent again with no outcome to add, is refused with 409 `replayed` before any chain read ([index.js:2579-2598](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2579-L2598), [index.js:3737-3747](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3737-L3747)).
+- `POST /attest`: Submits work-outcome attestations. With payment verification required, a positive attestation needs no token because the verified payment is the credential for the payment, but without a token it is stored with no outcome (`outcomeRecorded: false`); recording an outcome takes a bearer token or the payer's signature, and a negative attestation requires a token unless the payer signed it. An outcome the payer signed goes in `payerOutcome` instead of `success` and needs no token, where `PAYER_OUTCOMES` is on; a "not delivered" needs `both`, which the testnet operators have run since 11 November 2026, and is held 7 days under ADR 0011. The endpoint verifies the settlement against the chain, credits the payer from transfer logs, enforces cooldowns, and returns standardized error codes for rejected payments, already-credited settlements, cooldowns, and RPC failures. While the oracle cannot write its state file it answers 202 with `durable: false` instead of 200. Attestations that arrive within 100 ms of each other share one save, and each is answered after a save that holds it. A body over 32 KB is refused with 413, and one still arriving 10 seconds after the oracle starts to read it is dropped with its connection; a settlement already credited, sent again with no outcome to add, is refused with 409 `replayed` before any chain read ([index.js:2579-2598](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2581-L2600), [index.js:3737-3747](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3744-L3754)).
 
 Request/response patterns:
 - Positive verified payment: minimal request with settlement transaction hash; response includes credited payer, amount, updated tally, and whether an outcome was recorded.
@@ -182,61 +182,61 @@ Request/response patterns:
 - Payer-signed outcome: `payment.txHash` plus `payerOutcome`, no token. The response carries `outcomeHash`, and a second outcome for the same leg gets 409 `outcome_recorded` with `heldOutcomeHash` and `sameOutcome`. For a payment on a payment chain the request adds `payment.chainId`, the signature is in that chain's domain, and the answer is a 503 until the payment is finalized there.
 
 **Section sources**
-- [README.md:232-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L232-L369)
+- [README.md:232-369](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L247-L384)
 - [http-helpers.js:154-174](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L154-L174)
-- [store.js:700-1054](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L700-L1054)
+- [store.js:700-1054](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L758-L1112)
 
 #### Reputation Retrieval
-- `GET /score/:didHash`: Computes and returns the current score without writing to chain. Uses chain clock for deterministic time-dependent factors and reads agent info, counterparty standing, flags, external score, and payment-derived factors, the same inputs the epoch uses. When the node cannot answer for the chain or the ERC-8004 registry, after retries, the route answers `502` with `code: "rpc_error"`; any other failure is a generic `500`, because the route is public and does not echo error text. Between epochs it reads at most ten of the payers' standings it needs itself, no faster in all than the epoch reads them; while more remain unread, or an epoch is running, it answers `503` with `code: "standings_pending"` and a `Retry-After` header ([index.js:837-870](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L837-L870), [index.js:4403-4408](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4403-L4408)).
+- `GET /score/:didHash`: Computes and returns the current score without writing to chain. Uses chain clock for deterministic time-dependent factors and reads agent info, counterparty standing, flags, external score, and payment-derived factors, the same inputs the epoch uses. When the node cannot answer for the chain or the ERC-8004 registry, after retries, the route answers `502` with `code: "rpc_error"`; any other failure is a generic `500`, because the route is public and does not echo error text. Between epochs it reads at most ten of the payers' standings it needs itself, no faster in all than the epoch reads them; while more remain unread, or an epoch is running, it answers `503` with `code: "standings_pending"` and a `Retry-After` header ([index.js:837-870](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L839-L872), [index.js:4403-4408](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4421-L4426)).
 
 **Section sources**
-- [README.md:438-474](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L438-L474)
-- [index.js:2004-2073](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2004-L2073)
+- [README.md:438-474](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L458-L494)
+- [index.js:2004-2073](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2006-L2075)
 
 #### Evidence Access
-- `GET /evidence/:didHash`: Serves the Merkle root, count, and evidence entries with leaf hashes and Merkle proofs. Unauthenticated and rate-limited. Includes committed fields so verifiers know exactly what is covered. Each entry names its `outcomeSource` (`payer_signed` or `credentialed`, this oracle's label and not part of the leaf), and where `PAYER_OUTCOMES_PUBLISH=on` a payer-signed entry carries the signed payload, with the signing domain served as `payerOutcomeDomain`. A payer's "not delivered" carries `payerNegative` (when it counts from, whether this oracle's refund read is settled, and the refund that cancelled it); until it counts its `success` reads `null`. `counterauditPacketId` is listed under `unverifiedFields`: a pointer this oracle checks only for shape. `?offset=&limit=` (a limit of 1 to 1,000) serves one page: the same fields, then `offset`, `next` (where the next page starts, or `null` at the end) and those payments. Without them the whole list comes in one body, built a slice at a time so other requests are answered meanwhile, and kept until the agent's payments change, except for an agent with no payments ([index.js:4122-4141](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4122-L4141), [README.md:479-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L479-L483)).
+- `GET /evidence/:didHash`: Serves the Merkle root, count, and evidence entries with leaf hashes and Merkle proofs. Unauthenticated and rate-limited. Includes committed fields so verifiers know exactly what is covered. Each entry names its `outcomeSource` (`payer_signed` or `credentialed`, this oracle's label and not part of the leaf), and where `PAYER_OUTCOMES_PUBLISH=on` a payer-signed entry carries the signed payload, with the signing domain served as `payerOutcomeDomain`. A payer's "not delivered" carries `payerNegative` (when it counts from, whether this oracle's refund read is settled, and the refund that cancelled it); until it counts its `success` reads `null`. `counterauditPacketId` is listed under `unverifiedFields`: a pointer this oracle checks only for shape. `?offset=&limit=` (a limit of 1 to 1,000) serves one page: the same fields, then `offset`, `next` (where the next page starts, or `null` at the end) and those payments. Without them the whole list comes in one body, built a slice at a time so other requests are answered meanwhile, and kept until the agent's payments change, except for an agent with no payments ([index.js:4122-4141](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4134-L4153), [README.md:479-483](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L499-L503)).
 
 **Section sources**
-- [README.md:471-570](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L471-L570)
+- [README.md:471-570](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L491-L590)
 
 #### Payer-Signed Outcome Exchange
 - `GET /outcomes?since=<ms>`: The payer-signed outcomes this oracle has taken, oldest first, 500 to a page, with the signing `domain` and a `next` cursor (`acceptedAt`, this oracle's own time of taking each). Unauthenticated, because each outcome verifies on its own. Served only with `PAYER_OUTCOMES` on and `PAYER_OUTCOMES_PUBLISH=on`, and 404 otherwise.
-- Import: an oracle with `PAYER_OUTCOMES_PEERS` set reads each listed operator's `/outcomes` at the start of every epoch, before scoring, and puts each outcome through the same checks as a `POST /attest`, at the block the peer recorded (`checkedAtBlock`). An outcome must reach it within `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` (6 by default) of its deadline. One it already holds is kept, and a different one served for the same payment is counted as a conflict. When the peer took the same "not delivered" at an earlier block, this oracle checks it at that block as an import is checked and moves its hold to start there, keeping the hold's length; a refund found after the new end no longer cancels it and is read again, and the log says `its hold now runs from there` ([index.js:3022-3030](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3022-L3030), [index.js:3079-3124](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3079-L3124)). When an outcome cannot be checked for an RPC error and this node's RPC for the payment's chain does not answer its block number in time, the run stops (`stopped early (rpc_down)`) without counting a stall against the outcome. Any other retry counts as a stall, and the third in a row passes the outcome over ([index.js:3126-3140](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3126-L3140), [index.js:3187-3204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3187-L3204)). Imported outcomes are served on at this oracle's own `/outcomes`.
+- Import: an oracle with `PAYER_OUTCOMES_PEERS` set reads each listed operator's `/outcomes` at the start of every epoch, before scoring, and puts each outcome through the same checks as a `POST /attest`, at the block the peer recorded (`checkedAtBlock`). An outcome must reach it within `PAYER_OUTCOMES_IMPORT_GRACE_HOURS` (6 by default) of its deadline. One it already holds is kept, and a different one served for the same payment is counted as a conflict. When the peer took the same "not delivered" at an earlier block, this oracle checks it at that block as an import is checked and moves its hold to start there, keeping the hold's length; a refund found after the new end no longer cancels it and is read again, and the log says `its hold now runs from there` ([index.js:3022-3030](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3024-L3032), [index.js:3079-3124](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3081-L3126)). When an outcome cannot be checked for an RPC error and this node's RPC for the payment's chain does not answer its block number in time, the run stops (`stopped early (rpc_down)`) without counting a stall against the outcome. Any other retry counts as a stall, and the third in a row passes the outcome over ([index.js:3126-3140](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3128-L3142), [index.js:3187-3204](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3189-L3206)). Imported outcomes are served on at this oracle's own `/outcomes`.
 
 **Section sources**
-- [README.md:571-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L571-L631)
-- [index.js:4066-4089](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4066-L4089)
+- [README.md:571-631](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L591-L651)
+- [index.js:4066-4089](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4078-L4101)
 
 #### Operator Controls
 - `POST /flag`: Raises community flags; each flag costs points in the community factor.
 - `POST /flag/resolve`: Clears flags raised previously; clamps to zero and reports before/after counts.
-- `POST /link`: Links an agent to an ERC-8004 identity for cross-protocol scoring. When the node cannot answer for the agent or the identity's owner it answers `502` with `code: "rpc_error"`, and does not call the identity unowned ([index.js:4243-4261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4243-L4261)). A link the agent makes on chain, with the identity's `sigvara` metadata key, applies over this one ([index.js:993-1004](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L993-L1004)).
+- `POST /link`: Links an agent to an ERC-8004 identity for cross-protocol scoring. When the node cannot answer for the agent or the identity's owner it answers `502` with `code: "rpc_error"`, and does not call the identity unowned ([index.js:4243-4261](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4261-L4279)). A link the agent makes on chain, with the identity's `sigvara` metadata key, applies over this one ([index.js:993-1004](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L995-L1006)).
 - `POST /epoch`: Manually triggers an epoch run; answers `202`, or `409` if one is already running.
 
 All require bearer tokens unless explicitly exempted. A credential restricted with `ORACLE_SCOPES_<NAME>` gets `403` on a write outside its scopes.
 
 **Section sources**
-- [README.md:371-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L371-L433)
+- [README.md:371-433](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L386-L453)
 - [http-helpers.js:115-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L115-L152)
 
 #### Badge Endpoint
 - `GET /badge/:address.svg`: Embeddable SVG badge showing finalized on-chain score bands. Caches responses and sets CORS headers for embedding.
 
 **Section sources**
-- [README.md:633-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L633-L692)
+- [README.md:633-692](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L653-L712)
 
 #### Job Registry Observation
 - `GET /jobs/:address`: Reads ERC-8183 job registry data observationally. Disabled unless configured; returns 501 when disabled.
 
 **Section sources**
-- [README.md:693-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L693-L752)
+- [README.md:693-752](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L713-L772)
 
 #### Divergence Reporting
-- `GET /divergence` and `GET /divergence/:didHash`: Checker-mode only. Reports disagreements between this operator’s recomputation and the pending on-chain proposal, including per-factor deltas and evidence roots. Each record also says whether this operator's evidence as it stood at the proposal matched the root the proposal committed to (`evidenceMatchesProposal`) and gives that root (`ownEvidenceRootAtProposal`). The collection holds the 100 most recent, one per disputed proposal and newest first, with `total` and `truncated`, and reports `seesProposals` so an empty list cannot be mistaken for "checked, found nothing". A primary answers 404. Each checker epoch that still disagrees with a proposal replaces its record, so `at` is the newest sighting and `firstAt` the first ([store.js:1444-1460](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1444-L1460)).
+- `GET /divergence` and `GET /divergence/:didHash`: Checker-mode only. Reports disagreements between this operator’s recomputation and the pending on-chain proposal, including per-factor deltas and evidence roots. Each record also says whether this operator's evidence as it stood at the proposal matched the root the proposal committed to (`evidenceMatchesProposal`) and gives that root (`ownEvidenceRootAtProposal`). The collection holds the 100 most recent, one per disputed proposal and newest first, with `total` and `truncated`, and reports `seesProposals` so an empty list cannot be mistaken for "checked, found nothing". A primary answers 404. Each checker epoch that still disagrees with a proposal replaces its record, so `at` is the newest sighting and `firstAt` the first ([store.js:1444-1460](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1502-L1518)).
 
 **Section sources**
-- [README.md:757-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L757-L800)
-- [store.js:1421-1484](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1421-L1484)
+- [README.md:757-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L777-L820)
+- [store.js:1421-1484](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1479-L1542)
 
 ### Authentication Methods
 - Bearer token authentication uses constant-time comparison across all configured tokens.
@@ -246,7 +246,7 @@ All require bearer tokens unless explicitly exempted. A credential restricted wi
 
 **Section sources**
 - [http-helpers.js:115-152](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L115-L152)
-- [http-helpers.js:402-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L402-L415)
+- [http-helpers.js:402-415](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L443-L456)
 
 ### Request/Response Schemas
 
@@ -267,7 +267,7 @@ All require bearer tokens unless explicitly exempted. A credential restricted wi
 | `/divergence` | GET | None | Optional `:didHash` path parameter | Divergence records | 200, 400, 404, 429 |
 
 **Section sources**
-- [README.md:87-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L87-L800)
+- [README.md:87-800](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L102-L820)
 
 ### Error Handling Patterns
 - HTTP helpers enforce maximum body size and return structured errors for invalid JSON.
@@ -280,8 +280,8 @@ All require bearer tokens unless explicitly exempted. A credential restricted wi
 
 **Section sources**
 - [http-helpers.js:62-98](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L62-L98)
-- [index.js:1051-1123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1051-L1123)
-- [index.js:1769-1829](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1769-L1829)
+- [index.js:1051-1123](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1053-L1125)
+- [index.js:1769-1829](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1771-L1831)
 - [metrics.js:187-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L187-L267)
 
 ### Epoch Processing Pipeline
@@ -324,13 +324,13 @@ Persist --> End(["Epoch Complete"])
 ```
 
 **Diagram sources**
-- [index.js:1542-2073](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1542-L2073)
+- [index.js:1542-2073](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1544-L2075)
 - [epoch-policy.js:16-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L16-L21)
 - [epoch-policy.js:160-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L160-L228)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
 
 **Section sources**
-- [index.js:1542-2073](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1542-L2073)
+- [index.js:1542-2073](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1544-L2075)
 - [epoch-policy.js:1-21](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L1-L21)
 - [epoch-policy.js:139-228](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L139-L228)
 - [scoring.js:130-155](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/scoring.js#L130-L155)
@@ -384,12 +384,12 @@ Scorer --> Inputs : "reads"
 ### Chain Interaction, Payment Scanning, and External Integrations
 - Chain interaction: Initializes provider, reads agent info, pending scores, challenge windows, latest block timestamp, fee gating, and performs propose/finalize transactions. Each is simulated first, through the read retries, so a node refusing a call once does not end the attempt ([chain.js:1104](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1104), [chain.js:1162](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.js#L1162)). Reads are retried with backoff, four tries for most failures and seven for a refusal for the node's rate limit, and a request gives up after 30 seconds without ethers trying it again ([read-retry.js:85-109](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/read-retry.js#L85-L109), [rpc-provider.js:9-29](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/rpc-provider.js#L9-L29)); writes are not resent blindly, and are checked for throttling, signed only under the fee caps, and waited for a bounded time (one same-nonce replacement at twice the fee).
 - Payment scanning: Optionally scans ERC-20 Transfer logs to agent addresses, plans credits, judging each payment by the operator at its own block, validates with a canary over the newest payment of any agent, persists checkpoints, and avoids losing evidence during RPC refusals ([payment-scan.js:307-332](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L307-L332), [payment-scan.js:398-408](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/payment-scan.js#L398-L408)).
-- External integrations: ERC-8004 external score for linked identities, read only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each, kept per snapshot unless the evidence changes, with a node failure thrown rather than read as 0 ([external.js:45-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L45-L49), [external.js:195-245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L195-L245), [index.js:872-889](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L872-L889)); ERC-8183 job registry observation.
+- External integrations: ERC-8004 external score for linked identities, read only from addresses that paid the agent, at most the 100 most paid and the newest 10 rows of each, kept per snapshot unless the evidence changes, with a node failure thrown rather than read as 0 ([external.js:45-49](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L45-L49), [external.js:195-245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/external.js#L195-L245), [index.js:872-889](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L874-L891)); ERC-8183 job registry observation.
 
 **Section sources**
-- [index.js:316-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L316-L321)
-- [index.js:1198-1368](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1198-L1368)
-- [README.md:952-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1245)
+- [index.js:316-321](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L318-L323)
+- [index.js:1198-1368](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1200-L1370)
+- [README.md:952-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1265)
 
 ### Metrics Collection
 Prometheus-style metrics cover epoch lifecycle, proposal/finalization outcomes, attestations, flags, links, badges, jobs, payment scans, throttling, evidence cache, and checker comparisons. Others cover `sigvara_oracle_tx_refused_total{reason}` (a transaction refused for its fee, or sent and never seen mined), `sigvara_oracle_fee_charges_total{result}`, `sigvara_oracle_proposals_stranded_total`, `sigvara_oracle_http_refused_total{reason}`, and the payer-outcome import (`sigvara_oracle_payer_outcomes_imported_total`, `sigvara_oracle_payer_outcome_import_refused_total`, `sigvara_oracle_payer_outcome_import_errors_total` and `sigvara_oracle_payer_outcome_conflicts_total`). All are exposed at `/metrics` and should be scraped by Prometheus or compatible tools.
@@ -397,7 +397,7 @@ Prometheus-style metrics cover epoch lifecycle, proposal/finalization outcomes, 
 **Section sources**
 - [metrics.js:8-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L8-L139)
 - [metrics.js:173-492](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L173-L492)
-- [README.md:191-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L191-L230)
+- [README.md:191-230](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L206-L245)
 
 ## Dependency Analysis
 The oracle’s runtime dependencies are minimal:
@@ -419,7 +419,7 @@ App --> Metrics["metrics.js"]
 
 **Diagram sources**
 - [package.json:10-15](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L10-L15)
-- [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L76)
+- [index.js:1-76](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L77)
 
 **Section sources**
 - [package.json:1-22](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/package.json#L1-L22)
@@ -428,7 +428,7 @@ App --> Metrics["metrics.js"]
 - Concurrency control: Epoch phase one batches independent reads in chunks to avoid overwhelming RPC providers while still benefiting from ethers batched JSON-RPC calls. A chunk is sized in calls to fit one batch of at most 20 (`chunkForReads`, `MAX_BATCH_CALLS`), and the epoch waits 1.5 seconds between chunks (`READ_PACE_MS`) ([epoch-policy.js:366-379](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/epoch-policy.js#L366-L379)).
 - Guard batching: Pre-write guards are issued in parallel per chunk to reduce round trips, with the same wait before every chunk, since the first follows phase one.
 - Time determinism: All time-dependent scoring uses chain-provided timestamps to ensure two operators compute identical results.
-- Evidence caching: `/evidence` rebuilds Merkle trees; a response cache reduces expensive recomputation. A body is built 256 payments at a time with other requests answered in between, a request that arrives during a build waits for it, and an agent with no payments is not cached ([index.js:3344-3374](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3344-L3374), [index.js:4122-4141](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4122-L4141)).
+- Evidence caching: `/evidence` rebuilds Merkle trees; a response cache reduces expensive recomputation. A body is built 256 payments at a time with other requests answered in between, a request that arrives during a build waits for it, and an agent with no payments is not cached ([index.js:3344-3374](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3346-L3376), [index.js:4122-4141](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4134-L4153)).
 - Merkle caching: Stored payment events are frozen, and `merkle.js` caches each leaf and each agent's root by identity, so an epoch in which an agent's evidence has not changed reuses its root instead of hashing every payment again.
 - Payment scan pacing: Configurable pace between `getLogs` calls prevents provider refusal during long catch-ups. A log read a node refuses for its size is asked for in halves (`log-spans.js`), and payers' standing is read 10 at a time, 1.5 seconds apart (`PAYER_READ_CHUNK`, `PAYER_READ_PACE_MS`).
 - Flag and event pruning: Decay-based pruning keeps state bounded.
@@ -448,9 +448,9 @@ Common issues and diagnostics:
 - Payer-signed outcome on one operator only: the other normally imports it at its next epoch, within about an hour. After two hours, read the `payer outcomes from` log line and the import counters and run `node scripts/check-live.mjs outcomes`; `docs/operations-runbook.md`, section 2, says what each refusal and stall means.
 
 **Section sources**
-- [index.js:178-288](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L178-L288)
-- [README.md:119-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L119-L164)
-- [README.md:1011-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1011-L1245)
+- [index.js:178-288](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L179-L289)
+- [README.md:119-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L134-L179)
+- [README.md:1011-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1031-L1265)
 - [metrics.js:238-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L238-L267)
 
 ## Conclusion
@@ -484,7 +484,7 @@ Service --> Network["sigvara-mesh"]
 - Optional: Epoch interval, host/port, scan ranges, fee registry, external ERC-8004 settings, payment verification and scanning parameters, job registry settings, transaction wait and fee caps (`TX_WAIT_SECONDS`, `MAX_FEE_GWEI`, `MAX_TX_COST`), the clock-skew limit (`MAX_CLOCK_SKEW_SECONDS`), and payer-signed outcomes (`PAYER_OUTCOMES`, `PAYER_OUTCOMES_PUBLISH`, `PAYER_OUTCOMES_PEERS`, `PAYER_OUTCOMES_IMPORT_GRACE_HOURS`, `PAYER_OUTCOME_WINDOW_DAYS`, `PAYER_NEGATIVE_MIN_AMOUNT`). Set the payer-outcome settings the same on every operator.
 
 **Section sources**
-- [README.md:952-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L952-L1245)
+- [README.md:952-1245](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1265)
 
 ### Decentralization Strategy and Operator Coordination
 - Primary operator proposes and finalizes scores.
@@ -494,5 +494,5 @@ Service --> Network["sigvara-mesh"]
 - Each operator lists the other in `PAYER_OUTCOMES_PEERS` and imports its payer-signed outcomes, so an outcome posted to one reaches both. A token holder's outcome stays with the operator it was posted to.
 
 **Section sources**
-- [README.md:802-890](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L802-L890)
+- [README.md:802-890](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L822-L910)
 - [architecture.md:102-141](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/architecture.md#L102-L141)

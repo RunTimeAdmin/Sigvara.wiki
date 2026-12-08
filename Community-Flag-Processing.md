@@ -138,7 +138,7 @@ ST->>REP : "Zero reputation"
 - **Where flags enter**: The architecture documents that watchdog scanners feed flags into the oracle, which influences the community factor and overall score. A scanner raises one with `POST /flag`, which needs a write credential (scope `flag`); the oracle logs which credential raised it.
 - **How a flag counts**: Each flag is stored with its timestamp and decays on a half-life (`FLAG_HALF_LIFE_DAYS`, 30 by default, 0 turns decay off). The community factor is `max(0, floor(5 - 2 × decayed flags))`. `POST /flag/resolve` clears flags, newest first, and one too old to move the score is pruned each epoch.
 - **When the state file cannot be written**: `POST /flag` and `POST /flag/resolve` answer 202 with `durable: false` instead of 200. The change is held in memory and written by the next save that works, so a restart before then loses it. Resend one only with the `requestId` it was first sent with: without one, a flag sent twice is two flags, and a resolve sent twice clears another one.
-- **Resending safely**: Both routes take an optional `requestId`, 1 to 128 characters (`null` counts as none), and answer 400 to any other value. The oracle keeps the reply to a request that carried one for a day, per credential, route and agent, in memory only, so not across a restart. The same request again is answered with its first reply and `"replayed": true`, and raises or clears nothing ([index.js:3432-3463](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3432-L3463), [index.js:4163-4167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4163-L4167), [index.js:4205-4209](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4205-L4209)).
+- **Resending safely**: Both routes take an optional `requestId`, 1 to 128 characters (`null` counts as none), and answer 400 to any other value. The oracle keeps the reply to a request that carried one for a day, per credential, route and agent, in memory only, so not across a restart. The same request again is answered with its first reply and `"replayed": true`, and raises or clears nothing ([index.js:3432-3463](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3434-L3465), [index.js:4163-4167](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4176-L4180), [index.js:4205-4209](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4220-L4224)).
 - **What happens next**: The oracle proposes a new score with an evidence root. During the challenge window, the committee can reject the proposal outright.
 
 Rate limiting and abuse prevention:
@@ -346,7 +346,7 @@ Recommendations:
 **Section sources**
 - [0003-evidence-intake.md:80-86](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0003-evidence-intake.md#L80-L86)
 - [watcher.js:49-63](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/watcher.js#L49-L63)
-- [store.js:1462-1497](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1462-L1497)
+- [store.js:1462-1497](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/store.js#L1520-L1555)
 
 ## Troubleshooting Guide
 Common issues and resolutions:
