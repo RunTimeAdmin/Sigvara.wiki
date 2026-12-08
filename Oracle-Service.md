@@ -390,7 +390,7 @@ Scorer --> Inputs : "reads"
 **Section sources**
 - [index.js:318-323](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L318-L323)
 - [index.js:1200-1370](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1200-L1370)
-- [README.md:972-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1265)
+- [README.md:972-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1266)
 
 ### Metrics Collection
 Prometheus-style metrics cover epoch lifecycle, proposal/finalization outcomes, attestations, flags, links, badges, jobs, payment scans, throttling, evidence cache, and checker comparisons. Others cover `sigvara_oracle_tx_refused_total{reason}` (a transaction refused for its fee, or sent and never seen mined), `sigvara_oracle_fee_charges_total{result}`, `sigvara_oracle_proposals_stranded_total`, `sigvara_oracle_http_refused_total{reason}`, and the payer-outcome import (`sigvara_oracle_payer_outcomes_imported_total`, `sigvara_oracle_payer_outcome_import_refused_total`, `sigvara_oracle_payer_outcome_import_errors_total` and `sigvara_oracle_payer_outcome_conflicts_total`). All are exposed at `/metrics` and should be scraped by Prometheus or compatible tools.
@@ -451,7 +451,7 @@ Common issues and diagnostics:
 **Section sources**
 - [index.js:179-289](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L179-L289)
 - [README.md:134-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L134-L179)
-- [README.md:1031-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1031-L1265)
+- [README.md:1031-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L1032-L1266)
 - [metrics.js:238-267](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/metrics.js#L238-L267)
 
 ## Conclusion
@@ -485,7 +485,7 @@ Service --> Network["sigvara-mesh"]
 - Optional: Epoch interval, host/port, scan ranges, fee registry, external ERC-8004 settings, payment verification and scanning parameters, job registry settings, transaction wait and fee caps (`TX_WAIT_SECONDS`, `MAX_FEE_GWEI`, `MAX_TX_COST`), the clock-skew limit (`MAX_CLOCK_SKEW_SECONDS`), and payer-signed outcomes (`PAYER_OUTCOMES`, `PAYER_OUTCOMES_PUBLISH`, `PAYER_OUTCOMES_PEERS`, `PAYER_OUTCOMES_IMPORT_GRACE_HOURS`, `PAYER_OUTCOME_WINDOW_DAYS`, `PAYER_NEGATIVE_MIN_AMOUNT`). Set the payer-outcome settings the same on every operator.
 
 **Section sources**
-- [README.md:972-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1265)
+- [README.md:972-1265](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L972-L1266)
 
 ### Decentralization Strategy and Operator Coordination
 - Primary operator proposes and finalizes scores.
