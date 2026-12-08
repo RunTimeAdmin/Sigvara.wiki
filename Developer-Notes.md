@@ -2,6 +2,14 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 8 December: reviewer funding read in batches, and a throttled read counted as a read
+
+The oracle counts a review only once it knows who funded the reviewer, since reviewers that share a funder count as one cluster. It finds out by reading the reviewer's incoming transfers from block 0 in 10,000-block spans, and keeps what it has read in its state file. At the payment scan's 500 ms pace, Arc testnet's public RPC refused those reads after about 50 an epoch, so the reviewers funded for the simulation's second batch were never read, and the agents they reviewed stayed at 0 of 25 external on both operators. Since [#409] one read asks for up to eight wallets from the same block, and reads go 1.1 s apart ([index.js:235-243](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L235-L243), [funder-scan.js:37-39](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/funder-scan.js#L37-L39)). In the first epoch on the new build each operator made about 470 of them, and none gave up.
+
+Each agent's reads and its proposal run inside one `try`, and its `catch` took any rate-limited error for the proposal's. A read still refused after its retries was logged as `RPC throttled the proposal` and counted in `sigvara_oracle_propose_throttled_total`, though nothing had been sent. Since [#410] a flag set just before the proposal tells the two apart ([index.js:1920-1922](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1920-L1922), [index.js:2466-2479](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2466-L2479)): such a read is logged as `RPC throttled one of its reads; nothing sent, trying again next epoch` and counted in `sigvara_oracle_agents_held_by_throttled_read_total`. The test stub treated only refused writes as rate-limited, which is why no test saw it; a payer-read test now covers the case.
+
+Both operators moved to `dd73caf`, with [#409], at 01:09 UTC, and to `c4c7ef6`, with [#410], at 04:09 UTC; the publisher followed each within half an hour. In its first epoch on `c4c7ef6` the checker held one agent on a refused read and counted it in the new counter. The runbook's table and the oracle test count, now 1689, were brought up to date in [#411].
+
 ## 7 December: the steps that move testnet to USDC
 
 On Arc testnet the agent stake and the oracle operator bond are still held in the faucet SVR token. Mainnet will hold both in USDC ([ADR 0015](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0015-agent-stake-in-usdc.md), [ADR 0016](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0016-operator-bond-in-usdc.md)), and testnet should run what mainnet will. An upgrade cannot make the move, because each contract's token is set once, when it is initialized. It takes a new bond registry, a new staking contract and every agent bonding again, in an order that matters: if the reputation contract is pointed at the new bond registry before both operators have bonded there and been admitted, they can neither propose nor finalize scores until they have. [Section 10 of the operations runbook](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#10-moving-the-stake-and-the-operator-bond-to-usdc) now sets the move down in that order, with the commands, the checks to make before starting and how to undo each part ([#404]).
@@ -334,3 +342,6 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#405]: https://github.com/RunTimeAdmin/Sigvara/pull/405
 [#406]: https://github.com/RunTimeAdmin/Sigvara/pull/406
 [#407]: https://github.com/RunTimeAdmin/Sigvara/pull/407
+[#409]: https://github.com/RunTimeAdmin/Sigvara/pull/409
+[#410]: https://github.com/RunTimeAdmin/Sigvara/pull/410
+[#411]: https://github.com/RunTimeAdmin/Sigvara/pull/411
