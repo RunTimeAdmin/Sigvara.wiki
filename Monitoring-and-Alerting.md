@@ -354,7 +354,7 @@ The oracle writes structured console logs prefixed with `[oracle]`. These logs d
 - Payment scan results.
 - Divergence detection.
 - Rate limiting and RPC retries.
-- Writes, each with the name of the credential that made it: `flag raised on <didHash> by <name> (now <count>)`, `<n> flag(s) cleared on <didHash> by <name>`, and `outcome success on <didHash> for <txHash> by <name>` (or `failure`), so the flags and outcomes a leaked token filed can be found ([index.js:3993-3997](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3993-L3997), [index.js:4187](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4187), [index.js:4234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4234)).
+- Flag and outcome writes, each with the name of the credential that made it: `flag raised on <didHash> by <name> (now <count>)`, `<n> flag(s) cleared on <didHash> by <name>`, and `outcome success on <didHash> for <txHash> by <name>` (or `failure`, and with no `for` part when payment verification is off), so the flags and outcomes a leaked token filed can be found ([index.js:3993-3997](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3993-L3997), [index.js:4187](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4187), [index.js:4234](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4234)). A `/link` or `/epoch` call is not logged with its caller, and a payer-signed outcome, which needs no credential, gets no such line.
 
 Recommended aggregation:
 - Collect stdout/stderr from the oracle container.
