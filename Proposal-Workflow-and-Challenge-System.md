@@ -396,7 +396,7 @@ Operational notes:
 - [SigvaraReputation.sol:460-518](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L460-L518)
 - [SigvaraReputation.sol:528-538](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L528-L538)
 - [SigvaraReputation.sol:624-667](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L624-L667)
-- [index.js:2437-2478](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2448-L2496)
+- [index.js:2448-2496](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L2448-L2496)
 - [chain.test.js:216-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/chain.test.js#L216-L241)
 
 ## Conclusion

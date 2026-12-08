@@ -332,7 +332,7 @@ Operational guidance emphasizes ordering: raise the bond floor only after ensuri
 **Section sources**
 - [SigvaraOracleBond.sol:240-271](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L240-L271)
 - [SigvaraOracleBond.sol:384-392](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L384-L392)
-- [RUNBOOK-second-operator.md:169-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L171-L215)
+- [RUNBOOK-second-operator.md:171-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L171-L215)
 - [arc.md:310-327](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/arc.md#L310-L327)
 
 #### Performance Evaluation
@@ -539,7 +539,7 @@ Recommendations:
 **Section sources**
 - [SigvaraOracleBond.sol:502-510](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L502-L510)
 - [SigvaraOracleBond.t.sol:1061-1085](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraOracleBond.t.sol#L1061-L1085)
-- [RUNBOOK-second-operator.md:50-146](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L50-L148)
+- [RUNBOOK-second-operator.md:50-148](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L50-L148)
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -567,7 +567,7 @@ Common issues and resolutions:
 - `depositBond` reverts `InflowsPausedUntil`: the guardian has paused new bonds; the pause ends by itself after three days. `depositBond` also reverts `AlreadySigner` for an address that is some operator's signer. On `main` it reverts `ZeroAmount` when the transfer credits nothing, so a fresh address does not become Bonded with no bond. It takes effect on a proxy when the proxy is upgraded to the implementation on `main` ([SigvaraOracleBond.sol:256-262](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L256-L262)).
 
 **Section sources**
-- [RUNBOOK-second-operator.md:169-213](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L171-L215)
+- [RUNBOOK-second-operator.md:171-215](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/RUNBOOK-second-operator.md#L171-L215)
 - [SigvaraOracleBond.sol:277-312](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L277-L312)
 - [SigvaraOracleBond.sol:413-442](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraOracleBond.sol#L413-L442)
 - [DeployOracleBond.s.sol:240-264](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/DeployOracleBond.s.sol#L240-L264)

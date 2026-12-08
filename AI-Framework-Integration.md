@@ -97,7 +97,7 @@ AF --> VER
 - [challenge.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts)
 - [types.ts](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts)
 - [server.mjs:1-204](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/mcp-gated-tool/server.mjs#L1-L205)
-- [index.js:1-2290](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L2300)
+- [index.js:1-2300](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1-L2300)
 - [ai-frameworks.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/ai-frameworks.md)
 - [reputation-model.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md)
 
@@ -455,8 +455,8 @@ Oracle-side optimizations include:
 - [verifier.ts:94-139](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L94-L139)
 - [verifier.ts:163-192](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L163-L192)
 - [gate.ts:90-125](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L90-L125)
-- [index.js:1768-1822](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1775-L1829)
-- [index.js:707-830](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L712-L835)
+- [index.js:1775-1829](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1775-L1829)
+- [index.js:712-835](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L712-L835)
 
 ## Troubleshooting Guide
 Common issues and diagnostics:
@@ -485,8 +485,8 @@ Environment and configuration checks:
 - [gate.ts:35-58](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L35-L58)
 - [gate.ts:362-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L362-L444)
 - [verifier.ts:338-427](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L338-L427)
-- [index.js:178-283](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L178-L288)
-- [index.js:1537-1612](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1542-L1617)
+- [index.js:178-288](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L178-L288)
+- [index.js:1542-1617](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L1542-L1617)
 
 ## Conclusion
 Sigvara enables reputation-aware AI agents through a consistent SDK pattern:
