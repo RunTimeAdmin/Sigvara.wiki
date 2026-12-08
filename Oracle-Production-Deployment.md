@@ -202,6 +202,7 @@ Optional variables:
 - ORACLE_ADMIN_TOKEN: Admin token for protected endpoints
 - ORACLE_TOKEN_<NAME>: Additional named tokens
 - ORACLE_SCOPES_<NAME>: Restricts that token to some of attest, flag, link and epoch
+- ORACLE_AGENTS_<NAME>: Confines that token to the listed didHashes on /attest, /flag, /flag/resolve and /link
 - EXPECTED_CHAIN_ID: The chain this oracle is for (5042 on Arc mainnet, 5042002 on the testnet). With it set, nothing is read for scoring or signed while the RPC reports another chain, and a state file saved on another chain is refused
 - TRUSTED_PROXIES: Addresses or CIDR ranges whose X-Forwarded-For is believed, besides loopback
 - TX_WAIT_SECONDS, MAX_FEE_GWEI, MAX_TX_COST: How long a transaction is waited for before one replacement, and the fee and total-cost ceilings the oracle will sign under
@@ -426,6 +427,7 @@ Deploying the Oracle service in production requires careful attention to contain
 - ORACLE_ADMIN_TOKEN
 - ORACLE_TOKEN_<NAME>
 - ORACLE_SCOPES_<NAME>
+- ORACLE_AGENTS_<NAME>
 - TRUSTED_PROXIES
 - TX_WAIT_SECONDS
 - MAX_FEE_GWEI

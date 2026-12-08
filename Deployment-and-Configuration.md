@@ -142,6 +142,7 @@ The oracle validates required variables at startup and exits if they are missing
 | `PORT` | Default `3030` | HTTP port |
 | `TRUSTED_PROXIES` | Empty | Addresses or CIDR ranges whose `X-Forwarded-For` is believed besides loopback, for example the proxy's Docker network. Without it, behind a proxy, every visitor shares one rate-limit bucket |
 | `ORACLE_SCOPES_<NAME>` | Unrestricted | Limits the token `ORACLE_TOKEN_<NAME>` to some of `attest`, `flag`, `link` and `epoch` |
+| `ORACLE_AGENTS_<NAME>` | Every agent | Confines the token `ORACLE_TOKEN_<NAME>` to the listed didHashes on `/attest`, `/flag`, `/flag/resolve` and `/link` |
 | `TX_WAIT_SECONDS` | Default `60` | How long a transaction is waited for before it is replaced once, at the same nonce and twice the fee (`5` to `3600`) |
 | `MAX_FEE_GWEI` | Default `1000` | Highest `maxFeePerGas` the oracle will sign |
 | `MAX_TX_COST` | Default `1` | Most one transaction may cost at its worst, in the native token |
@@ -580,7 +581,7 @@ Divergence endpoints:
 - Revoking a token means deleting its variable from `.env` and recreating the container with `docker compose up -d`. A plain `restart` keeps the old environment, so the token keeps working.
 - Positive attestations with verified payments do not require a token (without one, the payment is recorded and no outcome), and neither does an outcome the payer signed; negative attestations do.
 - Avoid sharing a single admin token across services when revocation granularity matters.
-- Restrict an integration's token to the writes it needs with `ORACLE_SCOPES_<NAME>`; a token shorter than 32 characters is named in a startup warning. The warning that writes are unauthenticated appears only when no credential is set, and a named `ORACLE_TOKEN_<NAME>` counts as one ([index.js:4514-4516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4514-L4516)).
+- Restrict an integration's token to the writes it needs with `ORACLE_SCOPES_<NAME>`, and to its own agents with `ORACLE_AGENTS_<NAME>`; a token shorter than 32 characters is named in a startup warning. The warning that writes are unauthenticated appears only when no credential is set, and a named `ORACLE_TOKEN_<NAME>` counts as one ([index.js:4514-4516](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4514-L4516)).
 
 **Section sources**
 - [oracle/README.md:48-99](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/README.md#L48-L99)

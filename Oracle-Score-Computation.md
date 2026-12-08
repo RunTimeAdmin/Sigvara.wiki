@@ -424,7 +424,7 @@ The following endpoints are referenced by the codebase. Exact route definitions 
 - `/metrics` — Exposes Prometheus-style counters and gauges.
 - `/divergence` — Returns recent divergences recorded by checker mode.
 - `/score/:didHash` — Retrieves computed score information; answers `502` with `code: "rpc_error"` when the node cannot answer for the chain or the ERC-8004 registry, and `503` with `code: "standings_pending"` and a `Retry-After` header while payers' standings it needs have not been read ([index.js:4421-4426](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L4421-L4426)).
-- Token-gated endpoints: `POST /epoch`, `/flag`, `/flag/resolve` and `/link`, plus `/attest` for an outcome the payer did not sign. Each credential is a named bearer token: `ORACLE_ADMIN_TOKEN`, which is never restricted, or an `ORACLE_TOKEN_<NAME>`, which `ORACLE_SCOPES_<NAME>` can limit to the scopes `attest`, `flag`, `link` and `epoch`.
+- Token-gated endpoints: `POST /epoch`, `/flag`, `/flag/resolve` and `/link`, plus `/attest` for an outcome the payer did not sign. Each credential is a named bearer token: `ORACLE_ADMIN_TOKEN`, which is never restricted, or an `ORACLE_TOKEN_<NAME>`, which `ORACLE_SCOPES_<NAME>` can limit to the scopes `attest`, `flag`, `link` and `epoch`, and `ORACLE_AGENTS_<NAME>` to the agents it lists.
 
 Operational notes:
 - Reads and writes are limited to 60 requests per caller per minute, in a separate bucket for each kind of route, and writes are metered before they are authorised.

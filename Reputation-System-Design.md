@@ -248,7 +248,7 @@ Rationale:
 
 Evidence sources:
 - Watchdog scanners report misbehaving agents.
-- Token holders raise flags with `POST /flag` and clear them with `POST /flag/resolve`; a flag decays on a 30-day half-life by default.
+- Token holders raise flags with `POST /flag` and clear their own with `POST /flag/resolve`, where `admin` clears any; a flag decays on a 30-day half-life by default.
 
 **Section sources**
 - [reputation-model.md:212-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/reputation-model.md#L212-L225)
