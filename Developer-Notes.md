@@ -13,6 +13,8 @@ The second simulation batch ran its 28 days, from 11 November to 9 December. It 
 
 The handover, the bond that left and came back and the eight registrations in one day went as the batch's plan said they should, and the second ring's money bought six customers' worth, as the first ring's did.
 
+The same day, a bounty paid on Arc mainnet through ArcBounty's escrow adapter, its job 4, became a recorded test fixture that runs through the oracle's own code, with the reporter's agreement on [issue #86](https://github.com/RunTimeAdmin/Sigvara/issues/86) ([#416]). The oracle credits such a payment to the adapter, not to the customer who posted the bounty, so all the jobs through the adapter together count for one payer's share under the per-payer cap. It refuses the ERC-8183 job as self-paid, since the adapter is its client, provider and evaluator, and it reads the adapter's `bounty_completed` feedback without counting it. Whether to credit the customer instead is undecided. The tests pin today's behaviour and change no score.
+
 ## 8 December: credentials confined to their own agents, and flags that record who raised them
 
 An AI-run review found two writes the oracle did not tie to their owner. A scope says what a credential may do, not which agents it may do it to, so any credential holding `attest` could record the outcome on any agent's payment. The first outcome a credential records on a payment is final (only the payer's own signed outcome can replace it), so a second service with `attest` could file ahead of the auditor, and the auditor's own report would then be refused. Since [#412], `ORACLE_AGENTS_<NAME>` lists the didHashes a credential may write about, and a confined credential gets `403` on `/attest`, `/flag`, `/flag/resolve` and `/link` for any other agent ([http-helpers.js:396-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L396-L435), [index.js:3728-3732](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3728-L3732)). With no variable a credential may write about every agent, as before, and `admin` is never confined. An entry that is not a didHash, or a variable naming a credential that does not exist, stops the process at startup.
@@ -368,4 +370,5 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#411]: https://github.com/RunTimeAdmin/Sigvara/pull/411
 [#412]: https://github.com/RunTimeAdmin/Sigvara/pull/412
 [#413]: https://github.com/RunTimeAdmin/Sigvara/pull/413
+[#416]: https://github.com/RunTimeAdmin/Sigvara/pull/416
 [#417]: https://github.com/RunTimeAdmin/Sigvara/pull/417
