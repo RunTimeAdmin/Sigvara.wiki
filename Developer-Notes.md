@@ -2,6 +2,17 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 9 December: the second simulation ends, and what it showed
+
+The second simulation batch ran its 28 days, from 11 November to 9 December. It sent 1,869 of its 1,897 planned payments, 1,554 on Arc and 315 on Base Sepolia, each Base payment settled through x402's public testnet facilitator. The other 28 were Base payments due in hours when that facilitator refused every attempt. Both operators hold the same 1,830 payments for its 22 agents, with the same evidence root for each, and the checker recorded no divergence. The numbers are in [docs/simulation.md](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#results-of-the-second-batch) ([#417]). Four things stand out:
+
+- Base payments count, but a few cents a job earn no fee points. Every Base payment to the agents paid on Base is in their evidence on both operators. At 1 to 10 cents a job, against a fee point on Base for every 100 USDC, the agents paid only on Base earned none, and with two or three customers each they ended at 26 to 28.
+- Recorded failures, which the first batch's customers never sent, cost about a point. At two to four customers, agents whose payers reported failed jobs read a success factor a point below those with none. At seven customers there was no difference.
+- 21 Base outcomes were refused, each dated a second before the block that holds its payment. The SDK's `signPaymentOutcome` takes `signedAt` from the signer's clock unless given one, so a payer that signs the moment a Base payment returns can meet the same refusal. Passing a `signedAt` no earlier than the block's timestamp avoids it.
+- Five ERC-8004 reviewers funded from one wallet counted as one, worth 4 of the external factor's 25 points, and a sixth, funded by the reviewed agents' own operator, counted for nothing. Reading their funding back from Arc's first block at the public RPC's pace held the reviewed agents' proposals until the day the batch ended. Once the primary was two hours late, the checker proposed them itself, and the primary's own reading gives the same scores.
+
+The handover, the bond that left and came back and the eight registrations in one day went as the batch's plan said they should, and the second ring's money bought six customers' worth, as the first ring's did.
+
 ## 8 December: credentials confined to their own agents, and flags that record who raised them
 
 An AI-run review found two writes the oracle did not tie to their owner. A scope says what a credential may do, not which agents it may do it to, so any credential holding `attest` could record the outcome on any agent's payment. The first outcome a credential records on a payment is final (only the payer's own signed outcome can replace it), so a second service with `attest` could file ahead of the auditor, and the auditor's own report would then be refused. Since [#412], `ORACLE_AGENTS_<NAME>` lists the didHashes a credential may write about, and a confined credential gets `403` on `/attest`, `/flag`, `/flag/resolve` and `/link` for any other agent ([http-helpers.js:396-435](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/http-helpers.js#L396-L435), [index.js:3728-3732](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/index.js#L3728-L3732)). With no variable a credential may write about every agent, as before, and `admin` is never confined. An entry that is not a didHash, or a variable naming a credential that does not exist, stops the process at startup.
@@ -357,3 +368,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#411]: https://github.com/RunTimeAdmin/Sigvara/pull/411
 [#412]: https://github.com/RunTimeAdmin/Sigvara/pull/412
 [#413]: https://github.com/RunTimeAdmin/Sigvara/pull/413
+[#417]: https://github.com/RunTimeAdmin/Sigvara/pull/417
