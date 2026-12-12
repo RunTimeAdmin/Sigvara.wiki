@@ -235,7 +235,7 @@ Use the live Arc testnet contract addresses from `deployments/5042002.json`:
 - Staking
 - `stakeToken`, Arc's USDC (6 decimals)
 
-#### Step 3: Get Testnet Stake Tokens
+#### Step 3: Check Your Testnet USDC
 Since 12 December 2026 the testnet stake is USDC, as it will be on mainnet, so the Circle faucet's USDC covers both gas and the stake. The staking contract's `minimumStake` is 5 USDC (`5000000`, in USDC's 6 decimals).
 
 #### Step 4: Generate an Ed25519 Keypair

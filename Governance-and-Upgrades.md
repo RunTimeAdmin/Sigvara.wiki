@@ -317,11 +317,11 @@ The fork test rehearses the migration against a live-like chain:
 
 - Confirms the deployer loses upgrade and admin powers.
 - Confirms the Safe can still administer roles.
-- Pins that on the live testnet proxies, which were deployed before `UPGRADER_ROLE` administered itself, the Safe can still give itself upgrade rights and skip the timelock.
+- Pins that on the testnet proxies it reads, which were deployed before `UPGRADER_ROLE` administered itself, the Safe can still give itself upgrade rights and skip the timelock.
 - Confirms upgrades require the timelock delay.
 - Confirms other roles remain untouched.
 - Builds Safes through Arc's own 1.3.0, 1.4.1 and 1.5.0 factories and checks that phase 5 recognizes each, and that it refuses a real Safe with a module enabled, one whose creation it cannot show, and one whose setup ran other code.
-- Confirms a slash in flight across the migration still settles. The test registers and bonds an agent of its own, with SVR from the testnet token's faucet, files a slash on it as the live committee, runs the migration while the slash is in its challenge window, and settles it once the window has closed: 25% to the victim, the rest burned, the identity `Slashed` and the score zero.
+- Confirms a slash in flight across the migration still settles. The test registers and bonds an agent of its own, with SVR from the testnet token's faucet, files a slash on it as the committee, runs the migration while the slash is in its challenge window, and settles it once the window has closed: 25% to the victim, the rest burned, the identity `Slashed` and the score zero. The test names the SVR staking and bond contracts, which were retired on 12 December 2026, so a fork from before that day's move is the one it was written for.
 
 **Section sources**
 - [SplitAuthorityFork.t.sol:67-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L67-L92)

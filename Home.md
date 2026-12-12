@@ -126,8 +126,8 @@ when it is initialized, so this took new contracts built from `f3e69fe`: the ora
 `0xEd927B469a4082348bA436FC24Ec962A47f216a5` (bond 50 USDC), staking at `0xf608922C76Ba5a93CE2B233310cE8DcE23A359C3`
 (minimum stake 5 USDC) and a `SigvaraReader` for it at `0xE7FA0d55f5792E9E552419aFA374dE2FB2Eef0A1`. The SVR staking and bond
 contracts are retired but still deployed, and keep their stakes, bonds and history.
-Every testnet contract, `SigvaraValidator` (deployed on 29 November) included, is source-verified on the Arc explorer, and all
-eleven match a build of the commit tagged `arc-testnet-2026-12-12`. An upgrade does not rewrite role administrators, so identity
+Every testnet contract, `SigvaraValidator` (deployed on 29 November) included, is source-verified on the Arc explorer, and the eleven
+current ones match a build of the commit tagged `arc-testnet-2026-12-12`. An upgrade does not rewrite role administrators, so identity
 and reputation keep the older arrangement: their admin still grants the committee and staking-core roles. The new staking and
 bond contracts were initialized by `f3e69fe`, so `UPGRADER_ROLE` administers their committee and slasher roles, but on testnet
 the deployer's key holds that role, not a timelock, so a grant there takes no delay.
