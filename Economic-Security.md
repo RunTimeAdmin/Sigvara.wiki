@@ -31,7 +31,7 @@ This document explains Sigvara’s economic security model: how stake and bonds 
 
 The design intentionally separates these paths so agent-level accountability and oracle-operator accountability are enforced independently.
 
-This page describes the contracts on `main`. The Arc testnet proxies run these contracts as of `8f5e34a`: identity and reputation since their upgrades to `8f5e34a` on 7 December 2026, the oracle bond since its upgrade to `44ff8e8` on 10 November, and staking since its upgrade to `4e8c56b` on 24 November, once the slash drill had ended (tag `arc-testnet-2026-11-24`). That upgrade brought the 10 day ceiling on the challenge period and the refusal of the admin as a slash's victim, of a withdrawal of zero and of slash evidence over 256 bytes. They keep the role administrators written by the September initialisation, so the timelocked grants described below do not apply there and the admin still grants the slasher, committee and staking-core roles.
+This page describes the contracts on `main`. Arc testnet runs these contracts: identity and reputation since their upgrades to `8f5e34a` on 7 December 2026, and staking and the oracle bond since 12 December 2026, when they were redeployed on USDC from `f3e69fe` (tag `arc-testnet-2026-12-12`), with a minimum stake of 5 USDC and an operator bond of 50 USDC. Identity and reputation keep the role administrators written by the September initialisation, so there the admin still grants the committee and staking-core roles. On the new staking and bond contracts `UPGRADER_ROLE` administers the committee and slasher roles, as described below, but on testnet the deployer's key holds it, not a timelock, so a grant takes no delay.
 
 ## Project Structure
 The economic security logic lives primarily in three contracts and supporting documentation:
@@ -67,7 +67,7 @@ Reputation --> Bond
 - [SigvaraReputation.sol:14-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReputation.sol#L14-L77)
 
 ## Core Components
-- **Agent stake**: Operators deposit the stake token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet) to back an agent identity. The stake must meet a minimum to activate the agent. Stake remains slashable even while queued for withdrawal during the unbonding period.
+- **Agent stake**: Operators deposit the stake token (USDC on Arc mainnet, and on Arc testnet since 12 December 2026) to back an agent identity. The stake must meet a minimum to activate the agent. Stake remains slashable even while queued for withdrawal during the unbonding period.
 - **Slash lifecycle**: A committee member initiates a slash; the agent is suspended; a challenge window opens; the operator may dispute; if undisputed, anyone can execute the slash. Execution burns three quarters of the stake and credits the remaining quarter to the victim; the committee takes nothing. The admin can veto a proposal at any point, and one that nobody executes can be lapsed by anyone 14 days after its deadline. Two slash keepers execute a slash that falls due; as of 5 November 2026 both are live on Arc testnet and have not yet had one to execute ([keeper.js:3-27](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/keeper.js#L3-L27), [operations-runbook.md:832-833](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L832-L833)).
 - **Dispute resolution**: Disputes freeze the stake and move the proposal to an admin ruling. If the admin does not rule within a bounded period, anyone can expire the dispute to unfreeze the bond.
 - **Unbonding**: Withdrawals are queued and become claimable only after the unbonding period. During this time, they remain slashable.
@@ -243,7 +243,7 @@ Executed --> Slashed : "agent terminal"
 ### Oracle Operator Bonds
 The oracle bond registry is separate from agent staking:
 
-- Operators deposit the bond token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet) to become Bonded.
+- Operators deposit the bond token (USDC on Arc mainnet, and on Arc testnet since 12 December 2026) to become Bonded.
 - Governance admits Bonded operators into Active.
 - Operators can initiate unbonding or be removed by governance.
 - After the unbonding cooldown, operators withdraw their remaining bond. The cooldown's end is fixed when the operator starts to leave, so a later change to the period does not move it.

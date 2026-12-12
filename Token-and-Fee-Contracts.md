@@ -30,7 +30,7 @@
 
 ## Introduction
 This document explains the tokenomics and fee management design centered on the SVR token and the SigvaraEpochFees registry. It covers:
-- The role of SVR as the token the treasury pays rewards in, and of USDC as the stake and bond token on Arc mainnet (the faucet SVRToken on Arc testnet), for agent activation and oracle participation.
+- The role of SVR as the token the treasury pays rewards in, and of USDC as the stake and bond token on Arc mainnet and, since 12 December 2026, on Arc testnet, for agent activation and oracle participation.
 - How epoch fees are collected, routed, and distributed across protocol stages.
 - The relationship between token holdings and protocol participation rights.
 - Special token behaviors such as fee-on-transfer handling and rebasing restrictions.
@@ -42,7 +42,7 @@ This document explains the tokenomics and fee management design centered on the 
 ## Project Structure
 The relevant code is split between current protocol contracts and legacy token-launch artifacts:
 - Current protocol:
-  - `src/SVRToken.sol`: testnet mintable stake token with faucet controls.
+  - `src/SVRToken.sol`: testnet mintable token with faucet controls, the stake and bond token of the testnet contracts retired on 12 December 2026.
   - `src/SigvaraEpochFees.sol`: upgradeable fee registry that gates oracle scoring epochs and distributes collected fees.
 - Archived token launch (never deployed):
   - `docs/archive/token-launch/src/SVR.sol`: the archived fixed-supply token design. The mainnet token is Tolly's `TollyToken` (`docs/token.md`).
@@ -360,13 +360,13 @@ Operational tips:
 - [SigvaraEpochFees.t.sol:94-284](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraEpochFees.t.sol#L94-L284)
 
 ## Conclusion
-SVR is the token the treasury pays rewards in, and no registry holds it at launch. Agents are activated by a stake and oracle operators admitted on a bond, both in USDC on Arc mainnet and in the faucet SVRToken on Arc testnet. The fee registry provides a robust mechanism to collect, route, and distribute fees across evolving protocol stages while remaining compatible with fee-on-transfer tokens and upgrade-safe. The archived launch contracts describe an earlier fixed-supply, vesting and sale design that was never deployed; the current token plan is in `docs/token.md`.
+SVR is the token the treasury pays rewards in, and no registry holds it at launch. Agents are activated by a stake and oracle operators admitted on a bond, both in USDC, on Arc mainnet and, since 12 December 2026, on Arc testnet. The fee registry provides a robust mechanism to collect, route, and distribute fees across evolving protocol stages while remaining compatible with fee-on-transfer tokens and upgrade-safe. The archived launch contracts describe an earlier fixed-supply, vesting and sale design that was never deployed; the current token plan is in `docs/token.md`.
 
 ## Appendices
 
 ### Token Utility and Participation Rights
 - Bonding:
-  - Operators must stake to activate agents (registration itself costs only gas), in USDC on Arc mainnet and the faucet SVRToken on Arc testnet. Oracle operators bond the same token to propose scores.
+  - Operators must stake to activate agents (registration itself costs only gas), in USDC on Arc mainnet and, since 12 December 2026, on Arc testnet. Oracle operators bond the same token to propose scores.
 - Fees:
   - Epoch fees gate inclusion in the oracle’s scoring run once the fee module is deployed; reads remain free.
 - Governance:

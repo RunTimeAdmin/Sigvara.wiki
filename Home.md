@@ -8,7 +8,7 @@ behind it.
 
 Live on **Arc testnet** (chain `5042002`) with two bonded oracle operators. [sigvara.xyz/status](https://sigvara.xyz/status) shows whether its services are running right now, how the scores spread across the bands a threshold is set in, and what followed each band.
 
-Last checked against the code on 9 December 2026 (main [`3d3697d`](https://github.com/RunTimeAdmin/Sigvara/commit/3d3697d)). The SDK pages describe 1.0.0-alpha.24.
+Last checked against the code on 12 December 2026 (main [`a6fee08`](https://github.com/RunTimeAdmin/Sigvara/commit/a6fee08)). The SDK pages describe 1.0.0-alpha.24.
 
 ## Start here
 
@@ -67,7 +67,7 @@ Registry, tagged `sigvara`/`score`, from the address that registration names as 
 ([publisher.js:3-24](https://github.com/RunTimeAdmin/Sigvara/blob/main/oracle/publisher.js#L3-L24)). A catalog that trusts that address can show the score without reading Sigvara's contracts.
 Sigvara's own scoring ignores the `sigvara` tag, so its posts never count toward a score ([0008-sigvara-as-erc8004-signal-provider.md:68-83](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0008-sigvara-as-erc8004-signal-provider.md#L68-L83)).
 On 3 November 2026 it posted for the first time, for one allow-listed simulation agent, the first
-half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Since 4 November it posts for every agent linked on chain. On 4 November that agent was still the only one; on 16 November there were four. The check finished that day: when the agent's score changed, the publisher revoked its first feedback ([0xea811f75...](https://explorer.testnet.arc.io/tx/0xea811f75fca7f6be85beb8ce4fbb6d21494a5d37927ca19a62fbe9e36a5f5a1e)) and posted the new score ([0x7039099e...](https://explorer.testnet.arc.io/tx/0x7039099ea6952df5aeab9feac4383dd134e0e8e3316ae36a16cdefe1cee5268d)), and `getSummary` read back one live feedback ([operations-runbook.md:597-601](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L597-L601)). Since 29 November it also answers ERC-8004 validation requests with the score, through `SigvaraValidator` (`0x66A2F051C32CD897082840fe3bae59Df3833c263`), for every linked agent that asks; on 30 November only our own simulation agent had asked ([ADR 0014](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0014-answer-erc8004-validation-requests.md)).
+half of the end-to-end check ([0xcb1fe003...](https://explorer.testnet.arc.io/tx/0xcb1fe00347d1fc852340744d4628e7dff7def6dc7f54d8b478cd209c793f7c0c)). Since 4 November it posts for every agent linked on chain. On 4 November that agent was still the only one; on 16 November there were four. The check finished that day: when the agent's score changed, the publisher revoked its first feedback ([0xea811f75...](https://explorer.testnet.arc.io/tx/0xea811f75fca7f6be85beb8ce4fbb6d21494a5d37927ca19a62fbe9e36a5f5a1e)) and posted the new score ([0x7039099e...](https://explorer.testnet.arc.io/tx/0x7039099ea6952df5aeab9feac4383dd134e0e8e3316ae36a16cdefe1cee5268d)), and `getSummary` read back one live feedback ([operations-runbook.md:597-601](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L597-L601)). Since 29 November it also answers ERC-8004 validation requests with the score, through `SigvaraValidator` (`0x66A2F051C32CD897082840fe3bae59Df3833c263`), for every linked agent that asks; on 30 November only our own simulation agent had asked. Its answer after that agent's score fell to 50 went out on 10 December and was read back ([ADR 0014](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0014-answer-erc8004-validation-requests.md)).
 
 Payments can also settle on a second chain. Base Sepolia has counted on both operators since 7 November 2026 ([0009-payments-on-base.md:3-6](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0009-payments-on-base.md#L3-L6)). Two test payments, one from a plain key and one from a smart wallet, are held alike by both with their signed outcomes, and both are in finalized roots the reputation contract confirms ([simulation.md:88-156](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#L88-L156)). Both are Sigvara paying itself in free test USDC, so they test the mechanism and say nothing about demand. From 11 November to 9 December a second simulation batch sent 315 payments on Base Sepolia, each settled through x402's public testnet facilitator, and some of its outcomes through CounterAudit. Both operators counted all 242 it sent to agents other than the one that changed operator. The other 73 went to that agent, and both left out the 39 that came from addresses that ran it, as the self-payment rules require ([simulation.md, Results of the second batch](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#results-of-the-second-batch)). That too is simulated, not demand. Since 11 November 2026 both operators also take a payer's signed "not delivered", rollout step 3 of [ADR 0011](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md) ([0011-who-rules-negative-outcomes.md:108-114](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0011-who-rules-negative-outcomes.md#L108-L114)). The batch sent its first three on 14 November, and both operators hold them alike. Each counts only if the agent has not refunded the payment in full within 7 days, so none can count before 21 November ([simulation.md, Payer-reported negatives](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/simulation.md#payer-reported-negatives-from-day-3)).
 
@@ -117,15 +117,20 @@ On 24 November, once the slash drill had ended, the staking proxy moved to `4e8c
 400 blocks and was rolled back), which brought the 10 day ceiling on the challenge period, the refusal of the admin as a
 slash's victim and of a withdrawal of zero, the 256 byte bound on slash evidence, and `slashState`.
 `SigvaraReader` was deployed on 4 November from `7e461f4` and replaced after that upgrade by one that reads `slashState`,
-at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`.
+at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`, itself replaced on 12 December.
 On 7 December the identity and reputation proxies moved to `8f5e34a` (implementations `0x4AE52154D63aBf62Af758fBb2B35395e369e97dC`
 and `0xd9D7AeC39e4C36EC8F5a5877Fc59ea79A8C740c8`), where a duplicate registration is refused before its signature is checked
 and a zero score skips the maturity reads.
-Every testnet contract, `SigvaraValidator` (deployed on 29 November) included, is source-verified on the Arc explorer, and every one
-but the staking implementation matches a build of `8f5e34a` (tag `arc-testnet-2026-12-07`). That one runs the same code and matches
-a build of its own recorded commit, `4e8c56b`. An upgrade does not rewrite role administrators, so the testnet
-keeps the older arrangement: its admin still grants the slasher, committee and staking-core roles,
-and the timelocked grants apply to a fresh deployment only.
+On 12 December the agent stake and the operator bond moved to USDC, as mainnet will hold them. A contract's token is fixed
+when it is initialized, so this took new contracts built from `f3e69fe`: the oracle bond at
+`0xEd927B469a4082348bA436FC24Ec962A47f216a5` (bond 50 USDC), staking at `0xf608922C76Ba5a93CE2B233310cE8DcE23A359C3`
+(minimum stake 5 USDC) and a `SigvaraReader` for it at `0xE7FA0d55f5792E9E552419aFA374dE2FB2Eef0A1`. The SVR staking and bond
+contracts are retired but still deployed, and keep their stakes, bonds and history.
+Every testnet contract, `SigvaraValidator` (deployed on 29 November) included, is source-verified on the Arc explorer, and all
+eleven match a build of the commit tagged `arc-testnet-2026-12-12`. An upgrade does not rewrite role administrators, so identity
+and reputation keep the older arrangement: their admin still grants the committee and staking-core roles. The new staking and
+bond contracts were initialized by `f3e69fe`, so `UPGRADER_ROLE` administers their committee and slasher roles, but on testnet
+the deployer's key holds that role, not a timelock, so a grant there takes no delay.
 
 Treat the code and the repository docs as authoritative where they disagree with a page
 here. In particular, `docs/` carries the material that is maintained by hand rather than

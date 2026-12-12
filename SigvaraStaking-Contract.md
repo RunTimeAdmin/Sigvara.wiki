@@ -37,7 +37,7 @@ Key goals:
 - Slash proposals suspend the agent immediately, allow a challenge window, then distribute proceeds and mark the agent terminal.
 - Disputes freeze the stake until the admin rules on them; unresolved disputes expire after a bounded period.
 
-This page describes the contract on `main`. The Arc testnet proxy has run it since 24 November 2026, when it was upgraded at block 73808194, once the slash drill had ended, to implementation `0xa62c6e05E1Cf989bE83046bEfE27e7dC0Bc4C01A`, built from `4e8c56b` (tag `arc-testnet-2026-11-24`). That upgrade brought the 10 day ceiling on the challenge period, the refusal of an admin as a victim (`VictimIsAdmin`), the refusal of a withdrawal of zero (`ZeroWithdrawal`), the bound on slash evidence (`MAX_EVIDENCE_BYTES`), `slashState`, and reading the agent through identity's `standingOf`. Before it the proxy ran `25c2d59` from 2 November, where a slash pays the committee nothing; it took the bound on upholding a dispute on 28 October, and the rest on 26 October. Its role administrators and parameters were set by the September initialisation, so the timelocked grant of the committee role described below does not apply there, and the bounds that `initialize` now checks apply only to a fresh deployment. A withdrawal queued before the 26 October upgrade follows the live unbonding period until it is claimed.
+This page describes the contract on `main`. Since 12 December 2026 Arc testnet's staking contract is a new proxy holding USDC, `0xf608922C76Ba5a93CE2B233310cE8DcE23A359C3`, deployed in block 76939450 with implementation `0x1AfE6dB5047A684762D886b221aCE00Bcd646282`, built from `f3e69fe` (tag `arc-testnet-2026-12-12`), with a minimum stake of 5 USDC, a 7 day challenge period and a 21 day unbonding period. It was initialised by that code, so `UPGRADER_ROLE` administers the committee role, but on testnet the deployer's key holds `UPGRADER_ROLE`, not a timelock, so the timelocked grant described below takes no delay there. The SVR staking proxy it replaced, `0xA69d62B2a6774D21A2c15d5d83b27277eD31d35B`, is retired but still deployed and keeps its stakes. It ran `4e8c56b` from 24 November 2026 (implementation `0xa62c6e05E1Cf989bE83046bEfE27e7dC0Bc4C01A`, tag `arc-testnet-2026-11-24`), and in the move it lost its staking-core role on identity and reputation, and the committee its role on it.
 
 **Section sources**
 - [SigvaraStaking.sol:32-45](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraStaking.sol#L32-L45)
@@ -324,7 +324,7 @@ end
 
 #### Example: Stake Deposit
 - Register an agent → status `PendingBond`.
-- Approve the stake token (USDC on Arc mainnet, the faucet SVRToken on Arc testnet) to the staking contract.
+- Approve the stake token (USDC on Arc mainnet, and on Arc testnet since 12 December 2026) to the staking contract.
 - Call `depositStake` with enough to reach `minimumStake`.
 - Agent becomes `Active`; `StakeDeposited` emitted.
 

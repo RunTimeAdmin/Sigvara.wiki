@@ -70,7 +70,7 @@ Key data structures:
 The staking flow integrates three main parties:
 - **Operator**: Agent controller who deposits stake, queues withdrawals, and claims them after unbonding.
 - **Committee**: Authorized role that initiates slashes. It does not rule on disputes; the admin does.
-- **Token**: ERC-20 stake token fixed at initialize (USDC on Arc mainnet, the faucet SVRToken on Arc testnet), treated as a plain ERC-20 with explicit fee-on-transfer safety notes.
+- **Token**: ERC-20 stake token fixed at initialize (USDC on Arc mainnet, and on Arc testnet since 12 December 2026), treated as a plain ERC-20 with explicit fee-on-transfer safety notes.
 
 ```mermaid
 sequenceDiagram
@@ -108,7 +108,7 @@ Validation and state handling:
 - Agent must be registered and not Slashed.
 - Caller must match the identity’s operator.
 - Suspended agents may deposit but are not automatically reactivated.
-- On `main` the agent is read with identity's `standingOf`, which returns only its operator, status and `registeredAt`; withdrawals, claims and disputes read it the same way. The Arc testnet staking proxy has read it this way since its upgrade of 24 November 2026.
+- On `main` the agent is read with identity's `standingOf`, which returns only its operator, status and `registeredAt`; withdrawals, claims and disputes read it the same way. Arc testnet's staking contract reads it this way, as the SVR one before it did from 24 November 2026.
 
 Token transfer and fee-on-transfer handling:
 - Uses SafeERC20.safeTransferFrom.
@@ -184,7 +184,7 @@ Unbonding mechanics:
 - Emits WithdrawalInitiated with claimableAt = current timestamp + unbondingPeriod. That time is fixed here: a later change to unbondingPeriod moves only withdrawals queued after it.
 
 Edge cases:
-- Cannot queue an amount of zero; returns ZeroWithdrawal. The Arc testnet staking proxy has refused it since its upgrade of 24 November 2026.
+- Cannot queue an amount of zero; returns ZeroWithdrawal. Arc testnet's staking contract refuses it, as the SVR one before it did from 24 November 2026.
 - Cannot withdraw more than held; returns InsufficientStake with context.
 - Cannot initiate while slash is Pending or Disputed.
 - Cannot drain an Active agent below minimumStake; full exit requires Suspension.

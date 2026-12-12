@@ -97,7 +97,7 @@ CA --> Chain
 - SigvaraVerifier: reads identity, status, reputation, stake; verifies signatures against on-chain public keys
 - SigvaraGate: issues challenges, enforces nonce replay protection, admits or refuses based on standing and threshold
 - SigvaraTrustCheck: asks the gate's question about a bare address, with no proof, for deciding whether to pay or hire it
-- SigvaraReader (Solidity, [`src/SigvaraReader.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)): for contracts that must decide whether to deal with an agent. `isTrusted(agent, minScore)` checks Active status, the bond held now against the current minimum stake, and the spendable score; `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond`; `isTrustedFresh` adds a limit on how long ago the score was proposed. It is on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`, and [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call from a service and from a contract. To point at other registries, a consumer deploys its own (see [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md))
+- SigvaraReader (Solidity, [`src/SigvaraReader.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol)): for contracts that must decide whether to deal with an agent. `isTrusted(agent, minScore)` checks Active status, the bond held now against the current minimum stake, and the spendable score; `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond`; `isTrustedFresh` adds a limit on how long ago the score was proposed. It is on Arc testnet at `0xE7FA0d55f5792E9E552419aFA374dE2FB2Eef0A1`, and [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call from a service and from a contract. To point at other registries, a consumer deploys its own (see [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md))
 - CounterAudit integration: enriches sealed audit packets with on-chain identity and frozen reputation score at seal time
 - Oracle: computes six-factor reputation from payment-backed attestations and publishes finalized scores on chain
 
@@ -175,7 +175,7 @@ Seal --> Return["Return packet_id, entry_hash, created_at"]
 Best practices:
 - Always include `agent_did` for tamper-evident reputation snapshots
 - Treat enrichment errors as non-blocking; packets still seal
-- Use verifier methods like `meetsThreshold` before accepting agent actions. It compares the spendable score alone and ignores status and bond, so also check `isActive` and `hasMinimumStake`, or call `SigvaraReader.isTrusted`, on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`
+- Use verifier methods like `meetsThreshold` before accepting agent actions. It compares the spendable score alone and ignores status and bond, so also check `isActive` and `hasMinimumStake`, or call `SigvaraReader.isTrusted`, on Arc testnet at `0xE7FA0d55f5792E9E552419aFA374dE2FB2Eef0A1`
 - Validate enriched fields after verification to confirm identity and score at seal time
 
 Outcome reporting:

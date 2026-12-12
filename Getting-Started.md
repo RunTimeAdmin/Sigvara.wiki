@@ -37,7 +37,7 @@ For beginners, think of an **agent** as an AI service with an on-chain identity,
 
 For experienced developers, Sigvara is a set of upgradeable UUPS proxy contracts, an off-chain oracle network, and a TypeScript SDK. It runs today on Arc testnet (chain ID `5042002`) with live scoring, payment-backed attestations, and bonded oracle operators.
 
-The testnet proxies run the code on main as of `8f5e34a`, with the older role administrators described on the Governance and Upgrades page: identity and reputation since their upgrades of 7 December 2026, the oracle bond since its upgrade of 10 November, and staking since its upgrade of 24 November, made once the slash drill had ended. This page describes the code on main. The SDK is at 1.0.0-alpha.24, published to npm on 29 November 2026, and it has the SDK changes this page describes. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
+Arc testnet runs the code on main: identity and reputation since their upgrades to `8f5e34a` of 7 December 2026, with the older role administrators described on the Governance and Upgrades page, and staking and the oracle bond since 12 December, when they were redeployed on USDC from `f3e69fe`. This page describes the code on main. The SDK is at 1.0.0-alpha.24, published to npm on 29 November 2026, and it has the SDK changes this page describes, though its trust server's `ARC_TESTNET` preset still names the retired SVR staking contract. Its [changelog](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/CHANGELOG.md) lists what each release changed.
 
 **Section sources**
 - [overview.md:5-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L5-L17)
@@ -48,7 +48,7 @@ At a high level, this repository contains:
 
 | Area | Purpose |
 |---|---|
-| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`), and `SigvaraValidator`, which answers ERC-8004 validation requests with the score (on Arc testnet at `0x66A2F051C32CD897082840fe3bae59Df3833c263`) |
+| `src/` | Core Solidity contracts: identity, staking, reputation, token, fees, and oracle bond, plus the stateless `SigvaraReader` for contracts that gate on an agent's standing (on Arc testnet at `0xE7FA0d55f5792E9E552419aFA374dE2FB2Eef0A1`), and `SigvaraValidator`, which answers ERC-8004 validation requests with the score (on Arc testnet at `0x66A2F051C32CD897082840fe3bae59Df3833c263`) |
 | `oracle/` | Reference oracle implementation that computes scores and serves evidence |
 | `packages/sdk/` | TypeScript SDK for registration, verification, challenges, and reputation queries |
 | `script/` | Foundry deployment and upgrade scripts |
@@ -211,7 +211,7 @@ This guide targets Arc testnet (chain ID `5042002`). You should be able to go fr
 #### Prerequisites
 - Node.js 18+
 - A wallet with Arc testnet USDC from the Circle faucet
-- Testnet stake tokens from the SVRToken faucet
+- At least 5 USDC more for the stake, which has been in USDC on testnet since 12 December 2026
 
 #### Step 1: Install the SDK
 Install the protocol SDK and ethers:
@@ -233,10 +233,10 @@ Use the live Arc testnet contract addresses from `deployments/5042002.json`:
 - Identity
 - Reputation
 - Staking
-- SVRToken (testnet faucet token)
+- `stakeToken`, Arc's USDC (6 decimals)
 
 #### Step 3: Get Testnet Stake Tokens
-The testnet SVRToken supports a public faucet that mints up to 10,000 SVR per call, once per wallet per 24 hours. Use it to fund the operator wallet with enough stake tokens for registration.
+Since 12 December 2026 the testnet stake is USDC, as it will be on mainnet, so the Circle faucet's USDC covers both gas and the stake. The staking contract's `minimumStake` is 5 USDC (`5000000`, in USDC's 6 decimals).
 
 #### Step 4: Generate an Ed25519 Keypair
 Your agent needs an Ed25519 cryptographic identity. Store the private key securely because it cannot be recovered. The agent address can be the same as the operator address on testnet.
@@ -357,7 +357,7 @@ Note over ST : Not executed within 14 days of the deadline, anyone may expireSla
 end
 ```
 
-This is the flow on main, which the testnet staking proxy runs: the admin ruling since 26 October 2026, the refusal of an uphold once the dispute can be expired since 28 October, and the split that pays the reporter nothing since 2 November. Since 5 November 2026 two slash keepers make the `executeSlash` call on Arc testnet, and the primary executed its first on 19 November 2026. The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
+This is the flow on main, which Arc testnet's staking contract has run since it was redeployed on USDC on 12 December 2026. The SVR staking contract before it had the admin ruling since 26 October 2026, the refusal of an uphold once the dispute can be expired since 28 October, and the split that pays the reporter nothing since 2 November. Since 5 November 2026 two slash keepers make the `executeSlash` call on Arc testnet, and the primary executed its first on 19 November 2026. The admin rules on a dispute, and can also `vetoSlash` a pending or disputed proposal. After any dropped proposal (cancelled, vetoed, lapsed, or ruled against) the committee has to wait one challenge period before it can file against the same agent again.
 
 **Diagram sources**
 - [overview.md:268-297](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L268-L297)
@@ -470,7 +470,7 @@ From a developer perspective, performance and reliability matter in three places
 
 Practical implications:
 
-- Consumers should read `getTotalScore` and `meetsThreshold`, not just the raw earned score. `meetsThreshold` compares the score alone, so a suspended agent passes it. A contract that needs standing as well should call `SigvaraReader.isTrusted`, which also checks that the agent is Active and that the bond it holds now meets the current minimum stake. The reader is on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17`, and `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond`.
+- Consumers should read `getTotalScore` and `meetsThreshold`, not just the raw earned score. `meetsThreshold` compares the score alone, so a suspended agent passes it. A contract that needs standing as well should call `SigvaraReader.isTrusted`, which also checks that the agent is Active and that the bond it holds now meets the current minimum stake. The reader is on Arc testnet at `0xE7FA0d55f5792E9E552419aFA374dE2FB2Eef0A1`, and `isTrusted(agent, minScore, minBond)` also asks for a bond of at least `minBond`.
 - Thresholds should account for the reachable ceiling when ERC-8004 external trust is low.
 - Operators should monitor oracle health, payment scanning progress, and divergence endpoints.
 
@@ -487,7 +487,7 @@ Common issues and how to diagnose them:
 | Agent remains `PendingBond` | No qualifying stake was deposited | Deposit at least `minimumStake` from the correct operator |
 | Reputation reads zero immediately after activation | Epoch has not finalized or maturity has not started | Wait for the oracle epoch and challenge window |
 | Oracle stops proposing scores | Missing roles, wrong RPC, missing registry wiring, or operator bond not admitted | Check `ORACLE_ROLE`, RPC, registry addresses, and `isActiveOperator` |
-| SDK integration tests fail on Arc | Missing USDC gas or SVR stake tokens | Fund the operator wallet and faucet the testnet SVRToken |
+| SDK integration tests fail on Arc | Missing USDC for gas or the stake | Fund the operator wallet from the Circle faucet |
 | Upgrade breaks behavior | Wrong initialization order or missing calldata | Follow the documented upgrade sequence and replay against a fork |
 
 Key diagnostics:

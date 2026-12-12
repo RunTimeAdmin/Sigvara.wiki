@@ -168,7 +168,7 @@ Operational steps:
 
 ```mermaid
 flowchart TD
-Fund["Operator deposits SVR for didHash"] --> Cover["Oracle checks isCovered"]
+Fund["Operator deposits the stake for didHash"] --> Cover["Oracle checks isCovered"]
 Cover --> |covered| Charge["chargeEpoch deducts balance"]
 Cover --> |uncovered| Skip["Skip agent in active scoring"]
 Charge --> Collect["collected increases"]
@@ -480,7 +480,7 @@ Maintaining Sigvara requires disciplined governance, robust testing, careful Ora
 ### Deployed Contract Addresses and Implementation Records
 - Proxy addresses are stable; implementations are recorded in the deployment artifact.
 - Use the recording script to synchronize artifact with chain state.
-- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, the oracle bond proxy on 2 and 3 November, the reputation proxy on 4 November, the reputation and oracle bond proxies on 5 and 10 November, the reputation proxy on 15 November, the identity and reputation proxies on 16 November, the staking proxy on 24 November, and the identity and reputation proxies on 7 December 2026. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of `8f5e34a` (tag `arc-testnet-2026-12-07`, on the commit that records the 7 December upgrade), except the staking implementation, which it reports as an expected difference: that one runs the same code and matches a build of its own recorded commit, `4e8c56b`. `SigvaraReader` is deployed at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17` ([5042002.json:10](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L10)). `SigvaraValidator`, which answers ERC-8004 validation requests and has no proxy, is deployed at `0x66A2F051C32CD897082840fe3bae59Df3833c263` ([5042002.json:11](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L11-L11)) and matches a build of `8f5e34a` too.
+- The four Arc testnet proxies were upgraded in place on 26 October 2026, the staking proxy again on 28 October and 2 November, the oracle bond proxy on 2 and 3 November, the reputation proxy on 4 November, the reputation and oracle bond proxies on 5 and 10 November, the reputation proxy on 15 November, the identity and reputation proxies on 16 November, the staking proxy on 24 November, and the identity and reputation proxies on 7 December 2026. On 12 December 2026 staking and the oracle bond were redeployed on USDC from `f3e69fe`, and the SVR ones are recorded under `retired`. `--check` confirms that the artifact names the implementations now behind them, with the replaced ones kept in `history`, and `scripts/check-bytecode.mjs` that each matches a build of the commit tagged `arc-testnet-2026-12-12`. `SigvaraReader` is deployed at `0xE7FA0d55f5792E9E552419aFA374dE2FB2Eef0A1` ([5042002.json:10](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L10)). `SigvaraValidator`, which answers ERC-8004 validation requests and has no proxy, is deployed at `0x66A2F051C32CD897082840fe3bae59Df3833c263` ([5042002.json:11](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L11-L11)) and matches that build too.
 
 **Section sources**
 - [overview.md:60-69](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/overview.md#L60-L69)
