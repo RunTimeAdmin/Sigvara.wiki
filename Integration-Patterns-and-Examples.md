@@ -194,12 +194,12 @@ Active --> End
 ```
 
 **Diagram sources**
-- [docs/quickstart.md:56-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L56-L113)
+- [docs/quickstart.md:56-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L55-L112)
 - [packages/sdk/src/verifier.ts:455-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L455-L516)
 - [packages/sdk/src/stake.ts:9-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
 
 **Section sources**
-- [docs/quickstart.md:56-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L56-L113)
+- [docs/quickstart.md:56-113](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L55-L112)
 - [packages/sdk/src/verifier.ts:455-516](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/verifier.ts#L455-L516)
 - [packages/sdk/src/stake.ts:9-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
 
@@ -247,7 +247,7 @@ On-chain consumers: a contract that must decide whether to deal with an agent ca
 - `isTrusted(agent, minScore, minBond)` also requires a bond held now of at least `minBond`, in the stake token's units (USDC's 6 decimals on Arc mainnet, the faucet token's 18 on testnet), for a consumer with more at stake than the minimum covers. It can only ask for more: a `minBond` under the current minimum still needs the minimum, and an amount queued for withdrawal does not count ([src/SigvaraReader.sol:82-85](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/SigvaraReader.sol#L82-L85), [src/interfaces/ISigvara.sol:184-188](https://github.com/RunTimeAdmin/Sigvara/blob/main/src/interfaces/ISigvara.sol#L184-L188)). `SigvaraGate` takes the same floor as `minBond`, from 1.0.0-alpha.16. A score below roughly 60 says little on its own, so read [whitepaper.md:468-473](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/whitepaper.md#L468-L473) before choosing a number.
 - `isTrustedFresh(agent, minScore, maxAgeSeconds)` is `isTrusted` plus a limit on how long ago the score was proposed, because nothing on chain ages a score. It counts from the proposal and not the finalize, so finalizing a score late does not make it read as new. Choose a limit above two of your oracle's proposals apart: a score reaches about 15 hours old on Arc testnet, where a day is a sensible limit, and about two days on mainnet's daily epoch, where three days tolerates one late epoch ([docs/integration.md:103-124](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L103-L124)). A `maxAgeSeconds` of 0 can never be met by a finalized score, because a window lies between a proposal and its finalize. `trust(agent)` returns the whole standing as one struct, and its `scoreUpdatedAt` is when the score now in force was proposed.
 - `SigvaraGate` checks Active status, the bond held now against the current minimum, and the spendable score, as `isTrusted` does, and has an optional limit on the score's age, `maxScoreAgeSeconds`, as `isTrustedFresh` does, and an optional bond floor, `minBond`, as `isTrusted(agent, minScore, minBond)` does (alpha.9 checks the stored status and the score only).
-- The Reader is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17` ([deployments/5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L9-L9)), block 73808267, tag `arc-testnet-2026-11-24`. [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call from a service and from a contract. To point at other registries, a consumer deploys its own with `script/DeployReader.s.sol`. A reader built from `main` reads staking's `slashState`, so point it only at a staking proxy that has that view, as the Arc testnet one has had since its upgrade of 24 November, and deploy it with `SMOKE_AGENT` set; the earlier testnet reader, `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, calls `getSlashProposal`, which stays, so it still answers ([integration.md:287-291](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L287-L291)). The worked example is [`examples/gated-marketplace/GatedMarketplace.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/gated-marketplace/GatedMarketplace.sol), and the guide is [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md).
+- The Reader is deployed on Arc testnet at `0x99B15D0a2cdaf8610D3fBa6C7c0ed2D48b34fa17` ([deployments/5042002.json:9](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L10)), block 73808267, tag `arc-testnet-2026-11-24`. [sigvara.xyz/integrate](https://sigvara.xyz/integrate) has the call from a service and from a contract. To point at other registries, a consumer deploys its own with `script/DeployReader.s.sol`. A reader built from `main` reads staking's `slashState`, so point it only at a staking proxy that has that view, as the Arc testnet one has had since its upgrade of 24 November, and deploy it with `SMOKE_AGENT` set; the earlier testnet reader, `0x2921b4eE879CdF5793FA273BbDc4E7dF01ABcef8`, calls `getSlashProposal`, which stays, so it still answers ([integration.md:287-291](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md#L287-L291)). The worked example is [`examples/gated-marketplace/GatedMarketplace.sol`](https://github.com/RunTimeAdmin/Sigvara/blob/main/examples/gated-marketplace/GatedMarketplace.sol), and the guide is [`docs/integration.md`](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/integration.md).
 
 ```mermaid
 classDiagram
@@ -315,7 +315,7 @@ Operational tips:
 - The matured score also moves with time alone, so no event announces some changes. Poll for the current number and use events (such as `ReputationUpdated` and `AgentStatusUpdated`) to learn when to look again.
 
 **Section sources**
-- [docs/quickstart.md:113-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L113-L138)
+- [docs/quickstart.md:113-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L112-L137)
 - [packages/sdk/src/types.ts:7-17](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/types.ts#L7-L17)
 
 ### State Synchronization Between Frontend and Backend
@@ -440,7 +440,7 @@ Common issues and resolutions:
 - [packages/sdk/src/challenge.ts:49-77](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/challenge.ts#L49-L77)
 - [packages/sdk/src/gate.ts:328-444](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/gate.ts#L328-L444)
 - [packages/sdk/src/stake.ts:9-41](https://github.com/RunTimeAdmin/Sigvara/blob/main/packages/sdk/src/stake.ts#L9-L41)
-- [docs/quickstart.md:113-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L113-L138)
+- [docs/quickstart.md:113-138](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L112-L137)
 
 ## Conclusion
 Sigvara integrates identity, reputation, and accountability into modern applications through a small, composable SDK. Use SigvaraAgent for identity and signing, SigvaraVerifier for chain reads and signature verification, and SigvaraGate for robust admission decisions. Follow the patterns shown here for web apps, backend services, and smart contract interactions. Apply batching, caching, and connection reuse to optimize performance, and use the troubleshooting guide to resolve common integration issues quickly.

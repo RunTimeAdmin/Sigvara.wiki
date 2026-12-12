@@ -382,7 +382,7 @@ Representative operations include:
 - Slash an oracle operator’s bond.
 - Remove an operator or let them unbond.
 
-These flows are exercised in the test suites and documented in the slash drill. The adversarial drill took the dispute, veto, expiry and re-file paths through on the live Arc testnet deployment from 3 to 24 November 2026, rehearsed first by `test/SlashDrillAdversarialFork.t.sol` against a fork of it ([SlashDrillAdversarialFork.t.sol:64-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillAdversarialFork.t.sol#L64-L179), [slash-drill.md:335-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L335-L351)).
+These flows are exercised in the test suites and documented in the slash drill. The adversarial drill took the dispute, veto, expiry and re-file paths through on the live Arc testnet deployment from 3 to 24 November 2026, rehearsed first by `test/SlashDrillAdversarialFork.t.sol` against a fork of it ([SlashDrillAdversarialFork.t.sol:64-179](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillAdversarialFork.t.sol#L69-L184), [slash-drill.md:335-351](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L335-L351)).
 
 **Section sources**
 - [SigvaraStaking.t.sol:123-225](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SigvaraStaking.t.sol#L123-L225)

@@ -340,7 +340,7 @@ The gate asks a caller to prove who it is. To decide whether to pay or hire an a
 
 **Section sources**
 - [quickstart.md:11-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L11-L32)
-- [quickstart.md:56-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L56-L132)
+- [quickstart.md:56-132](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/quickstart.md#L55-L131)
 
 #### Browser
 1. Add `@sigvara/protocol-sdk` to your project dependencies.
