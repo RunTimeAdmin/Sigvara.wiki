@@ -129,7 +129,7 @@ Proxy-->>Dev : Upgrade complete
 - [SplitAuthority.s.sol:389-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L389-L432)
 - [SplitAuthority.s.sol:580-647](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L580-L647)
 - [Upgrade.s.sol:82-108](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/Upgrade.s.sol#L82-L108)
-- [SplitAuthorityFork.t.sol:249-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L249-L281)
+- [SplitAuthorityFork.t.sol:249-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L255-L287)
 
 A reinitializer cannot ride along with a timelocked upgrade. Reinitializers are gated on `DEFAULT_ADMIN_ROLE`, `msg.sender` inside `upgradeToAndCall` is still the timelock, and the timelock is not the admin. The upgrade lands with empty data and the Safe calls the reinitializer in a second transaction, so a new reinitializer needs an unset state that fails closed.
 
@@ -325,12 +325,12 @@ The fork test rehearses the migration against a live-like chain:
 
 **Section sources**
 - [SplitAuthorityFork.t.sol:67-92](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L67-L92)
-- [SplitAuthorityFork.t.sol:190-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L190-L212)
-- [SplitAuthorityFork.t.sol:221-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L221-L232)
-- [SplitAuthorityFork.t.sol:249-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L249-L281)
-- [SplitAuthorityFork.t.sol:285-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L285-L301)
-- [SplitAuthorityFork.t.sol:310-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L310-L547)
-- [SplitAuthorityFork.t.sol:553-571](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L553-L571)
+- [SplitAuthorityFork.t.sol:190-212](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L196-L218)
+- [SplitAuthorityFork.t.sol:221-232](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L227-L238)
+- [SplitAuthorityFork.t.sol:249-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L255-L287)
+- [SplitAuthorityFork.t.sol:285-301](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L291-L307)
+- [SplitAuthorityFork.t.sol:310-547](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L316-L553)
+- [SplitAuthorityFork.t.sol:553-571](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L559-L577)
 
 ## Dependency Analysis
 The upgrade process must respect inter-contract dependencies:
@@ -482,5 +482,5 @@ Sigvara’s governance model separates administration from code changes. The Saf
 
 **Section sources**
 - [SplitAuthority.s.sol:389-432](https://github.com/RunTimeAdmin/Sigvara/blob/main/script/SplitAuthority.s.sol#L389-L432)
-- [SplitAuthorityFork.t.sol:249-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L249-L281)
+- [SplitAuthorityFork.t.sol:249-281](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SplitAuthorityFork.t.sol#L255-L287)
 - [5042002.json:34-226](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L34-L226)
