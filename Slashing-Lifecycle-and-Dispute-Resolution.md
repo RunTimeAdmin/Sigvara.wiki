@@ -314,7 +314,7 @@ Both have been live on Arc testnet since 5 November 2026, funded with 20 USDC ea
 - [scripts/check-live.mjs:47-52](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L47-L52)
 - [scripts/check-live.mjs:290-304](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L290-L304)
 - [scripts/check-live.mjs:345-366](https://github.com/RunTimeAdmin/Sigvara/blob/main/scripts/check-live.mjs#L345-L366)
-- [deployments/5042002.json:11-32](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L12-L33)
+- [deployments/5042002.json:12-33](https://github.com/RunTimeAdmin/Sigvara/blob/main/deployments/5042002.json#L12-L33)
 - [docs/operations-runbook.md:768-848](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#L768-L848)
 
 ### Settlement Process and Token Distribution
@@ -388,7 +388,7 @@ Verification points:
 - The victim's claimable balance holds the other quarter; the reporter's does not change.
 
 **Section sources**
-- [SlashDrillFork.t.sol:88-159](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L93-L164)
+- [SlashDrillFork.t.sol:93-164](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L93-L164)
 - [slash-drill.md:209-307](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/slash-drill.md#L209-L307)
 
 #### Example 2: Dispute Upheld by the Admin
@@ -402,7 +402,7 @@ Verification points:
 - Agent becomes Slashed.
 
 **Section sources**
-- [SlashDrillFork.t.sol:181-205](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L186-L210)
+- [SlashDrillFork.t.sol:186-210](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L186-L210)
 - [DisputeFreeze.t.sol:133-153](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L133-L153)
 
 #### Example 3: Dispute Rejected by the Admin
@@ -416,7 +416,7 @@ Verification points:
 
 **Section sources**
 - [DisputeFreeze.t.sol:155-170](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/DisputeFreeze.t.sol#L155-L170)
-- [SlashDrillFork.t.sol:207-241](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L212-L246)
+- [SlashDrillFork.t.sol:212-246](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L212-L246)
 
 #### Example 4: Expired Dispute Timeout
 - Committee files slash; operator disputes; the admin never rules.
@@ -440,7 +440,7 @@ Verification points:
 - Queued withdrawal amount becomes zero.
 
 **Section sources**
-- [SlashDrillFork.t.sol:243-273](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L248-L278)
+- [SlashDrillFork.t.sol:248-278](https://github.com/RunTimeAdmin/Sigvara/blob/main/test/SlashDrillFork.t.sol#L248-L278)
 
 ## Dependency Analysis
 The staking contract depends on:
