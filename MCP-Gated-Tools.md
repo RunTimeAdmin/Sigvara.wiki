@@ -434,7 +434,7 @@ The MCP gated tool pattern combines strong authentication with economic accounta
 
 ### Step-by-Step: Creating a Custom MCP Server
 1. Initialize your MCP server with JSON-RPC over stdio.
-2. Import `SigvaraGate` from the SDK. It ships in `@sigvara/protocol-sdk` from 1.0.0-alpha.9; earlier versions do not contain it, so an older install fails on the import. The example's README asks for 1.0.0-alpha.12 or later; 1.0.0-alpha.24 is current, 1.0.0-alpha.14 was the first with `profile: 'production'`, and 1.0.0-alpha.16 the first with `minBond` and `challengeSecret`.
+2. Import `SigvaraGate` from the SDK. It ships in `@sigvara/protocol-sdk` from 1.0.0-alpha.9; earlier versions do not contain it, so an older install fails on the import. The example's README asks for 1.0.0-alpha.12 or later; 1.0.0-alpha.25 is current, 1.0.0-alpha.14 was the first with `profile: 'production'`, and 1.0.0-alpha.16 the first with `minBond` and `challengeSecret`.
 3. Configure:
    - `rpcUrl`, `chainId`, and contract addresses for identity, reputation, and staking.
    - `threshold` from environment.

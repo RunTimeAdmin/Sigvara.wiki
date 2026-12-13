@@ -197,7 +197,7 @@ class VitestConfig {
 }
 class PackageJSON {
 +name @sigvara/protocol-sdk
-+version 1.0.0-alpha.24
++version 1.0.0-alpha.25
 +scripts build,test,typecheck
 +dependencies ethers,tweetnacl
 +devDependencies typescript,vitest
@@ -357,7 +357,7 @@ Sigvara’s code quality and contribution model emphasizes cryptographic correct
   - `main` is the active development target.
   - Feature branches derive from `main`; release branches may be used for coordinated deployments.
 - Versioning:
-  - SDK uses semantic versioning with pre-release tags (e.g., alpha). npm has 1.0.0-alpha.24, published on 29 November 2026, as its latest release, and changes made after it are recorded under an Unreleased heading in `packages/sdk/CHANGELOG.md` until the next publish.
+  - SDK uses semantic versioning with pre-release tags (e.g., alpha). npm has 1.0.0-alpha.25, published on 13 December 2026, as its latest release, and changes made after it are recorded under an Unreleased heading in `packages/sdk/CHANGELOG.md` until the next publish.
   - Oracle and other Node packages use npm versioning.
   - Contract upgrades are tracked via UUPS proxies and deployment manifests.
 - Releases:

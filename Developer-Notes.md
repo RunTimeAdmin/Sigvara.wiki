@@ -2,6 +2,10 @@
 
 What we built, what went wrong and what is still missing, newest first. Each note links the pull requests behind it so you can check the claim. New notes go at the top. The full list of open items is [Where this stands](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/launch-checklist.md#where-this-stands) in the launch checklist.
 
+## 13 December: SDK 1.0.0-alpha.25
+
+SDK 1.0.0-alpha.25 is on npm and in the MCP Registry ([#422]). Its trust server's `ARC_TESTNET` preset names the USDC staking contract, `0xf608922C76Ba5a93CE2B233310cE8DcE23A359C3`, so `sigvara-mcp` reads stakes from the contract the protocol counts. 1.0.0-alpha.24 named the retired SVR one, where an agent that never staked in USDC can still show the minimum stake and one that has shows none. The release also carries the README's current reader address and `minBond` in the stake token's units. Its changelog says the `ws` override from [#405] holds only for the SDK's own install: npm applies an override at the root of an install, so a project that installs the SDK gets the `ws` that ethers names unless it sets the same override.
+
 ## 12 December: the testnet stake and operator bond move to USDC
 
 Arc testnet now holds the agent stake and the oracle operator bond in USDC, as mainnet will ([ADR 0015](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0015-agent-stake-in-usdc.md), [ADR 0016](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/adr/0016-operator-bond-in-usdc.md)). A contract's token is fixed when it is initialized, so the move took new contracts, in the order [section 10 of the operations runbook](https://github.com/RunTimeAdmin/Sigvara/blob/main/docs/operations-runbook.md#10-moving-the-stake-and-the-operator-bond-to-usdc) sets. The bond went first: both operators bonded 50 USDC each in a new registry, `0xEd927B469a4082348bA436FC24Ec962A47f216a5`, and were admitted before the reputation contract was pointed at it in block 76,933,907. In the next epoch both proposed, and neither logged `OracleNotBonded`. Then `script/MoveStake.s.sol` deployed a staking contract on USDC, `0xf608922C76Ba5a93CE2B233310cE8DcE23A359C3`, with a minimum stake of 5 USDC, and moved the identity contract's stake view to it in block 76,939,473. A new `SigvaraReader` for it is at `0xE7FA0d55f5792E9E552419aFA374dE2FB2Eef0A1`. All eleven contracts `check-bytecode.mjs` reads (the four proxies and their implementations, the faucet SVR token, the reader and the validator) are source-verified on the explorer and match a build of the commit tagged `arc-testnet-2026-12-12` ([#419]).
@@ -10,7 +14,7 @@ The SVR staking and bond contracts are retired, not emptied. They stay deployed 
 
 Two days earlier, on 10 December, the publisher answered agent 897766 through the validator after a score change: the score had fallen to 50, and the answer of 50 was read back with `getSummary`. That completes step 3 of ADR 0014's rollout on testnet ([#418]).
 
-Still open: the published SDK, 1.0.0-alpha.24, names the old staking contract in its trust server's `ARC_TESTNET` preset, so, until the next release, pass the USDC one as `addresses.staking` to `createTrustServer`, or set `SIGVARA_STAKING` to it for the `sigvara-mcp` command.
+Left open that day: the published SDK, 1.0.0-alpha.24, named the old staking contract in its trust server's `ARC_TESTNET` preset. 1.0.0-alpha.25 fixed that the next day.
 
 ## 9 December: the second simulation ends, and what it showed
 
@@ -386,3 +390,4 @@ The repository opened with the contracts, the oracle, the site and SDK 1.0.0-alp
 [#419]: https://github.com/RunTimeAdmin/Sigvara/pull/419
 [#420]: https://github.com/RunTimeAdmin/Sigvara/pull/420
 [#421]: https://github.com/RunTimeAdmin/Sigvara/pull/421
+[#422]: https://github.com/RunTimeAdmin/Sigvara/pull/422
